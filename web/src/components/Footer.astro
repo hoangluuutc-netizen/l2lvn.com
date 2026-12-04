@@ -1,0 +1,72 @@
+---
+import { SHOP } from '../lib/shop';
+import { DANH_MUC } from '../lib/san-pham';
+const nam = new Date().getFullYear();
+const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.diaChi)}`;
+---
+<footer class="mt-16 border-t border-kem/10 bg-than pb-28 text-kem/75 md:pb-12">
+  <div class="khung grid gap-10 py-14 text-sm sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <img src="/logo-160.webp" alt="" width="40" height="40" class="h-10 w-10 object-contain" loading="lazy" />
+        <div class="leading-none">
+          <p class="font-serif text-2xl font-bold text-kem">{SHOP.ten}</p>
+          <p class="mt-1 text-[10px] hoa text-trang">{SHOP.slogan}</p>
+        </div>
+      </div>
+      <p class="mt-4 leading-relaxed text-kem/70">{SHOP.moTa}</p>
+      <p class="mt-4 text-[10px] hoa text-trang">Thanh toán</p>
+      <p class="mt-1 text-kem/80">Tiền mặt khi nhận hàng (COD) · Chuyển khoản QR</p>
+    </div>
+
+    <div>
+      <p class="text-[11px] hoa text-kem">Cửa hàng & người bán</p>
+      <p class="mt-3 leading-relaxed">
+        <span class="text-kem/55">Người bán:</span> <span class="text-kem">{SHOP.nguoiBan ?? 'Đang cập nhật'}</span>
+      </p>
+      <p class="mt-2 leading-relaxed">{SHOP.diaChi}</p>
+      <p class="mt-2 text-kem/85">Giờ mở cửa: {SHOP.gioLamViec}</p>
+      <p class="mt-3">
+        <a href={`tel:${SHOP.dienThoaiSo}`} class="font-serif text-2xl font-bold text-kem transition hover:text-trang">{SHOP.dienThoai}</a>
+      </p>
+      <div class="mt-3 flex flex-wrap gap-4 text-xs">
+        <a href={SHOP.zalo} target="_blank" rel="noopener" class="underline underline-offset-4 transition hover:text-trang">Nhắn Zalo</a>
+        <a href={banDo} target="_blank" rel="noopener" class="underline underline-offset-4 transition hover:text-trang">Google Maps</a>
+      </div>
+    </div>
+
+    <div>
+      <p class="text-[11px] hoa text-kem">Tủ đồ da & dịch vụ</p>
+      <ul class="mt-3 space-y-2">
+        {DANH_MUC.map((d) => (
+          <li><a class="transition hover:text-trang" href={`/danh-muc/${d.slug}`}>{d.ten}</a></li>
+        ))}
+        <li class="pt-1"><a class="text-trang transition hover:underline" href="/qua-tang">Bộ sưu tập quà tặng</a></li>
+        <li><a class="text-trang transition hover:underline" href="/ca-nhan-hoa">Khắc tên · tạo hình · in tag</a></li>
+        <li><a class="transition hover:text-trang" href="/doanh-nghiep">Quà tặng doanh nghiệp & sỉ</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="text-[11px] hoa text-kem">Hỗ trợ & chính sách</p>
+      <ul class="mt-3 space-y-2">
+        <li><a class="transition hover:text-trang" href="/huong-dan-size">Hướng dẫn chọn size</a></li>
+        <li><a class="transition hover:text-trang" href="/bao-quan-do-da">Bảo quản đồ da bò thật</a></li>
+        <li><a class="transition hover:text-trang" href="/tra-cuu-don">Tra cứu đơn hàng</a></li>
+        <li class="pt-1"><a class="transition hover:text-trang" href="/chinh-sach/van-chuyen">Giao hàng &amp; kiểm tra hàng</a></li>
+        <li><a class="transition hover:text-trang" href="/chinh-sach/doi-tra">Đổi trả &amp; đổi size</a></li>
+        <li><a class="transition hover:text-trang" href="/chinh-sach/bao-hanh">Bảo hành 3 tháng</a></li>
+        <li><a class="transition hover:text-trang" href="/chinh-sach/thanh-toan">Thanh toán &amp; đặt cọc</a></li>
+        <li><a class="transition hover:text-trang" href="/chinh-sach/bao-mat">Bảo mật thông tin</a></li>
+        <li class="pt-1">
+          <a class="transition hover:text-trang" href="/gioi-thieu">Giới thiệu</a>
+          <span class="mx-2 text-kem/35">·</span>
+          <a class="transition hover:text-trang" href="/lien-he">Liên hệ</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="khung border-t border-kem/10 pt-5 text-xs text-kem/55">
+    © {nam} {SHOP.ten} · {SHOP.slogan} · Người bán: {SHOP.nguoiBan ?? 'Đang cập nhật'}
+  </div>
+</footer>

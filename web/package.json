@@ -1,0 +1,25 @@
+{
+  "name": "2dragon-web",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node tools/chep-anh.mjs && astro dev",
+    "build": "node tools/chep-anh.mjs && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "sua-loi-windows": "npm install --no-save --force @astrojs/compiler-binding-wasm32-wasi@0.5.3",
+    "test": "node --test \"tests/*.test.mts\"",
+    "test:e2e": "node tests/e2e/giao-dien.mjs",
+    "test:e2e:cai": "npm install --prefix tests/e2e"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
+    "@fontsource/be-vietnam-pro": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.11",
+    "csv-parse": "^7.0.3",
+    "tailwindcss": "^4.3.5"
+  }
+}

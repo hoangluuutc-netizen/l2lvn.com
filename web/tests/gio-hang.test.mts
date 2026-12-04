@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {gopDong,khoaDong} from '../src/scripts/gio-hang.ts';
+test('giỏ phân biệt theo sku, màu và size; cộng số lượng cùng biến thể',()=>{const a={sku:'A',mau:'Đen',size:'41',sl:1};assert.equal(khoaDong(a),khoaDong({...a}));assert.notEqual(khoaDong(a),khoaDong({...a,size:'42'}));assert.deepEqual(gopDong([a],{...a,sl:2}),[{...a,sl:3}]);assert.equal(gopDong([], {...a,sl:150})[0].sl,99);});

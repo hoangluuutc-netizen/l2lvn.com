@@ -1,0 +1,89 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import NutNoi from '../components/NutNoi.astro';
+import MetaPixel from '../components/MetaPixel.astro';
+import { coDuLieuMau } from '../lib/san-pham';
+import { SHOP } from '../lib/shop';
+
+interface Props {
+  title: string;
+  description: string;
+  anhChiaSe?: string;
+  noindex?: boolean;
+  anNutNoiDiDong?: boolean;
+  loaiOg?: 'website' | 'product';
+}
+const { title, description, anhChiaSe = '/og-mac-dinh.png', noindex = false, loaiOg = 'website', anNutNoiDiDong = false } = Astro.props;
+const tieuDe = title.includes('2Dragon Leather') ? title : `${title} | 2Dragon Leather`;
+const duongDanChuan = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+const canonical = new URL(duongDanChuan, Astro.site);
+const anhOg = new URL(anhChiaSe, Astro.site);
+const chanIndex = noindex || coDuLieuMau();
+const toChuc = {
+  '@context': 'https://schema.org',
+  '@type': 'Store',
+  name: '2Dragon Leather',
+  url: Astro.site?.toString(),
+  telephone: SHOP.dienThoaiSo,
+  address: { '@type': 'PostalAddress', streetAddress: SHOP.diaChi, addressCountry: 'VN' },
+  openingHours: 'Mo-Su 08:00-18:00',
+};
+---
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{tieuDe}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {chanIndex && <meta name="robots" content="noindex, nofollow" />}
+  <meta name="theme-color" content="#1C1410" />
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <meta property="og:type" content={loaiOg} />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:site_name" content="2Dragon Leather" />
+  <meta property="og:title" content={tieuDe} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={anhOg} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(toChuc)} />
+  <MetaPixel />
+  <slot name="head" />
+</head>
+<body class="flex min-h-dvh flex-col bg-kem text-than">
+  <a href="#noi-dung" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-trang focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-than">Bỏ qua đến nội dung</a>
+  <Header />
+  <main id="noi-dung" class="flex-1"><slot /></main>
+  <Footer />
+  <div class:list={[anNutNoiDiDong && 'hidden md:block']}><NutNoi /></div>
+
+  <dialog id="chon-mau-nhanh" class="m-auto mb-0 w-full max-w-md border border-than/15 bg-kem p-0 text-than backdrop:bg-than/60 sm:mb-auto">
+    <div class="p-6">
+      <p class="text-[11px] hoa text-dasang">Chọn màu cho</p>
+      <p data-ten class="mt-1 font-serif text-2xl font-bold text-than"></p>
+      <div data-ds-mau class="mt-4 flex flex-wrap gap-2"></div>
+      <form method="dialog" class="mt-5"><button class="nut-phu w-full">Đóng</button></form>
+    </div>
+  </dialog>
+
+  <script>
+    import { capNhatSoGio, ganNutThemNhanh } from '../scripts/gio-hang';
+    capNhatSoGio();
+    ganNutThemNhanh();
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) document.querySelectorAll<HTMLInputElement>('[data-o-tim]').forEach((o) => (o.value = q));
+  </script>
+</body>
+</html>
+
+<style>
+  @media (max-width: 767px) {
+    :global(main:has([data-them]) h1 + div + p) { padding-right: 3.5rem; }
+  }
+</style>

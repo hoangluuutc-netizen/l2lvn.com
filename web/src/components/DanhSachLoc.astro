@@ -1,0 +1,229 @@
+---
+import TheSanPham from './TheSanPham.astro';
+import { DANH_MUC, KHOANG_GIA, maMau, type SanPham } from '../lib/san-pham';
+interface Props { ds: SanPham[]; hienLoai?: boolean }
+const { ds, hienLoai = false } = Astro.props;
+const mau = [...new Set(ds.flatMap((s) => s.mau))];
+const size = [...new Set(ds.flatMap((s) => s.size))];
+const nhom = [
+  ...(hienLoai ? [{ ten: 'Danh mục', khoa: 'loai', muc: DANH_MUC.map((d) => ({ gt: d.slug, ten: d.ten })) }] : []),
+  { ten: 'Khoảng giá', khoa: 'gia', muc: KHOANG_GIA.map((g) => ({ gt: g.slug, ten: g.ten })) },
+  { ten: 'Màu sắc', khoa: 'mau', muc: mau.map((m) => ({ gt: m, ten: m, mau: maMau(m) })) },
+  ...(size.length ? [{ ten: 'Size', khoa: 'size', muc: size.map((s) => ({ gt: s, ten: s })) }] : []),
+];
+---
+<div data-danh-sach-loc class="khung mt-6">
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-than/15 pb-4">
+    <button
+      type="button"
+      data-mo-loc
+      aria-expanded="false"
+      aria-controls="ngan-keo-bo-loc"
+      class="nut-phu px-5 md:hidden"
+    >
+      Bộ lọc <span data-dem-loc class="hidden bg-than px-1.5 py-0.5 text-[10px] text-trang"></span>
+    </button>
+    <p class="hidden text-xs hoa text-than/60 md:block" aria-live="polite"><span data-dem-kq>{ds.length}</span> sản phẩm</p>
+    <label class="flex items-center gap-2 text-xs hoa text-than/70">
+      <span>Sắp xếp</span>
+      <select data-sap-xep class="o-nhap min-h-11 w-auto px-3 text-sm normal-case tracking-normal">
+        <option value="">Mặc định</option>
+        <option value="gia-tang">Giá tăng dần</option>
+        <option value="gia-giam">Giá giảm dần</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="grid gap-8 md:grid-cols-[240px_1fr] md:items-start">
+    <div
+      data-nen-loc
+      class="nen-loc fixed inset-0 z-[45] hidden bg-than/45 backdrop-blur-[1px] md:hidden"
+      aria-hidden="true"
+    ></div>
+
+    <aside
+      id="ngan-keo-bo-loc"
+      data-bo-loc
+      aria-label="Bộ lọc sản phẩm"
+      class="ngan-keo-loc fixed inset-x-0 bottom-0 z-50 hidden max-h-[85dvh] w-full max-w-full flex-col overflow-hidden border-t-2 border-than bg-kem shadow-2xl md:sticky md:top-20 md:z-10 md:flex md:max-h-[calc(100dvh-6rem)] md:w-auto md:border md:border-than/15 md:bg-white md:shadow-none"
+    >
+      <div class="shrink-0 border-b border-than/15 px-5 pb-3 pt-2.5 md:px-5 md:py-4">
+        <div class="mx-auto mb-2 h-1 w-10 bg-than/25 md:hidden" aria-hidden="true"></div>
+        <div class="flex items-center justify-between gap-2">
+          <b class="text-xs hoa text-than">Bộ lọc</b>
+          <button
+            type="button"
+            data-dong-loc
+            class="grid h-11 w-11 shrink-0 place-items-center text-2xl leading-none text-than transition hover:bg-than/5 md:hidden"
+            aria-label="Đóng bộ lọc"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+
+      <div data-noi-dung-loc class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 py-4">
+        {nhom.map((g) => (
+          <fieldset class="mb-5 min-w-0 max-w-full last:mb-1">
+            <legend class="mb-2.5 text-[11px] hoa font-semibold text-dasang">{g.ten}</legend>
+            <div class="flex flex-wrap gap-2">
+              {g.muc.map((m) => (
+                <label class="max-w-full cursor-pointer">
+                  <input type="checkbox" name={g.khoa} value={m.gt} class="peer sr-only" />
+                  <span class="chip max-w-full gap-2 whitespace-normal break-words py-2 leading-snug peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">
+                    {'mau' in m && <i class="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-black/15" style={`background:${m.mau}`}></i>}
+                    <span>{m.ten}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+
+      <div class="shrink-0 flex gap-2 border-t border-than/15 bg-kem px-5 py-3 md:bg-white md:px-5 md:py-3.5">
+        <button type="button" data-xoa-loc class="nut-phu min-h-11 flex-1 px-4">Xóa lọc</button>
+        <button type="button" data-dong-loc class="nut-chinh min-h-11 flex-1 px-4 md:hidden">Xem (<span data-dem-kq></span>)</button>
+      </div>
+    </aside>
+
+    <div class="min-w-0">
+      <p class="mb-3 text-xs hoa text-than/60 md:hidden" aria-live="polite"><span data-dem-kq>{ds.length}</span> sản phẩm</p>
+      <div data-luoi class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5">
+        {ds.map((s, i) => <TheSanPham sp={s} uuTien={i < 2} />)}
+      </div>
+      <div data-trong class="hidden border border-than/15 bg-white p-10 text-center">
+        <p class="font-serif text-2xl font-bold text-than">Chưa có sản phẩm phù hợp</p>
+        <p class="mt-2 text-sm text-than/65">Anh/chị thử bỏ bớt điều kiện lọc để xem thêm các dòng đồ da bò thật của 2Dragon.</p>
+        <button type="button" data-xoa-loc class="nut-phu mt-5">Xóa bộ lọc</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes ngan-keo-len {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes nen-mo-hien {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @media (max-width: 767px) {
+    .ngan-keo-loc.dang-mo { animation: ngan-keo-len 180ms ease-out; }
+    .nen-loc.dang-mo { animation: nen-mo-hien 160ms ease-out; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ngan-keo-loc.dang-mo,
+    .nen-loc.dang-mo { animation: none; }
+  }
+</style>
+
+<script>
+const goc = document.querySelector<HTMLElement>('[data-danh-sach-loc]');
+if (goc) {
+  const bo = goc.querySelector<HTMLElement>('[data-bo-loc]')!;
+  const nen = goc.querySelector<HTMLElement>('[data-nen-loc]');
+  const nutMo = goc.querySelector<HTMLButtonElement>('[data-mo-loc]');
+  const luoi = goc.querySelector<HTMLElement>('[data-luoi]')!;
+  const the = [...luoi.querySelectorAll<HTMLElement>('[data-the-sp]')];
+  const gocThe = [...the];
+  const sap = goc.querySelector<HTMLSelectElement>('[data-sap-xep]')!;
+  const chks = () => [...bo.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+  const keys = ['loai', 'gia', 'mau', 'size'];
+  const u = new URL(location.href);
+  for (const c of chks()) c.checked = u.searchParams.getAll(c.name).flatMap((x) => x.split(',')).includes(c.value);
+  sap.value = u.searchParams.get('sap') ?? '';
+  const q = (u.searchParams.get('q') ?? '').toLowerCase();
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+
+  function apDung() {
+    const chon: Record<string, string[]> = {};
+    for (const c of chks()) if (c.checked) (chon[c.name] ??= []).push(c.value);
+    let n = 0;
+    for (const t of the) {
+      const d = t.dataset;
+      const ok =
+        (!q || norm(d.ten ?? '').includes(norm(q))) &&
+        keys.every(
+          (k) =>
+            !chon[k] ||
+            (k === 'mau'
+              ? chon[k]!.some((v) => (d.mau ?? '').split('|').includes(v))
+              : k === 'size'
+                ? chon[k]!.some((v) => (d.size ?? '').split('|').includes(v))
+                : chon[k]!.includes(d[k === 'loai' ? 'danhMuc' : k] ?? ''))
+        );
+      t.hidden = !ok;
+      if (ok) n++;
+    }
+    const ds = [...gocThe];
+    if (sap.value === 'gia-tang') ds.sort((a, b) => +a.dataset.giaSo! - +b.dataset.giaSo!);
+    if (sap.value === 'gia-giam') ds.sort((a, b) => +b.dataset.giaSo! - +a.dataset.giaSo!);
+    luoi.append(...ds);
+    goc.querySelectorAll('[data-dem-kq]').forEach((e) => (e.textContent = String(n)));
+    goc.querySelector('[data-trong]')?.classList.toggle('hidden', n > 0);
+    const count = Object.values(chon).flat().length;
+    const tag = goc.querySelector<HTMLElement>('[data-dem-loc]')!;
+    tag.textContent = String(count);
+    tag.classList.toggle('hidden', !count);
+    const next = new URL(location.href);
+    for (const k of [...keys, 'sap']) next.searchParams.delete(k);
+    for (const [k, v] of Object.entries(chon)) next.searchParams.set(k, v.join(','));
+    if (sap.value) next.searchParams.set('sap', sap.value);
+    history.replaceState(null, '', next);
+  }
+
+  let dangMo = false;
+  const khoaCuon = (khoa: boolean) => {
+    document.documentElement.style.overflow = khoa ? 'hidden' : '';
+    document.body.style.overflow = khoa ? 'hidden' : '';
+  };
+
+  const mo = (v: boolean, traFocus = false) => {
+    dangMo = v;
+    bo.classList.toggle('hidden', !v);
+    bo.classList.toggle('flex', v);
+    bo.classList.toggle('dang-mo', v);
+    nen?.classList.toggle('hidden', !v);
+    nen?.classList.toggle('dang-mo', v);
+    nutMo?.setAttribute('aria-expanded', String(v));
+    if (v) {
+      bo.setAttribute('role', 'dialog');
+      bo.setAttribute('aria-modal', 'true');
+    } else {
+      bo.removeAttribute('role');
+      bo.removeAttribute('aria-modal');
+    }
+    khoaCuon(v);
+    if (!v && traFocus) nutMo?.focus();
+  };
+
+  bo.addEventListener('change', apDung);
+  sap.addEventListener('change', apDung);
+  goc.querySelectorAll('[data-xoa-loc]').forEach((b) =>
+    b.addEventListener('click', () => {
+      chks().forEach((c) => (c.checked = false));
+      apDung();
+    })
+  );
+  nutMo?.addEventListener('click', () => mo(true));
+  goc.querySelectorAll('[data-dong-loc]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (innerWidth < 768) mo(false, true);
+    })
+  );
+  nen?.addEventListener('click', () => {
+    if (dangMo) mo(false, true);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && dangMo && innerWidth < 768) mo(false, true);
+  });
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (ev) => {
+    if (ev.matches && dangMo) mo(false);
+  });
+
+  apDung();
+}
+</script>

@@ -1,0 +1,169 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { SHOP } from '../lib/shop';
+const endpoint = import.meta.env.PUBLIC_ORDER_ENDPOINT ?? '';
+const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
+---
+<Base title="Tra cứu đơn hàng" description="Kiểm tra tình trạng đơn hàng của anh/chị tại 2Dragon Leather bằng mã đơn và số điện thoại.">
+  <Breadcrumb muc={[{ ten: 'Tra cứu đơn hàng' }]} />
+
+  <div class="khung mt-4 max-w-xl" data-tra-cuu data-endpoint={endpoint} data-dung-api={dungApiDon ? '1' : '0'}>
+    <p class="text-[11px] hoa text-dasang">Theo dõi đơn hàng</p>
+    <h1 class="tieu-de mt-1 md:text-5xl">Tra cứu đơn hàng</h1>
+    <p class="mt-2 text-sm leading-relaxed text-than/75">
+      Anh/chị nhập mã đơn (ví dụ <code class="bg-white px-1.5 py-0.5 font-semibold text-da">2D031226-123</code>) và số điện thoại đã đặt để kiểm tra trạng thái.
+    </p>
+
+    <form data-form class="mt-6 space-y-4 border border-than/15 bg-white p-6" novalidate>
+      <div>
+        <label for="ma-don" class="block text-sm font-semibold text-than">Mã đơn hàng *</label>
+        <input
+          id="ma-don"
+          name="maDon"
+          type="text"
+          required
+          placeholder="2D031226-123"
+          autocomplete="off"
+          class="o-nhap mt-1.5 uppercase"
+        />
+      </div>
+      <div>
+        <label for="sdt" class="block text-sm font-semibold text-than">Số điện thoại đặt hàng *</label>
+        <input
+          id="sdt"
+          name="sdt"
+          type="tel"
+          required
+          placeholder="0353 458 838"
+          autocomplete="tel"
+          class="o-nhap mt-1.5"
+        />
+      </div>
+
+      <p data-loi class="hidden border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm text-red-700" role="alert"></p>
+
+      <button type="submit" data-gui class="nut-chinh w-full">Kiểm tra đơn hàng</button>
+    </form>
+
+    <!-- Kết quả tra cứu -->
+    <section data-ket-qua class="mt-6 hidden border border-than/15 bg-white p-6" aria-live="polite">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-sm text-than/70">Mã đơn: <b data-kq-ma class="text-than"></b></p>
+        <span data-kq-trang-thai class="bg-ngoc px-3 py-1 text-[11px] hoa font-bold text-kem"></span>
+      </div>
+      <dl class="mt-4 space-y-2 border-t border-than/10 pt-4 text-sm">
+        <div class="flex justify-between gap-3"><dt class="text-than/60">Thời gian đặt</dt><dd data-kq-tg class="text-right"></dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-than/60">Thanh toán</dt><dd data-kq-tt class="text-right"></dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-than/60">Tiền hàng</dt><dd data-kq-tien class="text-right font-bold text-ngoc"></dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-than/60">Phí ship</dt><dd data-kq-ship class="text-right"></dd></div>
+      </dl>
+      <div class="mt-4 border-t border-than/10 pt-4">
+        <p class="text-[11px] hoa text-dasang">Sản phẩm</p>
+        <p data-kq-sp class="mt-1 whitespace-pre-line text-sm text-than"></p>
+      </div>
+    </section>
+
+    <!-- Thông báo khi chưa bật tra cứu tự động -->
+    <section data-chua-ket-noi class="mt-6 hidden border border-da/30 bg-white p-6 text-sm text-than">
+      <p class="font-semibold">Hệ thống tra cứu tự động đang được kết nối.</p>
+      <p class="mt-1.5 text-than/75">
+        Anh/chị nhắn Zalo hoặc gọi trực tiếp để 2Dragon kiểm tra tình trạng đơn ngay trong giờ làm việc ({SHOP.gioLamViec}).
+      </p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a data-zalo-don href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh">Nhắn Zalo 2Dragon</a>
+        <a href={`tel:${SHOP.dienThoaiSo}`} class="nut-phu">Gọi {SHOP.dienThoai}</a>
+      </div>
+    </section>
+
+    <div class="mt-6 border border-than/10 bg-white/70 p-4 text-xs text-than/70">
+      Cần hỗ trợ gấp về đơn hàng? Quý khách liên hệ Zalo <a href={SHOP.zalo} target="_blank" rel="noopener" class="font-semibold text-ngoc underline">{SHOP.dienThoai}</a> ({SHOP.gioLamViec}).
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { giaVN } from '../scripts/gio-hang';
+  import { KHOA_DON, type Don } from '../scripts/dat-hang';
+
+  const goc = document.querySelector<HTMLElement>('[data-tra-cuu]')!;
+  const $ = <T extends Element = HTMLElement>(s: string) => goc.querySelector<T>(s)!;
+  const endpoint = goc.dataset.endpoint || '';
+  const dungApi = goc.dataset.dungApi === '1';
+
+  const maInput = $<HTMLInputElement>('#ma-don');
+  const sdtInput = $<HTMLInputElement>('#sdt');
+  const loiEl = $('[data-loi]');
+  const kqEl = $('[data-ket-qua]');
+  const chuaKetNoiEl = $('[data-chua-ket-noi]');
+  const nutGui = $<HTMLButtonElement>('[data-gui]');
+
+  try {
+    const don: Don | null = JSON.parse(sessionStorage.getItem(KHOA_DON) ?? 'null');
+    if (don?.maDon) maInput.value = don.maDon;
+    if (don?.sdt) sdtInput.value = don.sdt;
+  } catch {}
+
+  const chuanHoaSdt = (s: string) => s.replace(/\s+/g, '').replace(/^\+?84/, '0');
+
+  function hienLoi(msg: string) {
+    loiEl.textContent = msg;
+    loiEl.classList.toggle('hidden', !msg);
+  }
+
+  $('[data-form]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hienLoi('');
+    kqEl.classList.add('hidden');
+    chuaKetNoiEl.classList.add('hidden');
+
+    const maDon = maInput.value.trim().toUpperCase();
+    const sdt = chuanHoaSdt(sdtInput.value);
+    if (!/^2D\d{6}-\d{3}$/.test(maDon)) {
+      hienLoi('Mã đơn chưa đúng định dạng (ví dụ 2D031226-123).');
+      maInput.focus();
+      return;
+    }
+    if (!/^0(3|5|7|8|9)\d{8}$/.test(sdt)) {
+      hienLoi('Số điện thoại chưa đúng định dạng (10 số, bắt đầu bằng 03/05/07/08/09).');
+      sdtInput.focus();
+      return;
+    }
+
+    if (!dungApi && !endpoint) {
+      chuaKetNoiEl.classList.remove('hidden');
+      return;
+    }
+
+    nutGui.disabled = true;
+    nutGui.textContent = 'Đang kiểm tra…';
+    try {
+      const r = dungApi ? await fetch('/api/tra-cuu-don', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ maDon, sdt }),
+      }) : await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ thaoTac: 'traCuuDon', maDon, sdt }),
+      });
+      const kq = await r.json();
+      if (!kq?.ok || !kq.don) {
+        hienLoi(kq?.loi || 'Không tìm thấy đơn hàng khớp với thông tin vừa nhập.');
+        return;
+      }
+      const d = kq.don;
+      $('[data-kq-ma]').textContent = d.maDon || maDon;
+      $('[data-kq-trang-thai]').textContent = d.trangThai || 'Đang xử lý';
+      $('[data-kq-tg]').textContent = d.thoiGian || '—';
+      $('[data-kq-tt]').textContent = d.thanhToan || '—';
+      $('[data-kq-tien]').textContent = typeof d.tamTinh === 'number' ? giaVN(d.tamTinh) : String(d.tamTinh || '—');
+      $('[data-kq-ship]').textContent = d.phiShip || '—';
+      $('[data-kq-sp]').textContent = d.sanPham || '—';
+      kqEl.classList.remove('hidden');
+    } catch {
+      hienLoi('Không kết nối được lúc này. Anh/chị thử lại sau hoặc nhắn Zalo cho 2Dragon.');
+    } finally {
+      nutGui.disabled = false;
+      nutGui.textContent = 'Kiểm tra đơn hàng';
+    }
+  });
+</script>

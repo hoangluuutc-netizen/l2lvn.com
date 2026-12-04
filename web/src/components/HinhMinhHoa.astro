@@ -1,0 +1,59 @@
+---
+import type { Hinh } from '../lib/san-pham';
+interface Props { hinh: Hinh; mau?: string; class?: string; nhan?: string }
+const { hinh, mau = '#8A5A2B', class: lop = 'h-20 w-20', nhan, ...khac } = Astro.props as Props & Record<string, unknown>;
+---
+<svg viewBox="0 0 64 48" class={lop} style={`color:${mau}`} role="img" aria-label={nhan || undefined} aria-hidden={nhan === '' ? 'true' : undefined} {...khac}>
+  {hinh === 'vi' && (
+    <>
+      <rect x="4" y="8" width="56" height="34" rx="4" fill="currentColor" />
+      <rect x="4" y="8" width="56" height="11" rx="4" fill="#000" opacity=".16" />
+      <rect x="40" y="21" width="20" height="10" rx="3" fill="#000" opacity=".22" />
+      <circle cx="50" cy="26" r="2.2" fill="#DCD66A" />
+    </>
+  )}
+  {hinh === 'vinu' && (
+    <>
+      <rect x="4" y="10" width="56" height="28" rx="4" fill="currentColor" />
+      <path d="M4 17l28 11 28-11" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2" />
+      <circle cx="32" cy="28" r="2.4" fill="#DCD66A" />
+    </>
+  )}
+  {hinh === 'thatlung' && (
+    <>
+      <rect x="2" y="19" width="60" height="10" rx="2" fill="currentColor" />
+      <rect x="18" y="15" width="14" height="18" rx="2" fill="none" stroke="#DCD66A" stroke-width="2.5" />
+      <line x1="25" y1="15" x2="25" y2="33" stroke="#DCD66A" stroke-width="2" />
+    </>
+  )}
+  {hinh === 'giay' && (
+    <>
+      <path d="M6 30c0-6 4-10 10-10h10l8 8c6 2 16 2 22 5 3 2 3 7 0 7H8c-1 0-2-1-2-2z" fill="currentColor" />
+      <rect x="6" y="38" width="52" height="4" rx="1.5" fill="#000" opacity=".32" />
+      <path d="M22 24h7" stroke="#DCD66A" stroke-width="2" stroke-linecap="round" />
+    </>
+  )}
+  {hinh === 'dep' && (
+    <>
+      <rect x="6" y="29" width="52" height="9" rx="4" fill="currentColor" />
+      <path d="M16 29c2-9 10-14 18-14 8 0 15 5 17 14" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
+      <path d="M16 29c2-9 10-14 18-14" fill="none" stroke="#DCD66A" stroke-width="1.6" stroke-dasharray="3 2" />
+    </>
+  )}
+  {hinh === 'tui' && (
+    <>
+      <rect x="10" y="9" width="44" height="33" rx="3" fill="currentColor" />
+      <path d="M10 19h44" stroke="#000" stroke-opacity=".22" stroke-width="2" />
+      <rect x="28" y="16" width="8" height="6" rx="1" fill="#DCD66A" />
+      <path d="M23 9V7a9 4 0 0 1 18 0v2" fill="none" stroke="currentColor" stroke-width="2.5" />
+    </>
+  )}
+  {hinh === 'cap' && (
+    <>
+      <path d="M24 12a8 6 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="3" />
+      <rect x="6" y="14" width="52" height="30" rx="4" fill="currentColor" />
+      <path d="M6 24h52" stroke="#000" stroke-opacity=".2" stroke-width="2" />
+      <rect x="29" y="21" width="6" height="7" rx="1" fill="#DCD66A" />
+    </>
+  )}
+</svg>

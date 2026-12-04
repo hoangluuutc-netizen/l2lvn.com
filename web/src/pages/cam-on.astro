@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import { SHOP } from '../lib/shop';
+const nganHang = {
+  id: import.meta.env.PUBLIC_BANK_ID ?? '',
+  stk: import.meta.env.PUBLIC_BANK_ACCOUNT ?? '',
+  ten: import.meta.env.PUBLIC_BANK_ACCOUNT_NAME ?? '',
+};
+---
+<Base title="Cảm ơn quý khách đã đặt hàng" description="2Dragon Leather đã nhận đơn hàng của anh/chị." noindex>
+  <div class="khung mt-10 max-w-2xl" data-cam-on data-ngan-hang={JSON.stringify(nganHang)}>
+    <div data-khong-don class="hidden border border-than/15 bg-white p-10 text-center">
+      <p class="font-serif text-3xl font-bold text-than">Chưa tìm thấy đơn hàng vừa đặt</p>
+      <p class="mt-2 text-sm text-than/65">Nếu anh/chị đã đặt đơn trước đó, vui lòng dùng trang tra cứu đơn hàng.</p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a href="/tra-cuu-don" class="nut-chinh">Tra cứu đơn hàng</a>
+        <a href="/" class="nut-phu">Về trang chủ</a>
+      </div>
+    </div>
+
+    <div data-co-don class="hidden">
+      <div class="van-da relative p-7 text-center text-kem sm:p-10">
+        <div class="duong-khau pointer-events-none absolute inset-3"></div>
+        <p class="relative text-[11px] hoa text-trang">2Dragon kính chào quý khách</p>
+        <h1 class="relative mt-2 font-serif text-3xl font-bold leading-tight text-kem md:text-5xl">Cảm ơn anh/chị đã đặt hàng!</h1>
+        <p class="relative mt-3 text-sm text-kem/85">Mã đơn của anh/chị: <b data-ma-don class="font-serif text-xl tracking-wide text-trang"></b></p>
+        <p data-thu class="relative mx-auto mt-4 hidden max-w-md border border-trang/40 bg-than/60 px-4 py-2 text-xs text-trang">
+          Đây là <b>đơn thử</b> — website chưa kết nối Google Sheets nên đơn chưa được gửi tới 2Dragon.
+        </p>
+        <p class="relative mt-3 text-xs text-kem/75 sm:text-sm">
+          2Dragon sẽ gọi hoặc nhắn Zalo số <b data-sdt class="text-kem"></b> để xác nhận đơn trong giờ làm việc ({SHOP.gioLamViec}).
+        </p>
+      </div>
+
+      <!-- Chuyển khoản -->
+      <section data-ck class="mt-6 hidden border border-than/20 bg-white p-6 text-center">
+        <p class="text-[11px] hoa text-dasang">Thanh toán chuyển khoản</p>
+        <h2 class="mt-1 font-serif text-2xl font-bold text-than">Chuyển khoản qua mã QR</h2>
+        <div data-co-qr class="hidden">
+          <img data-qr alt="Mã QR chuyển khoản" class="mx-auto mt-4 w-64 max-w-full border border-than/15" width="256" height="256" />
+          <dl class="mx-auto mt-4 max-w-xs space-y-1.5 text-left text-sm">
+            <div class="flex justify-between gap-3"><dt class="text-than/60">Ngân hàng</dt><dd data-nh class="font-semibold"></dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-than/60">Số tài khoản</dt><dd data-stk class="font-semibold"></dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-than/60">Chủ tài khoản</dt><dd data-chu class="font-semibold"></dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-than/60">Số tiền</dt><dd data-so-tien class="font-bold text-ngoc"></dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-than/60">Nội dung</dt><dd data-nd class="font-semibold"></dd></div>
+          </dl>
+          <p class="mt-3 text-xs text-than/60">Mở ứng dụng ngân hàng → Quét mã QR. Số tiền và nội dung đã điền sẵn.</p>
+          <p data-payos-ghi-chu class="mt-2 hidden text-xs text-than/60">Thanh toán qua payOS: 2Dragon nhận thông báo tự động khi quý khách chuyển khoản đúng số tiền và nội dung.</p>
+          <a data-payos-link href="#" target="_blank" rel="noopener" class="nut-phu mt-4 hidden">Mở trang thanh toán payOS</a>
+          <p data-ship-rieng class="mt-3 hidden border border-da/25 bg-kem p-3 text-xs text-than">Số tiền trên là <b>tiền hàng</b>. Phí giao hàng (nếu có) anh/chị thanh toán khi nhận.</p>
+        </div>
+        <p data-tt-ok class="mt-4 hidden border border-ngoc/30 bg-kem p-3 text-sm text-ngoc">2Dragon đã nhận thông báo từ cổng thanh toán và sẽ xác nhận đơn cho quý khách trong giờ làm việc.</p>
+        <p data-tt-huy class="mt-4 hidden border border-da/30 bg-kem p-3 text-sm text-than">Anh/chị đã hủy bước thanh toán. Anh/chị vẫn có thể quét mã QR ở trên hoặc nhắn Zalo để chuyển sang COD.</p>
+        <p data-chua-qr class="mt-3 hidden text-sm text-than/75">2Dragon sẽ gửi thông tin chuyển khoản qua Zalo khi xác nhận đơn. Quý khách vui lòng ghi nội dung là mã đơn <b data-ma-don></b>.</p>
+      </section>
+
+      <!-- Tóm tắt đơn -->
+      <section class="mt-6 border border-than/15 bg-white p-6">
+        <h2 class="font-serif text-2xl font-bold text-than">Thông tin đơn hàng</h2>
+        <ul data-ds class="mt-4 space-y-2.5 text-sm text-than/85"></ul>
+        <dl class="mt-4 space-y-2 border-t border-than/15 pt-4 text-sm">
+          <div class="flex justify-between gap-3"><dt class="text-than/65">Giao hàng</dt><dd data-phi class="text-right font-medium"></dd></div>
+          <div class="hidden justify-between gap-3" data-dong-tuy-chon><dt class="text-than/65">Tùy chọn thêm</dt><dd data-tuy-chon class="text-right font-medium text-dasang"></dd></div>
+          <div class="flex justify-between gap-3 border-t border-than/10 pt-2 font-bold"><dt>Tổng tiền hàng</dt><dd data-tong class="font-serif text-xl text-ngoc"></dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-than/65">Thanh toán</dt><dd data-tt class="text-right"></dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-than/65">Giao tới</dt><dd data-dc class="text-right"></dd></div>
+        </dl>
+      </section>
+
+      <div class="mt-6 grid gap-3 sm:grid-cols-2">
+        <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh">Nhắn Zalo cho 2Dragon</a>
+        <a href="/tim-kiem" class="nut-phu">Tiếp tục xem sản phẩm</a>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { giaVN } from '../scripts/gio-hang';
+  import { KHOA_DON, type Don } from '../scripts/dat-hang';
+  const goc = document.querySelector<HTMLElement>('[data-cam-on]')!;
+  const $ = (s: string) => goc.querySelector<HTMLElement>(s)!;
+  let don: Don | null = null;
+  try { don = JSON.parse(sessionStorage.getItem(KHOA_DON) ?? 'null'); } catch {}
+  if (!don) $('[data-khong-don]').classList.remove('hidden');
+  else {
+    $('[data-co-don]').classList.remove('hidden');
+    const khoaPx = '2dragon-px-' + don.maDon;
+    if (!don.cheDoThu && !sessionStorage.getItem(khoaPx)) {
+      window.twoDragonPixel?.('Purchase', { content_ids: don.dong.map((d) => d.sku), content_type: 'product', num_items: don.soSp, value: don.tong, currency: 'VND' }, { eventID: don.maDon });
+      sessionStorage.setItem(khoaPx, '1');
+    }
+    goc.querySelectorAll('[data-ma-don]').forEach((e) => (e.textContent = don!.maDon));
+    $('[data-sdt]').textContent = don.sdt.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
+    $('[data-thu]').classList.toggle('hidden', !don.cheDoThu);
+    const ds = $('[data-ds]');
+    for (const d of don.dong) {
+      const li = document.createElement('li');
+      li.className = 'flex justify-between gap-3';
+      const a = document.createElement('span');
+      a.textContent = `${d.ten}${d.mau ? ` · ${d.mau}` : ''}${d.size ? ` · size ${d.size}` : ''} × ${d.sl}`;
+      const b = document.createElement('b');
+      b.className = 'shrink-0';
+      b.textContent = giaVN(d.thanhTien);
+      li.append(a, b);
+      ds.append(li);
+    }
+    $('[data-phi]').textContent = don.phiShip;
+    const tuyChon = [don.hoaToc && 'Giao hỏa tốc nội thành Hà Nội', don.hopQua && 'Hộp quà + thiệp'].filter(Boolean);
+    if (tuyChon.length) {
+      const row = $('[data-dong-tuy-chon]');
+      row.classList.remove('hidden');
+      row.classList.add('flex');
+      $('[data-tuy-chon]').textContent = tuyChon.join(' · ');
+    }
+    $('[data-tong]').textContent = don.phiShip === 'Miễn phí' ? giaVN(don.tong) : `${giaVN(don.tong)} + ship`;
+    $('[data-tt]').textContent = don.thanhToan === 'CK' ? 'Chuyển khoản QR' : 'Thanh toán khi nhận hàng (COD)';
+    $('[data-dc]').textContent = `${don.diaChi}, ${don.xa}, ${don.tinh}`;
+
+    if (don.thanhToan === 'CK') {
+      $('[data-ck]').classList.remove('hidden');
+      const tinh = JSON.parse(goc.dataset.nganHang!) as { id: string; stk: string; ten: string };
+      const p = don.payos;
+      const nh = p
+        ? { id: p.bin, stk: p.accountNumber, ten: p.accountName, tien: p.amount, nd: p.description }
+        : { id: tinh.id, stk: tinh.stk, ten: tinh.ten, tien: don.tong, nd: don.maDon };
+      if (nh.id && nh.stk) {
+        const url = new URL(`https://img.vietqr.io/image/${encodeURIComponent(nh.id)}-${encodeURIComponent(nh.stk)}-compact2.png`);
+        url.searchParams.set('amount', String(nh.tien));
+        url.searchParams.set('addInfo', nh.nd);
+        if (nh.ten) url.searchParams.set('accountName', nh.ten);
+        goc.querySelector<HTMLImageElement>('[data-qr]')!.src = url.toString();
+        const TEN_NH: Record<string, string> = {
+          '970422': 'MB Bank', '970436': 'Vietcombank', '970407': 'Techcombank', '970418': 'BIDV', '970415': 'VietinBank',
+          '970405': 'Agribank', '970416': 'ACB', '970432': 'VPBank', '970423': 'TPBank', '970403': 'Sacombank',
+          '970441': 'VIB', '970448': 'OCB', '970443': 'SHB', '970431': 'Eximbank', '970426': 'MSB', '970437': 'HDBank',
+        };
+        $('[data-nh]').textContent = TEN_NH[nh.id] ?? nh.id;
+        $('[data-stk]').textContent = nh.stk;
+        $('[data-chu]').textContent = nh.ten || '—';
+        $('[data-so-tien]').textContent = giaVN(nh.tien);
+        $('[data-nd]').textContent = nh.nd;
+        $('[data-ship-rieng]').classList.toggle('hidden', don.phiShip === 'Miễn phí');
+        if (p) {
+          $('[data-payos-ghi-chu]').classList.remove('hidden');
+          const a = goc.querySelector<HTMLAnchorElement>('[data-payos-link]')!;
+          a.href = p.checkoutUrl;
+          a.classList.remove('hidden');
+        }
+        $('[data-co-qr]').classList.remove('hidden');
+        const tt = new URLSearchParams(location.search).get('thanhtoan');
+        if (tt === 'ok') $('[data-tt-ok]').classList.remove('hidden');
+        if (tt === 'huy') $('[data-tt-huy]').classList.remove('hidden');
+      } else {
+        $('[data-chua-qr]').classList.remove('hidden');
+      }
+    }
+  }
+</script>

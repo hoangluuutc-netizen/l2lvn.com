@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Giả lập vị trí ảnh bìa + ảnh đại diện Fanpage 2Dragon Leather trên Facebook.
+     Tham số: ?anh=a|b&khung=may-tinh|dien-thoai
+     - Máy tính: ảnh bìa hiện đủ 1640×624 (thu tỉ lệ về 1100×419).
+     - Điện thoại (390px): Facebook cắt giữa tỉ lệ ~16:9 (390×219) và ảnh đại diện tròn đè góc dưới trái.
+     Chỉ để kiểm tra hiển thị, không đăng lên Facebook. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Xem trước Fanpage 2Dragon Leather</title>
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/vietnamese-400.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/vietnamese-600.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/vietnamese-700.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/latin-400.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/latin-700.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; }
+    body { font-family: "Be Vietnam Pro", system-ui, sans-serif; background: #F0F2F5; color: #1C1E21; }
+    .thanh {
+      height: 56px;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 10px;
+      color: #65676B;
+      font-size: 13px;
+    }
+    .thanh .o { width: 160px; height: 34px; border-radius: 999px; background: #F0F2F5; }
+    .trang { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }
+    .bia { display: block; width: 100%; object-fit: cover; object-position: center; }
+    .dd {
+      position: absolute;
+      border-radius: 50%;
+      background: #F6EEDC;
+      border: 4px solid #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+    }
+    .dd img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .ten { font-weight: 700; color: #050505; }
+    .nut {
+      display: inline-block;
+      background: #0866FF;
+      color: #fff;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 14px;
+    }
+    .nut.xam { background: #E4E6EB; color: #050505; }
+    .ghi { font-size: 13px; color: #65676B; margin-top: 2px; }
+
+    /* Máy tính */
+    .pc .khung { width: 1100px; margin: 0 auto; position: relative; }
+    .pc .bia { height: 419px; border-radius: 0 0 10px 10px; }
+    .pc .dd { width: 176px; height: 176px; left: 32px; top: 330px; }
+    .pc .dong { display: flex; align-items: flex-end; gap: 16px; padding: 16px 32px 22px 232px; min-height: 112px; }
+    .pc .ten { font-size: 30px; }
+
+    /* Điện thoại 390px */
+    .dt { width: 390px; }
+    .dt .thanh .o { width: 70px; }
+    .dt .khung { position: relative; }
+    .dt .bia { height: 219px; }
+    .dt .dd { width: 124px; height: 124px; left: 14px; top: 150px; }
+    .dt .dong { padding: 78px 16px 18px; }
+    .dt .ten { font-size: 22px; }
+    .dt .hanh-dong { margin-top: 12px; display: flex; gap: 8px; }
+    .dt .nut { flex: 1; text-align: center; }
+  </style>
+</head>
+<body>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const anh = q.get('anh') === 'b' ? 'b' : 'a';
+    const khung = q.get('khung') === 'dien-thoai' ? 'dien-thoai' : 'may-tinh';
+    document.body.className = khung === 'dien-thoai' ? 'dt' : 'pc';
+    document.write(`
+      <div class="thanh">
+        <b style="color:#0866FF;font-size:22px">f</b>
+        <span class="o"></span>
+        <span>Phương án ${anh.toUpperCase()} · ${khung === 'dien-thoai' ? 'Điện thoại (390px)' : 'Máy tính'}</span>
+      </div>
+      <div class="trang">
+        <div class="khung">
+          <img class="bia" src="../anh-bia-${anh}.png" alt="Ảnh bìa phương án ${anh.toUpperCase()}" />
+          <div class="dd"><img src="../anh-dai-dien.png" alt="Ảnh đại diện 2Dragon Leather" /></div>
+          <div class="dong">
+            <div style="flex:1">
+              <div class="ten">2Dragon Leather – Đồ Da Chất Thật</div>
+              <div class="ghi">Cửa hàng đồ da · Hà Nội</div>
+            </div>
+            <div class="hanh-dong">
+              <span class="nut">Nhắn tin</span>
+              <span class="nut xam">Thích</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `);
+  </script>
+</body>
+</html>

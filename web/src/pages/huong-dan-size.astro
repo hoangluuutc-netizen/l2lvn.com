@@ -1,0 +1,208 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { CHINH_SACH, SHOP } from '../lib/shop';
+import { danhSachBangSize, dinhDangCm } from '../lib/goi-y-size';
+
+const bangSize = danhSachBangSize();
+---
+<Base
+  title="Hướng dẫn chọn size giày, dép & thắt lưng"
+  description="Cách đo bàn chân chọn size giày dép da bò và cách đo vòng eo cho thắt lưng tại 2Dragon Leather. Hỗ trợ đổi size thuận tiện."
+>
+  <Breadcrumb muc={[{ ten: 'Hướng dẫn chọn size' }]} />
+
+  <section class="khung mt-4">
+    <div class="van-da relative overflow-hidden p-7 text-kem md:p-12">
+      <div class="duong-khau pointer-events-none absolute inset-3.5"></div>
+      <div class="relative max-w-2xl">
+        <p class="text-[11px] hoa text-trang">Chọn vừa ngay từ lần đầu</p>
+        <h1 class="mt-2 font-serif text-4xl font-bold leading-tight text-kem md:text-6xl">
+          Hướng dẫn chọn size giày, dép &amp; thắt lưng
+        </h1>
+        <p class="mt-3 text-sm leading-relaxed text-kem/85 md:text-base">
+          2Dragon kính chào quý khách. Dưới đây là khung tham khảo size và cách đo tại nhà trước khi đặt. Nếu còn phân vân giữa hai cỡ, anh/chị nhắn Zalo để 2Dragon tư vấn theo form từng mẫu.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phần 1: Giày & Dép -->
+  <section class="khung mt-10 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+    <div class="border border-than/15 bg-white p-6 sm:p-8">
+      <p class="text-[11px] hoa text-dasang">Giày &amp; Dép da bò</p>
+      <h2 class="tieu-de mt-1">Bảng size tham khảo (38 – 44)</h2>
+      <p class="mt-2 text-sm text-than/75">
+        Đây là <b>bảng tham khảo chung</b> theo chiều dài bàn chân — có thể khác theo phom từng mẫu. Nếu còn phân vân hoặc chân bè/mu dày, anh/chị nhắn số đo thực tế qua Zalo để 2Dragon tư vấn.
+      </p>
+
+      <!-- Công cụ gợi ý size dùng chung logic -->
+      <div class="mt-5 border border-than/15 bg-kem/70 p-4" data-goi-y-size-hop data-zalo={SHOP.zalo}>
+        <label for="o-chieu-dai-chan-hd" class="block text-xs font-semibold text-than">
+          Nhập chiều dài bàn chân (cm hoặc mm) để gợi ý size
+        </label>
+        <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+          <input
+            id="o-chieu-dai-chan-hd"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="VD: 25,5 hoặc 255"
+            data-goi-y-size="nhap"
+            class="o-nhap min-h-11 min-w-0 flex-1 text-sm"
+          />
+          <button type="button" data-goi-y-size="nut" class="nut-chinh min-h-11 shrink-0 px-6">
+            Gợi ý size
+          </button>
+        </div>
+        <div data-goi-y-size="ket-qua" role="status" aria-live="polite" class="mt-2.5 space-y-1 text-sm empty:hidden"></div>
+      </div>
+
+      <div class="mt-5 overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b-2 border-than bg-kem text-xs hoa text-than">
+              <th class="px-4 py-3">Size VN</th>
+              <th class="px-4 py-3">Chiều dài bàn chân</th>
+              <th class="px-4 py-3">Chiều rộng bàn chân</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-than/10">
+            {bangSize.map((m) => (
+              <tr data-dong-size={m.size} class="transition-colors hover:bg-kem/40">
+                <td class="px-4 py-3 font-serif text-lg font-bold text-than">{m.size}</td>
+                <td class="px-4 py-3 font-medium text-than">{dinhDangCm(m.chieuDaiMm, true)}</td>
+                <td class="px-4 py-3 text-than/65">Đang cập nhật</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="space-y-5">
+      <div class="border border-than/15 bg-white p-6">
+        <p class="text-[11px] hoa text-ngoc">3 bước đo bàn chân tại nhà</p>
+        <ol class="mt-4 space-y-3 text-sm leading-relaxed text-than/85">
+          <li><b>Bước 1:</b> Đặt tờ giấy trắng sát chân tường, đứng thẳng đặt gót chân chạm nhẹ tường (nên đo vào cuối ngày).</li>
+          <li><b>Bước 2:</b> Đánh dấu điểm đầu ngón chân dài nhất và đo khoảng cách từ mép tường đến vạch đánh dấu.</li>
+          <li><b>Bước 3:</b> Đo cả hai bàn chân và lấy theo bàn chân có chiều dài lớn hơn; ghi chú thêm nếu mu bàn chân dày hoặc bè ngang.</li>
+        </ol>
+      </div>
+
+      <div class="border border-ngoc/25 bg-ngoc p-6 text-kem">
+        <p class="text-[11px] hoa text-trang">Chính sách đổi size</p>
+        <p class="mt-2 text-sm leading-relaxed text-kem/90">
+          {CHINH_SACH.doiSize}. Anh/chị xem đầy đủ điều kiện tại <a href="/chinh-sach/doi-tra" class="font-semibold text-trang underline">Chính sách đổi trả &amp; đổi size</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phần 2: Cách đo thắt lưng -->
+  <section class="khung mt-10">
+    <div class="grid gap-8 border border-than/15 bg-white p-6 md:grid-cols-2 md:p-10">
+      <div>
+        <p class="text-[11px] hoa text-dasang">Thắt lưng da bò thật</p>
+        <h2 class="tieu-de mt-1">Cách đo vòng eo &amp; chọn chiều dài dây</h2>
+        <p class="mt-3 text-sm leading-relaxed text-than/80">
+          Thắt lưng tại 2Dragon có thể cắt ngắn đầu khóa để vừa vặn với vòng eo của anh/chị. Anh/chị có thể chọn một trong hai cách đo đơn giản:
+        </p>
+        <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-than/85">
+          <li>✦ <b>Cách 1 (đo trực tiếp):</b> Dùng thước dây đo ngang vị trí cạp quần anh/chị thường mặc.</li>
+          <li>✦ <b>Cách 2 (đo dây đang dùng):</b> Trải thẳng chiếc thắt lưng cũ, đo từ đầu khóa đến lỗ đang cài thường xuyên nhất.</li>
+          <li>✦ Ghi số đo hoặc size quần vào ô <b>Ghi chú cho 2Dragon</b> khi đặt hàng, hoặc nhắn qua Zalo.</li>
+        </ul>
+      </div>
+
+      <div class="flex flex-col justify-between border border-than/10 bg-kem p-6">
+        <div>
+          <p class="text-[11px] hoa text-dasang">Thông số bản dây &amp; chiều dài chuẩn</p>
+          <dl class="mt-4 divide-y divide-than/10 text-sm">
+            <div class="flex justify-between py-2.5"><dt class="text-than/70">Bản dây nam</dt><dd class="font-semibold">Đang cập nhật</dd></div>
+            <div class="flex justify-between py-2.5"><dt class="text-than/70">Bản dây nữ / bản nhỏ</dt><dd class="font-semibold">Đang cập nhật</dd></div>
+            <div class="flex justify-between py-2.5"><dt class="text-than/70">Chiều dài dây tiêu chuẩn</dt><dd class="font-semibold">Đang cập nhật</dd></div>
+            <div class="flex justify-between py-2.5"><dt class="text-than/70">Hỗ trợ cắt vừa vòng eo</dt><dd class="font-semibold text-ngoc">Có, theo yêu cầu</dd></div>
+          </dl>
+        </div>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+          <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh flex-1">Nhắn Zalo tư vấn size</a>
+          <a href="/danh-muc/giay" class="nut-phu flex-1">Xem mẫu giày</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { chuyenSangMm, dinhDangCm, goiYSize } from '../lib/goi-y-size';
+
+  const hopGoiY = document.querySelector<HTMLElement>('[data-goi-y-size-hop]');
+  if (hopGoiY) {
+    const oNhap = hopGoiY.querySelector<HTMLInputElement>('input[data-goi-y-size="nhap"]');
+    const nutGoiY = hopGoiY.querySelector<HTMLButtonElement>('button[data-goi-y-size="nut"]');
+    const vungKq = hopGoiY.querySelector<HTMLElement>('[data-goi-y-size="ket-qua"]');
+    const linkZalo = hopGoiY.dataset.zalo || 'https://zalo.me/0353458838';
+    const dsDong = [...document.querySelectorAll<HTMLTableRowElement>('[data-dong-size]')];
+
+    const taoLinkZalo = (nhan: string) => {
+      const a = document.createElement('a');
+      a.href = linkZalo;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = nhan;
+      a.className = 'font-semibold text-ngoc underline underline-offset-4 hover:text-than';
+      return a;
+    };
+
+    const chayGoiY = () => {
+      if (!oNhap || !vungKq) return;
+      vungKq.replaceChildren();
+      dsDong.forEach((tr) => tr.classList.remove('bg-trang/30'));
+
+      const doc = chuyenSangMm(oNhap.value);
+      if (!doc.ok) {
+        const pLoi = document.createElement('p');
+        pLoi.className = 'text-red-700';
+        pLoi.textContent = doc.loi;
+        vungKq.append(pLoi);
+        return;
+      }
+
+      const kq = goiYSize(doc.mm);
+      if (kq.size) {
+        dsDong.find((tr) => tr.dataset.dongSize === kq.size)?.classList.add('bg-trang/30');
+
+        const pChinh = document.createElement('p');
+        pChinh.className = 'font-semibold text-ngoc';
+        pChinh.textContent = `2Dragon gợi ý size ${kq.size} cho bàn chân ${dinhDangCm(doc.mm)}`;
+        vungKq.append(pChinh);
+
+        if (kq.ghiChu) {
+          const pGhiChu = document.createElement('p');
+          pGhiChu.className = 'text-xs text-than/80';
+          pGhiChu.append(document.createTextNode(`${kq.ghiChu} `), taoLinkZalo('Nhắn Zalo'));
+          vungKq.append(pGhiChu);
+        }
+
+        const pPhu = document.createElement('p');
+        pPhu.className = 'text-xs text-than/65';
+        pPhu.textContent = 'Bảng tham khảo — có thể khác theo phom từng mẫu.';
+        vungKq.append(pPhu);
+      } else {
+        const pNgoai = document.createElement('p');
+        pNgoai.className = 'text-dasam';
+        pNgoai.append(document.createTextNode(`${kq.ghiChu} `), taoLinkZalo('Nhắn Zalo ngay'));
+        vungKq.append(pNgoai);
+      }
+    };
+
+    nutGoiY?.addEventListener('click', chayGoiY);
+    oNhap?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        chayGoiY();
+      }
+    });
+  }
+</script>

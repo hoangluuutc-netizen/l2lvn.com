@@ -1,0 +1,15 @@
+# Nhật ký dự án 2Dragon Leather
+
+| Ngày | Việc đã làm | Ghi chú |
+| --- | --- | --- |
+| 02/12/2026 | Nhận 30 câu trả lời, viết `docs/DU_AN.md` (đã duyệt); khởi tạo kho, sao khung web + công cụ từ TomcaShop38 | Khung web chưa đổi sang đồ da |
+| 03/12/2026 | Khảo sát 4 thương hiệu (Montblanc, Bellroy, Leonardo, Lethnic); làm 3 mẫu trang chủ A/B/C + ảnh 390/1280px | Chờ chọn mẫu |
+| 03/12/2026 | Chủ shop chọn Mẫu C · Rồng & Trăng; chốt bảng màu + font vào brand/ | |
+| 03/12/2026 | 2DR-M1 (Codex): logic đồ da, form cá nhân hóa/doanh nghiệp, test 23/23; Claude sửa 2 lỗi build; gộp main | Giao 2DR-M2 cho Antigravity |
+| 03/12/2026 | 2DR-M2 (Antigravity): giao diện Mẫu C + 3 trang mới; Claude bỏ chữ "xưởng" chưa xác nhận; gộp main | Tiếp: e2e cho 2Dragon (Codex) |
+| 03/12/2026 | 2DR-M3 (Codex): e2e 2Dragon 21/21 đạt, chữa nút nổi che chữ; gộp main | Tiếp: Fanpage, kho GitHub + deploy (hỏi trước) |
+| 03/12/2026 | 2DR-F1 (Antigravity): bộ Fanpage (ảnh, thiết lập, Messenger, 8 bài + 3 video, mẫu QC); gộp main | Chờ chọn ảnh bìa; tiếp: kho GitHub + deploy (hỏi trước) |
+| 03/12/2026 | Chủ shop chốt ảnh bìa Fanpage phương án B | |
+| 03/12/2026 | Tạo kho riêng tư GitHub 2dragon, Cloudflare Pages → https://2dragon.pages.dev; e2e online 21/21 (thêm chờ tải danh sách tỉnh) | Đơn hàng chưa về Sheets: chờ Apps Script |
+| 03/12/2026 | Cài Google Sheet + Apps Script nhận đơn; sửa 4 lỗi Code.gs; gắn PUBLIC_ORDER_ENDPOINT; e2e online 21/21 (thêm chờ tải giỏ, chấp nhận câu báo thật) | Sheet có đơn thử cần xóa |
+| 03/12/2026 | 2DR-M4 (Antigravity) bộ lọc ngăn kéo + gợi ý size; 2DR-M5 (Codex) API đơn + webhook Pancake POS, chống trùng (tắt mặc định); song song 2 worktree; test 42/42, e2e 21/21; gộp main + đẩy | Chờ tài khoản Pancake + bảng size thật |

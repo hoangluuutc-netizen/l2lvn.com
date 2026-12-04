@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-600.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-700.css";
+@import "@fontsource/be-vietnam-pro/latin-400.css";
+@import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "@fontsource/be-vietnam-pro/latin-700.css";
+@import "@fontsource/cormorant-garamond/vietnamese-700.css";
+@import "@fontsource/cormorant-garamond/latin-700.css";
+@import "@fontsource/cormorant-garamond/vietnamese-500-italic.css";
+@import "@fontsource/cormorant-garamond/latin-500-italic.css";
+
+/* Bộ nhận diện 2Dragon Leather — Mẫu C · Rồng & Trăng (brand/ho-so-thuong-hieu.md) */
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --color-than: #1C1410;
+  --color-da: #5A3A20;
+  --color-dasang: #8A5A2B;
+  --color-dasam: #3B2414;
+  --color-ngoc: #1E6B3A;
+  --color-ngocsang: #2E8B4E;
+  --color-ngocdam: #14502B;
+  --color-trang: #DCD66A;
+  --color-kem: #F6EEDC;
+  --color-kemdam: #EADFC6;
+  /* Biến màu tương thích ngược cho script nền → trỏ sang bảng màu Mẫu C */
+  --color-xanh-50: #F6EEDC;
+  --color-xanh-100: #E3D5B8;
+  --color-xanh-500: #2E8B4E;
+  --color-xanh-600: #1E6B3A;
+  --color-xanh-700: #14502B;
+  --color-xanh-800: #1C1410;
+  --color-hong-50: #F3E7D3;
+  --color-hong-100: #EADFC6;
+  --color-hong-400: #B98352;
+  --color-hong-500: #8A5A2B;
+  --color-hong-600: #8A5A2B;
+  --color-vang-50: #F6EEDC;
+  --color-vang-400: #DCD66A;
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  body { @apply bg-kem text-than antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-ngoc; }
+  h1, h2, h3 { text-wrap: balance; }
+}
+
+@layer components {
+  .khung { @apply mx-auto w-full max-w-6xl px-4; }
+  .hoa { letter-spacing: .22em; text-transform: uppercase; }
+  .nut-chinh { @apply inline-flex min-h-12 items-center justify-center gap-2 bg-trang px-7 text-[11px] font-bold text-than transition hover:brightness-95 disabled:cursor-not-allowed disabled:bg-kemdam disabled:text-than/50; letter-spacing: .2em; text-transform: uppercase; }
+  .nut-phu { @apply inline-flex min-h-12 items-center justify-center gap-2 border border-than/35 bg-transparent px-7 text-[11px] font-semibold text-than transition hover:border-than hover:bg-than/5; letter-spacing: .2em; text-transform: uppercase; }
+  .nut-vien-kem { @apply inline-flex min-h-12 items-center justify-center gap-2 border border-kem/50 bg-transparent px-7 text-[11px] font-semibold text-kem transition hover:border-trang hover:text-trang; letter-spacing: .2em; text-transform: uppercase; }
+  .nut-toi { @apply inline-flex min-h-12 items-center justify-center gap-2 bg-than px-7 text-[11px] font-semibold text-kem transition hover:bg-dasam; letter-spacing: .2em; text-transform: uppercase; }
+  .nut-hong { @apply inline-flex min-h-12 items-center justify-center gap-2 bg-than px-7 text-[11px] font-semibold text-kem transition hover:bg-dasam; letter-spacing: .2em; text-transform: uppercase; }
+  .tieu-de { @apply font-serif text-3xl font-bold leading-tight text-than md:text-4xl; }
+  .chip { @apply inline-flex min-h-11 items-center border border-than/20 bg-white/80 px-4 text-sm font-semibold text-than transition hover:border-than; }
+  .chip[aria-pressed="true"], .chip.dang-chon { @apply border-than bg-than text-kem; }
+  .o-nhap { @apply min-h-12 w-full border border-than/25 bg-white px-4 text-base text-than outline-none transition focus:border-ngoc focus:ring-2 focus:ring-ngoc/20; }
+  /* Vân da bằng CSS (không dùng ảnh) + viền đường khâu */
+  .van-da { background-color: #5A3A20; background-image: radial-gradient(rgba(0,0,0,.18) 1px, transparent 1.4px), radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.6px); background-size: 7px 7px, 11px 11px; background-position: 0 0, 3px 5px; }
+  .duong-khau { border: 2px dashed rgba(246,238,220,.35); }
+  .duong-khau-toi { border: 2px dashed rgba(28,20,16,.22); }
+}
+
+@keyframes troi { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+.chu-chay { animation: troi 28s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .chu-chay { animation: none } html { scroll-behavior: auto } }

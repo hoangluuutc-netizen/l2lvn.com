@@ -1,0 +1,38 @@
+# AGENTS.md — 2Dragon Leather (website bán đồ da)
+
+> Quy tắc chung cho MỌI agent (Claude Code, Codex, Antigravity). Nguồn duy nhất — đổi quy tắc thì sửa ở đây.
+> Luật nội dung/thương hiệu chi tiết: `CLAUDE.md` (mục "Quy tắc bắt buộc"). Bộ nhận diện: `brand/ho-so-thuong-hieu.md`.
+
+## 1. Dự án là gì
+- Mục tiêu: website bán đồ da bò thật 2Dragon Leather (ví, thắt lưng, giày, dép, túi tài liệu, cặp) — sang trọng, tinh tế, độc lạ (giao diện **Mẫu C · Rồng & Trăng**: `docs/mau-giao-dien/mau-c-rong-trang.html`).
+- Người dùng: khách mua trên điện thoại (nam 23–50, nữ 20–45), mua dùng + quà tặng; doanh nghiệp đặt quà.
+- Công nghệ: Astro 7 + Tailwind 4 (thư mục `web/`), dữ liệu `products/products.csv`, Cloudflare Pages + Pages Functions (payOS), đơn → Google Sheets (Apps Script `docs/apps-script/Code.gs`).
+- Lệnh (chạy trong `web/`):
+  - Cài: `npm install` rồi **`npm run sua-loi-windows`** (máy Windows này chặn trình biên dịch native của Astro 7)
+  - Chạy thử: `npm run dev` · Build: `npm run build` · Unit test: `npm test`
+  - Giao diện (Playwright 390/1280px): `npm run test:e2e:cai` (lần đầu) → `npm run build && npm run test:e2e`
+- Nhánh chính: `main`. Mỗi việc một nhánh `task/<mã>`.
+
+## 2. Cấu trúc chính
+- `web/src/lib/san-pham.ts` — đọc products.csv (danh mục, màu, size, giá, tồn kho). **Nguồn duy nhất về giá/size.**
+- `web/src/lib/shop.ts` — thông tin shop + chính sách tóm tắt. `web/src/lib/chinh-sach.ts` — nội dung trang chính sách.
+- `web/src/scripts/gio-hang.ts`, `dat-hang.ts` — giỏ (localStorage), đặt hàng, gửi đơn về Apps Script.
+- `web/src/components/*`, `web/src/layouts/Base.astro`, `web/src/pages/*` — giao diện.
+- `web/functions/api/payos/*` + `web/lib-server/payos.ts` — payOS (không sửa nếu TASK không yêu cầu).
+- `web/tests/*.test.mts` (node:test), `web/tests/e2e/giao-dien.mjs` (Playwright).
+- `logo/xuat/` — logo GỐC (chỉ dùng, **không vẽ lại**). `docs/` — tài liệu, `HIEN_TRANG.md`, `nhat-ky.md`.
+
+## 3. Vùng cấm
+- Không đọc/ghi/in: `.env`, `.env.*`, `.dev.vars`, khóa API, số tài khoản, dữ liệu khách.
+- Không sửa: `logo/` (ảnh gốc), `web/dist/`, `web/.astro/`, `node_modules`.
+- Không thêm thư viện npm mới nếu TASK không ghi rõ. Không push, không deploy.
+
+## 4. Quy tắc bắt buộc
+1. Đọc file này, `HANDOVER.md` và TASK trước khi làm. Kế hoạch trong TASK **đã được Claude duyệt** — làm luôn, không cần chờ.
+2. Chỉ sửa tệp trong "Được phép sửa" của TASK. Không tự mở rộng phạm vi.
+3. Nội dung cho khách: tiếng Việt có dấu; xưng "anh/chị" xen kẽ "2Dragon kính chào quý khách"; giá `1.290.000đ`, ngày `dd/mm/yyyy`, SĐT `0353 458 838`.
+4. **Cấm** chữ: "100%", "tốt nhất", "số 1", "cao cấp nhất", "rẻ nhất", "bền vĩnh viễn"; không bịa đánh giá, số đã bán, chứng nhận, số liệu (phí, size, thời gian giao) — thiếu thì ghi "đang cập nhật".
+5. Giao diện mobile-first 390px, kiểm cả 1280px; nút ≥ 44px; không tràn ngang.
+6. Chỉ một agent ghi tại một thời điểm, trên nhánh `task/<mã>`. Commit trên nhánh task (TASK cho phép), **không push/merge**.
+7. Thợ chỉ chạy: `npm run build` + `npm test` + e2e **liên quan**; Claude chạy cả bộ khi nghiệm thu.
+8. Xong hoặc phải dừng: cập nhật `HANDOVER.md`. Hết hạn mức: ghi rõ "hết hạn mức" để Claude chuyển thợ.

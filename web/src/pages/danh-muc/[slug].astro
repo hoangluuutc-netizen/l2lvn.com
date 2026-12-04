@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import DanhSachLoc from '../../components/DanhSachLoc.astro';
+import { DANH_MUC, laySanPham, type DanhMuc } from '../../lib/san-pham';
+
+export function getStaticPaths() {
+  return DANH_MUC.map((d) => ({ params: { slug: d.slug }, props: { dm: d } }));
+}
+const { dm } = Astro.props as { dm: DanhMuc };
+const ds = laySanPham().filter((s) => s.danhMuc.slug === dm.slug);
+const coHuongDanSize = dm.coSize || dm.slug === 'that-lung';
+---
+<Base
+  title={`${dm.ten} da bò thật`}
+  description={`${dm.moTa} Miễn phí giao hàng toàn quốc, hỏa tốc nội thành Hà Nội, được kiểm tra hàng khi nhận.`}
+>
+  <Breadcrumb muc={[{ ten: dm.ten }]} />
+  <section class="khung mt-4">
+    <div class="van-da relative overflow-hidden p-6 text-kem md:p-10">
+      <div class="duong-khau pointer-events-none absolute inset-3"></div>
+      <div class="relative flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="text-[11px] hoa text-trang">Tủ đồ da · 2Dragon Leather</p>
+          <h1 class="mt-2 font-serif text-4xl font-bold leading-tight text-kem md:text-5xl">{dm.ten}</h1>
+          <p class="mt-2 text-sm leading-relaxed text-kem/85 md:text-base">{dm.moTa}</p>
+        </div>
+        {coHuongDanSize && (
+          <a href="/huong-dan-size" class="nut-vien-kem shrink-0">Hướng dẫn chọn size</a>
+        )}
+      </div>
+    </div>
+  </section>
+  <DanhSachLoc ds={ds} />
+</Base>

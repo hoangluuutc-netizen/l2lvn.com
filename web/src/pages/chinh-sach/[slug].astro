@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { CHINH_SACH_TRANG, type TrangChinhSach } from '../../lib/chinh-sach';
+import { SHOP } from '../../lib/shop';
+
+export function getStaticPaths() {
+  return CHINH_SACH_TRANG.map((t) => ({ params: { slug: t.slug }, props: { trang: t } }));
+}
+const { trang } = Astro.props as { trang: TrangChinhSach };
+---
+<Base title={`Chính sách ${trang.ten.toLowerCase()}`} description={trang.moTa}>
+  <Breadcrumb muc={[{ ten: 'Chính sách' }, { ten: trang.ten }]} />
+  <div class="khung mt-6 grid gap-8 md:grid-cols-[240px_1fr]">
+    <nav aria-label="Các chính sách" class="order-2 md:order-1">
+      <p class="mb-2.5 text-[11px] hoa font-semibold text-dasang">Danh mục chính sách</p>
+      <ul class="flex flex-wrap gap-2 md:flex-col">
+        {CHINH_SACH_TRANG.map((t) => (
+          <li>
+            <a
+              href={`/chinh-sach/${t.slug}`}
+              aria-current={t.slug === trang.slug ? 'page' : undefined}
+              class:list={['chip w-full md:justify-start', t.slug === trang.slug && 'dang-chon']}
+            >
+              {t.ten}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <article class="order-1 border border-than/15 bg-white p-6 sm:p-8 md:order-2">
+      <p class="text-[11px] hoa text-dasang">Chính sách 2Dragon Leather</p>
+      <h1 class="tieu-de mt-1 md:text-5xl">{trang.ten}</h1>
+      <p class="mt-2 text-sm text-than/70">{trang.moTa}</p>
+
+      {trang.doan.map((d) => (
+        <section class="mt-6 border-t border-than/10 pt-5">
+          {d.tieuDe && <h2 class="font-serif text-2xl font-bold text-than">{d.tieuDe}</h2>}
+          <ul class="mt-2.5 list-disc space-y-2 pl-5 text-sm leading-relaxed text-than/85">
+            {d.y.map((y) => <li>{y}</li>)}
+          </ul>
+        </section>
+      ))}
+
+      <section class="mt-8 border border-than/15 bg-kem p-5 text-sm leading-relaxed">
+        <h2 class="text-xs hoa font-bold text-dasang">Thông tin người bán &amp; tiếp nhận hỗ trợ</h2>
+        <p class="mt-2 text-than/85">
+          Người bán: <b>{SHOP.nguoiBan ?? 'Đang cập nhật'}</b> · {SHOP.diaChi}<br />
+          Điện thoại / Zalo: <a href={`tel:${SHOP.dienThoaiSo}`} class="font-semibold text-ngoc underline">{SHOP.dienThoai}</a> · Giờ làm việc: {SHOP.gioLamViec}
+        </p>
+      </section>
+    </article>
+  </div>
+</Base>

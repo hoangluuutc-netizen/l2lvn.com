@@ -1,0 +1,420 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import HinhMinhHoa from '../../components/HinhMinhHoa.astro';
+import TheSanPham from '../../components/TheSanPham.astro';
+import { laySanPham, giaVN, maMau } from '../../lib/san-pham';
+import { CHINH_SACH, SHOP } from '../../lib/shop';
+
+const ds = laySanPham();
+export function getStaticPaths() {
+  return laySanPham().map((sp) => ({ params: { sku: sp.sku.toLowerCase() }, props: { sp } }));
+}
+const { sp } = Astro.props;
+const lienQuan = ds.filter((s) => s.sku !== sp.sku && s.danhMuc.slug === sp.danhMuc.slug).slice(0, 4);
+const hetHang = sp.tonKho <= 0;
+const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
+---
+<Base
+  title={sp.ten}
+  description={`${sp.ten} — ${sp.chatLieu || 'da bò thật'}. Giá ${giaVN(sp.giaBan)}. Miễn phí giao hàng toàn quốc, hỏa tốc Hà Nội, kiểm tra khi nhận.`}
+  loaiOg="product"
+>
+  <Breadcrumb muc={[{ ten: sp.danhMuc.ten, url: `/danh-muc/${sp.danhMuc.slug}` }, { ten: sp.ten }]} />
+
+  <section class="khung mt-6 grid gap-8 md:grid-cols-2 lg:gap-12">
+    <!-- Ảnh sản phẩm / hình minh họa -->
+    <div>
+      <div class="relative grid aspect-square place-items-center overflow-hidden border border-than/15 bg-white p-6">
+        {sp.anh[0] ? (
+          <img
+            src={sp.anh[0]}
+            alt={sp.ten}
+            data-anh-chinh
+            class="h-full w-full object-cover"
+            width="640"
+            height="640"
+          />
+        ) : (
+          <div class="grid h-full w-full place-items-center bg-kem p-8">
+            <HinhMinhHoa
+              hinh={sp.danhMuc.hinh}
+              mau={sp.mau[0] ? maMau(sp.mau[0]) : undefined}
+              class="h-44 w-56 transition md:h-56 md:w-72"
+              nhan={`Hình minh họa ${sp.ten}`}
+              data-hinh-minh-hoa
+            />
+          </div>
+        )}
+        {sp.phanTramGiam && (
+          <span class="absolute right-3 top-3 bg-trang px-2.5 py-1 text-xs font-bold tracking-wider text-than">-{sp.phanTramGiam}%</span>
+        )}
+        {hetHang && (
+          <span class="absolute inset-x-0 bottom-0 bg-than/85 py-2 text-center text-xs hoa font-semibold text-kem">Tạm hết hàng</span>
+        )}
+      </div>
+
+      {sp.anh.length > 1 && (
+        <div class="mt-3 grid grid-cols-4 gap-2" data-thu-vien>
+          {sp.anh.map((a, i) => (
+            <button
+              type="button"
+              data-chon-anh={a}
+              aria-label={`Xem ảnh ${i + 1} của ${sp.ten}`}
+              class:list={[
+                'aspect-square min-h-11 overflow-hidden border bg-white transition',
+                i === 0 ? 'border-than' : 'border-than/15 hover:border-than/50',
+              ]}
+            >
+              <img src={a} alt="" class="h-full w-full object-cover" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <!-- Thông tin & chọn biến thể -->
+    <div>
+      <div class="flex flex-wrap items-center gap-3 text-[11px] hoa text-dasang">
+        <span>{sp.danhMuc.ten}</span>
+        <span class="text-than/30">·</span>
+        <span>Mã {sp.sku}</span>
+        {sp.khacTen && (
+          <>
+            <span class="text-than/30">·</span>
+            <span class="text-ngoc">✦ Có thể khắc tên</span>
+          </>
+        )}
+      </div>
+
+      <h1 class="mt-2 font-serif text-3xl font-bold leading-tight text-than md:text-5xl">{sp.ten}</h1>
+
+      <div class="mt-4 flex flex-wrap items-baseline gap-3">
+        <p class="text-2xl font-bold text-ngoc md:text-3xl">{giaVN(sp.giaBan)}</p>
+        {sp.giaGoc && <s class="text-base text-than/40">{giaVN(sp.giaGoc)}</s>}
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-than/80 md:text-base">{sp.moTaNgan}</p>
+
+      <!-- Chọn màu dạng chip vuông -->
+      {sp.mau.length > 0 && (
+        <fieldset class="mt-6">
+          <legend class="text-xs hoa font-semibold text-than">Màu sắc</legend>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            {sp.mau.map((m, i) => (
+              <label class="cursor-pointer">
+                <input
+                  type="radio"
+                  name="mau"
+                  value={m}
+                  data-ma-mau={maMau(m)}
+                  checked={i === 0}
+                  class="peer sr-only"
+                />
+                <span class="chip gap-2 peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">
+                  <i class="h-3.5 w-3.5 rounded-full ring-1 ring-white/40" style={`background:${maMau(m)}`}></i>
+                  {m}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      <!-- Chọn size dạng chip vuông -->
+      {sp.danhMuc.coSize && (
+        <fieldset class="mt-6">
+          <div class="flex items-center justify-between gap-2">
+            <legend class="text-xs hoa font-semibold text-than">Chọn size *</legend>
+            <a href="/huong-dan-size" class="text-xs font-medium text-ngoc underline underline-offset-4 hover:text-than">
+              Hướng dẫn chọn size
+            </a>
+          </div>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            {sp.size.map((s, i) => (
+              <label class="cursor-pointer">
+                <input type="radio" name="size" value={s} checked={i === 0} class="peer sr-only" />
+                <span class="chip min-w-12 justify-center peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">{s}</span>
+              </label>
+            ))}
+          </div>
+          <p data-loi-size class="mt-1.5 hidden text-sm text-red-700">Vui lòng chọn size trước khi thêm vào giỏ.</p>
+
+          <!-- Công cụ gợi ý size theo chiều dài bàn chân -->
+          <div class="mt-4 border border-than/15 bg-white p-4" data-goi-y-size-hop data-zalo={SHOP.zalo}>
+            <label for="o-chieu-dai-chan" class="block text-xs font-semibold text-than">
+              Chiều dài bàn chân (cm)
+            </label>
+            <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+              <input
+                id="o-chieu-dai-chan"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="VD: 25,5 hoặc 255"
+                data-goi-y-size="nhap"
+                class="o-nhap min-h-11 min-w-0 flex-1 text-sm"
+              />
+              <button type="button" data-goi-y-size="nut" class="nut-phu min-h-11 shrink-0 px-5">
+                Gợi ý size
+              </button>
+            </div>
+            <div data-goi-y-size="ket-qua" role="status" aria-live="polite" class="mt-2.5 space-y-1 text-sm empty:hidden"></div>
+          </div>
+        </fieldset>
+      )}
+
+      {!sp.danhMuc.coSize && coHuongDanSize && (
+        <p class="mt-4 text-xs text-than/70">
+          2Dragon cắt vừa vòng eo theo yêu cầu. <a href="/huong-dan-size" class="font-semibold text-ngoc underline">Xem cách đo thắt lưng</a>.
+        </p>
+      )}
+
+      <!-- Nút hành động -->
+      <div class="mt-7 flex flex-wrap gap-3">
+        <button type="button" data-them disabled={hetHang} class="nut-chinh flex-1 sm:flex-none">
+          {hetHang ? 'Tạm hết hàng' : 'Thêm vào giỏ'}
+        </button>
+        {sp.khacTen && (
+          <a href={`/ca-nhan-hoa?sku=${encodeURIComponent(sp.sku)}`} class="nut-phu flex-1 sm:flex-none">
+            Khắc tên cho món này
+          </a>
+        )}
+      </div>
+      <p data-thong-bao class="mt-2 text-sm text-ngoc" role="status"></p>
+
+      <!-- Khối giao hàng & cam kết -->
+      <div class="mt-7 border border-than/15 bg-white p-5">
+        <p class="text-[11px] hoa font-semibold text-dasang">Giao hàng &amp; cam kết 2Dragon</p>
+        <ul class="mt-3 space-y-2 text-sm text-than/85">
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 text-ngoc" aria-hidden="true">✦</span>
+            <span><b>{CHINH_SACH.giaoHang}</b> cho mọi đơn hàng.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 text-ngoc" aria-hidden="true">✦</span>
+            <span><b>{CHINH_SACH.hoaToc}.</b></span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 text-ngoc" aria-hidden="true">✦</span>
+            <span>{CHINH_SACH.kiemTra}.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 text-ngoc" aria-hidden="true">✦</span>
+            <span>{CHINH_SACH.baoHanh}.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab Mô tả · Thông số · Giao hàng & Bảo hành -->
+  <section class="khung mt-12" data-tabs>
+    <div role="tablist" aria-label="Chi tiết sản phẩm" class="flex flex-wrap border-b border-than/20">
+      <button type="button" role="tab" aria-selected="true" data-tab="mo-ta" class="min-h-12 border-b-2 border-than px-5 text-xs hoa font-bold text-than">
+        Mô tả
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="thong-so" class="min-h-12 border-b-2 border-transparent px-5 text-xs hoa font-semibold text-than/60 transition hover:text-than">
+        Thông số
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="giao-hang" class="min-h-12 border-b-2 border-transparent px-5 text-xs hoa font-semibold text-than/60 transition hover:text-than">
+        Giao hàng &amp; Bảo hành
+      </button>
+    </div>
+
+    <div class="border border-t-0 border-than/15 bg-white p-6 md:p-8">
+      <div role="tabpanel" data-panel="mo-ta" class="max-w-3xl space-y-3 text-sm leading-relaxed text-than/85">
+        <p>{sp.moTaNgan}</p>
+        <p>
+          2Dragon kính chào quý khách. Sản phẩm thuộc dòng <b>{sp.danhMuc.ten}</b> gia công từ <b>{sp.chatLieu || 'da bò thật'}</b>. Da thật sẽ mềm hơn và lên màu bóng tự nhiên theo thời gian sử dụng.
+        </p>
+        <p>
+          Anh/chị mua làm quà tặng có thể chọn thêm hộp quà kèm thiệp ở bước đặt hàng, hoặc <a href="/bao-quan-do-da" class="font-semibold text-ngoc underline">xem hướng dẫn bảo quản đồ da</a>.
+        </p>
+      </div>
+
+      <div role="tabpanel" data-panel="thong-so" class="hidden max-w-2xl">
+        <dl class="divide-y divide-than/10 text-sm">
+          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Mã sản phẩm</dt><dd class="font-semibold">{sp.sku}</dd></div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Danh mục</dt><dd class="font-semibold">{sp.danhMuc.ten}</dd></div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Chất liệu</dt><dd class="font-semibold">{sp.chatLieu || 'Đang cập nhật'}</dd></div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Màu sắc</dt><dd class="font-semibold">{sp.mau.length ? sp.mau.join(', ') : 'Đang cập nhật'}</dd></div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Size</dt><dd class="font-semibold">{sp.size.length ? sp.size.join(', ') : 'Tiêu chuẩn'}</dd></div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Cá nhân hóa</dt><dd class="font-semibold">{sp.khacTen ? 'Nhận khắc tên / miếng da tạo hình / in tag (đặt cọc trước)' : 'Liên hệ Zalo để kiểm tra khả năng khắc'}</dd></div>
+        </dl>
+      </div>
+
+      <div role="tabpanel" data-panel="giao-hang" class="hidden max-w-3xl space-y-3 text-sm leading-relaxed text-than/85">
+        <ul class="list-disc space-y-2 pl-5">
+          <li>{CHINH_SACH.giaoHang}. {CHINH_SACH.hoaToc}.</li>
+          <li>{CHINH_SACH.kiemTra}.</li>
+          <li>{CHINH_SACH.doiSize}.</li>
+          <li>{CHINH_SACH.doiTra}.</li>
+          <li>{CHINH_SACH.baoHanh}. Không bảo hành khi cố ý dùng lực thử độ bền.</li>
+          <li>Cần tư vấn nhanh: gọi/Zalo <a href={`tel:${SHOP.dienThoaiSo}`} class="font-semibold text-ngoc underline">{SHOP.dienThoai}</a> ({SHOP.gioLamViec}).</li>
+        </ul>
+        <div class="flex flex-wrap gap-4 pt-2 text-xs font-semibold">
+          <a href="/chinh-sach/van-chuyen" class="text-ngoc underline">Chi tiết vận chuyển</a>
+          <a href="/chinh-sach/doi-tra" class="text-ngoc underline">Chính sách đổi trả</a>
+          <a href="/chinh-sach/bao-hanh" class="text-ngoc underline">Chính sách bảo hành</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {lienQuan.length > 0 && (
+    <section class="khung mt-14">
+      <div class="flex items-end justify-between gap-2">
+        <h2 class="tieu-de">Sản phẩm cùng danh mục</h2>
+        <a href={`/danh-muc/${sp.danhMuc.slug}`} class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[11px] hoa font-semibold text-ngoc underline underline-offset-8">Xem thêm →</a>
+      </div>
+      <div class="mt-5 grid grid-cols-2 gap-3.5 md:grid-cols-4 md:gap-5">
+        {lienQuan.map((s) => <TheSanPham sp={s} />)}
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  import { themVaoGio, thongBao } from '../../scripts/gio-hang';
+  import { chuyenSangMm, dinhDangCm, goiYSize } from '../../lib/goi-y-size';
+  const sku = decodeURIComponent(location.pathname.split('/').pop() ?? '').toUpperCase();
+  document.querySelector('[data-them]')?.addEventListener('click', () => {
+    const size = document.querySelector<HTMLInputElement>('input[name=size]:checked')?.value ?? '';
+    if (document.querySelector('input[name=size]') && !size) {
+      document.querySelector('[data-loi-size]')?.classList.remove('hidden');
+      return;
+    }
+    document.querySelector('[data-loi-size]')?.classList.add('hidden');
+    const mau = document.querySelector<HTMLInputElement>('input[name=mau]:checked')?.value ?? '';
+    themVaoGio(sku, mau, size, 1);
+    thongBao('Đã thêm sản phẩm vào giỏ', { ten: 'Xem giỏ', url: '/gio-hang' });
+  });
+
+  // Đổi màu hình minh họa khi chọn màu (chỉ hiển thị)
+  const hinh = document.querySelector<HTMLElement>('[data-hinh-minh-hoa]');
+  document.querySelectorAll<HTMLInputElement>('input[name=mau]').forEach((el) => {
+    el.addEventListener('change', () => {
+      if (hinh && el.dataset.maMau) hinh.style.color = el.dataset.maMau;
+    });
+  });
+
+  // Đổi ảnh gallery khi bấm ảnh nhỏ
+  const anhChinh = document.querySelector<HTMLImageElement>('[data-anh-chinh]');
+  document.querySelectorAll<HTMLButtonElement>('[data-chon-anh]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (anhChinh && btn.dataset.chonAnh) anhChinh.src = btn.dataset.chonAnh;
+      document.querySelectorAll<HTMLButtonElement>('[data-chon-anh]').forEach((b) => {
+        b.classList.toggle('border-than', b === btn);
+        b.classList.toggle('border-than/15', b !== btn);
+      });
+    });
+  });
+
+  // Tab Mô tả · Thông số · Giao hàng & Bảo hành
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  tabs.forEach((t) => {
+    t.addEventListener('click', () => {
+      const id = t.dataset.tab;
+      tabs.forEach((b) => {
+        const active = b === t;
+        b.setAttribute('aria-selected', String(active));
+        b.classList.toggle('border-than', active);
+        b.classList.toggle('font-bold', active);
+        b.classList.toggle('text-than', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-than/60', !active);
+      });
+      panels.forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== id));
+    });
+  });
+
+  // Gợi ý size theo chiều dài bàn chân (chỉ có trên giày/dép)
+  const hopGoiY = document.querySelector<HTMLElement>('[data-goi-y-size-hop]');
+  if (hopGoiY) {
+    const oNhap = hopGoiY.querySelector<HTMLInputElement>('input[data-goi-y-size="nhap"]');
+    const nutGoiY = hopGoiY.querySelector<HTMLButtonElement>('button[data-goi-y-size="nut"]');
+    const vungKq = hopGoiY.querySelector<HTMLElement>('[data-goi-y-size="ket-qua"]');
+    const linkZalo = hopGoiY.dataset.zalo || 'https://zalo.me/0353458838';
+    const dsRadio = [...document.querySelectorAll<HTMLInputElement>('input[name="size"]')];
+    const dsSize = dsRadio.map((r) => r.value);
+
+    const taoLink = (href: string, text: string, ngoai = false) => {
+      const a = document.createElement('a');
+      a.href = href;
+      a.textContent = text;
+      a.className = 'font-semibold text-ngoc underline underline-offset-4 hover:text-than';
+      if (ngoai) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+      return a;
+    };
+
+    const chayGoiY = () => {
+      if (!oNhap || !vungKq) return;
+      vungKq.replaceChildren();
+
+      const doc = chuyenSangMm(oNhap.value);
+      if (!doc.ok) {
+        const pLoi = document.createElement('p');
+        pLoi.className = 'text-red-700';
+        pLoi.textContent = doc.loi;
+        vungKq.append(pLoi);
+        return;
+      }
+
+      const kq = goiYSize(doc.mm, dsSize);
+      if (kq.size) {
+        const radio = dsRadio.find((r) => r.value === kq.size);
+        if (radio) {
+          radio.checked = true;
+          radio.dispatchEvent(new Event('change', { bubbles: true }));
+          document.querySelector('[data-loi-size]')?.classList.add('hidden');
+        }
+
+        const pChinh = document.createElement('p');
+        pChinh.className = 'font-semibold text-ngoc';
+        pChinh.textContent = `2Dragon gợi ý size ${kq.size} cho bàn chân ${dinhDangCm(doc.mm)}`;
+        vungKq.append(pChinh);
+
+        if (kq.ghiChu) {
+          const pGhiChu = document.createElement('p');
+          pGhiChu.className = 'text-xs text-than/80';
+          pGhiChu.append(document.createTextNode(`${kq.ghiChu} `), taoLink(linkZalo, 'Nhắn Zalo', true));
+          vungKq.append(pGhiChu);
+        }
+
+        const pPhu = document.createElement('p');
+        pPhu.className = 'text-xs text-than/65';
+        pPhu.append(
+          document.createTextNode('Bảng tham khảo — có thể khác theo phom từng mẫu · '),
+          taoLink('/huong-dan-size', 'Cách đo bàn chân')
+        );
+        vungKq.append(pPhu);
+      } else {
+        const pNgoai = document.createElement('p');
+        pNgoai.className = 'text-dasam';
+        pNgoai.append(document.createTextNode(`${kq.ghiChu} `), taoLink(linkZalo, 'Nhắn Zalo ngay', true));
+        vungKq.append(pNgoai);
+
+        const pPhu = document.createElement('p');
+        pPhu.className = 'text-xs text-than/65';
+        pPhu.append(
+          document.createTextNode('Anh/chị có thể xem lại '),
+          taoLink('/huong-dan-size', 'Cách đo bàn chân')
+        );
+        vungKq.append(pPhu);
+      }
+    };
+
+    nutGoiY?.addEventListener('click', chayGoiY);
+    oNhap?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        chayGoiY();
+      }
+    });
+  }
+</script>

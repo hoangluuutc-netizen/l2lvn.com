@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu C · Rồng & Trăng — 2Dragon Leather</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Be+Vietnam+Pro:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{serif:['"Cormorant Garamond"','serif'],sans:['"Be Vietnam Pro"','sans-serif']},colors:{da:'#5A3A20',dasang:'#8A5A2B',kem:'#F6EEDC',ngoc:'#1E6B3A',ngocsang:'#2E8B4E',trang:'#DCD66A',than:'#1C1410'}}}}</script>
+<style>
+body{font-family:'Be Vietnam Pro',sans-serif}.hoa{letter-spacing:.25em;text-transform:uppercase}
+/* vân da bằng CSS (không dùng ảnh) */
+.van-da{background-color:#5A3A20;background-image:radial-gradient(rgba(0,0,0,.18) 1px,transparent 1.4px),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.6px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}
+.duong-khau{border:2px dashed rgba(246,238,220,.35);}
+@keyframes troi{from{transform:translateX(0)}to{transform:translateX(-50%)}} .chu-chay{animation:troi 28s linear infinite}
+@media (prefers-reduced-motion:reduce){.chu-chay{animation:none}}
+</style>
+</head>
+<body class="bg-kem text-than antialiased">
+<svg width="0" height="0" class="absolute">
+  <symbol id="vi" viewBox="0 0 64 48"><rect x="4" y="8" width="56" height="34" rx="4" fill="currentColor"/><rect x="4" y="8" width="56" height="12" rx="4" fill="#000" opacity=".15"/><rect x="40" y="22" width="20" height="10" rx="3" fill="#000" opacity=".2"/><circle cx="50" cy="27" r="2" fill="#DCD66A"/></symbol>
+  <symbol id="thatlung" viewBox="0 0 64 48"><rect x="2" y="19" width="60" height="10" rx="2" fill="currentColor"/><rect x="18" y="15" width="14" height="18" rx="2" fill="none" stroke="#DCD66A" stroke-width="2.5"/></symbol>
+  <symbol id="giay" viewBox="0 0 64 48"><path d="M6 30c0-6 4-10 10-10h10l8 8c6 2 16 2 22 5 3 2 3 7 0 7H8c-1 0-2-1-2-2z" fill="currentColor"/><rect x="6" y="38" width="52" height="4" rx="2" fill="#000" opacity=".3"/></symbol>
+  <symbol id="cap" viewBox="0 0 64 48"><path d="M24 12a8 6 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="3"/><rect x="6" y="14" width="52" height="30" rx="4" fill="currentColor"/><rect x="29" y="21" width="6" height="7" rx="1" fill="#DCD66A"/></symbol>
+</svg>
+
+<header class="sticky top-0 z-30 bg-than text-kem">
+  <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+    <a href="#" class="flex items-center gap-2"><img src="../../logo/xuat/2dragon-bieu-tuong-nen-trong-suot.png" alt="" class="h-11 w-11"><span class="leading-none"><span class="block font-serif text-xl font-bold">2Dragon</span><span class="text-[9px] hoa text-trang">Leather</span></span></a>
+    <nav class="ml-8 hidden gap-6 text-[11px] hoa text-kem/75 lg:flex"><a href="#">Ví</a><a href="#">Thắt lưng</a><a href="#">Giày & Dép</a><a href="#">Túi & Cặp</a><a href="#">Quà tặng</a><a href="#" class="text-trang">Khắc tên</a><a href="#">Doanh nghiệp</a></nav>
+    <div class="ml-auto flex items-center gap-1"><button class="grid h-11 w-11 place-items-center" aria-label="Tìm"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="relative grid h-11 w-11 place-items-center" aria-label="Giỏ"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="absolute right-1 top-1.5 grid h-4 w-4 place-items-center rounded-full bg-trang text-[9px] text-than">2</span></button><button class="grid h-11 w-11 place-items-center lg:hidden" aria-label="Menu"><svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 8h16M4 16h10"/></svg></button></div>
+  </div>
+</header>
+
+<!-- Hero lệch: tấm da có đường khâu + vầng trăng -->
+<section class="van-da relative overflow-hidden text-kem">
+  <div class="mx-auto grid max-w-6xl md:grid-cols-[1.1fr_1fr]">
+    <div class="relative px-6 py-14 md:py-24">
+      <div class="duong-khau absolute inset-4 rounded-sm md:inset-8"></div>
+      <p class="relative text-[11px] hoa text-trang">Xưởng da Việt · từ 2Dragon</p>
+      <h1 class="relative mt-4 font-serif text-[52px] font-bold leading-[.95] md:text-8xl">Hai rồng.<br><span class="italic text-trang">Một chữ tín.</span></h1>
+      <p class="relative mt-6 max-w-sm text-[15px] font-light text-kem/85">Đồ da bò thật có chứng nhận — ví, thắt lưng, giày dép, túi và cặp. Anh/chị chọn món đồ, 2Dragon khắc dấu ấn riêng.</p>
+      <div class="relative mt-8 flex flex-wrap gap-3"><a href="#" class="inline-flex h-12 items-center bg-trang px-7 text-[11px] hoa font-bold text-than">Mua ngay</a><a href="#" class="inline-flex h-12 items-center border border-kem/50 px-7 text-[11px] hoa">Khắc tên theo ý</a></div>
+    </div>
+    <div class="relative min-h-[320px] bg-ngoc/90">
+      <div class="absolute right-8 top-10 h-40 w-40 rounded-full bg-trang/80 shadow-[0_0_80px_rgba(220,214,106,.6)] md:h-56 md:w-56"></div>
+      <div class="absolute right-16 top-6 h-40 w-40 rounded-full bg-ngoc/90 md:h-56 md:w-56"></div>
+      <img src="../../logo/xuat/2dragon-bieu-tuong-nen-trong-suot.png" alt="Biểu tượng hai rồng" class="absolute bottom-4 left-1/2 w-64 -translate-x-1/2 drop-shadow-2xl md:w-80">
+      <p class="writing-mode absolute left-4 top-6 text-[10px] hoa text-kem/60" style="writing-mode:vertical-rl">Đồ Da Chất Thật</p>
+    </div>
+  </div>
+</section>
+
+<!-- Chữ chạy -->
+<div class="overflow-hidden bg-than py-3 text-kem"><div class="chu-chay flex w-max gap-10 whitespace-nowrap text-[12px] hoa"><span>Da bò thật có chứng nhận</span><span class="text-trang">✦</span><span>Miễn phí giao hàng toàn quốc</span><span class="text-trang">✦</span><span>Hỏa tốc Hà Nội</span><span class="text-trang">✦</span><span>Kiểm tra khi nhận</span><span class="text-trang">✦</span><span>Bảo hành 3 tháng</span><span class="text-trang">✦</span><span>Da bò thật có chứng nhận</span><span class="text-trang">✦</span><span>Miễn phí giao hàng toàn quốc</span><span class="text-trang">✦</span><span>Hỏa tốc Hà Nội</span><span class="text-trang">✦</span><span>Kiểm tra khi nhận</span><span class="text-trang">✦</span><span>Bảo hành 3 tháng</span><span class="text-trang">✦</span></div></div>
+
+<!-- Danh mục dạng thẻ da lệch -->
+<section class="mx-auto max-w-6xl px-4 py-16">
+  <div class="flex items-end justify-between"><h2 class="font-serif text-4xl font-bold">Tủ đồ da</h2><p class="text-[11px] hoa text-dasang">7 dòng sản phẩm</p></div>
+  <div class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+    <a href="#" class="van-da group relative aspect-[3/4] overflow-hidden p-4 text-kem md:-rotate-1"><div class="duong-khau absolute inset-2"></div><svg class="mx-auto mt-6 h-20 w-24 text-[#c08a55] transition group-hover:-translate-y-1"><use href="#vi"/></svg><p class="absolute bottom-4 left-4 font-serif text-2xl font-bold">Ví nam · nữ</p></a>
+    <a href="#" class="group relative aspect-[3/4] overflow-hidden bg-ngoc p-4 text-kem md:translate-y-6"><div class="duong-khau absolute inset-2"></div><svg class="mx-auto mt-6 h-20 w-24 text-[#2b1a10] transition group-hover:-translate-y-1"><use href="#thatlung"/></svg><p class="absolute bottom-4 left-4 font-serif text-2xl font-bold">Thắt lưng</p></a>
+    <a href="#" class="group relative aspect-[3/4] overflow-hidden bg-than p-4 text-kem md:rotate-1"><div class="duong-khau absolute inset-2"></div><svg class="mx-auto mt-6 h-20 w-24 text-dasang transition group-hover:-translate-y-1"><use href="#giay"/></svg><p class="absolute bottom-4 left-4 font-serif text-2xl font-bold">Giày & dép</p></a>
+    <a href="#" class="van-da group relative aspect-[3/4] overflow-hidden p-4 text-kem md:translate-y-6"><div class="duong-khau absolute inset-2"></div><svg class="mx-auto mt-6 h-20 w-24 text-[#2b1a10] transition group-hover:-translate-y-1"><use href="#cap"/></svg><p class="absolute bottom-4 left-4 font-serif text-2xl font-bold">Túi & cặp</p></a>
+  </div>
+</section>
+
+<!-- Sản phẩm -->
+<section class="mx-auto max-w-6xl px-4 pb-16 pt-6">
+  <h2 class="font-serif text-4xl font-bold">Món được rồng giữ</h2>
+  <p class="text-xs text-than/50">Sản phẩm & giá minh họa</p>
+  <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+    <article class="bg-white p-3 shadow-sm"><div class="relative grid aspect-square place-items-center bg-kem"><svg class="h-20 w-24 text-dasang"><use href="#vi"/></svg><span class="absolute right-2 top-2 rounded-full bg-trang px-2 text-[10px] font-bold">-20%</span></div><p class="mt-3 text-sm font-medium">Ví nam gập đôi</p><p class="text-sm"><b class="text-ngoc">x.xxx.000đ</b> <s class="text-xs text-than/40">x.xxx.000đ</s></p></article>
+    <article class="bg-white p-3 shadow-sm"><div class="grid aspect-square place-items-center bg-kem"><svg class="h-20 w-24 text-than"><use href="#thatlung"/></svg></div><p class="mt-3 text-sm font-medium">Thắt lưng khóa kim</p><p class="text-sm font-bold text-ngoc">x.xxx.000đ</p></article>
+    <article class="bg-white p-3 shadow-sm"><div class="grid aspect-square place-items-center bg-kem"><svg class="h-20 w-24 text-da"><use href="#giay"/></svg></div><p class="mt-3 text-sm font-medium">Giày lười da bò</p><p class="text-sm font-bold text-ngoc">x.xxx.000đ</p><p class="text-[11px] text-than/50">Size 38–44</p></article>
+    <article class="bg-white p-3 shadow-sm"><div class="grid aspect-square place-items-center bg-kem"><svg class="h-20 w-24 text-dasang"><use href="#cap"/></svg></div><p class="mt-3 text-sm font-medium">Cặp tài liệu</p><p class="text-sm font-bold text-ngoc">x.xxx.000đ</p><p class="text-[11px] text-dasang">✦ Có thể khắc tên</p></article>
+  </div>
+</section>
+
+<!-- Khắc tên tương tác -->
+<section class="bg-than text-kem">
+  <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2">
+    <div class="van-da relative grid aspect-[4/3] place-items-center"><div class="duong-khau absolute inset-4"></div><p id="xem-truoc" class="font-serif text-5xl italic text-[#e8c88e] drop-shadow">Minh Anh</p></div>
+    <div><p class="text-[11px] hoa text-trang">Khắc tên · tạo hình · tag riêng</p><h2 class="mt-3 font-serif text-4xl font-bold">Thử tên của anh/chị lên da</h2>
+      <label class="mt-6 block text-sm text-kem/70">Nhập tên (tối đa 12 ký tự)<input id="o-ten" maxlength="12" value="Minh Anh" class="mt-2 block h-12 w-full border border-kem/30 bg-transparent px-4 font-serif text-2xl text-kem outline-none focus:border-trang"></label>
+      <p class="mt-4 text-sm text-kem/70">Gửi yêu cầu → 2Dragon báo giá qua Zalo → quý khách đặt cọc → nhận món đồ mang tên mình.</p>
+      <a href="#" class="mt-6 inline-flex h-12 items-center bg-trang px-7 text-[11px] hoa font-bold text-than">Gửi yêu cầu khắc</a></div>
+  </div>
+</section>
+
+<!-- Quà + doanh nghiệp -->
+<section class="mx-auto grid max-w-6xl gap-4 px-4 py-16 md:grid-cols-[1fr_1.2fr]">
+  <div class="bg-ngoc p-8 text-kem"><p class="text-[11px] hoa text-trang">Quà tặng</p><p class="mt-3 font-serif text-3xl font-bold">Hộp quà + thiệp kể chuyện rồng</p><p class="mt-2 text-sm text-kem/75">Quà cho anh · cho chị · tri ân · sinh nhật</p><a href="#" class="mt-6 inline-block text-[11px] hoa underline underline-offset-8">Chọn bộ quà</a></div>
+  <div class="van-da relative p-8 text-kem"><div class="duong-khau absolute inset-3"></div><p class="relative text-[11px] hoa text-trang">Doanh nghiệp & sỉ</p><p class="relative mt-3 font-serif text-3xl font-bold">Dập logo công ty lên da thật</p><p class="relative mt-2 text-sm text-kem/80">Số lượng lớn · làm mẫu thử trước · giao theo lịch sự kiện</p><a href="#" class="relative mt-6 inline-flex h-11 items-center bg-kem px-6 text-[11px] hoa font-bold text-than">Nhận báo giá</a></div>
+</section>
+
+<footer class="bg-than px-4 py-12 text-sm text-kem/70">
+  <div class="mx-auto grid max-w-6xl gap-8 md:grid-cols-3">
+    <div><p class="font-serif text-2xl font-bold text-kem">2Dragon Leather</p><p class="text-trang">Đồ Da Chất Thật</p></div>
+    <div><p class="text-[11px] hoa text-kem">Cửa hàng</p><p class="mt-2">B1.1-BT03-03 KĐT Thanh Hà B Cienco5, Phường Phú Lương, Hà Nội · 8h00 – 18h00</p></div>
+    <div><p class="text-[11px] hoa text-kem">Gọi / Zalo</p><p class="mt-2 font-serif text-2xl text-kem">0353 458 838</p></div>
+  </div>
+</footer>
+<div class="fixed bottom-4 right-3 z-40 flex flex-col gap-2"><a href="#" class="grid h-12 w-12 place-items-center rounded-full bg-[#0068FF] text-[11px] font-bold text-white shadow-lg" aria-label="Zalo">Zalo</a><a href="#" class="grid h-12 w-12 place-items-center rounded-full bg-trang shadow-lg" aria-label="Gọi"><svg class="h-5 w-5" fill="#1C1410" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></a></div>
+<script>document.getElementById('o-ten').addEventListener('input',e=>{document.getElementById('xem-truoc').textContent=e.target.value||'Tên của anh/chị'})</script>
+</body>
+</html>

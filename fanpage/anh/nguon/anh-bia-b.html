@@ -1,0 +1,213 @@
+<!doctype html>
+<!-- Ảnh bìa Fanpage 2Dragon Leather — Phương án B: "Đêm Than & Đường Khâu Vàng" (Mẫu C · tối giản sang trọng).
+     Kích thước: 1640×624 (chuẩn Facebook).
+     Bố cục cân giữa toàn bộ trong vùng an toàn (x: 295..1345, y: 34..408) để hiển thị rõ nét tuyệt đối
+     trên cả điện thoại lẫn máy tính; khoảng dưới (y > 420) để trống chữ sạch sẽ cho ảnh đại diện tròn.
+     Logo dùng ảnh gốc logo/xuat/2dragon-bieu-tuong-nen-trong-suot.png, không vẽ lại. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Ảnh bìa B — 2Dragon Leather</title>
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/vietnamese-400.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/vietnamese-500.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/vietnamese-600.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/vietnamese-700.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/latin-400.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/latin-600.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/be-vietnam-pro/latin-700.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/cormorant-garamond/vietnamese-700.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/cormorant-garamond/latin-700.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/cormorant-garamond/vietnamese-500-italic.css" />
+  <link rel="stylesheet" href="../../../web/node_modules/@fontsource/cormorant-garamond/latin-500-italic.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1640px;
+      height: 624px;
+      overflow: hidden;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      background: #1C1410;
+      color: #F6EEDC;
+    }
+    #bia {
+      position: relative;
+      width: 1640px;
+      height: 624px;
+      overflow: hidden;
+      background-color: #1C1410;
+      background-image:
+        radial-gradient(ellipse 680px 360px at 50% 24%, rgba(30, 107, 58, 0.42) 0%, rgba(30, 107, 58, 0) 70%),
+        radial-gradient(ellipse 520px 260px at 14% 72%, rgba(90, 58, 32, 0.36) 0%, rgba(90, 58, 32, 0) 72%),
+        radial-gradient(ellipse 520px 260px at 86% 72%, rgba(90, 58, 32, 0.36) 0%, rgba(90, 58, 32, 0) 72%),
+        radial-gradient(rgba(246, 238, 220, 0.04) 1px, transparent 1.5px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 10px 10px;
+    }
+    /* Hai khung viền sang trọng + đường khâu nét đứt */
+    .vien-ngoai {
+      position: absolute;
+      inset: 18px;
+      border: 1px solid rgba(220, 214, 106, 0.26);
+      pointer-events: none;
+    }
+    .khau {
+      position: absolute;
+      inset: 30px;
+      border: 1.5px dashed rgba(246, 238, 220, 0.24);
+      pointer-events: none;
+    }
+    /* Dải nền da nâu tinh tế ở chân ảnh (không có chữ bên trái để tránh avatar) */
+    .nen-duoi {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 150px;
+      background: linear-gradient(180deg, rgba(90, 58, 32, 0) 0%, rgba(90, 58, 32, 0.34) 100%);
+      pointer-events: none;
+    }
+    /* Vùng trung tâm an toàn: width 1020px giữa màn hình (x: 310..1330, y: 34..414) */
+    .trung-tam {
+      position: absolute;
+      left: 295px;
+      top: 30px;
+      width: 1050px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .hoa {
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+    /* Cụm biểu tượng + hai cánh chữ đối xứng */
+    .cum-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+    .canh {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #DCD66A;
+    }
+    .ke {
+      width: 74px;
+      height: 1.5px;
+      background: linear-gradient(90deg, rgba(220, 214, 106, 0), rgba(220, 214, 106, 0.78));
+    }
+    .ke.phai {
+      background: linear-gradient(90deg, rgba(220, 214, 106, 0.78), rgba(220, 214, 106, 0));
+    }
+    .vong-rong {
+      position: relative;
+      width: 126px;
+      height: 126px;
+      display: grid;
+      place-items: center;
+    }
+    .hao-quang {
+      position: absolute;
+      inset: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(220, 214, 106, 0.28) 0%, rgba(30, 107, 58, 0.14) 55%, transparent 75%);
+    }
+    .rong {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+    }
+    h1 {
+      margin-top: 6px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 88px;
+      font-weight: 700;
+      line-height: 0.92;
+      color: #F6EEDC;
+    }
+    .slogan {
+      margin-top: 8px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 40px;
+      font-style: italic;
+      font-weight: 500;
+      color: #DCD66A;
+      line-height: 1.05;
+    }
+    .danh-muc {
+      margin-top: 16px;
+      font-size: 18px;
+      font-weight: 500;
+      color: rgba(246, 238, 220, 0.92);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .thanh-cam-ket {
+      margin-top: 20px;
+      display: inline-flex;
+      align-items: stretch;
+      border: 1.5px solid rgba(220, 214, 106, 0.5);
+      background: rgba(90, 58, 32, 0.55);
+    }
+    .o {
+      padding: 12px 24px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #F6EEDC;
+      white-space: nowrap;
+      border-right: 1px solid rgba(220, 214, 106, 0.34);
+    }
+    .o:last-child { border-right: none; }
+    .o.vang {
+      background: #DCD66A;
+      color: #1C1410;
+      font-weight: 700;
+    }
+    /* Chữ nhỏ trong vùng an toàn góc phải dưới (x < 1345, xa hoàn toàn ảnh đại diện bên trái) */
+    .lien-he-goc {
+      position: absolute;
+      right: 300px;
+      bottom: 48px;
+      font-size: 16px;
+      font-weight: 600;
+      color: rgba(246, 238, 220, 0.78);
+    }
+  </style>
+</head>
+<body>
+  <div id="bia">
+    <div class="nen-duoi"></div>
+    <div class="vien-ngoai"></div>
+    <div class="khau"></div>
+
+    <div class="trung-tam">
+      <div class="cum-logo">
+        <span class="canh hoa"><span class="ke"></span>Hai rồng</span>
+        <div class="vong-rong">
+          <div class="hao-quang"></div>
+          <img class="rong" src="../../../logo/xuat/2dragon-bieu-tuong-nen-trong-suot.png" alt="Biểu tượng hai rồng 2Dragon Leather" />
+        </div>
+        <span class="canh hoa">Một chữ tín<span class="ke phai"></span></span>
+      </div>
+
+      <h1>2Dragon Leather</h1>
+      <p class="slogan">— Đồ Da Chất Thật —</p>
+      <p class="danh-muc">Ví da · Thắt lưng · Giày dép · Túi tài liệu · Cặp da · Khắc tên &amp; Quà tặng</p>
+
+      <div class="thanh-cam-ket">
+        <span class="o">Da bò thật có chứng nhận</span>
+        <span class="o">Miễn phí giao toàn quốc</span>
+        <span class="o vang">Gọi / Zalo 0353 458 838</span>
+      </div>
+    </div>
+
+    <p class="lien-he-goc hoa">Hà Nội · 8h00 – 18h00 hằng ngày</p>
+  </div>
+</body>
+</html>

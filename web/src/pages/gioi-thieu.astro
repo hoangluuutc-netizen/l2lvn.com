@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import CamKet from '../components/CamKet.astro';
+import { SHOP } from '../lib/shop';
+import bieuTuongRong from '../../../logo/xuat/2dragon-bieu-tuong-nen-trong-suot.png';
+
+const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.diaChi)}`;
+---
+<Base
+  title="Giới thiệu 2Dragon Leather"
+  description="2Dragon Leather — Đồ Da Chất Thật. Đồ da bò thật có chứng nhận: ví, thắt lưng, giày dép, túi tài liệu, cặp da và dịch vụ khắc tên tại Hà Nội."
+>
+  <Breadcrumb muc={[{ ten: 'Giới thiệu' }]} />
+
+  <section class="khung mt-4">
+    <div class="van-da relative overflow-hidden p-7 text-kem md:p-12">
+      <div class="duong-khau pointer-events-none absolute inset-3.5"></div>
+      <div class="relative grid items-center gap-8 md:grid-cols-[1.35fr_0.65fr]">
+        <div>
+          <p class="text-[11px] hoa text-trang">2Dragon kính chào quý khách</p>
+          <h1 class="mt-2 font-serif text-4xl font-bold leading-tight text-kem md:text-6xl">
+            Hai rồng. <span class="font-medium italic text-trang">Một chữ tín.</span>
+          </h1>
+          <p class="mt-4 text-sm leading-relaxed text-kem/85 md:text-base">
+            <b>2Dragon Leather — Đồ Da Chất Thật</b> chuyên các dòng sản phẩm từ da bò thật có chứng nhận: ví da nam nữ, thắt lưng, giày, dép, túi đựng tài liệu và cặp da công sở.
+          </p>
+          <p class="mt-3 text-sm leading-relaxed text-kem/80">
+            Biểu tượng hai rồng xanh – nâu đối nhau dưới vầng trăng gửi gắm sự bền bỉ, chỉn chu trong từng đường kim mũi chỉ. Anh/chị có thể chọn mua dùng hằng ngày, đặt khắc tên làm quà tặng hoặc đặt bộ quà tặng cho doanh nghiệp.
+          </p>
+        </div>
+        <div class="grid place-items-center">
+          <img src={bieuTuongRong.src} alt="Biểu tượng hai rồng 2Dragon Leather" width="220" height="220" class="w-44 drop-shadow-2xl md:w-56" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="mt-10"><CamKet /></div>
+
+  <section class="khung mt-10 grid gap-6 md:grid-cols-2">
+    <div class="border border-than/15 bg-white p-6 sm:p-8">
+      <p class="text-[11px] hoa text-dasang">Sản phẩm &amp; dịch vụ</p>
+      <h2 class="tieu-de mt-1">Điều anh/chị tìm thấy tại 2Dragon</h2>
+      <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-than/80">
+        <li>✦ 7 dòng đồ da bò thật: ví da nam, ví da nữ, thắt lưng, giày, dép, túi đựng tài liệu và cặp da.</li>
+        <li>✦ Cá nhân hóa theo yêu cầu: khắc tên, miếng da tạo hình, in tag riêng (đặt cọc trước, tính thêm phí).</li>
+        <li>✦ Bộ quà tặng kèm hộp quà và thiệp câu chuyện – lời cảm ơn; nhận gia công quà tặng doanh nghiệp &amp; đơn sỉ.</li>
+        <li>✦ Cửa hàng tại Hà Nội mở cửa hằng ngày để anh/chị xem da và thử dáng trực tiếp.</li>
+      </ul>
+    </div>
+
+    <div class="border border-than/15 bg-white p-6 sm:p-8">
+      <p class="text-[11px] hoa text-dasang">Minh bạch thông tin</p>
+      <h2 class="tieu-de mt-1">Thông tin cửa hàng &amp; người bán</h2>
+      <dl class="mt-4 space-y-3 text-sm">
+        <div class="grid gap-1 sm:grid-cols-[150px_1fr]">
+          <dt class="text-than/60">Người bán</dt>
+          <dd class="font-semibold text-than">{SHOP.nguoiBan ?? 'Đang cập nhật'}</dd>
+        </div>
+        <div class="grid gap-1 sm:grid-cols-[150px_1fr]">
+          <dt class="text-than/60">Địa chỉ cửa hàng</dt>
+          <dd class="font-semibold text-than">{SHOP.diaChi}</dd>
+        </div>
+        <div class="grid gap-1 sm:grid-cols-[150px_1fr]">
+          <dt class="text-than/60">Điện thoại / Zalo</dt>
+          <dd class="font-semibold text-than"><a href={`tel:${SHOP.dienThoaiSo}`} class="text-ngoc underline">{SHOP.dienThoai}</a></dd>
+        </div>
+        <div class="grid gap-1 sm:grid-cols-[150px_1fr]">
+          <dt class="text-than/60">Fanpage</dt>
+          <dd class="font-semibold text-than">{SHOP.messenger ? <a href={SHOP.messenger} target="_blank" rel="noopener" class="text-ngoc underline">2Dragon Leather</a> : 'Đang cập nhật'}</dd>
+        </div>
+        <div class="grid gap-1 sm:grid-cols-[150px_1fr]">
+          <dt class="text-than/60">Giờ làm việc</dt>
+          <dd class="font-semibold text-than">{SHOP.gioLamViec}</dd>
+        </div>
+      </dl>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={banDo} target="_blank" rel="noopener" class="nut-toi">Xem trên Google Maps</a>
+        <a href="/lien-he" class="nut-phu">Trang liên hệ</a>
+      </div>
+    </div>
+  </section>
+</Base>

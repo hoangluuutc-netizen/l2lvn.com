@@ -1,0 +1,26 @@
+---
+const muc = [
+  'Da bò thật có chứng nhận',
+  'Miễn phí giao hàng toàn quốc',
+  'Hỏa tốc nội thành Hà Nội',
+  'Kiểm tra khi nhận',
+  'Bảo hành 3 tháng',
+  'Khắc tên theo yêu cầu',
+];
+---
+<div class="overflow-hidden border-y border-kem/10 bg-than py-3.5 text-kem" aria-label="Cam kết của 2Dragon Leather">
+  <div class="chu-chay flex w-max items-center gap-8 whitespace-nowrap text-[11px] hoa">
+    {muc.map((text) => (
+      <>
+        <span>{text}</span>
+        <span class="text-trang" aria-hidden="true">✦</span>
+      </>
+    ))}
+    {muc.map((text) => (
+      <span aria-hidden="true" class="contents">
+        <span>{text}</span>
+        <span class="text-trang">✦</span>
+      </span>
+    ))}
+  </div>
+</div>
