@@ -61,6 +61,7 @@ const nganHang = {
         <ul data-ds class="mt-4 space-y-2.5 text-sm text-than/85"></ul>
         <dl class="mt-4 space-y-2 border-t border-than/15 pt-4 text-sm">
           <div class="flex justify-between gap-3"><dt class="text-than/65">Giao hàng</dt><dd data-phi class="text-right font-medium"></dd></div>
+          <div class="hidden justify-between gap-3" data-dong-uu-dai><dt class="text-than/65">Ưu đãi &amp; quà tặng</dt><dd data-uu-dai class="text-right font-semibold text-dasang"></dd></div>
           <div class="hidden justify-between gap-3" data-dong-tuy-chon><dt class="text-than/65">Tùy chọn thêm</dt><dd data-tuy-chon class="text-right font-medium text-dasang"></dd></div>
           <div class="flex justify-between gap-3 border-t border-than/10 pt-2 font-bold"><dt>Tổng tiền hàng</dt><dd data-tong class="font-serif text-xl text-ngoc"></dd></div>
           <div class="flex justify-between gap-3"><dt class="text-than/65">Thanh toán</dt><dd data-tt class="text-right"></dd></div>
@@ -107,6 +108,12 @@ const nganHang = {
       ds.append(li);
     }
     $('[data-phi]').textContent = don.phiShip;
+    const uuDai = (don as Don & { uuDai?: string }).uuDai;
+    if (uuDai) {
+      const rUd = $('[data-dong-uu-dai]');
+      rUd.classList.remove('hidden'); rUd.classList.add('flex');
+      $('[data-uu-dai]').textContent = uuDai;
+    }
     const tuyChon = [don.hoaToc && 'Giao hỏa tốc nội thành Hà Nội', don.hopQua && 'Hộp quà + thiệp'].filter(Boolean);
     if (tuyChon.length) {
       const row = $('[data-dong-tuy-chon]');

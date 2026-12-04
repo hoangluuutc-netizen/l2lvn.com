@@ -1,5 +1,5 @@
 /**
- * 2Dragon — nhận đơn hàng từ website và ghi vào Google Sheets.
+ * L&L — nhận đơn hàng từ website và ghi vào Google Sheets.
  * Cách cài: xem docs/huong-dan-apps-script.md
  *
  * Website gửi POST (Content-Type: text/plain) với nội dung JSON:
@@ -17,7 +17,7 @@ var MA_SHEET = '';                          // mã Google Sheet (đoạn giữa 
 // Bí mật dùng chung với website (APPS_SCRIPT_SECRET) — KHÔNG ghi ở đây.
 // Đặt trong: Cài đặt dự án (⚙) → Thuộc tính tập lệnh → thêm  BI_MAT = <chuỗi ngẫu nhiên>.
 
-var COT = ['M\u00e3 \u0111\u01a1n','Th\u1eddi gian','H\u1ecd t\u00ean','S\u0110T','T\u1ec9nh/Th\u00e0nh','Ph\u01b0\u1eddng/X\u00e3','\u0110\u1ecba ch\u1ec9','S\u1ea3n ph\u1ea9m','H\u1ecfa t\u1ed1c','H\u1ed9p qu\u00e0','S\u1ed1 SP','Ti\u1ec1n h\u00e0ng','Ph\u00ed ship','Thanh to\u00e1n','Ghi ch\u00fa','Tr\u1ea1ng th\u00e1i','M\u00e3 payOS','\u0110\u00e3 nh\u1eadn ti\u1ec1n','M\u00e3 giao d\u1ecbch','M\u00e3 Pancake','\u0110\u1ea9y POS'];
+var COT = ['M\u00e3 \u0111\u01a1n','Th\u1eddi gian','H\u1ecd t\u00ean','S\u0110T','T\u1ec9nh/Th\u00e0nh','Ph\u01b0\u1eddng/X\u00e3','\u0110\u1ecba ch\u1ec9','S\u1ea3n ph\u1ea9m','H\u1ecfa t\u1ed1c','H\u1ed9p qu\u00e0','S\u1ed1 SP','Ti\u1ec1n h\u00e0ng','Ph\u00ed ship','Thanh to\u00e1n','Ghi ch\u00fa','Tr\u1ea1ng th\u00e1i','M\u00e3 payOS','\u0110\u00e3 nh\u1eadn ti\u1ec1n','M\u00e3 giao d\u1ecbch','M\u00e3 Pancake','\u0110\u1ea9y POS','Ngu\u1ed3n / UTM','\u01afu \u0111\u00e3i / Qu\u00e0 t\u1eb7ng'];
 var COT_TRANG_THAI = 16, COT_MA_PAYOS = 17, COT_DA_NHAN = 18, COT_MA_GD = 19;
 
 function doPost(e) {
@@ -48,11 +48,11 @@ function doPost(e) {
     trang.appendRow([
       don.maDon, don.thoiGian, don.hoTen, "'" + don.sdt, don.tinh, don.xa, don.diaChi, sanPham, don.hoaToc ? 'Có' : 'Không', don.hopQua ? 'Có' : 'Không',
       don.soSp, don.tamTinh, don.phiShip, don.thanhToan === 'CK' ? 'Chuyển khoản' : 'COD', don.ghiChu || '',
-      don.thanhToan === 'CK' ? 'Chờ chuyển khoản' : 'Mới', don.maPayos ? String(don.maPayos) : '', '', '', don.maPancake || '', don.dayPos || '',
+      don.thanhToan === 'CK' ? 'Chờ chuyển khoản' : 'Mới', don.maPayos ? String(don.maPayos) : '', '', '', don.maPancake || '', don.dayPos || '', don.nguon || '', don.uuDai || '',
     ]);
 
     if (EMAIL_BAO_DON) {
-      MailApp.sendEmail(EMAIL_BAO_DON, '[2Dragon] Đơn mới ' + don.maDon + ' — ' + dinhDangGia(don.tamTinh),
+      MailApp.sendEmail(EMAIL_BAO_DON, '[L&L] Đơn mới ' + don.maDon + ' — ' + dinhDangGia(don.tamTinh),
         'Khách: ' + don.hoTen + ' — ' + don.sdt + '\n' +
         'Địa chỉ: ' + don.diaChi + ', ' + don.xa + ', ' + don.tinh + '\n' +
         'Thanh toán: ' + (don.thanhToan === 'CK' ? 'Chuyển khoản' : 'COD') + '\n\n' + sanPham + '\n\n' +
@@ -68,7 +68,7 @@ function doPost(e) {
 }
 
 function doGet() {
-  return traVe({ ok: true, thongTin: '2Dragon nhận đơn — dùng POST' });
+  return traVe({ ok: true, thongTin: 'L&L nhận đơn — dùng POST' });
 }
 
 /**
@@ -93,7 +93,7 @@ function capNhatTrangThai(d) {
       trang.getRange(dong, COT_DA_NHAN).setValue(Number(d.soTien) || 0);
       trang.getRange(dong, COT_MA_GD).setValue((d.maGiaoDich || '') + (d.thoiGian ? ' · ' + d.thoiGian : ''));
       if (EMAIL_BAO_DON) {
-        MailApp.sendEmail(EMAIL_BAO_DON, '[2Dragon] Đã nhận chuyển khoản đơn ' + trang.getRange(dong, 1).getValue(),
+        MailApp.sendEmail(EMAIL_BAO_DON, '[L&L] Đã nhận chuyển khoản đơn ' + trang.getRange(dong, 1).getValue(),
           'Số tiền: ' + dinhDangGia(Number(d.soTien) || 0) + (du ? '' : ' (THIẾU so với tiền hàng ' + dinhDangGia(tienHang) + ')'));
       }
       return traVe({ ok: true });
@@ -109,7 +109,7 @@ function capNhatTrangThai(d) {
 function traCuuDon(d) {
   var maDon = String(d.maDon || '').trim().toUpperCase();
   var sdt = String(d.sdt || '').replace(/\s+/g, '').replace(/^\+?84/, '0');
-  if (!/^2D\d{6}-\d{3}$/.test(maDon)) return traVe({ ok: false, loi: 'Mã đơn chưa đúng định dạng (ví dụ 2D031226-123).' });
+  if (!/^(2D|LL)\d{6}-\d{3}$/.test(maDon)) return traVe({ ok: false, loi: 'Mã đơn chưa đúng định dạng (ví dụ 2D031226-123).' });
   if (!/^0(3|5|7|8|9)\d{8}$/.test(sdt)) return traVe({ ok: false, loi: 'Số điện thoại chưa đúng định dạng.' });
 
   var trang = layTrang();
@@ -149,13 +149,13 @@ function ghiYeuCau(d, ten, cot) {
   var ss=moBang(), sh=ss.getSheetByName(ten)||ss.insertSheet(ten);
   if(sh.getLastRow()===0) sh.appendRow(cot);
   sh.appendRow(row);
-  if(EMAIL_BAO_DON) MailApp.sendEmail(EMAIL_BAO_DON,'[2Dragon] New request '+d.maYC,JSON.stringify(d,null,2));
+  if(EMAIL_BAO_DON) MailApp.sendEmail(EMAIL_BAO_DON,'[L&L] New request '+d.maYC,JSON.stringify(d,null,2));
   return traVe({ok:true,maYC:d.maYC});
 }
 
 function kiemTra(d) {
   if (!d || typeof d !== 'object') return 'Dữ liệu trống';
-  if (!/^2D\d{6}-\d{3}$/.test(d.maDon || '')) return 'Mã đơn không hợp lệ';
+  if (!/^(2D|LL)\d{6}-\d{3}$/.test(d.maDon || '')) return 'Mã đơn không hợp lệ';
   if (!d.hoTen || String(d.hoTen).length > 100) return 'Thiếu họ tên';
   if (!/^0(3|5|7|8|9)\d{8}$/.test(d.sdt || '')) return 'SĐT không hợp lệ';
   if (!d.tinh || !d.xa || !d.diaChi) return 'Thiếu địa chỉ';

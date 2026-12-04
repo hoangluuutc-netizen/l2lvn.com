@@ -1,0 +1,170 @@
+// Cấu hình Landing Page bán 1 sản phẩm (Hướng C · Hybrid Flagship LP) — L&L LUXURY AND LIFESTYLE.
+// Giá gốc / giá bán luôn đọc từ products/products.csv; ưu đãi combo ghi rõ theo xác nhận của chủ shop.
+
+export interface QuyTacComboLP {
+  quaTang: string;
+  giamTuSoLuong: number;
+  soTienGiam: number;
+}
+
+export interface KetQuaGiaLP {
+  soLuong: number;
+  tamTinhGoc: number;
+  giamCombo: number;
+  tongThanhToan: number;
+  quaTang: string;
+  moTaUuDai: string;
+}
+
+export function tinhGiaComboLP(giaDonVi: number, soLuongRaw: number, quyTac: QuyTacComboLP): KetQuaGiaLP {
+  const soLuong = Math.max(1, Math.min(99, Math.floor(Number(soLuongRaw) || 1)));
+  const tamTinhGoc = giaDonVi * soLuong;
+  const giamCombo = soLuong >= quyTac.giamTuSoLuong ? quyTac.soTienGiam : 0;
+  const tongThanhToan = Math.max(0, tamTinhGoc - giamCombo);
+  const phan: string[] = [`Tặng ${quyTac.quaTang}`];
+  if (giamCombo > 0) {
+    phan.push(`Giảm ${giamCombo.toLocaleString('vi-VN')}đ (mua từ ${quyTac.giamTuSoLuong} sản phẩm)`);
+  }
+  return {
+    soLuong,
+    tamTinhGoc,
+    giamCombo,
+    tongThanhToan,
+    quaTang: quyTac.quaTang,
+    moTaUuDai: phan.join(' · '),
+  };
+}
+
+export interface CauHinhLP {
+  slug: string;
+  sku: string;
+  tieuDeSeo: string;
+  moTaSeo: string;
+  nhanTren: string;
+  tieuDeChinh: string;
+  cauChuyen: string;
+  diemNoiBatHero: string[];
+  combo: QuyTacComboLP;
+  goiChonNhanh: { sl: number; nhan: string; phuDe: string; noiBat?: boolean }[];
+  giaiPhauAnh: { tieuDe: string; moTa: string }[];
+  sucChua: { nhan: string; giaTri: string }[];
+  soSanh: { tieuChi: string; ll: string; thongThuong: string }[];
+  faq: { hoi: string; dap: string }[];
+}
+
+export const LANDING_PAGES: CauHinhLP[] = [
+  {
+    slug: 'vi-da-nguyen-khoi',
+    sku: 'VN.UW.N01',
+    tieuDeSeo: 'Ví Da Nguyên Khối Unibody Wallet — L&L LUXURY AND LIFESTYLE',
+    moTaSeo:
+      'Ví da bò thật nguyên tấm nguyên khối không đường may (VN.UW.N01) — 390.000đ, miễn phí giao hàng toàn quốc, tặng túi đựng phong bao lì xì bằng da, mua từ 2 ví giảm thêm 50.000đ.',
+    nhanTren: 'VÍ DA NGUYÊN KHỐI · MÃ VN.UW.N01',
+    tieuDeChinh: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
+    cauChuyen:
+      'Chế tác từ một tấm da bò thật, cắt liền mạch, gấp nếp nguyên khối vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
+    diemNoiBatHero: [
+      'Một tấm da bò thật nguyên khối — không chắp vá, không đường may, không lo bung chỉ',
+      'Kích thước gọn 12 × 10 cm — 01 ngăn tiền lớn + 2 khe đựng thẻ tiện lợi bỏ túi quần',
+      'Hỗ trợ khắc tên cá nhân hóa — kiểm hàng trước khi thanh toán (COD)',
+    ],
+    combo: {
+      quaTang: '01 túi đựng phong bao lì xì cho bé bằng da chất lượng cao',
+      giamTuSoLuong: 2,
+      soTienGiam: 50000,
+    },
+    goiChonNhanh: [
+      {
+        sl: 1,
+        nhan: '1 Ví Nguyên Khối',
+        phuDe: 'Tặng 01 túi lì xì da · Miễn phí ship',
+      },
+      {
+        sl: 2,
+        nhan: 'Combo 2 Ví (Tiết kiệm 50.000đ)',
+        phuDe: 'Giảm 50.000đ tổng đơn + Tặng túi lì xì da · Hợp dùng & làm quà',
+        noiBat: true,
+      },
+      {
+        sl: 3,
+        nhan: 'Combo 3 Ví (Tiết kiệm 50.000đ)',
+        phuDe: 'Giảm 50.000đ tổng đơn + Tặng túi lì xì da · Miễn phí ship',
+      },
+    ],
+    giaiPhauAnh: [
+      {
+        tieuDe: '01 · Diện mạo vân da dập nổi & logo L&L',
+        moTa: 'Bề mặt da bò thật màu nâu sẫm trầm tĩnh, dập chìm huy hiệu vương miện L&L LUXURY & LIFESTYLE sắc nét ở góc dưới.',
+      },
+      {
+        tieuDe: '02 · Kết cấu gấp nguyên khối không đường may',
+        moTa: 'Cắt liền mạch từ một mảnh da duy nhất và gấp khóa cấu trúc vững chãi — loại bỏ hoàn toàn nỗi lo đứt chỉ, bong mép viền.',
+      },
+      {
+        tieuDe: '03 · Bố cục bên trong tối giản, khoa học',
+        moTa: '01 ngăn chính rộng rãi để thẳng tiền mặt kết hợp 2 khe đựng thẻ ngân hàng, CCCD — lấy ra cất vào nhanh gọn.',
+      },
+      {
+        tieuDe: '04 · Phom dáng cứng cáp, đầm tay',
+        moTa: 'Kích thước 12 × 10 cm vừa vặn túi quần trước và túi áo vest; da bò thật càng dùng lâu càng mềm tay và lên màu bóng đẹp tự nhiên.',
+      },
+    ],
+    sucChua: [
+      { nhan: 'Kích thước', giaTri: 'Ngang 12 × Cao 10 cm' },
+      { nhan: 'Cấu trúc ngăn', giaTri: '01 ngăn lớn + 2 khe đựng thẻ' },
+      { nhan: 'Chất liệu', giaTri: 'Da bò thật nguyên tấm, nguyên khối' },
+      { nhan: 'Màu sắc', giaTri: 'Nâu sẫm · Có nhận khắc tên' },
+    ],
+    soSanh: [
+      {
+        tieuChi: 'Kết cấu thân ví',
+        ll: 'Cắt từ 1 tấm da bò thật nguyên khối, không đường may',
+        thongThuong: 'Ghép nhiều mảnh nhỏ, dán keo & khâu nhiều đường chỉ',
+      },
+      {
+        tieuChi: 'Độ bền đường mép',
+        ll: 'Không đứt chỉ, không bung đường may theo thời gian',
+        thongThuong: 'Dễ sờn chỉ, bong keo viền sau vài tháng bỏ túi',
+      },
+      {
+        tieuChi: 'Độ gọn khi bỏ túi',
+        ll: 'Tối giản 12 × 10 cm, phẳng gọn túi quần trước/sau',
+        thongThuong: 'Dày cộm nhiều lớp lót vải, nhanh mất phom',
+      },
+      {
+        tieuChi: 'Cá nhân hóa & Quà tặng',
+        ll: 'Nhận khắc tên theo yêu cầu · Có hộp quà + thiệp',
+        thongThuong: 'Hàng đại trà, ít hỗ trợ khắc tên riêng',
+      },
+      {
+        tieuChi: 'Chính sách mua hàng',
+        ll: 'Miễn phí ship · Kiểm hàng COD · Bảo hành 3 tháng',
+        thongThuong: 'Thường tính phí ship, khó kiểm chứng chất da',
+      },
+    ],
+    faq: [
+      {
+        hoi: 'Tôi có được kiểm tra ví trước khi thanh toán không?',
+        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Da Nguyên Khối VN.UW.N01, đúng màu nâu sẫm và chất da bò thật rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
+      },
+      {
+        hoi: 'Ưu đãi tặng túi lì xì da và giảm 50.000đ áp dụng thế nào?',
+        dap: 'Mọi đơn đặt ngay hôm nay trên trang này đều được tặng kèm 01 túi đựng phong bao lì xì cho bé bằng da chất lượng cao và miễn phí giao hàng toàn quốc. Khi đặt từ 2 sản phẩm trở lên, hệ thống tự động giảm thêm 50.000đ trực tiếp vào tổng hóa đơn.',
+      },
+      {
+        hoi: 'Ví không có đường may thì có bị bung khi đựng nhiều tiền và thẻ không?',
+        dap: 'Không. Ví được cắt liền mạch từ một tấm da bò thật nguyên tấm và khóa nếp gấp theo kết cấu nguyên khối (Unibody), giữ phom chắc chắn khi sử dụng hằng ngày.',
+      },
+      {
+        hoi: 'Tôi muốn khắc tên lên ví hoặc đặt hộp quà tặng thì làm thế nào?',
+        dap: 'Anh/chị chỉ cần nhập tên muốn khắc (tối đa 20 ký tự) và tích chọn "Hộp quà + thiệp" ngay trong form đặt hàng phía trên. Dịch vụ khắc tên có tính thêm phí và đặt cọc trước — L&L sẽ nhắn Zalo xác nhận mẫu chữ và báo giá cụ thể trước khi làm.',
+      },
+      {
+        hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',
+        dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất và bảo hành 3 tháng về độ bền da, kết cấu sản phẩm. Anh/chị cũng có thể ghé trực tiếp cửa hàng L&L tại KĐT Thanh Hà B, Hà Nội (8h00 – 18h00 hằng ngày).',
+      },
+    ],
+  },
+];
+
+export const timLandingPage = (slug: string) => LANDING_PAGES.find((lp) => lp.slug === slug);

@@ -1,0 +1,313 @@
+// Logic tương tác cho Landing Page 1 sản phẩm: đổi ảnh, thử khắc tên, tính combo tự động, bắt UTM, gửi đơn 1 bước & Meta Pixel.
+import { KHOA_DON, chuanHoaSdt, sdtHopLe, type Don } from './dat-hang';
+import { giaVN } from './gio-hang';
+import { tinhGiaComboLP, type QuyTacComboLP } from '../lib/landing-pages';
+
+const ENDPOINT = import.meta.env.PUBLIC_ORDER_ENDPOINT ?? '';
+const KHOA_UTM = 'l2l-utm-v1';
+
+type DuLieuDvhc = { tinh: [number, string, [number, string][]][] };
+
+interface CauHinhFormLP {
+  sku: string;
+  ten: string;
+  giaBan: number;
+  mauMacDinh: string;
+  slug: string;
+  combo: QuyTacComboLP;
+}
+
+const hai = (n: number) => String(n).padStart(2, '0');
+function taoMaDon(d = new Date()) {
+  return `LL${hai(d.getDate())}${hai(d.getMonth() + 1)}${String(d.getFullYear()).slice(2)}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
+}
+const thoiGianVN = (d = new Date()) =>
+  `${hai(d.getDate())}/${hai(d.getMonth() + 1)}/${d.getFullYear()} ${hai(d.getHours())}:${hai(d.getMinutes())}`;
+
+function docVaLuuUtm(slug: string): string {
+  const params = new URLSearchParams(location.search);
+  const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'];
+  const cap: string[] = [];
+  for (const k of keys) {
+    const v = params.get(k)?.trim();
+    if (v) cap.push(`${k}=${k === 'fbclid' ? v.slice(0, 16) : v}`);
+  }
+  if (cap.length) {
+    const str = `/lp/${slug} | ${cap.join('&')}`;
+    try { sessionStorage.setItem(KHOA_UTM, str); } catch {}
+    return str;
+  }
+  try {
+    const cu = sessionStorage.getItem(KHOA_UTM);
+    if (cu) return cu;
+  } catch {}
+  return `/lp/${slug}`;
+}
+
+export async function khoiTaoLandingPage() {
+  const root = document.querySelector<HTMLElement>('[data-lp-root]');
+  if (!root) return;
+  const cfg = JSON.parse(root.dataset.lpConfig || '{}') as CauHinhFormLP;
+  const nguonUtm = docVaLuuUtm(cfg.slug);
+
+  // Meta Pixel ViewContent ngay khi vào Landing Page
+  window.twoDragonPixel?.('ViewContent', {
+    content_ids: [cfg.sku],
+    content_name: cfg.ten,
+    content_type: 'product',
+    value: cfg.giaBan,
+    currency: 'VND',
+  });
+
+  // --- 1. Gallery 4 góc ảnh thật ---
+  const anhChinh = root.querySelector<HTMLImageElement>('[data-lp-anh-chinh]');
+  const dsThumb = [...root.querySelectorAll<HTMLButtonElement>('[data-lp-thumb]')];
+  dsThumb.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const src = btn.dataset.lpThumb;
+      if (anhChinh && src) anhChinh.src = src;
+      dsThumb.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('border-trang', active);
+        b.classList.toggle('border-white/20', !active);
+      });
+    });
+  });
+
+  // --- 2. Mô phỏng khắc tên tương tác & gắn thẳng vào Form ---
+  const oThuKhac = root.querySelector<HTMLInputElement>('[data-lp-thu-khac]');
+  const xemKhac = root.querySelector<HTMLElement>('[data-lp-xem-khac]');
+  const nutGanKhac = root.querySelector<HTMLButtonElement>('[data-lp-gan-khac]');
+  const form = root.querySelector<HTMLFormElement>('[data-lp-form]')!;
+  const oKhacForm = form.querySelector<HTMLInputElement>('input[name="khacTen"]');
+  oThuKhac?.addEventListener('input', () => {
+    const v = oThuKhac.value.trim();
+    if (xemKhac) xemKhac.textContent = v || 'Tên của anh/chị';
+  });
+  nutGanKhac?.addEventListener('click', () => {
+    const v = (oThuKhac?.value ?? '').trim();
+    if (oKhacForm && v) oKhacForm.value = v;
+    document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => oKhacForm?.focus(), 400);
+  });
+
+  // --- 3. Chọn gói số lượng & tự tính tiền combo ---
+  const $ = <T extends Element = HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  const oSl = $<HTMLInputElement>('input[name="soLuong"]');
+  const nutGiam = $<HTMLButtonElement>('[data-sl-giam]');
+  const nutTang = $<HTMLButtonElement>('[data-sl-tang]');
+  const dsGoi = [...form.querySelectorAll<HTMLButtonElement>('[data-goi-sl]')];
+  const elTamTinh = $('[data-lp-tam-tinh]');
+  const elDongGiam = $('[data-lp-dong-giam]');
+  const elGiamSo = $('[data-lp-giam-so]');
+  const elTong = $('[data-lp-tong]');
+  const elNutDat = $<HTMLButtonElement>('[data-lp-nut-dat]');
+  const stickyGia = document.querySelector<HTMLElement>('[data-sticky-gia]');
+
+  let daBanInitiate = false;
+  const banInitiate = () => {
+    if (daBanInitiate) return;
+    daBanInitiate = true;
+    const kq = tinhGiaComboLP(cfg.giaBan, Number(oSl.value), cfg.combo);
+    window.twoDragonPixel?.('InitiateCheckout', {
+      content_ids: [cfg.sku],
+      content_type: 'product',
+      num_items: kq.soLuong,
+      value: kq.tongThanhToan,
+      currency: 'VND',
+    });
+  };
+
+  function capNhatGia(slMoi?: number) {
+    if (typeof slMoi === 'number') oSl.value = String(Math.max(1, Math.min(99, slMoi)));
+    const kq = tinhGiaComboLP(cfg.giaBan, Number(oSl.value), cfg.combo);
+    oSl.value = String(kq.soLuong);
+    elTamTinh.textContent = giaVN(kq.tamTinhGoc);
+    elDongGiam.classList.toggle('hidden', kq.giamCombo <= 0);
+    elDongGiam.classList.toggle('flex', kq.giamCombo > 0);
+    elGiamSo.textContent = `-${giaVN(kq.giamCombo)}`;
+    elTong.textContent = giaVN(kq.tongThanhToan);
+    elNutDat.textContent = `Xác nhận đặt hàng · ${giaVN(kq.tongThanhToan)}`;
+    if (stickyGia) stickyGia.textContent = giaVN(kq.tongThanhToan);
+
+    dsGoi.forEach((b) => {
+      const chon = Number(b.dataset.goiSl) === kq.soLuong;
+      b.setAttribute('aria-pressed', String(chon));
+      b.classList.toggle('border-than', chon);
+      b.classList.toggle('bg-than', chon);
+      b.classList.toggle('text-[#F5F0E6]', chon);
+      b.classList.toggle('border-[#D4CEC3]', !chon);
+      b.classList.toggle('bg-white', !chon);
+      b.classList.toggle('text-than', !chon);
+    });
+  }
+
+  dsGoi.forEach((b) =>
+    b.addEventListener('click', () => {
+      capNhatGia(Number(b.dataset.goiSl));
+      banInitiate();
+    })
+  );
+  nutGiam.addEventListener('click', () => { capNhatGia(Number(oSl.value) - 1); banInitiate(); });
+  nutTang.addEventListener('click', () => { capNhatGia(Number(oSl.value) + 1); banInitiate(); });
+  oSl.addEventListener('change', () => { capNhatGia(Number(oSl.value)); banInitiate(); });
+  capNhatGia(1);
+
+  form.addEventListener('focusin', banInitiate, { once: true });
+
+  // --- 4. Sticky Bottom CTA Bar trên 390px (ẩn khi đang xem Hero đầu hoặc đang ở vùng Form) ---
+  const stickyBar = document.querySelector<HTMLElement>('[data-lp-sticky]');
+  const formSec = document.getElementById('dat-hang-ngay');
+  if (stickyBar && formSec && 'IntersectionObserver' in window) {
+    let dangTrongForm = false;
+    const capNhatSticky = () => {
+      const daCuonXuong = window.scrollY > 360;
+      stickyBar.classList.toggle('translate-y-full', !daCuonXuong || dangTrongForm);
+      stickyBar.classList.toggle('opacity-0', !daCuonXuong || dangTrongForm);
+    };
+    const obs = new IntersectionObserver(
+      (entries) => {
+        dangTrongForm = entries.some((e) => e.isIntersecting);
+        capNhatSticky();
+      },
+      { threshold: 0.1 }
+    );
+    obs.observe(formSec);
+    window.addEventListener('scroll', capNhatSticky, { passive: true });
+    capNhatSticky();
+  }
+
+  // --- 5. Địa giới 34 tỉnh/thành – phường/xã ---
+  const chonTinh = $<HTMLSelectElement>('select[name="tinh"]');
+  const chonXa = $<HTMLSelectElement>('select[name="xa"]');
+  const locXa = $<HTMLInputElement>('[data-loc-xa]');
+  let dvhc: DuLieuDvhc | null = null;
+  try {
+    dvhc = await fetch('/dvhc.json').then((r) => r.json());
+    chonTinh.innerHTML = '<option value="">Chọn tỉnh/thành phố</option>';
+    for (const [ma, ten] of dvhc!.tinh) chonTinh.add(new Option(ten, String(ma)));
+    chonTinh.disabled = false;
+  } catch {
+    chonTinh.innerHTML = '<option value="">Không tải được danh sách — tải lại trang</option>';
+  }
+  const veXa = () => {
+    const t = dvhc?.tinh.find(([ma]) => String(ma) === chonTinh.value);
+    const tu = locXa.value.trim().toLowerCase();
+    const boDau = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const giu = chonXa.value;
+    chonXa.innerHTML = '';
+    chonXa.add(new Option(t ? 'Chọn phường/xã' : 'Chọn tỉnh/thành trước', ''));
+    for (const [ma, ten] of t?.[2] ?? []) {
+      if (!tu || boDau(ten.toLowerCase()).includes(boDau(tu))) chonXa.add(new Option(ten, String(ma)));
+    }
+    chonXa.value = giu;
+    chonXa.disabled = !t;
+    locXa.classList.toggle('hidden', !t);
+  };
+  chonTinh.addEventListener('change', () => { locXa.value = ''; chonXa.value = ''; veXa(); });
+  locXa.addEventListener('input', veXa);
+
+  // --- 6. Kiểm tra dữ liệu & gửi đơn 1 bước ---
+  const baoLoi = (ten: string, loi: string) => {
+    const o = form.querySelector<HTMLElement>(`[name="${ten}"]`);
+    const c = form.querySelector<HTMLElement>(`[data-loi="${ten}"]`);
+    if (c) { c.textContent = loi; c.classList.toggle('hidden', !loi); }
+    o?.setAttribute('aria-invalid', String(!!loi));
+    o?.classList.toggle('border-red-600', !!loi);
+  };
+
+  function kiemTra() {
+    const f = new FormData(form);
+    const loi: [string, string][] = [
+      ['hoTen', String(f.get('hoTen') ?? '').trim().length < 2 ? 'Anh/chị nhập họ tên người nhận giúp L&L.' : ''],
+      ['sdt', !sdtHopLe(String(f.get('sdt') ?? '')) ? 'Số điện thoại chưa đúng (10 số, bắt đầu bằng 0).' : ''],
+      ['tinh', !f.get('tinh') ? 'Chọn tỉnh/thành phố.' : ''],
+      ['xa', !f.get('xa') ? 'Chọn phường/xã.' : ''],
+      ['diaChi', String(f.get('diaChi') ?? '').trim().length < 3 ? 'Nhập số nhà, tên đường hoặc thôn/xóm.' : ''],
+    ];
+    loi.forEach(([k, v]) => baoLoi(k, v));
+    const dau = loi.find(([, v]) => v);
+    if (dau) form.querySelector<HTMLElement>(`[name="${dau[0]}"]`)?.focus();
+    return !dau;
+  }
+
+  form.addEventListener('input', (e) => {
+    const ten = (e.target as HTMLInputElement).name;
+    if (ten && form.querySelector(`[data-loi="${ten}"]:not(.hidden)`)) baoLoi(ten, '');
+  });
+
+  const loiChung = $('[data-loi-chung]');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    loiChung.classList.add('hidden');
+    if (!kiemTra()) return;
+    banInitiate();
+
+    const f = new FormData(form);
+    const kqGia = tinhGiaComboLP(cfg.giaBan, Number(f.get('soLuong')), cfg.combo);
+    const khacTen = String(f.get('khacTen') ?? '').trim();
+    const ghiChuKhach = String(f.get('ghiChu') ?? '').trim();
+    const mau = String(f.get('mau') ?? cfg.mauMacDinh).trim() || cfg.mauMacDinh;
+    const ghiChuDayDu = [
+      `[LP ${cfg.slug}] ${kqGia.moTaUuDai}`,
+      khacTen ? `Khắc tên: "${khacTen}"` : '',
+      ghiChuKhach,
+    ].filter(Boolean).join(' | ');
+
+    const don: Don & { nguon?: string; uuDai?: string; giamCombo?: number } = {
+      maDon: taoMaDon(),
+      thoiGian: thoiGianVN(),
+      hoTen: String(f.get('hoTen')).trim(),
+      sdt: chuanHoaSdt(String(f.get('sdt'))),
+      tinh: chonTinh.selectedOptions[0].text,
+      xa: chonXa.selectedOptions[0].text,
+      diaChi: String(f.get('diaChi')).trim(),
+      ghiChu: ghiChuDayDu,
+      thanhToan: f.get('thanhToan') === 'CK' ? 'CK' : 'COD',
+      hoaToc: f.get('hoaToc') === 'on',
+      hopQua: f.get('hopQua') === 'on',
+      dong: [{
+        sku: cfg.sku,
+        ten: cfg.ten,
+        mau,
+        size: '',
+        sl: kqGia.soLuong,
+        gia: cfg.giaBan,
+        thanhTien: kqGia.tamTinhGoc,
+      }],
+      soSp: kqGia.soLuong,
+      tamTinh: kqGia.tongThanhToan,
+      phiShip: 'Miễn phí',
+      tong: kqGia.tongThanhToan,
+      cheDoThu: !ENDPOINT,
+      daGui: false,
+      nguon: nguonUtm,
+      uuDai: kqGia.moTaUuDai,
+      giamCombo: kqGia.giamCombo,
+    };
+
+    elNutDat.disabled = true;
+    elNutDat.textContent = 'Đang gửi đơn hàng…';
+    try {
+      if (ENDPOINT) {
+        const r = await fetch(ENDPOINT, {
+          method: 'POST',
+          body: JSON.stringify(don),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        });
+        const kq = await r.json().catch(() => ({ ok: r.ok }));
+        if (!r.ok || kq.ok === false) throw new Error(kq.loi || `HTTP ${r.status}`);
+        don.daGui = true;
+      }
+      sessionStorage.setItem(KHOA_DON, JSON.stringify(don));
+      location.href = '/cam-on';
+    } catch (err) {
+      console.error(err);
+      elNutDat.disabled = false;
+      capNhatGia();
+      loiChung.textContent = 'Chưa gửi được đơn lúc này. Anh/chị thử lại hoặc nhắn Zalo 0353 458 838 để L&L lên đơn ngay.';
+      loiChung.classList.remove('hidden');
+    }
+  });
+}
