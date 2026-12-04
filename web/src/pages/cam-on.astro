@@ -7,7 +7,7 @@ const nganHang = {
   ten: import.meta.env.PUBLIC_BANK_ACCOUNT_NAME ?? '',
 };
 ---
-<Base title="Cảm ơn quý khách đã đặt hàng" description="2Dragon Leather đã nhận đơn hàng của anh/chị." noindex>
+<Base title="Cảm ơn quý khách đã đặt hàng" description="L&L LUXURY AND LIFESTYLE đã nhận đơn hàng của anh/chị." noindex>
   <div class="khung mt-10 max-w-2xl" data-cam-on data-ngan-hang={JSON.stringify(nganHang)}>
     <div data-khong-don class="hidden border border-than/15 bg-white p-10 text-center">
       <p class="font-serif text-3xl font-bold text-than">Chưa tìm thấy đơn hàng vừa đặt</p>
@@ -21,14 +21,14 @@ const nganHang = {
     <div data-co-don class="hidden">
       <div class="van-da relative p-7 text-center text-kem sm:p-10">
         <div class="duong-khau pointer-events-none absolute inset-3"></div>
-        <p class="relative text-[11px] hoa text-trang">2Dragon kính chào quý khách</p>
+        <p class="relative text-[11px] hoa text-trang">L&L LUXURY AND LIFESTYLE kính chào quý khách</p>
         <h1 class="relative mt-2 font-serif text-3xl font-bold leading-tight text-kem md:text-5xl">Cảm ơn anh/chị đã đặt hàng!</h1>
         <p class="relative mt-3 text-sm text-kem/85">Mã đơn của anh/chị: <b data-ma-don class="font-serif text-xl tracking-wide text-trang"></b></p>
         <p data-thu class="relative mx-auto mt-4 hidden max-w-md border border-trang/40 bg-than/60 px-4 py-2 text-xs text-trang">
-          Đây là <b>đơn thử</b> — website chưa kết nối Google Sheets nên đơn chưa được gửi tới 2Dragon.
+          Đây là <b>đơn thử</b> — website chưa kết nối Google Sheets nên đơn chưa được gửi tới L&L.
         </p>
         <p class="relative mt-3 text-xs text-kem/75 sm:text-sm">
-          2Dragon sẽ gọi hoặc nhắn Zalo số <b data-sdt class="text-kem"></b> để xác nhận đơn trong giờ làm việc ({SHOP.gioLamViec}).
+          L&L sẽ gọi hoặc nhắn Zalo số <b data-sdt class="text-kem"></b> để xác nhận đơn trong giờ làm việc ({SHOP.gioLamViec}).
         </p>
       </div>
 
@@ -46,13 +46,13 @@ const nganHang = {
             <div class="flex justify-between gap-3"><dt class="text-than/60">Nội dung</dt><dd data-nd class="font-semibold"></dd></div>
           </dl>
           <p class="mt-3 text-xs text-than/60">Mở ứng dụng ngân hàng → Quét mã QR. Số tiền và nội dung đã điền sẵn.</p>
-          <p data-payos-ghi-chu class="mt-2 hidden text-xs text-than/60">Thanh toán qua payOS: 2Dragon nhận thông báo tự động khi quý khách chuyển khoản đúng số tiền và nội dung.</p>
+          <p data-payos-ghi-chu class="mt-2 hidden text-xs text-than/60">Thanh toán qua payOS: L&L nhận thông báo tự động khi quý khách chuyển khoản đúng số tiền và nội dung.</p>
           <a data-payos-link href="#" target="_blank" rel="noopener" class="nut-phu mt-4 hidden">Mở trang thanh toán payOS</a>
           <p data-ship-rieng class="mt-3 hidden border border-da/25 bg-kem p-3 text-xs text-than">Số tiền trên là <b>tiền hàng</b>. Phí giao hàng (nếu có) anh/chị thanh toán khi nhận.</p>
         </div>
-        <p data-tt-ok class="mt-4 hidden border border-ngoc/30 bg-kem p-3 text-sm text-ngoc">2Dragon đã nhận thông báo từ cổng thanh toán và sẽ xác nhận đơn cho quý khách trong giờ làm việc.</p>
+        <p data-tt-ok class="mt-4 hidden border border-ngoc/30 bg-kem p-3 text-sm text-ngoc">L&L đã nhận thông báo từ cổng thanh toán và sẽ xác nhận đơn cho quý khách trong giờ làm việc.</p>
         <p data-tt-huy class="mt-4 hidden border border-da/30 bg-kem p-3 text-sm text-than">Anh/chị đã hủy bước thanh toán. Anh/chị vẫn có thể quét mã QR ở trên hoặc nhắn Zalo để chuyển sang COD.</p>
-        <p data-chua-qr class="mt-3 hidden text-sm text-than/75">2Dragon sẽ gửi thông tin chuyển khoản qua Zalo khi xác nhận đơn. Quý khách vui lòng ghi nội dung là mã đơn <b data-ma-don></b>.</p>
+        <p data-chua-qr class="mt-3 hidden text-sm text-than/75">L&L sẽ gửi thông tin chuyển khoản qua Zalo khi xác nhận đơn. Quý khách vui lòng ghi nội dung là mã đơn <b data-ma-don></b>.</p>
       </section>
 
       <!-- Tóm tắt đơn -->
@@ -69,7 +69,7 @@ const nganHang = {
       </section>
 
       <div class="mt-6 grid gap-3 sm:grid-cols-2">
-        <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh">Nhắn Zalo cho 2Dragon</a>
+        <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh">Nhắn Zalo cho L&L</a>
         <a href="/tim-kiem" class="nut-phu">Tiếp tục xem sản phẩm</a>
       </div>
     </div>

@@ -15,3 +15,4 @@ web/.dev.vars
 # Ảnh chụp trang của người khác: chỉ dùng nội bộ, không đưa lên Git
 docs/tham-khao/*/anh/
 web/tests/e2e/node_modules/
+products/*.xlsx

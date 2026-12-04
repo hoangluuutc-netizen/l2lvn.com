@@ -102,7 +102,7 @@ export function goiYSize(mm: number, dsSizeCoSan?: readonly string[]): KetQuaGoi
   if (dsCo.length === 0) {
     return {
       size: null,
-      ghiChu: 'Ngoài khoảng size của mẫu này, nhắn Zalo 0353 458 838 để 2Dragon tư vấn.',
+      ghiChu: 'Ngoài khoảng size của mẫu này, nhắn Zalo 0353 458 838 để L&L tư vấn.',
     };
   }
 
@@ -111,7 +111,7 @@ export function goiYSize(mm: number, dsSizeCoSan?: readonly string[]): KetQuaGoi
   if (mm < minMm || mm > maxMm) {
     return {
       size: null,
-      ghiChu: 'Ngoài khoảng size của mẫu này, nhắn Zalo 0353 458 838 để 2Dragon tư vấn.',
+      ghiChu: 'Ngoài khoảng size của mẫu này, nhắn Zalo 0353 458 838 để L&L tư vấn.',
     };
   }
 
@@ -124,14 +124,14 @@ export function goiYSize(mm: number, dsSizeCoSan?: readonly string[]): KetQuaGoi
   if (coChuan && coChuan.size !== coChon.size) {
     return {
       size: coChon.size,
-      ghiChu: `Mẫu này chưa có size ${coChuan.size}, gợi ý size ${coChon.size}; nếu chân bè/mu dày, nhắn Zalo để 2Dragon tư vấn.`,
+      ghiChu: `Mẫu này chưa có size ${coChuan.size}, gợi ý size ${coChon.size}; nếu chân bè/mu dày, nhắn Zalo để L&L tư vấn.`,
     };
   }
 
   if (coDuoi && mm > coDuoi.chieuDaiMm && mm - coDuoi.chieuDaiMm <= CHENH_GIUA_HAI_CO_MM) {
     return {
       size: coChon.size,
-      ghiChu: 'Nếu chân bè/mu dày, nhắn Zalo để 2Dragon tư vấn.',
+      ghiChu: 'Nếu chân bè/mu dày, nhắn Zalo để L&L tư vấn.',
     };
   }
 

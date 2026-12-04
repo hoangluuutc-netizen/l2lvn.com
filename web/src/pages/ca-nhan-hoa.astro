@@ -5,13 +5,13 @@ import { SHOP } from '../lib/shop';
 
 const buoc = [
   { so: '01', tieuDe: 'Chọn món & gửi nội dung', moTa: 'Chọn ví, thắt lưng, túi hoặc cặp da bò thật; nhập tên, ngày kỷ niệm, hình muốn tạo hoặc nội dung in tag.' },
-  { so: '02', tieuDe: '2Dragon báo giá & đặt cọc', moTa: 'Shop nhắn Zalo tư vấn vị trí khắc, cỡ chữ và báo chi phí cụ thể. Quý khách đặt cọc trước khi 2Dragon thực hiện.' },
-  { so: '03', tieuDe: 'Hoàn thiện & giao tận tay', moTa: '2Dragon hoàn thiện dấu ấn riêng, đóng hộp quà + thiệp nếu cần và giao miễn phí toàn quốc.' },
+  { so: '02', tieuDe: 'L&L báo giá & đặt cọc', moTa: 'Shop nhắn Zalo tư vấn vị trí khắc, cỡ chữ và báo chi phí cụ thể. Quý khách đặt cọc trước khi L&L thực hiện.' },
+  { so: '03', tieuDe: 'Hoàn thiện & giao tận tay', moTa: 'L&L hoàn thiện dấu ấn riêng, đóng hộp quà + thiệp nếu cần và giao miễn phí toàn quốc.' },
 ];
 ---
 <Base
   title="Cá nhân hóa — Khắc tên, tạo hình & in tag lên da"
-  description="Dịch vụ khắc tên, miếng da tạo hình và in tag riêng trên đồ da bò thật tại 2Dragon Leather. Xem trước chữ khắc trực tiếp, gửi yêu cầu nhận báo giá qua Zalo."
+  description="Dịch vụ khắc tên, miếng da tạo hình và in tag riêng trên đồ da bò thật tại L&L LUXURY AND LIFESTYLE. Xem trước chữ khắc trực tiếp, gửi yêu cầu nhận báo giá qua Zalo."
 >
   <Breadcrumb muc={[{ ten: 'Cá nhân hóa' }]} />
 
@@ -25,7 +25,7 @@ const buoc = [
           Cá nhân hóa món đồ da mang dấu ấn riêng
         </h1>
         <p class="mt-3 text-sm leading-relaxed text-kem/85 md:text-base">
-          2Dragon kính chào quý khách. Mỗi món đồ da bò thật đều có thể mang tên anh/chị, ngày kỷ niệm hoặc miếng da tạo hình riêng — phù hợp dùng cá nhân lẫn làm quà tặng.
+          L&L LUXURY AND LIFESTYLE kính chào quý khách. Mỗi món đồ da bò thật đều có thể mang tên anh/chị, ngày kỷ niệm hoặc miếng da tạo hình riêng — phù hợp dùng cá nhân lẫn làm quà tặng.
         </p>
       </div>
     </div>
@@ -58,7 +58,7 @@ const buoc = [
           <span id="nhan-kieu-da" class="pointer-events-none absolute bottom-5 right-6 text-[10px] hoa text-trang/75">Khắc tên</span>
         </div>
         <p class="mt-4 text-xs leading-relaxed text-kem/70">
-          Hình ảnh chỉ mang tính minh họa kiểu chữ và sắc độ trên da nâu. Trước khi làm thật, 2Dragon sẽ gửi ảnh bố cục qua Zalo để anh/chị duyệt.
+          Hình ảnh chỉ mang tính minh họa kiểu chữ và sắc độ trên da nâu. Trước khi làm thật, L&L sẽ gửi ảnh bố cục qua Zalo để anh/chị duyệt.
         </p>
       </div>
 
@@ -173,10 +173,10 @@ const buoc = [
       status.className = 'text-sm font-medium text-ngoc';
       status.textContent = r.cheDoThu
         ? 'Đã ghi nhận yêu cầu ở chế độ thử (chưa kết nối Google Sheets).'
-        : '2Dragon đã nhận yêu cầu. Shop sẽ liên hệ báo giá qua Zalo trong giờ làm việc.';
+        : 'L&L đã nhận yêu cầu. Shop sẽ liên hệ báo giá qua Zalo trong giờ làm việc.';
     } catch {
       status.className = 'text-sm font-medium text-red-700';
-      status.textContent = 'Chưa gửi được yêu cầu. Anh/chị vui lòng nhắn Zalo để 2Dragon hỗ trợ ngay.';
+      status.textContent = 'Chưa gửi được yêu cầu. Anh/chị vui lòng nhắn Zalo để L&L hỗ trợ ngay.';
     }
   });
 </script>

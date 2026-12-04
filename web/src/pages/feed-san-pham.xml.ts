@@ -26,7 +26,7 @@ export const GET: APIRoute = ({ site }) => {
       <g:image_link>${esc(anh)}</g:image_link>
       <g:availability>${s.tonKho > 0 ? 'in stock' : 'out of stock'}</g:availability>
       ${giaXml}
-      <g:brand>2Dragon Leather</g:brand>
+      <g:brand>L&L LUXURY AND LIFESTYLE</g:brand>
       <g:condition>new</g:condition>
       <g:product_type>${esc(s.danhMuc.ten)}</g:product_type>
     </item>`;
@@ -36,9 +36,9 @@ export const GET: APIRoute = ({ site }) => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
-    <title>2Dragon Leather — Vali, cặp da và đồ dùng trẻ em</title>
+    <title>L&L LUXURY AND LIFESTYLE — Vali, cặp da và đồ dùng trẻ em</title>
     <link>${esc(base.href)}</link>
-    <description>Danh mục sản phẩm chính thức từ 2Dragon Leather</description>
+    <description>Danh mục sản phẩm chính thức từ L&L LUXURY AND LIFESTYLE</description>
 ${items}
   </channel>
 </rss>

@@ -11,13 +11,13 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
     moTa: 'Miễn phí giao hàng toàn quốc, giao hỏa tốc nội thành Hà Nội, được kiểm tra hàng khi nhận.',
     doan: [
       { tieuDe: 'Giao hàng', y: [
-        '2Dragon miễn phí giao hàng toàn quốc cho mọi đơn.',
-        'Giao hỏa tốc trực tiếp nội thành Hà Nội: tính phí riêng, 2Dragon báo phí khi xác nhận đơn.',
+        'L&L miễn phí giao hàng toàn quốc cho mọi đơn.',
+        'Giao hỏa tốc trực tiếp nội thành Hà Nội: tính phí riêng, L&L báo phí khi xác nhận đơn.',
         'Thời gian giao và đơn vị vận chuyển: đang cập nhật.',
       ] },
       { tieuDe: 'Kiểm tra hàng', y: [
         'Quý khách được kiểm tra hàng khi nhận.',
-        'Anh/chị vui lòng quay video hoặc chụp ảnh lúc mở hàng để 2Dragon hỗ trợ nhanh nếu có vấn đề.',
+        'Anh/chị vui lòng quay video hoặc chụp ảnh lúc mở hàng để L&L hỗ trợ nhanh nếu có vấn đề.',
       ] },
     ],
   },
@@ -57,18 +57,18 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
       { y: [
         'COD — thanh toán tiền mặt khi nhận hàng (mặc định).',
         'Chuyển khoản qua mã QR hiện ngay sau khi đặt hàng.',
-        'Sản phẩm cá nhân hóa (khắc tên, miếng da tạo hình, in tag) và thiết kế theo yêu cầu: 2Dragon báo giá qua Zalo, quý khách đặt cọc trước khi làm. Mức cọc: đang cập nhật.',
+        'Sản phẩm cá nhân hóa (khắc tên, miếng da tạo hình, in tag) và thiết kế theo yêu cầu: L&L báo giá qua Zalo, quý khách đặt cọc trước khi làm. Mức cọc: đang cập nhật.',
       ] },
     ],
   },
   {
     slug: 'bao-mat',
     ten: 'Bảo mật thông tin',
-    moTa: 'Cách 2Dragon Leather thu thập và sử dụng thông tin khi quý khách đặt hàng hoặc gửi yêu cầu.',
+    moTa: 'Cách L&L LUXURY AND LIFESTYLE thu thập và sử dụng thông tin khi quý khách đặt hàng hoặc gửi yêu cầu.',
     doan: [
       { tieuDe: 'Thông tin thu thập', y: ['Họ tên, số điện thoại, địa chỉ giao hàng, ghi chú; với yêu cầu doanh nghiệp: tên công ty, người liên hệ.'] },
       { tieuDe: 'Mục đích sử dụng', y: ['Xác nhận đơn, giao hàng (chuyển cho đơn vị vận chuyển để giao), báo giá, đổi trả và bảo hành.'] },
-      { tieuDe: 'Công cụ đo lường', y: ['Website có thể dùng Meta Pixel để đo lượt xem sản phẩm, thêm giỏ và đặt hàng. 2Dragon không gửi họ tên, số điện thoại hay địa chỉ qua công cụ này.'] },
+      { tieuDe: 'Công cụ đo lường', y: ['Website có thể dùng Meta Pixel để đo lượt xem sản phẩm, thêm giỏ và đặt hàng. L&L không gửi họ tên, số điện thoại hay địa chỉ qua công cụ này.'] },
       { tieuDe: 'Liên hệ', y: [`Để xem, sửa hoặc xóa thông tin của mình, quý khách liên hệ ${SHOP.dienThoai} (gọi/Zalo), ${SHOP.gioLamViec}.`] },
     ],
   },

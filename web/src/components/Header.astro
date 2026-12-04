@@ -27,22 +27,22 @@ const nhomMenu = [
     Website đang dùng <b>dữ liệu mẫu</b> — sản phẩm và giá chưa phải hàng thật.
   </div>
 )}
-<div class="border-b border-kem/10 bg-da px-4 py-2 text-center text-[11px] font-medium tracking-wide text-kem sm:text-xs">
+<div class="border-b border-white/10 bg-dasam px-4 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D9D3C7] sm:text-[11px]">
   <span>Miễn phí giao hàng toàn quốc</span>
   <span class="mx-2 text-trang" aria-hidden="true">✦</span>
   <span>Hỏa tốc nội thành Hà Nội</span>
 </div>
-<header class="sticky top-0 z-30 border-b border-kem/10 bg-than text-kem">
+<header class="sticky top-0 z-30 border-b-2 border-trang bg-than text-[#F5F0E6]">
   <div class="khung flex h-16 items-center gap-3">
     <Logo />
 
-    <nav aria-label="Điều hướng chính" class="ml-3 hidden items-center gap-0.5 xl:ml-5 xl:gap-1 lg:flex">
+    <nav aria-label="Điều hướng chính" class="ml-2 hidden min-w-0 items-center gap-0.5 xl:ml-4 xl:gap-1 lg:flex">
       {nhomMenu.map((item) =>
         item.muc ? (
           <details class="group relative" data-menu-nhom>
             <summary
               class:list={[
-                'inline-flex min-h-11 cursor-pointer list-none items-center gap-1 whitespace-nowrap px-2 text-[11px] hoa transition hover:text-trang [&::-webkit-details-marker]:hidden',
+                'inline-flex min-h-11 cursor-pointer list-none items-center gap-1 whitespace-nowrap px-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] transition hover:text-trang [&::-webkit-details-marker]:hidden',
                 item.muc.some((m) => laTrang(`/danh-muc/${m.slug}`)) ? 'text-trang' : 'text-kem/80',
               ]}
             >
@@ -69,7 +69,7 @@ const nhomMenu = [
             href={item.url}
             aria-current={laTrang(item.url!) ? 'page' : undefined}
             class:list={[
-              'inline-flex min-h-11 items-center whitespace-nowrap px-2.5 text-[11px] hoa transition hover:text-trang',
+              'inline-flex min-h-11 items-center whitespace-nowrap px-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] transition hover:text-trang',
               laTrang(item.url!) ? 'text-trang' : 'text-kem/80',
             ]}
           >
@@ -81,7 +81,7 @@ const nhomMenu = [
         href="/qua-tang"
         aria-current={laTrang('/qua-tang') ? 'page' : undefined}
         class:list={[
-          'inline-flex min-h-11 items-center whitespace-nowrap px-2.5 text-[11px] hoa transition hover:text-trang',
+          'inline-flex min-h-11 items-center whitespace-nowrap px-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] transition hover:text-trang',
           laTrang('/qua-tang') ? 'text-trang' : 'text-kem/80',
         ]}
       >
@@ -91,7 +91,7 @@ const nhomMenu = [
         href="/ca-nhan-hoa"
         aria-current={laTrang('/ca-nhan-hoa') ? 'page' : undefined}
         class:list={[
-          'inline-flex min-h-11 items-center whitespace-nowrap px-2.5 text-[11px] hoa font-semibold text-trang transition hover:brightness-110',
+          'inline-flex min-h-11 items-center whitespace-nowrap px-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] font-semibold text-trang transition hover:brightness-110',
           laTrang('/ca-nhan-hoa') && 'underline underline-offset-8',
         ]}
       >
@@ -101,7 +101,7 @@ const nhomMenu = [
         href="/doanh-nghiep"
         aria-current={laTrang('/doanh-nghiep') ? 'page' : undefined}
         class:list={[
-          'inline-flex min-h-11 items-center whitespace-nowrap px-2.5 text-[11px] hoa transition hover:text-trang',
+          'inline-flex min-h-11 items-center whitespace-nowrap px-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] transition hover:text-trang',
           laTrang('/doanh-nghiep') ? 'text-trang' : 'text-kem/80',
         ]}
       >
@@ -111,7 +111,7 @@ const nhomMenu = [
 
     <div class="ml-auto flex items-center gap-1.5">
       <form action="/tim-kiem" method="get" role="search" class="hidden md:block">
-        <label class="relative block w-36 xl:w-48">
+        <label class="relative block w-32 xl:w-40">
           <span class="sr-only">Tìm sản phẩm đồ da</span>
           <input
             name="q"

@@ -181,7 +181,7 @@ export async function khoiTaoDatHang() {
       console.error(err);
       nut.disabled = false;
       nut.textContent = 'Đặt hàng';
-      loiChung.textContent = 'Chưa gửi được đơn. Anh/chị thử lại, hoặc nhắn Zalo/gọi 0353 458 838 để 2Dragon lên đơn giúp.';
+      loiChung.textContent = 'Chưa gửi được đơn. Anh/chị thử lại, hoặc nhắn Zalo/gọi 0353 458 838 để L&L lên đơn giúp.';
       loiChung.classList.remove('hidden');
     }
   });

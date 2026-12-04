@@ -5,7 +5,7 @@ import { SHOP } from '../lib/shop';
 const endpoint = import.meta.env.PUBLIC_ORDER_ENDPOINT ?? '';
 const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
 ---
-<Base title="Tra cứu đơn hàng" description="Kiểm tra tình trạng đơn hàng của anh/chị tại 2Dragon Leather bằng mã đơn và số điện thoại.">
+<Base title="Tra cứu đơn hàng" description="Kiểm tra tình trạng đơn hàng của anh/chị tại L&L LUXURY AND LIFESTYLE bằng mã đơn và số điện thoại.">
   <Breadcrumb muc={[{ ten: 'Tra cứu đơn hàng' }]} />
 
   <div class="khung mt-4 max-w-xl" data-tra-cuu data-endpoint={endpoint} data-dung-api={dungApiDon ? '1' : '0'}>
@@ -68,10 +68,10 @@ const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
     <section data-chua-ket-noi class="mt-6 hidden border border-da/30 bg-white p-6 text-sm text-than">
       <p class="font-semibold">Hệ thống tra cứu tự động đang được kết nối.</p>
       <p class="mt-1.5 text-than/75">
-        Anh/chị nhắn Zalo hoặc gọi trực tiếp để 2Dragon kiểm tra tình trạng đơn ngay trong giờ làm việc ({SHOP.gioLamViec}).
+        Anh/chị nhắn Zalo hoặc gọi trực tiếp để L&L kiểm tra tình trạng đơn ngay trong giờ làm việc ({SHOP.gioLamViec}).
       </p>
       <div class="mt-4 flex flex-wrap gap-3">
-        <a data-zalo-don href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh">Nhắn Zalo 2Dragon</a>
+        <a data-zalo-don href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh">Nhắn Zalo L&L</a>
         <a href={`tel:${SHOP.dienThoaiSo}`} class="nut-phu">Gọi {SHOP.dienThoai}</a>
       </div>
     </section>
@@ -160,7 +160,7 @@ const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
       $('[data-kq-sp]').textContent = d.sanPham || '—';
       kqEl.classList.remove('hidden');
     } catch {
-      hienLoi('Không kết nối được lúc này. Anh/chị thử lại sau hoặc nhắn Zalo cho 2Dragon.');
+      hienLoi('Không kết nối được lúc này. Anh/chị thử lại sau hoặc nhắn Zalo cho L&L.');
     } finally {
       nutGui.disabled = false;
       nutGui.textContent = 'Kiểm tra đơn hàng';

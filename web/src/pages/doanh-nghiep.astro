@@ -5,13 +5,13 @@ import { SHOP } from '../lib/shop';
 
 const buoc = [
   { so: '01', tieuDe: 'Trao đổi ngân sách & mẫu', moTa: 'Anh/chị chọn dòng sản phẩm (ví, thắt lưng, túi tài liệu, cặp da hoặc bộ quà) và số lượng dự kiến.' },
-  { so: '02', tieuDe: 'Làm mẫu thử & duyệt logo', moTa: '2Dragon dựng phương án dập logo công ty hoặc khắc tên từng người nhận, làm mẫu duyệt trước khi sản xuất.' },
+  { so: '02', tieuDe: 'Làm mẫu thử & duyệt logo', moTa: 'L&L dựng phương án dập logo công ty hoặc khắc tên từng người nhận, làm mẫu duyệt trước khi sản xuất.' },
   { so: '03', tieuDe: 'Sản xuất & giao đúng hẹn', moTa: 'Đóng hộp quà kèm thiệp riêng, kiểm tra kỹ từng sản phẩm và giao theo lịch sự kiện của doanh nghiệp.' },
 ];
 ---
 <Base
   title="Quà tặng doanh nghiệp & bán sỉ đồ da"
-  description="Đặt quà tặng doanh nghiệp và bán sỉ đồ da bò thật 2Dragon Leather — dập logo công ty, làm mẫu thử trước, hộp quà + thiệp, giao theo lịch sự kiện."
+  description="Đặt quà tặng doanh nghiệp và bán sỉ đồ da bò thật L&L LUXURY AND LIFESTYLE — dập logo công ty, làm mẫu thử trước, hộp quà + thiệp, giao theo lịch sự kiện."
 >
   <Breadcrumb muc={[{ ten: 'Doanh nghiệp & sỉ' }]} />
 
@@ -26,7 +26,7 @@ const buoc = [
             Quà tặng doanh nghiệp bằng da bò thật
           </h1>
           <p class="mt-3 text-sm leading-relaxed text-kem/85 md:text-base">
-            2Dragon kính chào quý khách. 2Dragon nhận làm bộ quà tặng đối tác, hội nghị, tri ân nhân sự và đơn sỉ — dập logo sắc nét, hộp quà + thiệp riêng.
+            L&L LUXURY AND LIFESTYLE kính chào quý khách. L&L nhận làm bộ quà tặng đối tác, hội nghị, tri ân nhân sự và đơn sỉ — dập logo sắc nét, hộp quà + thiệp riêng.
           </p>
         </div>
       </div>
@@ -72,7 +72,7 @@ const buoc = [
           </div>
         </div>
         <p class="mt-4 text-xs leading-relaxed text-kem/70">
-          Gõ tên công ty ở ô bên cạnh để xem trước sắc độ chữ trên nền vân da nâu. File logo vector sẽ được 2Dragon nhận qua Zalo khi trao đổi chi tiết.
+          Gõ tên công ty ở ô bên cạnh để xem trước sắc độ chữ trên nền vân da nâu. File logo vector sẽ được L&L nhận qua Zalo khi trao đổi chi tiết.
         </p>
       </div>
 
@@ -89,7 +89,7 @@ const buoc = [
     <div class="border border-than/15 bg-white p-6 sm:p-8">
       <p class="text-[11px] hoa text-dasang">Nhận tư vấn &amp; báo giá</p>
       <h2 class="mt-1 font-serif text-3xl font-bold text-than">Thông tin đơn doanh nghiệp / sỉ</h2>
-      <p class="mt-1 text-sm text-than/70">Anh/chị để lại thông tin, 2Dragon sẽ liên hệ gửi phương án mẫu và báo giá phù hợp.</p>
+      <p class="mt-1 text-sm text-than/70">Anh/chị để lại thông tin, L&L sẽ liên hệ gửi phương án mẫu và báo giá phù hợp.</p>
 
       <form data-yeu-cau class="mt-5 grid gap-4" novalidate>
         <div class="grid gap-4 sm:grid-cols-2">
@@ -189,10 +189,10 @@ const buoc = [
       status.className = 'text-sm font-medium text-ngoc';
       status.textContent = r.cheDoThu
         ? 'Đã ghi nhận yêu cầu ở chế độ thử (chưa kết nối Google Sheets).'
-        : '2Dragon đã nhận yêu cầu. Shop sẽ liên hệ trao đổi phương án và báo giá trong giờ làm việc.';
+        : 'L&L đã nhận yêu cầu. Shop sẽ liên hệ trao đổi phương án và báo giá trong giờ làm việc.';
     } catch {
       status.className = 'text-sm font-medium text-red-700';
-      status.textContent = 'Chưa gửi được yêu cầu. Anh/chị vui lòng nhắn Zalo để 2Dragon hỗ trợ ngay.';
+      status.textContent = 'Chưa gửi được yêu cầu. Anh/chị vui lòng nhắn Zalo để L&L hỗ trợ ngay.';
     }
   });
 </script>

@@ -4,7 +4,7 @@ import Breadcrumb from '../components/Breadcrumb.astro';
 import { CHINH_SACH } from '../lib/shop';
 const cheDoThu = !import.meta.env.PUBLIC_ORDER_ENDPOINT;
 ---
-<Base title="Đặt hàng" description="Đặt hàng đồ da bò thật tại 2Dragon Leather — miễn phí giao hàng toàn quốc, hỏa tốc nội thành Hà Nội, COD hoặc chuyển khoản QR." noindex anNutNoiDiDong>
+<Base title="Đặt hàng" description="Đặt hàng đồ da bò thật tại L&L LUXURY AND LIFESTYLE — miễn phí giao hàng toàn quốc, hỏa tốc nội thành Hà Nội, COD hoặc chuyển khoản QR." noindex anNutNoiDiDong>
   <Breadcrumb muc={[{ ten: 'Giỏ hàng', url: '/gio-hang' }, { ten: 'Đặt hàng' }]} />
   <div class="khung mt-4">
     <p class="text-[11px] hoa text-dasang">Hoàn tất đơn hàng</p>
@@ -46,14 +46,14 @@ const cheDoThu = !import.meta.env.PUBLIC_ORDER_ENDPOINT;
             <input type="checkbox" name="hoaToc" class="mt-0.5 h-5 w-5 accent-ngoc" />
             <span>
               <b class="text-sm text-than">Giao hỏa tốc nội thành Hà Nội</b>
-              <span class="block text-xs text-than/65">Tính phí riêng — 2Dragon báo phí rõ ràng khi gọi xác nhận đơn.</span>
+              <span class="block text-xs text-than/65">Tính phí riêng — L&L báo phí rõ ràng khi gọi xác nhận đơn.</span>
             </span>
           </label>
           <label class="flex min-h-11 cursor-pointer items-start gap-3 border border-than/15 p-3.5 transition has-[:checked]:border-ngoc has-[:checked]:bg-kem/70">
             <input type="checkbox" name="hopQua" class="mt-0.5 h-5 w-5 accent-ngoc" />
             <span>
-              <b class="text-sm text-than">Hộp quà + thiệp kể chuyện rồng</b>
-              <span class="block text-xs text-than/65">Đóng gói quà tặng chỉn chu — 2Dragon xác nhận chi phí (nếu có) khi chốt đơn.</span>
+              <b class="text-sm text-than">Hộp quà + thiệp kể chuyện chất da</b>
+              <span class="block text-xs text-than/65">Đóng gói quà tặng chỉn chu — L&L xác nhận chi phí (nếu có) khi chốt đơn.</span>
             </span>
           </label>
         </div>
@@ -106,12 +106,12 @@ const cheDoThu = !import.meta.env.PUBLIC_ORDER_ENDPOINT;
             <input type="radio" name="thanhToan" value="CK" class="mt-0.5 h-5 w-5 accent-ngoc" />
             <span>
               <b class="text-sm text-than">Chuyển khoản qua mã QR</b>
-              <span class="block text-xs text-than/70">Mã QR kèm số tiền hiện ở bước sau. 2Dragon xác nhận đơn ngay sau khi nhận được thanh toán.</span>
+              <span class="block text-xs text-than/70">Mã QR kèm số tiền hiện ở bước sau. L&L xác nhận đơn ngay sau khi nhận được thanh toán.</span>
             </span>
           </label>
         </div>
         <label class="mt-4 block">
-          <span class="text-sm font-semibold text-than">Ghi chú cho 2Dragon</span>
+          <span class="text-sm font-semibold text-than">Ghi chú cho L&L</span>
           <textarea name="ghiChu" rows="2" class="o-nhap mt-1.5 py-3" placeholder="Ví dụ: giao giờ hành chính, lời chúc viết thiệp…"></textarea>
         </label>
       </fieldset>
@@ -131,7 +131,7 @@ const cheDoThu = !import.meta.env.PUBLIC_ORDER_ENDPOINT;
       <button type="submit" class="nut-chinh mt-5 w-full" data-nut-dat>Đặt hàng</button>
       <p data-loi-chung class="mt-3 hidden border border-red-300 bg-red-50 p-3 text-sm text-red-700" role="alert"></p>
       <p class="mt-4 text-xs leading-relaxed text-than/60">
-        Bằng việc đặt hàng, anh/chị đồng ý với <a href="/chinh-sach/bao-mat" class="underline hover:text-ngoc">chính sách bảo mật thông tin</a> của 2Dragon Leather.
+        Bằng việc đặt hàng, anh/chị đồng ý với <a href="/chinh-sach/bao-mat" class="underline hover:text-ngoc">chính sách bảo mật thông tin</a> của L&L LUXURY AND LIFESTYLE.
       </p>
     </aside>
   </form>

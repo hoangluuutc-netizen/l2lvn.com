@@ -16,7 +16,7 @@ interface Props {
   loaiOg?: 'website' | 'product';
 }
 const { title, description, anhChiaSe = '/og-mac-dinh.png', noindex = false, loaiOg = 'website', anNutNoiDiDong = false } = Astro.props;
-const tieuDe = title.includes('2Dragon Leather') ? title : `${title} | 2Dragon Leather`;
+const tieuDe = title.includes('L&L LUXURY AND LIFESTYLE') ? title : `${title} | L&L LUXURY AND LIFESTYLE`;
 const duongDanChuan = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 const canonical = new URL(duongDanChuan, Astro.site);
 const anhOg = new URL(anhChiaSe, Astro.site);
@@ -24,7 +24,7 @@ const chanIndex = noindex || coDuLieuMau();
 const toChuc = {
   '@context': 'https://schema.org',
   '@type': 'Store',
-  name: '2Dragon Leather',
+  name: 'L&L LUXURY AND LIFESTYLE',
   url: Astro.site?.toString(),
   telephone: SHOP.dienThoaiSo,
   address: { '@type': 'PostalAddress', streetAddress: SHOP.diaChi, addressCountry: 'VN' },
@@ -46,7 +46,7 @@ const toChuc = {
   <link rel="sitemap" href="/sitemap-index.xml" />
   <meta property="og:type" content={loaiOg} />
   <meta property="og:locale" content="vi_VN" />
-  <meta property="og:site_name" content="2Dragon Leather" />
+  <meta property="og:site_name" content="L&L LUXURY AND LIFESTYLE" />
   <meta property="og:title" content={tieuDe} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
