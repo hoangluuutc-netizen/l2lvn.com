@@ -17,13 +17,24 @@ const coHuongDanSize = dm.coSize || dm.slug === 'that-lung';
 >
   <Breadcrumb muc={[{ ten: dm.ten }]} />
   <section class="khung mt-4">
-    <div class="van-da relative overflow-hidden p-6 text-kem md:p-10">
+    <div class="van-da relative overflow-hidden p-6 text-[#F5F0E6] md:p-10">
       <div class="duong-khau pointer-events-none absolute inset-3"></div>
       <div class="relative flex flex-wrap items-end justify-between gap-4">
-        <div class="max-w-2xl">
-          <p class="text-[11px] hoa text-trang">Tủ đồ da · L&L LUXURY AND LIFESTYLE</p>
-          <h1 class="mt-2 font-serif text-4xl font-bold leading-tight text-kem md:text-5xl">{dm.ten}</h1>
-          <p class="mt-2 text-sm leading-relaxed text-kem/85 md:text-base">{dm.moTa}</p>
+        <div class="max-w-3xl">
+          <p class="text-[10px] font-bold uppercase tracking-[0.26em] text-trang">Tủ đồ da · L&amp;L LUXURY AND LIFESTYLE</p>
+          <h1 class="mt-2 font-sans text-3xl font-bold uppercase leading-tight tracking-[0.08em] text-[#F5F0E6] md:text-4xl">{dm.ten}</h1>
+          {dm.tieuDeCauChuyen ? (
+            <div class="mt-5 border-l-[3px] border-trang pl-4 md:pl-5">
+              <p class="font-sans text-sm font-bold uppercase leading-snug tracking-[0.14em] text-trang sm:text-base md:text-[17px]">
+                {dm.tieuDeCauChuyen}
+              </p>
+              <p class="mt-2 text-sm leading-relaxed text-[#EAE4D9] md:text-[15px]">
+                {dm.cauChuyen ?? dm.moTa}
+              </p>
+            </div>
+          ) : (
+            <p class="mt-2.5 text-sm leading-relaxed text-[#EAE4D9]/85 md:text-base">{dm.moTa}</p>
+          )}
         </div>
         {coHuongDanSize && (
           <a href="/huong-dan-size" class="nut-vien-kem shrink-0">Hướng dẫn chọn size</a>

@@ -15,7 +15,15 @@ export interface DanhMuc {
 }
 
 export const DANH_MUC: DanhMuc[] = [
-  { slug: 'vi-da-nam', ten: 'Ví da nam', hinh: 'vi', moTa: 'Ví gập, ví đứng, ví mini đựng thẻ — da bò thật, đường may tỉ mỉ.', coSize: false },
+  {
+    slug: 'vi-da-nam',
+    ten: 'Ví da nam',
+    hinh: 'vi',
+    moTa: 'Chế tác từ một tấm da bò thật, cắt liền mạch, gấp nếp nguyên khối vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
+    coSize: false,
+    tieuDeCauChuyen: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
+    cauChuyen: 'Chế tác từ một tấm da bò thật, cắt liền mạch, gấp nếp nguyên khối vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
+  },
   { slug: 'vi-da-nu', ten: 'Ví da nữ', hinh: 'vinu', moTa: 'Ví dài, ví gập, ví cầm tay — nhỏ gọn, thanh lịch.', coSize: false },
   { slug: 'that-lung', ten: 'Thắt lưng', hinh: 'thatlung', moTa: 'Thắt lưng khóa kim, khóa tự động, bản nhỏ — cắt vừa vòng eo theo yêu cầu.', coSize: false },
   { slug: 'giay', ten: 'Giày', hinh: 'giay', moTa: 'Giày lười, giày tây, giày cổ lửng da bò — đủ size.', coSize: true },
