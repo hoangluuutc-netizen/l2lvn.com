@@ -99,12 +99,12 @@ describe('goi-y-size: thuật toán gợi ý size theo BANG_SIZE_CHAN', () => {
     const nho = goiYSize(235);
     assert.equal(nho.size, null);
     assert.match(nho.ghiChu, /ngoài khoảng size của mẫu này/i);
-    assert.match(nho.ghiChu, /0353 458 838/);
+    assert.match(nho.ghiChu, /035\.345\.8838/);
 
     const lon = goiYSize(275);
     assert.equal(lon.size, null);
     assert.match(lon.ghiChu, /ngoài khoảng size của mẫu này/i);
-    assert.match(lon.ghiChu, /0353 458 838/);
+    assert.match(lon.ghiChu, /035\.345\.8838/);
   });
 
   test('số đo sai truyền thẳng vào goiYSize → không gợi ý và báo lỗi', () => {

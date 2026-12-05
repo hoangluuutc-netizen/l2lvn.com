@@ -138,8 +138,8 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         tieuChi: 'Chính sách mua hàng',
-        ll: 'Miễn phí ship · Kiểm hàng COD · Bảo hành 3 tháng',
-        thongThuong: 'Thường tính phí ship, khó kiểm chứng chất da',
+        ll: 'Miễn phí ship · Kiểm hàng COD · Bảo hành 5 năm đồ da',
+        thongThuong: 'Thường tính phí ship, ít cam kết bảo hành dài hạn',
       },
     ],
     faq: [
@@ -161,7 +161,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',
-        dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất và bảo hành 3 tháng về độ bền da, kết cấu sản phẩm. Anh/chị cũng có thể ghé trực tiếp cửa hàng L&L tại KĐT Thanh Hà B, Hà Nội (8h00 – 18h00 hằng ngày).',
+        dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất, bảo hành 5 năm đồng nhất cho dòng ví da nguyên khối và bảo hành đường may chỉ may trọn đời cho các sản phẩm đồ da cao cấp. Quý khách có thể ghé cửa hàng tại B1.1 Khu đô thị Thanh Hà B Cienco5 (8h00 – 18h00 hằng ngày).',
       },
     ],
   },

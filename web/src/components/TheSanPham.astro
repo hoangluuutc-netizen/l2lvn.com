@@ -7,7 +7,7 @@ const hetHang = sp.tonKho <= 0;
 const sizeText = nhanSize(sp);
 ---
 <article
-  class="group relative flex flex-col border border-[#D4CEC3] bg-[#F8F6F1] transition hover:border-than"
+  class="the-sang group relative flex flex-col border border-[#D4CEC3] bg-[#F8F6F1]"
   data-the-sp
   data-ten={sp.ten.toLowerCase()}
   data-danh-muc={sp.danhMuc.slug}
@@ -23,7 +23,7 @@ const sizeText = nhanSize(sp);
         alt={sp.ten}
         loading={uuTien ? 'eager' : 'lazy'}
         decoding="async"
-        class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+        class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
         width="480"
         height="600"
       />
@@ -33,7 +33,7 @@ const sizeText = nhanSize(sp);
       </span>
     )}
     {sp.phanTramGiam && (
-      <span class="absolute bottom-2.5 left-2.5 bg-than px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-trang">
+      <span class="absolute bottom-2.5 left-2.5 bg-than/95 px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-trang">
         -{sp.phanTramGiam}% · {sp.sku}
       </span>
     )}
@@ -50,7 +50,7 @@ const sizeText = nhanSize(sp);
 
     <div class="mt-auto space-y-1.5 pt-3">
       {sizeText && <p class="text-[11px] text-than/60">{sizeText}</p>}
-      {sp.khacTen && <p class="text-[11px] font-semibold text-dasang">✦ Nhận khắc tên theo yêu cầu</p>}
+      {sp.khacTen && <p class="text-[11px] font-semibold text-dasang">✦ Nhận khắc chữ theo yêu cầu</p>}
       <div class="flex items-center justify-between gap-2 border-t border-[#D4CEC3] pt-2.5">
         <div class="flex flex-wrap items-baseline gap-x-1.5">
           <b class="text-sm font-bold text-than sm:text-[15px]">{giaVN(sp.giaBan)}</b>

@@ -306,7 +306,7 @@ export async function khoiTaoLandingPage() {
       console.error(err);
       elNutDat.disabled = false;
       capNhatGia();
-      loiChung.textContent = 'Chưa gửi được đơn lúc này. Anh/chị thử lại hoặc nhắn Zalo 0353 458 838 để L&L lên đơn ngay.';
+      loiChung.textContent = 'Chưa gửi được đơn lúc này. Anh/chị thử lại hoặc nhắn Zalo 035.345.8838 để L&L lên đơn ngay.';
       loiChung.classList.remove('hidden');
     }
   });

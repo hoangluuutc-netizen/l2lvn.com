@@ -4,6 +4,7 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import HinhMinhHoa from '../../components/HinhMinhHoa.astro';
 import TheSanPham from '../../components/TheSanPham.astro';
 import { laySanPham, giaVN, maMau } from '../../lib/san-pham';
+import { tachThongSoSanPham } from '../../lib/thong-so';
 import { CHINH_SACH, SHOP } from '../../lib/shop';
 
 const ds = laySanPham();
@@ -11,21 +12,23 @@ export function getStaticPaths() {
   return laySanPham().map((sp) => ({ params: { sku: sp.sku.toLowerCase() }, props: { sp } }));
 }
 const { sp } = Astro.props;
+const thongSo = tachThongSoSanPham(sp);
 const lienQuan = ds.filter((s) => s.sku !== sp.sku && s.danhMuc.slug === sp.danhMuc.slug).slice(0, 4);
 const hetHang = sp.tonKho <= 0;
 const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
+const laViDaNam = sp.danhMuc.slug === 'vi-da-nam';
 ---
 <Base
   title={sp.ten}
-  description={`${sp.ten} — ${sp.chatLieu || 'da bò thật'}. Giá ${giaVN(sp.giaBan)}. Miễn phí giao hàng toàn quốc, hỏa tốc Hà Nội, kiểm tra khi nhận.`}
+  description={`${sp.ten} — đồ da cao cấp (${thongSo.chatLieuHienThi}). Giá ${giaVN(sp.giaBan)}. Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc, bảo hành 5 năm đồ da và đường may trọn đời.`}
   loaiOg="product"
 >
   <Breadcrumb muc={[{ ten: sp.danhMuc.ten, url: `/danh-muc/${sp.danhMuc.slug}` }, { ten: sp.ten }]} />
 
   <section class="khung mt-6 grid gap-8 md:grid-cols-2 lg:gap-12">
-    <!-- Ảnh sản phẩm / hình minh họa -->
+    <!-- Ảnh sản phẩm -->
     <div>
-      <div class="relative grid aspect-square place-items-center overflow-hidden border border-than/15 bg-white p-6">
+      <div class="relative grid aspect-square place-items-center overflow-hidden border border-[#D4CEC3] bg-white p-5">
         {sp.anh[0] ? (
           <img
             src={sp.anh[0]}
@@ -47,7 +50,7 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
           </div>
         )}
         {sp.phanTramGiam && (
-          <span class="absolute right-3 top-3 bg-trang px-2.5 py-1 text-xs font-bold tracking-wider text-than">-{sp.phanTramGiam}%</span>
+          <span class="absolute right-3 top-3 bg-than px-2.5 py-1 text-xs font-bold tracking-wider text-trang">-{sp.phanTramGiam}%</span>
         )}
         {hetHang && (
           <span class="absolute inset-x-0 bottom-0 bg-than/85 py-2 text-center text-xs hoa font-semibold text-kem">Tạm hết hàng</span>
@@ -55,7 +58,7 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
       </div>
 
       {sp.anh.length > 1 && (
-        <div class="mt-3 grid grid-cols-4 gap-2" data-thu-vien>
+        <div class="mt-3 grid grid-cols-4 gap-2.5" data-thu-vien>
           {sp.anh.map((a, i) => (
             <button
               type="button"
@@ -63,7 +66,7 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
               aria-label={`Xem ảnh ${i + 1} của ${sp.ten}`}
               class:list={[
                 'aspect-square min-h-11 overflow-hidden border bg-white transition',
-                i === 0 ? 'border-than' : 'border-than/15 hover:border-than/50',
+                i === 0 ? 'border-than ring-1 ring-than' : 'border-than/15 hover:border-than/60',
               ]}
             >
               <img src={a} alt="" class="h-full w-full object-cover" loading="lazy" />
@@ -73,7 +76,7 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
       )}
     </div>
 
-    <!-- Thông tin & chọn biến thể -->
+    <!-- Thông tin đặt hàng & chọn biến thể -->
     <div>
       <div class="flex flex-wrap items-center gap-3 text-[11px] hoa text-dasang">
         <span>{sp.danhMuc.ten}</span>
@@ -82,7 +85,7 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
         {sp.khacTen && (
           <>
             <span class="text-than/30">·</span>
-            <span class="text-ngoc">✦ Có thể khắc tên</span>
+            <span class="font-semibold text-than">✦ Nhận khắc chữ 4 bước</span>
           </>
         )}
       </div>
@@ -90,13 +93,31 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
       <h1 class="mt-2 font-serif text-3xl font-bold leading-tight text-than md:text-5xl">{sp.ten}</h1>
 
       <div class="mt-4 flex flex-wrap items-baseline gap-3">
-        <p class="text-2xl font-bold text-ngoc md:text-3xl">{giaVN(sp.giaBan)}</p>
+        <p class="text-2xl font-bold text-than md:text-3xl">{giaVN(sp.giaBan)}</p>
         {sp.giaGoc && <s class="text-base text-than/40">{giaVN(sp.giaGoc)}</s>}
       </div>
 
       <p class="mt-4 text-sm leading-relaxed text-than/80 md:text-base">{sp.moTaNgan}</p>
 
-      <!-- Chọn màu dạng chip vuông -->
+      <!-- Tóm tắt thông số nhanh ngay trên nút mua -->
+      <div class="mt-5 grid grid-cols-2 gap-2.5 border-y border-than/15 py-4 text-xs sm:grid-cols-3">
+        {thongSo.kichThuoc && (
+          <div>
+            <span class="block text-[10px] hoa text-dasang">Kích thước</span>
+            <strong class="mt-0.5 block font-semibold text-than">{thongSo.kichThuoc}</strong>
+          </div>
+        )}
+        <div>
+          <span class="block text-[10px] hoa text-dasang">Chất liệu</span>
+          <strong class="mt-0.5 block font-semibold text-than">Đồ da cao cấp</strong>
+        </div>
+        <div>
+          <span class="block text-[10px] hoa text-dasang">Bảo hành</span>
+          <strong class="mt-0.5 block font-semibold text-than">5 năm · Chỉ may trọn đời</strong>
+        </div>
+      </div>
+
+      <!-- Chọn màu -->
       {sp.mau.length > 0 && (
         <fieldset class="mt-6">
           <legend class="text-xs hoa font-semibold text-than">Màu sắc</legend>
@@ -121,13 +142,13 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
         </fieldset>
       )}
 
-      <!-- Chọn size dạng chip vuông -->
+      <!-- Chọn size (giày/dép) kèm công thức tỷ lệ người Việt -->
       {sp.danhMuc.coSize && (
         <fieldset class="mt-6">
           <div class="flex items-center justify-between gap-2">
-            <legend class="text-xs hoa font-semibold text-than">Chọn size *</legend>
-            <a href="/huong-dan-size" class="text-xs font-medium text-ngoc underline underline-offset-4 hover:text-than">
-              Hướng dẫn chọn size
+            <legend class="text-xs hoa font-semibold text-than">Chọn size (chuẩn VN) *</legend>
+            <a href="/huong-dan-size" class="text-xs font-semibold text-dasang underline underline-offset-4 hover:text-than">
+              Công thức đo chân người Việt
             </a>
           </div>
           <div class="mt-2.5 flex flex-wrap gap-2">
@@ -140,12 +161,14 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
           </div>
           <p data-loi-size class="mt-1.5 hidden text-sm text-red-700">Vui lòng chọn size trước khi thêm vào giỏ.</p>
 
-          <!-- Công cụ gợi ý size theo chiều dài bàn chân -->
           <div class="mt-4 border border-than/15 bg-white p-4" data-goi-y-size-hop data-zalo={SHOP.zalo}>
             <label for="o-chieu-dai-chan" class="block text-xs font-semibold text-than">
-              Chiều dài bàn chân (cm)
+              Tính size theo chiều dài bàn chân (cm hoặc mm)
             </label>
-            <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+            <p class="mt-1 text-[11px] text-than/65">
+              Công thức chuẩn VN: <b>Size = làm tròn((Dài chân (cm) + 1,5) × 1,5)</b>
+            </p>
+            <div class="mt-2.5 flex flex-col gap-2 sm:flex-row">
               <input
                 id="o-chieu-dai-chan"
                 type="text"
@@ -156,9 +179,13 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
                 class="o-nhap min-h-11 min-w-0 flex-1 text-sm"
               />
               <button type="button" data-goi-y-size="nut" class="nut-phu min-h-11 shrink-0 px-5">
-                Gợi ý size
+                Tính size VN
               </button>
             </div>
+            <label class="mt-2.5 inline-flex cursor-pointer items-center gap-2 text-xs text-than/80">
+              <input type="checkbox" data-goi-y-size="chan-be" class="h-4 w-4 accent-than" />
+              <span>Bàn chân bè ngang hoặc mu dày (cộng +0,5 cm theo phom người Việt)</span>
+            </label>
             <div data-goi-y-size="ket-qua" role="status" aria-live="polite" class="mt-2.5 space-y-1 text-sm empty:hidden"></div>
           </div>
         </fieldset>
@@ -166,109 +193,172 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
 
       {!sp.danhMuc.coSize && coHuongDanSize && (
         <p class="mt-4 text-xs text-than/70">
-          L&L cắt vừa vòng eo theo yêu cầu. <a href="/huong-dan-size" class="font-semibold text-ngoc underline">Xem cách đo thắt lưng</a>.
+          L&amp;L cắt vừa vòng eo theo yêu cầu. <a href="/huong-dan-size" class="font-semibold text-dasang underline">Xem cách đo thắt lưng</a>.
         </p>
       )}
 
       <!-- Nút hành động -->
       <div class="mt-7 flex flex-wrap gap-3">
         <button type="button" data-them disabled={hetHang} class="nut-chinh flex-1 sm:flex-none">
-          {hetHang ? 'Tạm hết hàng' : 'Thêm vào giỏ'}
+          {hetHang ? 'Tạm hết hàng' : 'Thêm vào túi mua sắm'}
         </button>
         {sp.khacTen && (
           <a href={`/ca-nhan-hoa?sku=${encodeURIComponent(sp.sku)}`} class="nut-phu flex-1 sm:flex-none">
-            Khắc tên cho món này
+            Khắc chữ cho món này
           </a>
         )}
       </div>
-      <p data-thong-bao class="mt-2 text-sm text-ngoc" role="status"></p>
+      <p data-thong-bao class="mt-2 text-sm text-dasang font-semibold" role="status"></p>
 
-      <!-- Khối giao hàng & cam kết -->
+      <!-- Khối cam kết ngắn gọn -->
       <div class="mt-7 border border-than/15 bg-white p-5">
-        <p class="text-[11px] hoa font-semibold text-dasang">Giao hàng &amp; cam kết L&L</p>
+        <p class="text-[11px] hoa font-semibold text-dasang">Đặc quyền L&amp;L LUXURY AND LIFESTYLE</p>
         <ul class="mt-3 space-y-2 text-sm text-than/85">
           <li class="flex items-start gap-2.5">
-            <span class="mt-0.5 text-ngoc" aria-hidden="true">✦</span>
-            <span><b>{CHINH_SACH.giaoHang}</b> cho mọi đơn hàng.</span>
+            <span class="mt-0.5 text-dasang" aria-hidden="true">✦</span>
+            <span><b>{CHINH_SACH.baoHanhDuongMay}</b> · <b>Bảo hành 5 năm đồ da</b>.</span>
           </li>
           <li class="flex items-start gap-2.5">
-            <span class="mt-0.5 text-ngoc" aria-hidden="true">✦</span>
-            <span><b>{CHINH_SACH.hoaToc}.</b></span>
+            <span class="mt-0.5 text-dasang" aria-hidden="true">✦</span>
+            <span><b>{CHINH_SACH.giaoHang}</b> · {CHINH_SACH.hoaToc}.</span>
           </li>
           <li class="flex items-start gap-2.5">
-            <span class="mt-0.5 text-ngoc" aria-hidden="true">✦</span>
-            <span>{CHINH_SACH.kiemTra}.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="mt-0.5 text-ngoc" aria-hidden="true">✦</span>
-            <span>{CHINH_SACH.baoHanh}.</span>
+            <span class="mt-0.5 text-dasang" aria-hidden="true">✦</span>
+            <span>{CHINH_SACH.thanhToan}.</span>
           </li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- Tab Mô tả · Thông số · Giao hàng & Bảo hành -->
-  <section class="khung mt-12" data-tabs>
-    <div role="tablist" aria-label="Chi tiết sản phẩm" class="flex flex-wrap border-b border-than/20">
-      <button type="button" role="tab" aria-selected="true" data-tab="mo-ta" class="min-h-12 border-b-2 border-than px-5 text-xs hoa font-bold text-than">
-        Mô tả
-      </button>
-      <button type="button" role="tab" aria-selected="false" data-tab="thong-so" class="min-h-12 border-b-2 border-transparent px-5 text-xs hoa font-semibold text-than/60 transition hover:text-than">
-        Thông số
-      </button>
-      <button type="button" role="tab" aria-selected="false" data-tab="giao-hang" class="min-h-12 border-b-2 border-transparent px-5 text-xs hoa font-semibold text-than/60 transition hover:text-than">
-        Giao hàng &amp; Bảo hành
-      </button>
-    </div>
+  <!-- Gộp Mô tả chi tiết & Thông số kỹ thuật thành bố cục biên tập 2 cột liền mạch (không dùng tab ẩn) -->
+  <section class="khung mt-14 border-t-2 border-than pt-10" data-hien-len>
+    <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+      <!-- Cột trái: Mô tả sản phẩm & Câu chuyện chế tác -->
+      <div>
+        <p class="text-[10px] font-bold hoa text-dasang">Mô tả &amp; giá trị chế tác</p>
+        <h2 class="tieu-de mt-1.5">Chi tiết sản phẩm</h2>
 
-    <div class="border border-t-0 border-than/15 bg-white p-6 md:p-8">
-      <div role="tabpanel" data-panel="mo-ta" class="max-w-3xl space-y-3 text-sm leading-relaxed text-than/85">
-        <p>{sp.moTaNgan}</p>
-        <p>
-          L&L LUXURY AND LIFESTYLE kính chào quý khách. Sản phẩm thuộc dòng <b>{sp.danhMuc.ten}</b> gia công từ <b>{sp.chatLieu || 'da bò thật'}</b>. Da thật sẽ mềm hơn và lên màu bóng tự nhiên theo thời gian sử dụng.
-        </p>
-        <p>
-          Anh/chị mua làm quà tặng có thể chọn thêm hộp quà kèm thiệp ở bước đặt hàng, hoặc <a href="/bao-quan-do-da" class="font-semibold text-ngoc underline">xem hướng dẫn bảo quản đồ da</a>.
-        </p>
+        {sp.danhMuc.tieuDeCauChuyen && (
+          <div class="mt-5 border-l-2 border-trang bg-[#F8F6F1] px-5 py-4">
+            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-dasang">{sp.danhMuc.tieuDeCauChuyen}</p>
+            <p class="mt-2 font-serif text-xl italic leading-relaxed text-than">{sp.danhMuc.cauChuyen}</p>
+          </div>
+        )}
+
+        <div class="mt-5 space-y-3.5 text-sm leading-relaxed text-than/85 md:text-[15px]">
+          <p>{sp.moTaNgan}</p>
+          <p>
+            Thuộc bộ sưu tập <b>đồ da cao cấp</b> của <b>{SHOP.ten}</b> ({SHOP.nguoiBan}), sản phẩm được hoàn thiện tỉ mỉ từ <b>{thongSo.chatLieuHienThi}</b>. Chất da mềm tay dần theo thời gian sử dụng và lên sắc bóng trầm tự nhiên, giữ phom dáng bền bỉ.
+          </p>
+          <p>
+            Mỗi sản phẩm đều đi kèm cam kết <b>bảo hành đường may chỉ may trọn đời sản phẩm</b> và <b>bảo hành 5 năm cho các sản phẩm đồ da</b>{laViDaNam ? ' — đặc biệt cho dòng ví da nam nguyên khối' : ''}. Anh/chị mua làm quà tặng có thể chọn thêm hộp quà kèm thiệp ở bước đặt hàng.
+          </p>
+        </div>
+
+        <blockquote class="mt-6 border border-trang/40 bg-than p-5 font-serif text-lg italic leading-relaxed text-[#F5F0E6]">
+          “{SHOP.sloganTruongTon}”
+        </blockquote>
       </div>
 
-      <div role="tabpanel" data-panel="thong-so" class="hidden max-w-2xl">
-        <dl class="divide-y divide-than/10 text-sm">
-          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Mã sản phẩm</dt><dd class="font-semibold">{sp.sku}</dd></div>
-          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Danh mục</dt><dd class="font-semibold">{sp.danhMuc.ten}</dd></div>
-          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Chất liệu</dt><dd class="font-semibold">{sp.chatLieu || 'Đang cập nhật'}</dd></div>
-          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Màu sắc</dt><dd class="font-semibold">{sp.mau.length ? sp.mau.join(', ') : 'Đang cập nhật'}</dd></div>
-          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Size</dt><dd class="font-semibold">{sp.size.length ? sp.size.join(', ') : 'Tiêu chuẩn'}</dd></div>
-          <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt class="text-than/60">Cá nhân hóa</dt><dd class="font-semibold">{sp.khacTen ? 'Nhận khắc tên / miếng da tạo hình / in tag (đặt cọc trước)' : 'Liên hệ Zalo để kiểm tra khả năng khắc'}</dd></div>
+      <!-- Cột phải: Bảng Thông số kỹ thuật & Kích thước gộp liền mạch -->
+      <div class="border border-[#D4CEC3] bg-white p-6 sm:p-8">
+        <p class="text-[10px] font-bold hoa text-dasang">Thông số kỹ thuật &amp; kích thước</p>
+        <h3 class="mt-1 font-serif text-2xl font-bold text-than">Hồ sơ sản phẩm</h3>
+        <dl class="mt-5 divide-y divide-than/12 text-sm">
+          <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
+            <dt class="text-than/60">Mã sản phẩm</dt>
+            <dd class="font-semibold text-than">{sp.sku}</dd>
+          </div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
+            <dt class="text-than/60">Dòng sản phẩm</dt>
+            <dd class="font-semibold text-than">{sp.danhMuc.ten}</dd>
+          </div>
+          {thongSo.kichThuoc && (
+            <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
+              <dt class="text-than/60">Kích thước</dt>
+              <dd class="font-semibold text-than">{thongSo.kichThuoc}</dd>
+            </div>
+          )}
+          {thongSo.cauTao && (
+            <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
+              <dt class="text-than/60">Cấu tạo ngăn</dt>
+              <dd class="font-semibold text-than">{thongSo.cauTao}</dd>
+            </div>
+          )}
+          <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
+            <dt class="text-than/60">Chất liệu</dt>
+            <dd class="font-semibold text-than">{thongSo.chatLieuHienThi}</dd>
+          </div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
+            <dt class="text-than/60">Màu sắc</dt>
+            <dd class="font-semibold text-than">{sp.mau.length ? sp.mau.join(', ') : 'Tiêu chuẩn'}</dd>
+          </div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
+            <dt class="text-than/60">Kích cỡ</dt>
+            <dd class="font-semibold text-than">{sp.size.length ? sp.size.join(', ') : 'Kích thước tiêu chuẩn'}</dd>
+          </div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
+            <dt class="text-than/60">Bảo hành</dt>
+            <dd class="font-semibold text-dasang">5 năm đồ da · Đường may chỉ may trọn đời</dd>
+          </div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
+            <dt class="text-than/60">Khắc chữ riêng</dt>
+            <dd class="font-semibold text-than">
+              {sp.khacTen ? 'Hỗ trợ khắc chữ 4 bước (đặt cọc trước qua mã QR)' : 'Liên hệ Zalo 035.345.8838 để kiểm tra khả năng khắc'}
+            </dd>
+          </div>
         </dl>
       </div>
+    </div>
 
-      <div role="tabpanel" data-panel="giao-hang" class="hidden max-w-3xl space-y-3 text-sm leading-relaxed text-than/85">
-        <ul class="list-disc space-y-2 pl-5">
-          <li>{CHINH_SACH.giaoHang}. {CHINH_SACH.hoaToc}.</li>
-          <li>{CHINH_SACH.kiemTra}.</li>
-          <li>{CHINH_SACH.doiSize}.</li>
-          <li>{CHINH_SACH.doiTra}.</li>
-          <li>{CHINH_SACH.baoHanh}. Không bảo hành khi cố ý dùng lực thử độ bền.</li>
-          <li>Cần tư vấn nhanh: gọi/Zalo <a href={`tel:${SHOP.dienThoaiSo}`} class="font-semibold text-ngoc underline">{SHOP.dienThoai}</a> ({SHOP.gioLamViec}).</li>
-        </ul>
-        <div class="flex flex-wrap gap-4 pt-2 text-xs font-semibold">
-          <a href="/chinh-sach/van-chuyen" class="text-ngoc underline">Chi tiết vận chuyển</a>
-          <a href="/chinh-sach/doi-tra" class="text-ngoc underline">Chính sách đổi trả</a>
-          <a href="/chinh-sach/bao-hanh" class="text-ngoc underline">Chính sách bảo hành</a>
+    <!-- Accordion tối giản kiểu Minimalist UI cho Giao hàng, Thanh toán & Công thức Size -->
+    <div class="mt-10 divide-y divide-than/15 border-y border-than/15 bg-white px-6 sm:px-8">
+      <details open class="group py-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold uppercase tracking-[0.12em] text-than [&::-webkit-details-marker]:hidden">
+          <span>Giao hàng, thanh toán &amp; đổi trả</span>
+          <span class="font-mono text-lg text-dasang transition group-open:rotate-45" aria-hidden="true">+</span>
+        </summary>
+        <div class="mt-4 max-w-3xl space-y-2 text-sm leading-relaxed text-than/80">
+          <p>✦ <b>{CHINH_SACH.giaoHang}</b> · {CHINH_SACH.hoaToc}.</p>
+          <p>✦ <b>Thanh toán linh hoạt:</b> {CHINH_SACH.thanhToan}.</p>
+          <p>✦ {CHINH_SACH.kiemTra}. {CHINH_SACH.doiTra}.</p>
+          <p class="pt-1 text-xs font-semibold">
+            <a href="/chinh-sach/van-chuyen" class="text-dasang underline">Giao hàng</a> ·
+            <a href="/chinh-sach/bao-hanh" class="ml-2 text-dasang underline">Bảo hành 5 năm &amp; trọn đời</a> ·
+            <a href="/chinh-sach/thanh-toan" class="ml-2 text-dasang underline">Thanh toán &amp; đặt cọc QR</a>
+          </p>
         </div>
-      </div>
+      </details>
+
+      <details class="group py-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold uppercase tracking-[0.12em] text-than [&::-webkit-details-marker]:hidden">
+          <span>Công thức tính size giày chuẩn tỷ lệ người Việt &amp; cách bảo quản</span>
+          <span class="font-mono text-lg text-dasang transition group-open:rotate-45" aria-hidden="true">+</span>
+        </summary>
+        <div class="mt-4 max-w-3xl space-y-2 text-sm leading-relaxed text-than/80">
+          <p>
+            ✦ <b>Công thức size giày chuẩn người Việt:</b> <code>Size VN = làm tròn((Chiều dài bàn chân (cm) + 1,5) × 1,5)</code>. Với phom chân người Việt bè ngang hoặc mu bàn chân dày, cộng thêm <b>0,5 cm</b> (tương đương +1 size) để mang êm chân.
+          </p>
+          <p>
+            ✦ <b>Chăm sóc đồ da cao cấp:</b> Lau nhẹ bằng khăn mềm khô, cất nơi thoáng mát, tránh nắng gắt và chất tẩy mạnh.
+          </p>
+          <p class="pt-1 text-xs font-semibold">
+            <a href="/huong-dan-size" class="text-dasang underline">Mở bảng tính size chuẩn VN →</a> ·
+            <a href="/bao-quan-do-da" class="ml-2 text-dasang underline">Hướng dẫn bảo quản đồ da cao cấp →</a>
+          </p>
+        </div>
+      </details>
     </div>
   </section>
 
   {lienQuan.length > 0 && (
-    <section class="khung mt-14">
+    <section class="khung mt-16" data-hien-len>
       <div class="flex items-end justify-between gap-2">
         <h2 class="tieu-de">Sản phẩm cùng danh mục</h2>
-        <a href={`/danh-muc/${sp.danhMuc.slug}`} class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[11px] hoa font-semibold text-ngoc underline underline-offset-8">Xem thêm →</a>
+        <a href={`/danh-muc/${sp.danhMuc.slug}`} class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[11px] hoa font-semibold text-dasang underline underline-offset-8">Xem thêm →</a>
       </div>
-      <div class="mt-5 grid grid-cols-2 gap-3.5 md:grid-cols-4 md:gap-5">
+      <div class="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
         {lienQuan.map((s) => <TheSanPham sp={s} />)}
       </div>
     </section>
@@ -277,7 +367,7 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
 
 <script>
   import { themVaoGio, thongBao } from '../../scripts/gio-hang';
-  import { chuyenSangMm, dinhDangCm, goiYSize } from '../../lib/goi-y-size';
+  import { chuyenSangMm, dinhDangCm, goiYSize, tinhSizeTheoCongThucVN } from '../../lib/goi-y-size';
   const sku = decodeURIComponent(location.pathname.split('/').pop() ?? '').toUpperCase();
   document.querySelector('[data-them]')?.addEventListener('click', () => {
     const size = document.querySelector<HTMLInputElement>('input[name=size]:checked')?.value ?? '';
@@ -288,10 +378,9 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
     document.querySelector('[data-loi-size]')?.classList.add('hidden');
     const mau = document.querySelector<HTMLInputElement>('input[name=mau]:checked')?.value ?? '';
     themVaoGio(sku, mau, size, 1);
-    thongBao('Đã thêm sản phẩm vào giỏ', { ten: 'Xem giỏ', url: '/gio-hang' });
+    thongBao('Đã thêm sản phẩm vào túi mua sắm', { ten: 'Xem túi', url: '/gio-hang' });
   });
 
-  // Đổi màu hình minh họa khi chọn màu (chỉ hiển thị)
   const hinh = document.querySelector<HTMLElement>('[data-hinh-minh-hoa]');
   document.querySelectorAll<HTMLInputElement>('input[name=mau]').forEach((el) => {
     el.addEventListener('change', () => {
@@ -299,41 +388,24 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
     });
   });
 
-  // Đổi ảnh gallery khi bấm ảnh nhỏ
   const anhChinh = document.querySelector<HTMLImageElement>('[data-anh-chinh]');
   document.querySelectorAll<HTMLButtonElement>('[data-chon-anh]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (anhChinh && btn.dataset.chonAnh) anhChinh.src = btn.dataset.chonAnh;
       document.querySelectorAll<HTMLButtonElement>('[data-chon-anh]').forEach((b) => {
         b.classList.toggle('border-than', b === btn);
+        b.classList.toggle('ring-1', b === btn);
+        b.classList.toggle('ring-than', b === btn);
         b.classList.toggle('border-than/15', b !== btn);
       });
     });
   });
 
-  // Tab Mô tả · Thông số · Giao hàng & Bảo hành
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
-  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
-  tabs.forEach((t) => {
-    t.addEventListener('click', () => {
-      const id = t.dataset.tab;
-      tabs.forEach((b) => {
-        const active = b === t;
-        b.setAttribute('aria-selected', String(active));
-        b.classList.toggle('border-than', active);
-        b.classList.toggle('font-bold', active);
-        b.classList.toggle('text-than', active);
-        b.classList.toggle('border-transparent', !active);
-        b.classList.toggle('text-than/60', !active);
-      });
-      panels.forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== id));
-    });
-  });
-
-  // Gợi ý size theo chiều dài bàn chân (chỉ có trên giày/dép)
+  // Gợi ý size theo chiều dài bàn chân & tỷ lệ người Việt (chỉ có trên giày/dép)
   const hopGoiY = document.querySelector<HTMLElement>('[data-goi-y-size-hop]');
   if (hopGoiY) {
     const oNhap = hopGoiY.querySelector<HTMLInputElement>('input[data-goi-y-size="nhap"]');
+    const oChanBe = hopGoiY.querySelector<HTMLInputElement>('input[data-goi-y-size="chan-be"]');
     const nutGoiY = hopGoiY.querySelector<HTMLButtonElement>('button[data-goi-y-size="nut"]');
     const vungKq = hopGoiY.querySelector<HTMLElement>('[data-goi-y-size="ket-qua"]');
     const linkZalo = hopGoiY.dataset.zalo || 'https://zalo.me/0353458838';
@@ -344,7 +416,7 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
       const a = document.createElement('a');
       a.href = href;
       a.textContent = text;
-      a.className = 'font-semibold text-ngoc underline underline-offset-4 hover:text-than';
+      a.className = 'font-semibold text-dasang underline underline-offset-4 hover:text-than';
       if (ngoai) {
         a.target = '_blank';
         a.rel = 'noopener';
@@ -365,7 +437,9 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
         return;
       }
 
-      const kq = goiYSize(doc.mm, dsSize);
+      const chanBe = Boolean(oChanBe?.checked);
+      const kq = goiYSize(doc.mm, dsSize, chanBe);
+      const sizeCongThuc = tinhSizeTheoCongThucVN(doc.mm, chanBe);
       if (kq.size) {
         const radio = dsRadio.find((r) => r.value === kq.size);
         if (radio) {
@@ -375,8 +449,8 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
         }
 
         const pChinh = document.createElement('p');
-        pChinh.className = 'font-semibold text-ngoc';
-        pChinh.textContent = `L&L gợi ý size ${kq.size} cho bàn chân ${dinhDangCm(doc.mm)}`;
+        pChinh.className = 'font-semibold text-than';
+        pChinh.textContent = `L&L gợi ý size ${kq.size} (công thức VN: ${sizeCongThuc}) cho bàn chân ${dinhDangCm(doc.mm)}`;
         vungKq.append(pChinh);
 
         if (kq.ghiChu) {
@@ -385,31 +459,16 @@ const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
           pGhiChu.append(document.createTextNode(`${kq.ghiChu} `), taoLink(linkZalo, 'Nhắn Zalo', true));
           vungKq.append(pGhiChu);
         }
-
-        const pPhu = document.createElement('p');
-        pPhu.className = 'text-xs text-than/65';
-        pPhu.append(
-          document.createTextNode('Bảng tham khảo — có thể khác theo phom từng mẫu · '),
-          taoLink('/huong-dan-size', 'Cách đo bàn chân')
-        );
-        vungKq.append(pPhu);
       } else {
         const pNgoai = document.createElement('p');
         pNgoai.className = 'text-dasam';
         pNgoai.append(document.createTextNode(`${kq.ghiChu} `), taoLink(linkZalo, 'Nhắn Zalo ngay', true));
         vungKq.append(pNgoai);
-
-        const pPhu = document.createElement('p');
-        pPhu.className = 'text-xs text-than/65';
-        pPhu.append(
-          document.createTextNode('Anh/chị có thể xem lại '),
-          taoLink('/huong-dan-size', 'Cách đo bàn chân')
-        );
-        vungKq.append(pPhu);
       }
     };
 
     nutGoiY?.addEventListener('click', chayGoiY);
+    oChanBe?.addEventListener('change', () => { if (oNhap?.value.trim()) chayGoiY(); });
     oNhap?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();

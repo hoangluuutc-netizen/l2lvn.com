@@ -44,16 +44,18 @@ const tiktokId = (import.meta.env.PUBLIC_TIKTOK_PIXEL_ID ?? '').trim();
   <slot name="head" />
 </head>
 <body class="flex min-h-dvh flex-col bg-kem text-than">
-  <!-- Thanh ưu đãi gọn 1 dòng -->
-  <div class="border-b border-white/10 bg-dasam px-3 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D9D3C7] sm:text-[11px]">
-    <span>Miễn phí giao hàng toàn quốc</span>
-    <span class="mx-2 text-trang" aria-hidden="true">✦</span>
-    <span>Kiểm hàng COD · Tặng túi lì xì da hôm nay</span>
+  <!-- Thanh thông báo đầu trang chuẩn L&L -->
+  <div class="border-b border-trang/20 bg-dasam px-3 py-2 text-center text-[10px] leading-snug text-[#DDD6C8] sm:text-[11px]">
+    <div class="khung flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 tracking-[0.04em]">
+      <span class="font-medium text-[#F5F0E6]">Uy tín và chất lượng của chúng tôi. Sản phẩm và phong cách là của bạn.</span>
+      <span class="hidden text-trang md:inline" aria-hidden="true">✦</span>
+      <span class="font-semibold text-trang">Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc</span>
+    </div>
   </div>
 
-  <!-- Header tối giản (không menu 7 mục, không tìm kiếm — tập trung chuyển đổi) -->
+  <!-- Header tối giản tập trung chuyển đổi -->
   <header class="sticky top-0 z-30 border-b-2 border-trang bg-than text-[#F5F0E6]">
-    <div class="khung flex h-16 items-center justify-between gap-3">
+    <div class="khung flex h-[74px] items-center justify-between gap-3 sm:h-20">
       <Logo />
       <div class="flex items-center gap-2 sm:gap-3">
         <a
@@ -71,39 +73,41 @@ const tiktokId = (import.meta.env.PUBLIC_TIKTOK_PIXEL_ID ?? '').trim();
 
   <main id="noi-dung" class="flex-1"><slot /></main>
 
-  <!-- Footer gọn tạo uy tín & giữ đường dẫn về gian hàng chính -->
+  <!-- Footer gọn tạo uy tín & đồng bộ chính sách mới -->
   <footer class="border-t-2 border-trang bg-than pb-24 text-[#D4CEC3] md:pb-12">
     <div class="khung grid gap-8 py-10 text-sm md:grid-cols-[1.2fr_1fr_0.9fr]">
       <div>
         <div class="flex items-center gap-3">
           <img src="/logo-vang.webp" alt={SHOP.ten} width="54" height="47" class="h-11 w-auto shrink-0 object-contain" loading="lazy" />
           <div class="leading-none">
-            <p class="font-sans text-sm font-bold uppercase tracking-[0.16em] text-[#F5F0E6]">{SHOP.ten}</p>
-            <p class="mt-1 text-[10px] hoa text-trang">{SHOP.slogan}</p>
+            <p class="font-serif text-lg font-bold uppercase tracking-[0.22em] text-[#F5F0E6]">L&amp;L</p>
+            <p class="mt-1 whitespace-nowrap text-[8.5px] font-semibold uppercase tracking-[0.2em] text-trang">LUXURY AND LIFESTYLE</p>
           </div>
         </div>
         <p class="mt-3 text-xs leading-relaxed text-[#C2BBB0]">{SHOP.moTa}</p>
       </div>
       <div>
         <p class="text-[10px] font-bold hoa text-trang">Showroom &amp; hỗ trợ</p>
-        <p class="mt-2 text-xs leading-relaxed">{SHOP.diaChi}</p>
+        <p class="mt-2 text-xs text-[#F5F0E6]">Người bán: {SHOP.nguoiBan}</p>
+        <p class="mt-1.5 text-xs leading-relaxed">{SHOP.diaChi}</p>
         <p class="mt-1.5 text-xs">Giờ mở cửa: {SHOP.gioLamViec}</p>
         <p class="mt-2">
-          <a href={`tel:${SHOP.dienThoaiSo}`} class="text-base font-bold text-[#F5F0E6] hover:text-trang">{SHOP.dienThoai}</a>
+          <a href={`tel:${SHOP.dienThoaiSo}`} class="font-serif text-xl font-bold text-[#F5F0E6] hover:text-trang">{SHOP.dienThoai}</a>
         </p>
       </div>
       <div>
         <p class="text-[10px] font-bold hoa text-trang">Chính sách &amp; Cửa hàng</p>
         <ul class="mt-2 space-y-1.5 text-xs">
           <li><a href="/" class="hover:text-trang">Xem toàn bộ gian hàng l2lvn.com →</a></li>
-          <li><a href="/chinh-sach/van-chuyen" class="hover:text-trang">Giao hàng &amp; kiểm hàng COD</a></li>
-          <li><a href="/chinh-sach/doi-tra" class="hover:text-trang">Đổi trả 3 ngày · Bảo hành 3 tháng</a></li>
-          <li><a href="/tra-cuu-don" class="hover:text-trang">Tra cứu đơn hàng</a></li>
+          <li><a href="/chinh-sach/van-chuyen" class="hover:text-trang">Giao hàng hỏa tốc · Miễn phí toàn quốc</a></li>
+          <li><a href="/chinh-sach/bao-hanh" class="text-trang hover:underline">Bảo hành đồ da chất lượng cao (5 năm · Trọn đời chỉ may)</a></li>
+          <li><a href="/chinh-sach/thanh-toan" class="hover:text-trang">Chuyển khoản · COD · Cọc QR</a></li>
+          <li><a href="/chinh-sach/bao-mat" class="hover:text-trang">Bảo mật thông tin</a></li>
         </ul>
       </div>
     </div>
     <div class="khung border-t border-white/10 pt-4 text-xs text-[#A39D91]">
-      © {nam} {SHOP.ten} · Thanh toán COD hoặc chuyển khoản QR
+      © {nam} {SHOP.ten} · {SHOP.nguoiBan} · Chuyển khoản, COD hoặc thanh toán cọc trả trước qua mã QR
     </div>
   </footer>
 </body>

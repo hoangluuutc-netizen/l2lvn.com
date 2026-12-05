@@ -3,53 +3,53 @@ import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { SHOP } from '../lib/shop';
 
-const buoc = [
-  { so: '01', tieuDe: 'Trao đổi ngân sách & mẫu', moTa: 'Anh/chị chọn dòng sản phẩm (ví, thắt lưng, túi tài liệu, cặp da hoặc bộ quà) và số lượng dự kiến.' },
-  { so: '02', tieuDe: 'Làm mẫu thử & duyệt logo', moTa: 'L&L dựng phương án dập logo công ty hoặc khắc tên từng người nhận, làm mẫu duyệt trước khi sản xuất.' },
-  { so: '03', tieuDe: 'Sản xuất & giao đúng hẹn', moTa: 'Đóng hộp quà kèm thiệp riêng, kiểm tra kỹ từng sản phẩm và giao theo lịch sự kiện của doanh nghiệp.' },
+const quyTrinh = [
+  { so: '01', tieuDe: 'Để lại thông tin liên lạc', moTa: 'Quý khách chỉ cần nhập tên liên hệ và số điện thoại Zalo — không cần điền biểu mẫu phức tạp.' },
+  { so: '02', tieuDe: 'L&L chủ động kết nối qua Zalo', moTa: `Chuyên viên L&L nhắn Zalo ${SHOP.dienThoai} để trao đổi trực tiếp về số lượng, dập logo và ngân sách.` },
+  { so: '03', tieuDe: 'Làm mẫu thử & giao đúng hẹn', moTa: 'Dựng mẫu dập logo duyệt thực tế, đóng hộp quà cao cấp và giao đúng tiến độ sự kiện.' },
 ];
 ---
 <Base
-  title="Quà tặng doanh nghiệp & bán sỉ đồ da"
-  description="Đặt quà tặng doanh nghiệp và bán sỉ đồ da bò thật L&L LUXURY AND LIFESTYLE — dập logo công ty, làm mẫu thử trước, hộp quà + thiệp, giao theo lịch sự kiện."
+  title="Quà tặng doanh nghiệp & khách sỉ đồ da cao cấp"
+  description="Đặt quà tặng doanh nghiệp và bán sỉ đồ da cao cấp L&L LUXURY AND LIFESTYLE — chỉ cần để lại thông tin liên lạc, L&L chủ động liên hệ qua Zalo để trao đổi chi tiết."
 >
   <Breadcrumb muc={[{ ten: 'Doanh nghiệp & sỉ' }]} />
 
   <!-- Đầu trang -->
   <section class="khung mt-4">
-    <div class="grid overflow-hidden border border-than/15 md:grid-cols-[1.2fr_1fr]">
+    <div class="grid overflow-hidden border border-[#D4CEC3] md:grid-cols-[1.2fr_1fr]">
       <div class="van-da relative p-7 text-kem md:p-12">
         <div class="duong-khau pointer-events-none absolute inset-3.5"></div>
         <div class="relative">
-          <p class="text-[11px] hoa text-trang">Doanh nghiệp &amp; đối tác sỉ</p>
+          <p class="text-[11px] hoa text-trang">Doanh nghiệp &amp; đối tác khách sỉ</p>
           <h1 class="mt-2 font-serif text-4xl font-bold leading-tight text-kem md:text-6xl">
-            Quà tặng doanh nghiệp bằng da bò thật
+            Quà tặng doanh nghiệp bằng đồ da cao cấp
           </h1>
           <p class="mt-3 text-sm leading-relaxed text-kem/85 md:text-base">
-            L&L LUXURY AND LIFESTYLE kính chào quý khách. L&L nhận làm bộ quà tặng đối tác, hội nghị, tri ân nhân sự và đơn sỉ — dập logo sắc nét, hộp quà + thiệp riêng.
+            L&amp;L nhận chế tác bộ quà tặng đối tác, hội nghị, tri ân nhân sự và đơn sỉ số lượng lớn — dập logo công ty sắc nét, hộp quà chỉn chu, bảo hành 5 năm đồ da và trọn đời đường may.
           </p>
         </div>
       </div>
 
-      <div class="flex flex-col justify-center bg-ngoc p-7 text-kem md:p-10">
-        <p class="text-[11px] hoa text-trang">Dịch vụ đi kèm</p>
+      <div class="flex flex-col justify-center bg-than p-7 text-kem md:p-10">
+        <p class="text-[11px] hoa text-trang">Quyền lợi đơn số lượng lớn</p>
         <ul class="mt-4 space-y-3 text-sm leading-relaxed text-kem/90">
-          <li>✦ Dập chìm hoặc ép nhũ logo công ty lên bề mặt da</li>
+          <li>✦ Dập chìm hoặc ép nhũ logo công ty lên bề mặt đồ da cao cấp</li>
           <li>✦ Làm mẫu thử thực tế để anh/chị duyệt trước khi sản xuất</li>
-          <li>✦ Hộp quà chỉn chu kèm thiệp câu chuyện / lời tri ân</li>
-          <li>✦ Thời gian sản xuất &amp; mức chiết khấu: báo theo số lượng cụ thể</li>
+          <li>✦ Hộp quà sang trọng kèm thiệp tri ân thiết kế riêng</li>
+          <li>✦ Tư vấn trực tiếp 1–1 qua Zalo, chiết khấu tốt theo số lượng</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- 3 bước hợp tác -->
+  <!-- 3 bước tinh gọn -->
   <section class="khung mt-10">
-    <p class="text-[11px] hoa text-dasang">Quy trình 3 bước</p>
+    <p class="text-[11px] hoa text-dasang">Quy trình hợp tác nhanh gọn</p>
     <div class="mt-4 grid gap-4 md:grid-cols-3">
-      {buoc.map((b) => (
-        <div class="border border-than/15 bg-white p-6">
-          <span class="font-serif text-3xl font-bold text-ngoc">{b.so}</span>
+      {quyTrinh.map((b) => (
+        <div class="border border-[#D4CEC3] bg-white p-6">
+          <span class="font-serif text-3xl font-bold text-dasang">{b.so}</span>
           <h2 class="mt-2 font-serif text-2xl font-bold text-than">{b.tieuDe}</h2>
           <p class="mt-2 text-sm leading-relaxed text-than/75">{b.moTa}</p>
         </div>
@@ -57,8 +57,8 @@ const buoc = [
     </div>
   </section>
 
-  <!-- Xem trước tên/logo doanh nghiệp trên da + Form báo giá -->
-  <section class="khung mt-10 grid gap-8 lg:grid-cols-[0.95fr_1.25fr]">
+  <!-- Form rút gọn: chỉ cần thông tin liên lạc -> L&L chủ động kết nối Zalo -->
+  <section class="khung mt-10 grid gap-8 lg:grid-cols-[0.95fr_1.15fr]">
     <div class="space-y-5">
       <div class="bg-than p-6 text-kem sm:p-8">
         <p class="text-[11px] hoa text-trang">Mô phỏng dập tên doanh nghiệp</p>
@@ -68,92 +68,58 @@ const buoc = [
             <p id="xem-truoc-cty" class="break-words px-4 font-serif text-3xl font-bold tracking-wide text-[#e8c88e] drop-shadow md:text-4xl">
               Tên Doanh Nghiệp
             </p>
-            <p class="mt-2 text-[10px] hoa text-kem/60">Dập chìm · ép nhũ trên da bò thật</p>
+            <p class="mt-2 text-[10px] hoa text-kem/60">Dập chìm · ép nhũ trên đồ da cao cấp</p>
           </div>
         </div>
         <p class="mt-4 text-xs leading-relaxed text-kem/70">
-          Gõ tên công ty ở ô bên cạnh để xem trước sắc độ chữ trên nền vân da nâu. File logo vector sẽ được L&L nhận qua Zalo khi trao đổi chi tiết.
+          Gửi thông tin liên lạc ở khung bên cạnh — đội ngũ L&amp;L sẽ chủ động nhắn Zalo <b>{SHOP.dienThoai}</b> để nhận file logo và gửi phương án mẫu chi tiết.
         </p>
       </div>
 
-      <div class="border border-than/15 bg-white p-6 text-sm leading-relaxed text-than/80">
-        <p class="text-[11px] hoa font-semibold text-dasang">Liên hệ trực tiếp bộ phận B2B</p>
+      <div class="border border-[#D4CEC3] bg-white p-6 text-sm leading-relaxed text-than/80">
+        <p class="text-[11px] hoa font-semibold text-dasang">Liên hệ trực tiếp bộ phận B2B &amp; Sỉ</p>
         <p class="mt-2">
-          Gọi / Zalo: <a href={`tel:${SHOP.dienThoaiSo}`} class="font-semibold text-ngoc underline">{SHOP.dienThoai}</a>
+          Gọi / Zalo: <a href={`tel:${SHOP.dienThoaiSo}`} class="font-bold text-dasang underline">{SHOP.dienThoai}</a>
         </p>
+        <p class="mt-1">Người bán: <b>{SHOP.nguoiBan}</b></p>
         <p class="mt-1">Giờ làm việc: {SHOP.gioLamViec}</p>
-        <p class="mt-1">Xem mẫu trực tiếp: {SHOP.diaChiNgan}</p>
+        <p class="mt-1">Địa chỉ: {SHOP.diaChi}</p>
       </div>
     </div>
 
-    <div class="border border-than/15 bg-white p-6 sm:p-8">
-      <p class="text-[11px] hoa text-dasang">Nhận tư vấn &amp; báo giá</p>
-      <h2 class="mt-1 font-serif text-3xl font-bold text-than">Thông tin đơn doanh nghiệp / sỉ</h2>
-      <p class="mt-1 text-sm text-than/70">Anh/chị để lại thông tin, L&L sẽ liên hệ gửi phương án mẫu và báo giá phù hợp.</p>
+    <div class="border border-[#D4CEC3] bg-white p-6 sm:p-8">
+      <p class="text-[11px] hoa text-dasang">Kết nối nhanh qua Zalo</p>
+      <h2 class="mt-1 font-serif text-3xl font-bold text-than">Để lại thông tin liên lạc</h2>
+      <p class="mt-2 text-sm leading-relaxed text-than/75">
+        Đối với đơn hàng doanh nghiệp và khách sỉ số lượng lớn, anh/chị <b>chỉ cần để lại thông tin liên lạc bên dưới</b>. L&amp;L sẽ chủ động liên hệ qua Zalo để trao đổi chi tiết, báo giá và gửi mẫu thử.
+      </p>
 
-      <form data-yeu-cau class="mt-5 grid gap-4" novalidate>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <label class="block">
-            <span class="text-sm font-semibold text-than">Tên công ty / đơn vị *</span>
-            <input class="o-nhap mt-1.5" name="congTy" required placeholder="Công ty TNHH..." />
-          </label>
-          <label class="block">
-            <span class="text-sm font-semibold text-than">Người liên hệ *</span>
-            <input class="o-nhap mt-1.5" name="nguoiLienHe" required placeholder="Họ và tên" />
-          </label>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-          <label class="block">
-            <span class="text-sm font-semibold text-than">Số điện thoại / Zalo *</span>
-            <input class="o-nhap mt-1.5" name="sdt" type="tel" inputmode="tel" required placeholder="0353 458 838" />
-          </label>
-          <label class="block">
-            <span class="text-sm font-semibold text-than">Email</span>
-            <input class="o-nhap mt-1.5" name="email" type="email" placeholder="lienhe@congty.vn" />
-          </label>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-3">
-          <label class="block">
-            <span class="text-sm font-semibold text-than">Số lượng dự kiến</span>
-            <select class="o-nhap mt-1.5" name="soLuong">
-              <option>&lt;25</option>
-              <option>25-49</option>
-              <option>50-99</option>
-              <option>100-299</option>
-              <option>300+</option>
-            </select>
-          </label>
-          <label class="block">
-            <span class="text-sm font-semibold text-than">Hạn giao</span>
-            <input class="o-nhap mt-1.5" name="hanGiao" placeholder="dd/mm/yyyy" />
-          </label>
-          <label class="block">
-            <span class="text-sm font-semibold text-than">Dập / in logo</span>
-            <select class="o-nhap mt-1.5" name="inLogo">
-              <option value="chua-ro">Chưa rõ</option>
-              <option value="co">Có</option>
-              <option value="khong">Không</option>
-            </select>
-          </label>
-        </div>
-
+      <form data-yeu-cau class="mt-6 space-y-4" novalidate>
         <label class="block">
-          <span class="text-sm font-semibold text-than">Ngân sách dự kiến / mỗi phần quà</span>
-          <input class="o-nhap mt-1.5" name="nganSach" placeholder="Ví dụ: 500.000đ – 1.000.000đ hoặc đang cập nhật" />
+          <span class="text-sm font-semibold text-than">Họ và tên người liên hệ *</span>
+          <input class="o-nhap mt-1.5" name="nguoiLienHe" required autocomplete="name" placeholder="Ví dụ: Anh Hoàng / Chị Lan" />
         </label>
 
         <label class="block">
-          <span class="text-sm font-semibold text-than">Ghi chú thêm</span>
-          <textarea class="o-nhap mt-1.5 py-3" name="ghiChu" rows="3" placeholder="Dòng sản phẩm quan tâm (ví, thắt lưng, túi tài liệu, cặp da...), yêu cầu hộp quà..."></textarea>
+          <span class="text-sm font-semibold text-than">Số điện thoại Zalo *</span>
+          <input class="o-nhap mt-1.5" name="sdt" type="tel" inputmode="tel" required autocomplete="tel" placeholder="035.345.8838" />
         </label>
 
-        <div class="flex flex-wrap gap-3 pt-1">
-          <button class="nut-chinh flex-1 sm:flex-none" type="submit">Gửi yêu cầu báo giá</button>
+        <label class="block">
+          <span class="text-sm font-semibold text-than">Tên công ty / đơn vị (không bắt buộc)</span>
+          <input class="o-nhap mt-1.5" name="congTy" placeholder="Nhập để xem thử chữ dập logo bên trái" />
+        </label>
+
+        <label class="block">
+          <span class="text-sm font-semibold text-than">Nhu cầu nhanh (không bắt buộc)</span>
+          <textarea class="o-nhap mt-1.5 py-3" name="ghiChu" rows="3" placeholder="Ví dụ: khoảng 50 ví da nam dập logo tặng sự kiện cuối năm..."></textarea>
+        </label>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button class="nut-chinh flex-1 sm:flex-none" type="submit">Gửi để L&amp;L liên hệ Zalo</button>
           <a class="nut-phu flex-1 sm:flex-none" href={SHOP.zalo} target="_blank" rel="noopener">Nhắn Zalo ngay</a>
         </div>
-        <p data-status class="text-sm font-medium text-ngoc" role="status"></p>
+        <p data-status class="text-sm font-medium text-dasang" role="status"></p>
       </form>
     </div>
   </section>
@@ -186,13 +152,13 @@ const buoc = [
     }
     try {
       const r = await guiYeuCau({ thaoTac: 'baoGiaDoanhNghiep', ...d });
-      status.className = 'text-sm font-medium text-ngoc';
+      status.className = 'text-sm font-medium text-dasang';
       status.textContent = r.cheDoThu
-        ? 'Đã ghi nhận yêu cầu ở chế độ thử (chưa kết nối Google Sheets).'
-        : 'L&L đã nhận yêu cầu. Shop sẽ liên hệ trao đổi phương án và báo giá trong giờ làm việc.';
+        ? 'Đã ghi nhận thông tin liên lạc ở chế độ thử. Anh/chị cũng có thể bấm Nhắn Zalo 035.345.8838 để trao đổi ngay.'
+        : 'L&L đã nhận thông tin liên lạc. Chuyên viên sẽ chủ động kết nối qua Zalo để trao đổi chi tiết trong giờ làm việc.';
     } catch {
       status.className = 'text-sm font-medium text-red-700';
-      status.textContent = 'Chưa gửi được yêu cầu. Anh/chị vui lòng nhắn Zalo để L&L hỗ trợ ngay.';
+      status.textContent = 'Chưa gửi được yêu cầu. Anh/chị vui lòng nhắn Zalo 035.345.8838 để L&L hỗ trợ ngay.';
     }
   });
 </script>

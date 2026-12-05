@@ -6,10 +6,34 @@ interface Props {
 const { mau = 'vang', nenSang = false } = Astro.props;
 const src = mau === 'den' ? '/logo-den.webp' : mau === 'trang' ? '/logo-trang.webp' : '/logo-vang.webp';
 ---
-<a href="/" class="inline-flex min-h-11 shrink-0 items-center gap-2.5" aria-label="Trang chủ L&L LUXURY AND LIFESTYLE">
-  <img src={src} alt="" width="50" height="44" class="h-11 w-auto object-contain" />
-  <span class="leading-none">
-    <span class:list={['block font-sans text-xs font-bold tracking-[0.2em] uppercase', nenSang ? 'text-than' : 'text-[#F5F0E6]']}>L&amp;L</span>
-    <span class:list={['mt-0.5 block text-[7.5px] font-semibold tracking-[0.14em] uppercase', nenSang ? 'text-dasang' : 'text-trang']}>LUXURY &amp; LIFESTYLE</span>
+<a
+  href="/"
+  class="group inline-flex min-h-12 shrink-0 items-center gap-2.5 sm:gap-3"
+  aria-label="Trang chủ L&L LUXURY AND LIFESTYLE"
+>
+  <img
+    src={src}
+    alt=""
+    width="56"
+    height="49"
+    class="h-11 w-auto shrink-0 object-contain transition duration-300 group-hover:brightness-110 sm:h-12"
+  />
+  <span class="flex flex-col leading-none">
+    <span
+      class:list={[
+        'block font-serif text-xl font-bold leading-none tracking-[0.22em] uppercase sm:text-[26px]',
+        nenSang ? 'text-than' : 'text-[#F5F0E6]',
+      ]}
+    >
+      L&amp;L
+    </span>
+    <span
+      class:list={[
+        'mt-1 block whitespace-nowrap text-[8px] font-semibold leading-none tracking-[0.18em] uppercase sm:text-[9.5px] sm:tracking-[0.24em]',
+        nenSang ? 'text-dasang' : 'text-trang',
+      ]}
+    >
+      LUXURY AND LIFESTYLE
+    </span>
   </span>
 </a>

@@ -1,165 +1,307 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
+import { laySanPham } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
 
-const buoc = [
-  { so: '01', tieuDe: 'Chọn món & gửi nội dung', moTa: 'Chọn ví, thắt lưng, túi hoặc cặp da bò thật; nhập tên, ngày kỷ niệm, hình muốn tạo hoặc nội dung in tag.' },
-  { so: '02', tieuDe: 'L&L báo giá & đặt cọc', moTa: 'Shop nhắn Zalo tư vấn vị trí khắc, cỡ chữ và báo chi phí cụ thể. Quý khách đặt cọc trước khi L&L thực hiện.' },
-  { so: '03', tieuDe: 'Hoàn thiện & giao tận tay', moTa: 'L&L hoàn thiện dấu ấn riêng, đóng hộp quà + thiệp nếu cần và giao miễn phí toàn quốc.' },
+const dsSanPham = laySanPham();
+const spKhacDuoc = dsSanPham.filter((s) => s.khacTen);
+const dsChon = spKhacDuoc.length ? spKhacDuoc : dsSanPham;
+
+const bonBuoc = [
+  { so: '01', tieuDe: 'Chọn sản phẩm', moTa: 'Chọn dòng đồ da cao cấp quý khách muốn cá nhân hóa (ví da nam nguyên khối, ví nữ, túi tài liệu...).' },
+  { so: '02', tieuDe: 'Chọn chữ', moTa: 'Nhập tên riêng, chữ ký viết tắt hoặc ngày kỷ niệm mang ý nghĩa cá nhân (tối đa 40 ký tự).' },
+  { so: '03', tieuDe: 'Chọn kiểu chữ', moTa: 'Chọn 1 trong 3 phong cách chữ sang trọng: Cổ điển Serif, Chữ ký Nghiêng hoặc Tối giản Hiện đại.' },
+  { so: '04', tieuDe: 'Chọn vị trí', moTa: 'Chọn vị trí khắc cân đối nhất trên bề mặt da (góc dưới phải, chính giữa hoặc mặt trong ví) và xác nhận cọc QR.' },
 ];
 ---
 <Base
-  title="Cá nhân hóa — Khắc tên, tạo hình & in tag lên da"
-  description="Dịch vụ khắc tên, miếng da tạo hình và in tag riêng trên đồ da bò thật tại L&L LUXURY AND LIFESTYLE. Xem trước chữ khắc trực tiếp, gửi yêu cầu nhận báo giá qua Zalo."
+  title="Khắc chữ cá nhân hóa 4 bước trên đồ da cao cấp"
+  description="Quy trình khắc chữ 4 bước (Chọn sản phẩm, Chọn chữ, Chọn kiểu chữ, Chọn vị trí) trên đồ da cao cấp tại L&L LUXURY AND LIFESTYLE. Bắt buộc đặt cọc trước qua mã QR."
 >
-  <Breadcrumb muc={[{ ten: 'Cá nhân hóa' }]} />
+  <Breadcrumb muc={[{ ten: 'Khắc chữ cá nhân hóa' }]} />
 
-  <!-- Đầu trang theo Mẫu C -->
+  <!-- Đầu trang -->
   <section class="khung mt-4">
     <div class="van-da relative overflow-hidden p-7 text-kem md:p-12">
       <div class="duong-khau pointer-events-none absolute inset-3.5"></div>
       <div class="relative max-w-2xl">
-        <p class="text-[11px] hoa text-trang">Khắc tên · miếng da tạo hình · in tag</p>
+        <p class="text-[11px] hoa text-trang">Cá nhân hóa · Quy trình 4 bước chuẩn boutique</p>
         <h1 class="mt-2 font-serif text-4xl font-bold leading-tight text-kem md:text-6xl">
-          Cá nhân hóa món đồ da mang dấu ấn riêng
+          Khắc chữ tạo dấu ấn riêng trên đồ da cao cấp
         </h1>
         <p class="mt-3 text-sm leading-relaxed text-kem/85 md:text-base">
-          L&L LUXURY AND LIFESTYLE kính chào quý khách. Mỗi món đồ da bò thật đều có thể mang tên anh/chị, ngày kỷ niệm hoặc miếng da tạo hình riêng — phù hợp dùng cá nhân lẫn làm quà tặng.
+          Tùy chỉnh trực tiếp sản phẩm, nội dung chữ, kiểu chữ và vị trí khắc ngay bên dưới để xem mô phỏng thực tế trên bề mặt da trước khi gửi yêu cầu cho L&amp;L.
         </p>
       </div>
     </div>
   </section>
 
-  <!-- 3 bước thực hiện -->
+  <!-- 4 bước chuẩn hóa -->
   <section class="khung mt-10">
-    <p class="text-[11px] hoa text-dasang">Quy trình 3 bước</p>
-    <div class="mt-4 grid gap-4 md:grid-cols-3">
-      {buoc.map((b) => (
-        <div class="border border-than/15 bg-white p-6">
-          <span class="font-serif text-3xl font-bold text-ngoc">{b.so}</span>
-          <h2 class="mt-2 font-serif text-2xl font-bold text-than">{b.tieuDe}</h2>
-          <p class="mt-2 text-sm leading-relaxed text-than/75">{b.moTa}</p>
+    <p class="text-[11px] hoa text-dasang">Quy trình thực hiện 4 bước</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {bonBuoc.map((b) => (
+        <div class="border border-[#D4CEC3] bg-white p-5">
+          <span class="font-serif text-3xl font-bold text-dasang">{b.so}</span>
+          <h2 class="mt-2 font-sans text-sm font-bold uppercase tracking-[0.08em] text-than">{b.tieuDe}</h2>
+          <p class="mt-2 text-xs leading-relaxed text-than/75">{b.moTa}</p>
         </div>
       ))}
     </div>
   </section>
 
-  <!-- Xem trước chữ khắc trên nền vân da + Form yêu cầu -->
-  <section class="khung mt-10 grid gap-8 lg:grid-cols-[1fr_1.15fr]">
+  <!-- Bộ mô phỏng trực quan + Form 4 bước -->
+  <section class="khung mt-10 grid gap-8 lg:grid-cols-[1fr_1.18fr]">
     <div class="space-y-5">
       <div class="bg-than p-6 text-kem sm:p-8">
-        <p class="text-[11px] hoa text-trang">Xem trước trên nền vân da</p>
-        <div class="van-da relative mt-4 grid aspect-[4/3] place-items-center overflow-hidden p-6">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[10px] hoa text-trang">Xem trước trực tiếp trên da</p>
+          <span id="nhan-sp-da" class="text-[10px] font-semibold uppercase tracking-[0.14em] text-kem/75">
+            {dsChon[0]?.sku ?? 'VN.UW.N01'}
+          </span>
+        </div>
+
+        <div
+          id="khung-da"
+          class="van-da relative mt-4 flex aspect-[4/3] items-center justify-center overflow-hidden p-8 transition-all"
+        >
           <div class="duong-khau pointer-events-none absolute inset-4"></div>
-          <p id="xem-truoc-da" class="relative break-words px-4 text-center font-serif text-4xl font-medium italic text-[#e8c88e] drop-shadow md:text-5xl">
+          <img src="/logo-vang.webp" alt="" width="40" height="35" class="pointer-events-none absolute left-6 top-6 h-8 w-auto opacity-35" loading="lazy" />
+          <p
+            id="xem-truoc-da"
+            class="relative max-w-full break-words font-serif text-3xl font-bold tracking-wide text-[#e8c88e] drop-shadow transition-all sm:text-4xl"
+          >
             Minh Anh
           </p>
-          <span id="nhan-kieu-da" class="pointer-events-none absolute bottom-5 right-6 text-[10px] hoa text-trang/75">Khắc tên</span>
+          <span id="nhan-vitri-da" class="pointer-events-none absolute bottom-5 left-6 text-[10px] hoa text-trang/80">
+            Chính giữa · Cổ điển Serif
+          </span>
         </div>
+
         <p class="mt-4 text-xs leading-relaxed text-kem/70">
-          Hình ảnh chỉ mang tính minh họa kiểu chữ và sắc độ trên da nâu. Trước khi làm thật, L&L sẽ gửi ảnh bố cục qua Zalo để anh/chị duyệt.
+          Mô phỏng trực quan kiểu chữ và vị trí khắc trên bề mặt da. Trước khi chế tác thật, L&amp;L gửi bản duyệt bố cục qua Zalo <b>{SHOP.dienThoai}</b> để quý khách xác nhận.
         </p>
       </div>
 
-      <div class="border border-than/15 bg-white p-6 text-sm leading-relaxed text-than/80">
-        <p class="text-[11px] hoa font-semibold text-dasang">Lưu ý về chi phí &amp; đặt cọc</p>
-        <ul class="mt-3 space-y-2">
-          <li>✦ Phí khắc tên / miếng da tạo hình / in tag: <b>đang cập nhật</b> (tính thêm theo yêu cầu, báo rõ trước khi làm).</li>
-          <li>✦ Sản phẩm cá nhân hóa cần đặt cọc trước; mức cọc: <b>đang cập nhật</b>.</li>
-          <li>✦ Cần tư vấn thiết kế riêng: nhắn Zalo <a href={SHOP.zalo} target="_blank" rel="noopener" class="font-semibold text-ngoc underline">{SHOP.dienThoai}</a> ({SHOP.gioLamViec}).</li>
+      <!-- Quy định đặt cọc bắt buộc -->
+      <div class="border border-trang/60 bg-white p-6 text-sm leading-relaxed text-than/85">
+        <p class="text-[11px] font-bold hoa text-dasang">Quy định bắt buộc về đặt cọc khắc chữ</p>
+        <ul class="mt-3 space-y-2.5 text-sm">
+          <li>✦ <b>Bắt buộc đặt cọc trước:</b> Do sản phẩm khắc chữ mang dấu ấn riêng của từng khách hàng, quý khách bắt buộc <b>đặt cọc trước một phần giá trị sản phẩm qua mã QR</b> trước khi L&amp;L thực hiện khắc.</li>
+          <li>✦ Phần giá trị còn lại quý khách có thể thanh toán tiền mặt khi nhận hàng (COD) hoặc chuyển khoản.</li>
+          <li>✦ Tư vấn &amp; báo chi tiết vị trí khắc: Zalo <a href={SHOP.zalo} target="_blank" rel="noopener" class="font-semibold text-dasang underline">{SHOP.dienThoai}</a> ({SHOP.gioLamViec}).</li>
         </ul>
       </div>
     </div>
 
-    <div class="border border-than/15 bg-white p-6 sm:p-8">
-      <p class="text-[11px] hoa text-dasang">Gửi yêu cầu cá nhân hóa</p>
-      <h2 class="mt-1 font-serif text-3xl font-bold text-than">Thông tin khắc / tạo hình</h2>
-      <form data-yeu-cau class="mt-5 grid gap-4" novalidate>
-        <div class="grid gap-4 sm:grid-cols-2">
+    <div class="border border-[#D4CEC3] bg-white p-6 sm:p-8">
+      <p class="text-[11px] hoa text-dasang">Tùy chỉnh 4 bước &amp; gửi yêu cầu</p>
+      <h2 class="mt-1 font-serif text-3xl font-bold text-than">Thiết kế chữ khắc của bạn</h2>
+
+      <form data-yeu-cau class="mt-6 space-y-5" novalidate>
+        <!-- Bước 1: Chọn sản phẩm -->
+        <div>
+          <label class="block">
+            <span class="text-xs font-bold hoa text-dasang">Bước 1 · Chọn sản phẩm *</span>
+            <select class="o-nhap mt-2" name="sku" data-chon-sp>
+              {dsChon.map((sp) => (
+                <option value={sp.sku}>{sp.ten} ({sp.sku})</option>
+              ))}
+              <option value="TU-VAN-THEM">Chưa chọn mẫu — nhờ L&amp;L tư vấn qua Zalo</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Bước 2: Chọn chữ -->
+        <div>
+          <label class="block">
+            <span class="text-xs font-bold hoa text-dasang">Bước 2 · Nhập chữ muốn khắc *</span>
+            <input
+              class="o-nhap mt-2"
+              name="noiDung"
+              maxlength="40"
+              required
+              placeholder="Ví dụ: Minh Anh, N.M.A, 24.12.2026..."
+            />
+            <span class="mt-1 block text-xs text-than/55">Tối đa 40 ký tự — gõ để xem trực tiếp trên khung da bên trái.</span>
+          </label>
+        </div>
+
+        <!-- Bước 3: Chọn kiểu chữ -->
+        <fieldset>
+          <legend class="text-xs font-bold hoa text-dasang">Bước 3 · Chọn kiểu chữ *</legend>
+          <div class="mt-2.5 grid gap-2 sm:grid-cols-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="kieuChu" value="serif-co-dien" checked class="peer sr-only" />
+              <span class="chip w-full flex-col items-start py-2.5 peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">
+                <span class="font-serif text-base font-bold">Cổ điển Serif</span>
+                <span class="text-[11px] opacity-70">Uy nghiêm, sắc nét</span>
+              </span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="kieuChu" value="chu-ky-nghieng" class="peer sr-only" />
+              <span class="chip w-full flex-col items-start py-2.5 peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">
+                <span class="font-serif text-base italic">Chữ ký Nghiêng</span>
+                <span class="text-[11px] opacity-70">Mềm mại, tinh tế</span>
+              </span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="kieuChu" value="sans-hien-dai" class="peer sr-only" />
+              <span class="chip w-full flex-col items-start py-2.5 peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">
+                <span class="font-sans text-xs font-bold uppercase tracking-[0.18em]">Tối giản Sans</span>
+                <span class="mt-0.5 text-[11px] opacity-70">Hiện đại, mạnh mẽ</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Bước 4: Chọn vị trí -->
+        <fieldset>
+          <legend class="text-xs font-bold hoa text-dasang">Bước 4 · Chọn vị trí khắc *</legend>
+          <div class="mt-2.5 grid gap-2 sm:grid-cols-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="viTri" value="chinh-giua" checked class="peer sr-only" />
+              <span class="chip w-full justify-center py-2.5 text-xs peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">
+                Chính giữa
+              </span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="viTri" value="goc-duoi-phai" class="peer sr-only" />
+              <span class="chip w-full justify-center py-2.5 text-xs peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">
+                Góc dưới phải
+              </span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="viTri" value="mat-trong" class="peer sr-only" />
+              <span class="chip w-full justify-center py-2.5 text-xs peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">
+                Mặt trong ví
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Thông tin liên hệ -->
+        <div class="grid gap-4 border-t border-than/15 pt-5 sm:grid-cols-2">
           <label class="block">
             <span class="text-sm font-semibold text-than">Họ và tên *</span>
             <input class="o-nhap mt-1.5" name="hoTen" required autocomplete="name" placeholder="Nguyễn Minh Anh" />
           </label>
           <label class="block">
             <span class="text-sm font-semibold text-than">Số điện thoại / Zalo *</span>
-            <input class="o-nhap mt-1.5" name="sdt" required type="tel" inputmode="tel" autocomplete="tel" placeholder="0353 458 838" />
-          </label>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-          <label class="block">
-            <span class="text-sm font-semibold text-than">Mã sản phẩm (nếu có)</span>
-            <input class="o-nhap mt-1.5" name="sku" placeholder="Ví dụ: MAU-VN01" />
-          </label>
-          <label class="block">
-            <span class="text-sm font-semibold text-than">Hình thức *</span>
-            <select class="o-nhap mt-1.5" name="kieu">
-              <option value="khac-ten">Khắc tên (tối đa 40 ký tự)</option>
-              <option value="mieng-da">Miếng da tạo hình</option>
-              <option value="in-tag">In tag riêng</option>
-            </select>
+            <input class="o-nhap mt-1.5" name="sdt" required type="tel" inputmode="tel" autocomplete="tel" placeholder="035.345.8838" />
           </label>
         </div>
 
         <label class="block">
-          <span class="text-sm font-semibold text-than">Nội dung yêu cầu *</span>
-          <input class="o-nhap mt-1.5" name="noiDung" maxlength="200" required placeholder="Nhập tên muốn khắc hoặc mô tả hình/tag..." />
+          <span class="text-sm font-semibold text-than">Ghi chú thêm (hộp quà, ngày cần nhận...)</span>
+          <textarea class="o-nhap mt-1.5 py-3" name="ghiChu" rows="2" placeholder="Ví dụ: đóng hộp quà Giáng Sinh kèm thiệp chúc..."></textarea>
         </label>
 
-        <label class="block">
-          <span class="text-sm font-semibold text-than">Ghi chú thêm</span>
-          <textarea class="o-nhap mt-1.5 py-3" name="ghiChu" rows="3" placeholder="Vị trí muốn khắc (góc phải, bên trong...), hộp quà, thời gian cần nhận..."></textarea>
+        <!-- Xác nhận đặt cọc bắt buộc -->
+        <label class="flex cursor-pointer items-start gap-3 border border-trang/50 bg-kem/70 p-3.5 text-xs leading-relaxed text-than">
+          <input type="checkbox" name="daXacNhanCoc" checked class="mt-0.5 h-4 w-4 shrink-0 accent-than" />
+          <span>
+            Tôi xác nhận yêu cầu khắc chữ <b>bắt buộc đặt cọc trước một phần giá trị sản phẩm qua mã QR</b> sau khi L&amp;L gửi mẫu duyệt qua Zalo.
+          </span>
         </label>
 
         <div class="flex flex-wrap gap-3 pt-1">
-          <button class="nut-chinh flex-1 sm:flex-none" type="submit">Gửi yêu cầu</button>
-          <a class="nut-phu flex-1 sm:flex-none" href={SHOP.zalo} target="_blank" rel="noopener">Nhắn Zalo ngay</a>
+          <button class="nut-chinh flex-1 sm:flex-none" type="submit">Gửi yêu cầu khắc chữ</button>
+          <a class="nut-phu flex-1 sm:flex-none" href={SHOP.zalo} target="_blank" rel="noopener">Nhắn Zalo {SHOP.dienThoai}</a>
         </div>
-        <p data-status class="text-sm font-medium text-ngoc" role="status"></p>
+        <p data-status class="text-sm font-medium text-dasang" role="status"></p>
       </form>
     </div>
   </section>
 </Base>
 
 <script>
-  import { guiYeuCau, kiemTraCaNhanHoa } from '../scripts/yeu-cau';
+  import { guiYeuCau, kiemTraCaNhanHoa, type KieuChuKhac, type ViTriKhac } from '../scripts/yeu-cau';
 
   const form = document.querySelector<HTMLFormElement>('[data-yeu-cau]');
-  const oSku = form?.querySelector<HTMLInputElement>('input[name=sku]');
+  const oSp = form?.querySelector<HTMLSelectElement>('select[name=sku]');
   const oNd = form?.querySelector<HTMLInputElement>('input[name=noiDung]');
-  const oKieu = form?.querySelector<HTMLSelectElement>('select[name=kieu]');
+  const khungDa = document.getElementById('khung-da');
   const xemTruoc = document.getElementById('xem-truoc-da');
-  const nhanKieu = document.getElementById('nhan-kieu-da');
+  const nhanSp = document.getElementById('nhan-sp-da');
+  const nhanViTri = document.getElementById('nhan-vitri-da');
 
   const params = new URLSearchParams(location.search);
   const skuParam = params.get('sku');
   const ndParam = params.get('noiDung');
-  if (skuParam && oSku) oSku.value = skuParam;
+  if (skuParam && oSp) {
+    const khop = [...oSp.options].find((o) => o.value.toLowerCase() === skuParam.toLowerCase());
+    if (khop) oSp.value = khop.value;
+  }
   if (ndParam && oNd) oNd.value = ndParam;
+
+  const TEN_KIEU: Record<KieuChuKhac, string> = {
+    'serif-co-dien': 'Cổ điển Serif',
+    'chu-ky-nghieng': 'Chữ ký Nghiêng',
+    'sans-hien-dai': 'Tối giản Sans',
+  };
+  const TEN_VI_TRI: Record<ViTriKhac, string> = {
+    'chinh-giua': 'Chính giữa',
+    'goc-duoi-phai': 'Góc dưới phải',
+    'mat-trong': 'Mặt trong ví',
+  };
 
   const capNhatXemTruoc = () => {
     const val = oNd?.value.trim() ?? '';
-    if (xemTruoc) xemTruoc.textContent = val || 'Minh Anh';
-    if (nhanKieu && oKieu) {
-      const map: Record<string, string> = { 'khac-ten': 'Khắc tên', 'mieng-da': 'Miếng da tạo hình', 'in-tag': 'In tag riêng' };
-      nhanKieu.textContent = map[oKieu.value] ?? 'Khắc tên';
+    const kieuChu = (form?.querySelector<HTMLInputElement>('input[name=kieuChu]:checked')?.value ?? 'serif-co-dien') as KieuChuKhac;
+    const viTri = (form?.querySelector<HTMLInputElement>('input[name=viTri]:checked')?.value ?? 'chinh-giua') as ViTriKhac;
+
+    if (nhanSp && oSp) nhanSp.textContent = oSp.value;
+    if (nhanViTri) nhanViTri.textContent = `${TEN_VI_TRI[viTri]} · ${TEN_KIEU[kieuChu]}`;
+
+    if (xemTruoc) {
+      xemTruoc.textContent = val || 'Minh Anh';
+      xemTruoc.className = 'relative max-w-full break-words text-[#e8c88e] drop-shadow transition-all';
+      if (kieuChu === 'serif-co-dien') {
+        xemTruoc.classList.add('font-serif', 'text-3xl', 'sm:text-4xl', 'font-bold', 'tracking-wide');
+      } else if (kieuChu === 'chu-ky-nghieng') {
+        xemTruoc.classList.add('font-serif', 'text-4xl', 'sm:text-5xl', 'italic', 'font-medium');
+      } else {
+        xemTruoc.classList.add('font-sans', 'text-xl', 'sm:text-2xl', 'font-bold', 'uppercase', 'tracking-[0.26em]');
+      }
+    }
+
+    if (khungDa) {
+      khungDa.classList.remove('items-center', 'justify-center', 'items-end', 'justify-end', 'items-start', 'justify-center', 'pt-14', 'pb-12', 'pr-8');
+      if (viTri === 'goc-duoi-phai') {
+        khungDa.classList.add('items-end', 'justify-end', 'pb-12', 'pr-8');
+      } else if (viTri === 'mat-trong') {
+        khungDa.classList.add('items-start', 'justify-center', 'pt-14');
+      } else {
+        khungDa.classList.add('items-center', 'justify-center');
+      }
     }
   };
+
   capNhatXemTruoc();
+  oSp?.addEventListener('change', capNhatXemTruoc);
   oNd?.addEventListener('input', capNhatXemTruoc);
-  oKieu?.addEventListener('change', capNhatXemTruoc);
+  form?.querySelectorAll<HTMLInputElement>('input[name=kieuChu], input[name=viTri]').forEach((el) => {
+    el.addEventListener('change', capNhatXemTruoc);
+  });
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget as HTMLFormElement);
+    const kieuChu = String(f.get('kieuChu') ?? 'serif-co-dien') as KieuChuKhac;
+    const viTri = String(f.get('viTri') ?? 'chinh-giua') as ViTriKhac;
+    const daXacNhanCoc = f.get('daXacNhanCoc') === 'on';
     const d = {
       hoTen: String(f.get('hoTen') ?? ''),
       sdt: String(f.get('sdt') ?? ''),
       sku: String(f.get('sku') ?? ''),
-      kieu: String(f.get('kieu')) as 'khac-ten' | 'mieng-da' | 'in-tag',
+      kieu: 'khac-ten' as const,
+      kieuChu: TEN_KIEU[kieuChu],
+      viTri: TEN_VI_TRI[viTri],
       noiDung: String(f.get('noiDung') ?? ''),
       ghiChu: String(f.get('ghiChu') ?? ''),
+      daXacNhanCoc,
     };
     const err = kiemTraCaNhanHoa(d);
     const status = document.querySelector<HTMLElement>('[data-status]')!;
@@ -170,13 +312,13 @@ const buoc = [
     }
     try {
       const r = await guiYeuCau({ thaoTac: 'yeuCauCaNhanHoa', ...d });
-      status.className = 'text-sm font-medium text-ngoc';
+      status.className = 'text-sm font-medium text-dasang';
       status.textContent = r.cheDoThu
-        ? 'Đã ghi nhận yêu cầu ở chế độ thử (chưa kết nối Google Sheets).'
-        : 'L&L đã nhận yêu cầu. Shop sẽ liên hệ báo giá qua Zalo trong giờ làm việc.';
+        ? 'Đã ghi nhận yêu cầu ở chế độ thử. Anh/chị cũng có thể nhắn Zalo 035.345.8838 để duyệt mẫu khắc & nhận mã QR đặt cọc ngay.'
+        : 'L&L đã nhận đủ 4 bước khắc chữ. Shop sẽ nhắn Zalo gửi bản duyệt và mã QR đặt cọc trong giờ làm việc.';
     } catch {
       status.className = 'text-sm font-medium text-red-700';
-      status.textContent = 'Chưa gửi được yêu cầu. Anh/chị vui lòng nhắn Zalo để L&L hỗ trợ ngay.';
+      status.textContent = 'Chưa gửi được yêu cầu. Anh/chị vui lòng nhắn Zalo 035.345.8838 để L&L hỗ trợ ngay.';
     }
   });
 </script>

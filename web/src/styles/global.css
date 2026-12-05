@@ -48,23 +48,62 @@
 }
 
 @layer components {
-  .khung { @apply mx-auto w-full max-w-6xl px-4; }
+  .khung { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
   .hoa { letter-spacing: .22em; text-transform: uppercase; }
-  .nut-chinh { @apply inline-flex min-h-12 items-center justify-center gap-2 bg-trang px-7 text-[11px] font-bold text-than transition hover:brightness-105 disabled:cursor-not-allowed disabled:bg-kemdam disabled:text-than/50; letter-spacing: .2em; text-transform: uppercase; }
-  .nut-phu { @apply inline-flex min-h-12 items-center justify-center gap-2 border border-than bg-transparent px-7 text-[11px] font-bold text-than transition hover:bg-than hover:text-[#F5F0E6]; letter-spacing: .2em; text-transform: uppercase; }
-  .nut-vien-kem { @apply inline-flex min-h-12 items-center justify-center gap-2 border border-[#F5F0E6]/35 bg-transparent px-7 text-[11px] font-semibold text-[#F5F0E6] transition hover:border-trang hover:text-trang; letter-spacing: .2em; text-transform: uppercase; }
-  .nut-toi { @apply inline-flex min-h-12 items-center justify-center gap-2 bg-than px-7 text-[11px] font-bold text-[#F5F0E6] transition hover:bg-da; letter-spacing: .2em; text-transform: uppercase; }
-  .nut-hong { @apply inline-flex min-h-12 items-center justify-center gap-2 bg-than px-7 text-[11px] font-bold text-[#F5F0E6] transition hover:bg-da; letter-spacing: .2em; text-transform: uppercase; }
+  .nut-chinh {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 bg-trang px-7 text-[11px] font-bold text-than transition duration-200 hover:-translate-y-px hover:brightness-105 active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-kemdam disabled:text-than/50;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+  .nut-phu {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 border border-than bg-transparent px-7 text-[11px] font-bold text-than transition duration-200 hover:-translate-y-px hover:bg-than hover:text-[#F5F0E6] active:scale-[0.985];
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+  .nut-vien-kem {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 border border-[#F5F0E6]/35 bg-transparent px-7 text-[11px] font-semibold text-[#F5F0E6] transition duration-200 hover:-translate-y-px hover:border-trang hover:text-trang active:scale-[0.985];
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+  .nut-toi {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 bg-than px-7 text-[11px] font-bold text-[#F5F0E6] transition duration-200 hover:-translate-y-px hover:bg-da active:scale-[0.985];
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+  .nut-hong {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 bg-than px-7 text-[11px] font-bold text-[#F5F0E6] transition duration-200 hover:-translate-y-px hover:bg-da active:scale-[0.985];
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
   .tieu-de { @apply font-sans text-2xl font-bold uppercase tracking-[0.06em] leading-tight text-than md:text-3xl; }
-  .chip { @apply inline-flex min-h-11 items-center border border-than/25 bg-[#F8F6F1] px-4 text-sm font-semibold text-than transition hover:border-than; }
+  .chip { @apply inline-flex min-h-11 items-center border border-than/25 bg-[#F8F6F1] px-4 text-sm font-semibold text-than transition duration-200 hover:border-than active:scale-[0.985]; }
   .chip[aria-pressed="true"], .chip.dang-chon { @apply border-than bg-than text-[#F5F0E6]; }
   .o-nhap { @apply min-h-12 w-full border border-than/30 bg-white px-4 text-base text-than outline-none transition focus:border-than focus:ring-2 focus:ring-trang/30; }
-  /* Bề mặt kiến trúc tối giản + đường viền đồng mảnh (thay thế chấm da & nét đứt cũ) */
-  .van-da { background-color: #1B1916; background-image: linear-gradient(135deg, rgba(194,155,73,0.06) 0%, transparent 60%); }
-  .duong-khau { border: 1px solid rgba(194,155,73,0.28); }
+  /* Bề mặt kiến trúc tối giản + đường viền đồng mảnh */
+  .van-da { background-color: #1B1916; background-image: linear-gradient(135deg, rgba(194,155,73,0.08) 0%, transparent 62%); }
+  .duong-khau { border: 1px solid rgba(194,155,73,0.3); }
   .duong-khau-toi { border: 1px solid rgba(21,20,18,0.18); }
+  /* Thẻ nâng tinh tế theo chuẩn Taste Skill */
+  .the-sang { @apply transition duration-300 hover:-translate-y-0.5 hover:border-than; }
 }
 
 @keyframes troi { from { transform: translateX(0) } to { transform: translateX(-50%) } }
-.chu-chay { animation: troi 28s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .chu-chay { animation: none } html { scroll-behavior: auto } }
+.chu-chay { animation: troi 34s linear infinite; }
+
+/* Hiệu ứng vào khung hình mượt theo Taste Skill & Minimalist UI */
+@media (prefers-reduced-motion: no-preference) {
+  .js-hien [data-hien-len] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 620ms cubic-bezier(0.16, 1, 0.3, 1), transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .js-hien [data-hien-len].da-hien {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chu-chay { animation: none }
+  html { scroll-behavior: auto }
+}

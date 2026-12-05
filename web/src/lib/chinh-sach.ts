@@ -1,75 +1,122 @@
-// Nội dung trang chính sách — theo câu trả lời của chủ shop (docs/cau-hoi-website.md, 02/12/2026).
-// Chỗ chủ shop chưa cung cấp ghi "đang cập nhật" — không tự đặt con số.
+// Nội dung trang chính sách — L&L LUXURY AND LIFESTYLE
 import { SHOP } from './shop';
 
-export interface TrangChinhSach { slug: string; ten: string; moTa: string; doan: { tieuDe?: string; y: string[] }[] }
+export interface TrangChinhSach {
+  slug: string;
+  ten: string;
+  moTa: string;
+  doan: { tieuDe?: string; y: string[] }[];
+}
 
 export const CHINH_SACH_TRANG: TrangChinhSach[] = [
   {
     slug: 'van-chuyen',
     ten: 'Giao hàng & kiểm tra hàng',
-    moTa: 'Miễn phí giao hàng toàn quốc, giao hỏa tốc nội thành Hà Nội, được kiểm tra hàng khi nhận.',
+    moTa: 'Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc, được kiểm tra hàng khi nhận.',
     doan: [
-      { tieuDe: 'Giao hàng', y: [
-        'L&L miễn phí giao hàng toàn quốc cho mọi đơn.',
-        'Giao hỏa tốc trực tiếp nội thành Hà Nội: tính phí riêng, L&L báo phí khi xác nhận đơn.',
-        'Thời gian giao và đơn vị vận chuyển: đang cập nhật.',
-      ] },
-      { tieuDe: 'Kiểm tra hàng', y: [
-        'Quý khách được kiểm tra hàng khi nhận.',
-        'Anh/chị vui lòng quay video hoặc chụp ảnh lúc mở hàng để L&L hỗ trợ nhanh nếu có vấn đề.',
-      ] },
+      {
+        tieuDe: 'Giao hàng',
+        y: [
+          'L&L LUXURY AND LIFESTYLE miễn phí giao hàng toàn quốc cho mọi đơn hàng.',
+          'Giao hàng hỏa tốc nội thành Hà Nội: phí vận chuyển được báo rõ trước khi xác nhận đơn.',
+          'Thời gian giao hàng dự kiến và đơn vị vận chuyển sẽ được L&L xác nhận qua Zalo ngay khi lên đơn.',
+        ],
+      },
+      {
+        tieuDe: 'Kiểm tra hàng khi nhận',
+        y: [
+          'Quý khách được mở hộp kiểm tra đúng mẫu, đúng màu sắc và chất liệu đồ da cao cấp trước khi thanh toán.',
+          'Anh/chị vui lòng quay video hoặc chụp ảnh lúc mở hộp để L&L hỗ trợ nhanh nhất nếu phát sinh vấn đề vận chuyển.',
+        ],
+      },
     ],
   },
   {
     slug: 'doi-tra',
     ten: 'Đổi trả & đổi size',
-    moTa: 'Đổi trả trong 3 ngày nếu lỗi nhà sản xuất; đổi size giày, dép, thắt lưng.',
+    moTa: 'Đổi trả trong 3 ngày nếu lỗi nhà sản xuất; hỗ trợ đổi size thuận tiện.',
     doan: [
-      { tieuDe: 'Đổi trả', y: [
-        'Đổi trả trong vòng 03 ngày kể từ khi nhận hàng nếu sản phẩm lỗi do nhà sản xuất.',
-        `Cách báo: gọi hoặc nhắn Zalo ${SHOP.dienThoai}, gửi kèm ảnh/video sản phẩm.`,
-      ] },
-      { tieuDe: 'Đổi size', y: [
-        'Giày, dép, thắt lưng được đổi size; quý khách chịu thêm phí vận chuyển phát sinh.',
-        'Xem cách đo trước khi đặt tại trang Hướng dẫn chọn size.',
-      ] },
+      {
+        tieuDe: 'Đổi trả sản phẩm lỗi',
+        y: [
+          'Đổi trả trong vòng 03 ngày kể từ khi nhận hàng nếu sản phẩm có lỗi từ nhà sản xuất hoặc giao nhầm mẫu.',
+          `Cách yêu cầu: gọi hoặc nhắn Zalo ${SHOP.dienThoai} kèm mã đơn và ảnh/video lúc mở hộp.`,
+        ],
+      },
+      {
+        tieuDe: 'Đổi size',
+        y: [
+          'Giày, dép và thắt lưng được hỗ trợ đổi size trong tình trạng chưa qua sử dụng; quý khách chịu thêm phí vận chuyển phát sinh.',
+          'Quý khách có thể tham khảo công thức đo chân chuẩn tỷ lệ người Việt tại trang Hướng dẫn chọn size trước khi đặt.',
+        ],
+      },
     ],
   },
   {
     slug: 'bao-hanh',
-    ten: 'Bảo hành',
-    moTa: 'Bảo hành 3 tháng: đường chỉ, khóa kéo và độ bền da.',
+    ten: 'Bảo hành đồ da chất lượng cao',
+    moTa: 'Bảo hành đường may chỉ may trọn đời sản phẩm và bảo hành 5 năm đồng nhất cho tất cả các sản phẩm đồ da.',
     doan: [
-      { y: [
-        'Bảo hành 03 tháng kể từ ngày nhận hàng cho: đường chỉ, khóa kéo và độ bền da.',
-        'Không bảo hành trường hợp cố ý dùng lực để thử độ bền của sản phẩm.',
-        'Da bò thật thay đổi màu và độ bóng theo thời gian sử dụng — đây là đặc tính tự nhiên của da.',
-        `Khi cần bảo hành, anh/chị gọi hoặc nhắn Zalo ${SHOP.dienThoai} kèm mã đơn và ảnh/video sản phẩm.`,
-      ] },
+      {
+        tieuDe: 'Cam kết trách nhiệm trọn đời',
+        y: [
+          SHOP.sloganTruongTon,
+          'Bảo hành đường may, chỉ may trọn đời sản phẩm — L&L đồng hành chăm sóc trong suốt quá trình quý khách sử dụng.',
+          'Bảo hành 05 năm đồng nhất cho tất cả các sản phẩm đồ da cao cấp, bao gồm dòng ví da nam nguyên khối, ví da nữ và túi đựng tài liệu.',
+        ],
+      },
+      {
+        tieuDe: 'Điều kiện áp dụng & tiếp nhận bảo hành',
+        y: [
+          'Phạm vi bảo hành bao gồm: đường chỉ may, kết cấu sản phẩm, khóa kéo và các lỗi kỹ thuật bề mặt da trong quá trình sử dụng thông thường.',
+          'Không áp dụng với trường hợp cố ý dùng lực mạnh thử độ bền, cắt rách bằng vật sắc nhọn, ngâm nước hoặc tiếp xúc hóa chất ăn mòn.',
+          'Da cao cấp có thể lên độ bóng và trầm màu tự nhiên theo hơi tay (patina) — đây là vẻ đẹp đặc trưng theo năm tháng.',
+          `Khi cần hỗ trợ bảo hành, quý khách chỉ cần gọi hoặc nhắn Zalo ${SHOP.dienThoai} kèm mã đơn hoặc hình ảnh sản phẩm.`,
+        ],
+      },
     ],
   },
   {
     slug: 'thanh-toan',
     ten: 'Thanh toán & đặt cọc',
-    moTa: 'Thanh toán khi nhận hàng (COD) hoặc chuyển khoản QR; đơn cá nhân hóa cần đặt cọc.',
+    moTa: 'Chấp nhận chuyển khoản ngân hàng, tiền mặt khi nhận hàng (COD) hoặc thanh toán cọc trả trước qua mã QR.',
     doan: [
-      { y: [
-        'COD — thanh toán tiền mặt khi nhận hàng (mặc định).',
-        'Chuyển khoản qua mã QR hiện ngay sau khi đặt hàng.',
-        'Sản phẩm cá nhân hóa (khắc tên, miếng da tạo hình, in tag) và thiết kế theo yêu cầu: L&L báo giá qua Zalo, quý khách đặt cọc trước khi làm. Mức cọc: đang cập nhật.',
-      ] },
+      {
+        tieuDe: 'Các phương thức thanh toán được chấp nhận',
+        y: [
+          'Tiền mặt khi nhận hàng (COD) — quý khách kiểm tra sản phẩm trước khi thanh toán cho bưu tá.',
+          'Chuyển khoản ngân hàng trực tiếp hoặc quét mã QR hiển thị sau khi hoàn tất đặt hàng.',
+          'Thanh toán cọc trả trước qua mã QR — áp dụng cho sản phẩm khắc chữ cá nhân hóa hoặc đặt làm theo yêu cầu riêng.',
+        ],
+      },
+      {
+        tieuDe: 'Quy định đặt cọc đối với yêu cầu khắc chữ',
+        y: [
+          'Đối với sản phẩm có khắc tên, ký tự hoặc tùy chỉnh theo yêu cầu riêng, quý khách bắt buộc đặt cọc trước một phần giá trị sản phẩm qua mã QR trước khi L&L tiến hành chế tác.',
+          `L&L gửi hình mô phỏng vị trí và kiểu chữ qua Zalo ${SHOP.dienThoai} để quý khách duyệt trước khi thực hiện.`,
+        ],
+      },
     ],
   },
   {
     slug: 'bao-mat',
     ten: 'Bảo mật thông tin',
-    moTa: 'Cách L&L LUXURY AND LIFESTYLE thu thập và sử dụng thông tin khi quý khách đặt hàng hoặc gửi yêu cầu.',
+    moTa: 'Cách L&L LUXURY AND LIFESTYLE thu thập, lưu trữ và bảo vệ thông tin khách hàng.',
     doan: [
-      { tieuDe: 'Thông tin thu thập', y: ['Họ tên, số điện thoại, địa chỉ giao hàng, ghi chú; với yêu cầu doanh nghiệp: tên công ty, người liên hệ.'] },
-      { tieuDe: 'Mục đích sử dụng', y: ['Xác nhận đơn, giao hàng (chuyển cho đơn vị vận chuyển để giao), báo giá, đổi trả và bảo hành.'] },
-      { tieuDe: 'Công cụ đo lường', y: ['Website có thể dùng Meta Pixel để đo lượt xem sản phẩm, thêm giỏ và đặt hàng. L&L không gửi họ tên, số điện thoại hay địa chỉ qua công cụ này.'] },
-      { tieuDe: 'Liên hệ', y: [`Để xem, sửa hoặc xóa thông tin của mình, quý khách liên hệ ${SHOP.dienThoai} (gọi/Zalo), ${SHOP.gioLamViec}.`] },
+      {
+        tieuDe: 'Thông tin thu thập & mục đích sử dụng',
+        y: [
+          'L&L chỉ thu thập các thông tin cần thiết để phục vụ đơn hàng và bảo hành: họ tên, số điện thoại/Zalo, địa chỉ nhận hàng và ghi chú yêu cầu.',
+          'Thông tin được dùng để xác nhận đơn, bàn giao cho đơn vị vận chuyển, thực hiện khắc chữ, đổi trả và bảo hành trọn đời đường chỉ / 5 năm đồ da.',
+        ],
+      },
+      {
+        tieuDe: 'Công cụ đo lường & phạm vi chia sẻ',
+        y: [
+          'Website có thể sử dụng công cụ đo lường ẩn danh (Meta Pixel) để cải thiện trải nghiệm; L&L không chia sẻ số điện thoại hay địa chỉ cá nhân cho bên thứ ba ngoài đơn vị vận chuyển.',
+          `Để kiểm tra, cập nhật hoặc yêu cầu xóa thông tin cá nhân, quý khách vui lòng liên hệ ${SHOP.dienThoai} (gọi/Zalo) trong khung giờ ${SHOP.gioLamViec}.`,
+        ],
+      },
     ],
   },
 ];

@@ -1,4 +1,4 @@
-// Bảng tham khảo chung — CHỜ CHỦ SHOP xác nhận theo phom từng mẫu; sửa số ở đây là cả web đổi theo.
+// Bảng tham khảo chuẩn tỷ lệ bàn chân người Việt Nam (size 38–44) & công thức quy đổi.
 
 export const BANG_SIZE_CHAN: Readonly<Record<string, number>> = {
   '38': 240,
@@ -10,13 +10,26 @@ export const BANG_SIZE_CHAN: Readonly<Record<string, number>> = {
   '44': 270,
 };
 
+/** Chiều rộng bàn chân tham khảo theo tỷ lệ nhân trắc học người Việt (~39–40% chiều dài). */
+export const BANG_RONG_CHAN_VN: Readonly<Record<string, string>> = {
+  '38': '9,0 – 9,5 cm',
+  '39': '9,5 cm',
+  '40': '9,5 – 10,0 cm',
+  '41': '10,0 cm',
+  '42': '10,0 – 10,5 cm',
+  '43': '10,5 cm',
+  '44': '10,5 – 11,0 cm',
+};
+
 export const CHIEU_DAI_CHAN_MIN_MM = 200;
 export const CHIEU_DAI_CHAN_MAX_MM = 320;
 const CHENH_GIUA_HAI_CO_MM = 2;
+const CONG_PHOM_CHAN_BE_MM = 5;
 
 export interface MucSizeChan {
   size: string;
   chieuDaiMm: number;
+  chieuRongThamKhao: string;
 }
 
 export interface KetQuaGoiYSize {
@@ -29,10 +42,25 @@ export type KetQuaDocSoDo =
   | { ok: false; loi: string };
 
 const DS_SIZE_CHUAN: readonly MucSizeChan[] = Object.entries(BANG_SIZE_CHAN)
-  .map(([size, chieuDaiMm]) => ({ size, chieuDaiMm }))
+  .map(([size, chieuDaiMm]) => ({
+    size,
+    chieuDaiMm,
+    chieuRongThamKhao: BANG_RONG_CHAN_VN[size] ?? '9,5 – 10,5 cm',
+  }))
   .sort((a, b) => a.chieuDaiMm - b.chieuDaiMm);
 
 export const danhSachBangSize = (): readonly MucSizeChan[] => DS_SIZE_CHUAN;
+
+/**
+ * Công thức quy đổi size giày chuẩn theo tỷ lệ bàn chân người Việt Nam:
+ *   Size VN = làm tròn((Chiều dài bàn chân (cm) + 1,5) × 1,5)
+ * Nếu bàn chân bè ngang hoặc mu bàn chân dày (đặc trưng phổ biến của phom chân Việt):
+ * cộng thêm 0,5 cm (tương đương +1 size) để mang thoải mái.
+ */
+export function tinhSizeTheoCongThucVN(chieuDaiMm: number, chanBeHoacMuDay = false): number {
+  const chieuDaiHieuDungCm = (chieuDaiMm + (chanBeHoacMuDay ? CONG_PHOM_CHAN_BE_MM : 0)) / 10;
+  return Math.round((chieuDaiHieuDungCm + 1.5) * 1.5);
+}
 
 /** Định dạng số đo mm sang chuỗi cm kiểu Việt Nam, VD "24,0 cm" hoặc "25,5 cm". */
 export function dinhDangCm(mm: number, luonCoThapPhan = false): string {
@@ -79,17 +107,23 @@ export function chuyenSangMm(giaTri: string | number): KetQuaDocSoDo {
 
 /**
  * Gợi ý size giày/dép theo chiều dài bàn chân (mm) trong danh sách size mà mẫu có.
- * - Chọn size nhỏ nhất có chiều dài ≥ số đo.
+ * - Chọn size nhỏ nhất có chiều dài ≥ số đo (cộng thêm 5 mm nếu chọn phom chân bè/mu dày).
  * - Nằm giữa 2 cỡ (chênh ≤ 2 mm so với cỡ dưới) → gợi ý cỡ lớn hơn và kèm lưu ý chân bè/mu dày.
- * - Ngoài khoảng của mẫu → không gợi ý, mời nhắn Zalo 0353 458 838.
+ * - Ngoài khoảng của mẫu → không gợi ý, mời nhắn Zalo 035.345.8838.
  */
-export function goiYSize(mm: number, dsSizeCoSan?: readonly string[]): KetQuaGoiYSize {
+export function goiYSize(
+  mm: number,
+  dsSizeCoSan?: readonly string[],
+  chanBeHoacMuDay = false
+): KetQuaGoiYSize {
   if (!Number.isFinite(mm) || mm < CHIEU_DAI_CHAN_MIN_MM || mm > CHIEU_DAI_CHAN_MAX_MM) {
     return {
       size: null,
       ghiChu: 'Chiều dài bàn chân hợp lệ từ 20 đến 32 cm (200–320 mm). Anh/chị vui lòng kiểm tra lại.',
     };
   }
+
+  const mmTinh = chanBeHoacMuDay ? mm + CONG_PHOM_CHAN_BE_MM : mm;
 
   const dsCo =
     dsSizeCoSan === undefined
@@ -102,25 +136,24 @@ export function goiYSize(mm: number, dsSizeCoSan?: readonly string[]): KetQuaGoi
   if (dsCo.length === 0) {
     return {
       size: null,
-      ghiChu: 'Ngoài khoảng size của mẫu này, nhắn Zalo 0353 458 838 để L&L tư vấn.',
+      ghiChu: 'Ngoài khoảng size của mẫu này, nhắn Zalo 035.345.8838 để L&L tư vấn.',
     };
   }
 
   const minMm = dsCo[0]!.chieuDaiMm;
   const maxMm = dsCo[dsCo.length - 1]!.chieuDaiMm;
-  if (mm < minMm || mm > maxMm) {
+  if (mmTinh < minMm || mmTinh > maxMm) {
     return {
       size: null,
-      ghiChu: 'Ngoài khoảng size của mẫu này, nhắn Zalo 0353 458 838 để L&L tư vấn.',
+      ghiChu: 'Ngoài khoảng size của mẫu này, nhắn Zalo 035.345.8838 để L&L tư vấn.',
     };
   }
 
-  const idx = dsCo.findIndex((m) => m.chieuDaiMm >= mm);
+  const idx = dsCo.findIndex((m) => m.chieuDaiMm >= mmTinh);
   const coChon = dsCo[idx]!;
   const coDuoi = idx > 0 ? dsCo[idx - 1]! : null;
 
-  // Kiểm tra trường hợp cỡ lý tưởng theo bảng chuẩn bị khuyết trên mẫu này
-  const coChuan = DS_SIZE_CHUAN.find((m) => m.chieuDaiMm >= mm);
+  const coChuan = DS_SIZE_CHUAN.find((m) => m.chieuDaiMm >= mmTinh);
   if (coChuan && coChuan.size !== coChon.size) {
     return {
       size: coChon.size,
@@ -128,7 +161,14 @@ export function goiYSize(mm: number, dsSizeCoSan?: readonly string[]): KetQuaGoi
     };
   }
 
-  if (coDuoi && mm > coDuoi.chieuDaiMm && mm - coDuoi.chieuDaiMm <= CHENH_GIUA_HAI_CO_MM) {
+  if (chanBeHoacMuDay) {
+    return {
+      size: coChon.size,
+      ghiChu: 'Đã cộng +0,5 cm theo phom chân bè ngang / mu dày chuẩn tỷ lệ người Việt.',
+    };
+  }
+
+  if (coDuoi && mmTinh > coDuoi.chieuDaiMm && mmTinh - coDuoi.chieuDaiMm <= CHENH_GIUA_HAI_CO_MM) {
     return {
       size: coChon.size,
       ghiChu: 'Nếu chân bè/mu dày, nhắn Zalo để L&L tư vấn.',

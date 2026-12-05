@@ -1,83 +1,93 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
-import CamKet from '../components/CamKet.astro';
-import { SHOP } from '../lib/shop';
-import bieuTuongRong from '../../../logo/xuat/2dragon-bieu-tuong-nen-trong-suot.png';
+import { CHINH_SACH, SHOP } from '../lib/shop';
 
-const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.diaChi)}`;
+const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.phapLy.diaChiDayDu)}`;
 ---
 <Base
   title="Giới thiệu L&L LUXURY AND LIFESTYLE"
-  description="L&L LUXURY AND LIFESTYLE — Đồ Da Chất Thật. Đồ da bò thật có chứng nhận: ví, thắt lưng, giày dép, túi tài liệu, cặp da và dịch vụ khắc tên tại Hà Nội."
+  description="L&L LUXURY AND LIFESTYLE — Sự kết hợp hoàn hảo của Iron Dragon. Thương hiệu đồ da cao cấp với cam kết bảo hành đường may trọn đời và bảo hành 5 năm cho các sản phẩm đồ da."
 >
   <Breadcrumb muc={[{ ten: 'Giới thiệu' }]} />
 
+  <!-- Câu chuyện thương hiệu L&L chuẩn Luxury Editorial -->
   <section class="khung mt-4">
-    <div class="van-da relative overflow-hidden p-7 text-kem md:p-12">
-      <div class="duong-khau pointer-events-none absolute inset-3.5"></div>
-      <div class="relative grid items-center gap-8 md:grid-cols-[1.35fr_0.65fr]">
+    <div class="van-da relative overflow-hidden p-7 text-kem md:p-14">
+      <div class="duong-khau pointer-events-none absolute inset-4"></div>
+      <div class="relative grid items-center gap-10 md:grid-cols-[1.25fr_0.75fr]">
         <div>
-          <p class="text-[11px] hoa text-trang">L&L LUXURY AND LIFESTYLE kính chào quý khách</p>
-          <h1 class="mt-2 font-serif text-4xl font-bold leading-tight text-kem md:text-6xl">
-            Hai rồng. <span class="font-medium italic text-trang">Một chữ tín.</span>
+          <p class="text-[11px] hoa text-trang">Về L&amp;L LUXURY AND LIFESTYLE</p>
+          <h1 class="mt-3 font-serif text-4xl font-bold leading-tight text-kem md:text-6xl">
+            {SHOP.nguoiBan}
           </h1>
           <p class="mt-4 text-sm leading-relaxed text-kem/85 md:text-base">
-            <b>L&L LUXURY AND LIFESTYLE — Đồ Da Chất Thật</b> chuyên các dòng sản phẩm từ da bò thật có chứng nhận: ví da nam nữ, thắt lưng, giày, dép, túi đựng tài liệu và cặp da công sở.
+            <b>{SHOP.ten}</b> hướng tới những thiết kế <b>đồ da cao cấp</b> tối giản, chuẩn mực và trường tồn theo năm tháng: từ ví da nam nguyên khối cắt liền mạch cho đến ví da nữ thanh lịch và túi đựng tài liệu công sở.
           </p>
-          <p class="mt-3 text-sm leading-relaxed text-kem/80">
-            Biểu tượng hai rồng xanh – nâu đối nhau dưới vầng trăng gửi gắm sự bền bỉ, chỉn chu trong từng đường kim mũi chỉ. Anh/chị có thể chọn mua dùng hằng ngày, đặt khắc tên làm quà tặng hoặc đặt bộ quà tặng cho doanh nghiệp.
-          </p>
+          <blockquote class="mt-6 border-l-2 border-trang pl-4 font-serif text-xl italic leading-relaxed text-[#F5F0E6]">
+            “{SHOP.sloganTruongTon}”
+          </blockquote>
         </div>
-        <div class="grid place-items-center">
-          <img src={bieuTuongRong.src} alt="Biểu tượng hai rồng L&L LUXURY AND LIFESTYLE" width="220" height="220" class="w-44 drop-shadow-2xl md:w-56" />
+
+        <div class="flex flex-col items-center justify-center border border-trang/30 bg-than/70 p-8 text-center">
+          <img
+            src="/logo-vang.webp"
+            alt="Biểu tượng L&L LUXURY AND LIFESTYLE"
+            width="180"
+            height="156"
+            class="h-32 w-auto object-contain md:h-40"
+          />
+          <p class="mt-4 font-serif text-2xl font-bold tracking-[0.22em] text-[#F5F0E6]">L&amp;L</p>
+          <p class="mt-1 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.24em] text-trang">LUXURY AND LIFESTYLE</p>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="mt-10"><CamKet /></div>
-
+  <!-- 2 cột: Giá trị cốt lõi + Thông tin cửa hàng -->
   <section class="khung mt-10 grid gap-6 md:grid-cols-2">
-    <div class="border border-than/15 bg-white p-6 sm:p-8">
-      <p class="text-[11px] hoa text-dasang">Sản phẩm &amp; dịch vụ</p>
-      <h2 class="tieu-de mt-1">Điều anh/chị tìm thấy tại L&L</h2>
-      <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-than/80">
-        <li>✦ 7 dòng đồ da bò thật: ví da nam, ví da nữ, thắt lưng, giày, dép, túi đựng tài liệu và cặp da.</li>
-        <li>✦ Cá nhân hóa theo yêu cầu: khắc tên, miếng da tạo hình, in tag riêng (đặt cọc trước, tính thêm phí).</li>
-        <li>✦ Bộ quà tặng kèm hộp quà và thiệp câu chuyện – lời cảm ơn; nhận gia công quà tặng doanh nghiệp &amp; đơn sỉ.</li>
-        <li>✦ Cửa hàng tại Hà Nội mở cửa hằng ngày để anh/chị xem da và thử dáng trực tiếp.</li>
+    <div class="border border-[#D4CEC3] bg-white p-6 md:p-8">
+      <p class="text-[11px] hoa text-dasang">Giá trị &amp; trách nhiệm dài lâu</p>
+      <h2 class="tieu-de mt-2">Uy tín của chúng tôi, phong cách của bạn</h2>
+      <ul class="mt-4 space-y-3 text-sm leading-relaxed text-than/85">
+        <li>✦ <b>Đồ da cao cấp tuyển chọn:</b> tập trung vào phom dáng tinh gọn, đường nét sắc sảo và độ bền thực tế.</li>
+        <li>✦ <b>{CHINH_SACH.baoHanhDuongMay}.</b></li>
+        <li>✦ <b>{CHINH_SACH.baoHanhDoDa}.</b></li>
+        <li>✦ <b>Cá nhân hóa 4 bước:</b> khắc chữ mang dấu ấn riêng (chọn sản phẩm, chọn chữ, chọn kiểu chữ, chọn vị trí), đặt cọc qua mã QR.</li>
+        <li>✦ <b>Giao nhận tận tâm:</b> giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc, kiểm tra hàng trước khi thanh toán.</li>
       </ul>
     </div>
 
-    <div class="border border-than/15 bg-white p-6 sm:p-8">
-      <p class="text-[11px] hoa text-dasang">Minh bạch thông tin</p>
-      <h2 class="tieu-de mt-1">Thông tin cửa hàng &amp; người bán</h2>
-      <dl class="mt-4 space-y-3 text-sm">
-        <div class="grid gap-1 sm:grid-cols-[150px_1fr]">
+    <div class="border border-[#D4CEC3] bg-white p-6 md:p-8">
+      <p class="text-[11px] hoa text-dasang">Thông tin cửa hàng &amp; liên hệ</p>
+      <h2 class="tieu-de mt-2">Mời quý khách ghé trực tiếp</h2>
+      <dl class="mt-4 divide-y divide-than/10 text-sm">
+        <div class="grid gap-1 py-3 sm:grid-cols-[135px_1fr]">
           <dt class="text-than/60">Người bán</dt>
-          <dd class="font-semibold text-than">{SHOP.nguoiBan ?? 'Đang cập nhật'}</dd>
+          <dd class="font-semibold text-than">{SHOP.nguoiBan}</dd>
         </div>
-        <div class="grid gap-1 sm:grid-cols-[150px_1fr]">
-          <dt class="text-than/60">Địa chỉ cửa hàng</dt>
+        <div class="grid gap-1 py-3 sm:grid-cols-[135px_1fr]">
+          <dt class="text-than/60">Địa chỉ</dt>
           <dd class="font-semibold text-than">{SHOP.diaChi}</dd>
         </div>
-        <div class="grid gap-1 sm:grid-cols-[150px_1fr]">
+        <div class="grid gap-1 py-3 sm:grid-cols-[135px_1fr]">
           <dt class="text-than/60">Điện thoại / Zalo</dt>
-          <dd class="font-semibold text-than"><a href={`tel:${SHOP.dienThoaiSo}`} class="text-ngoc underline">{SHOP.dienThoai}</a></dd>
+          <dd class="font-semibold text-than"><a href={`tel:${SHOP.dienThoaiSo}`} class="text-dasang underline">{SHOP.dienThoai}</a></dd>
         </div>
-        <div class="grid gap-1 sm:grid-cols-[150px_1fr]">
-          <dt class="text-than/60">Fanpage</dt>
-          <dd class="font-semibold text-than">{SHOP.messenger ? <a href={SHOP.messenger} target="_blank" rel="noopener" class="text-ngoc underline">L&L LUXURY AND LIFESTYLE</a> : 'Đang cập nhật'}</dd>
-        </div>
-        <div class="grid gap-1 sm:grid-cols-[150px_1fr]">
-          <dt class="text-than/60">Giờ làm việc</dt>
+        <div class="grid gap-1 py-3 sm:grid-cols-[135px_1fr]">
+          <dt class="text-than/60">Giờ mở cửa</dt>
           <dd class="font-semibold text-than">{SHOP.gioLamViec}</dd>
         </div>
+        {SHOP.messenger && (
+          <div class="grid gap-1 py-3 sm:grid-cols-[135px_1fr]">
+            <dt class="text-than/60">Fanpage</dt>
+            <dd class="font-semibold text-than"><a href={SHOP.messenger} target="_blank" rel="noopener" class="text-dasang underline">{SHOP.ten}</a></dd>
+          </div>
+        )}
       </dl>
       <div class="mt-6 flex flex-wrap gap-3">
-        <a href={banDo} target="_blank" rel="noopener" class="nut-toi">Xem trên Google Maps</a>
-        <a href="/lien-he" class="nut-phu">Trang liên hệ</a>
+        <a href={banDo} target="_blank" rel="noopener" class="nut-chinh flex-1">Xem bản đồ</a>
+        <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-phu flex-1">Nhắn Zalo</a>
       </div>
     </div>
   </section>

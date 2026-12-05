@@ -12,6 +12,8 @@ export interface DanhMuc {
   hinh: Hinh;
   moTa: string;
   coSize: boolean; // giày/dép chọn size
+  tieuDeCauChuyen?: string;
+  cauChuyen?: string;
 }
 
 export const DANH_MUC: DanhMuc[] = [
@@ -24,11 +26,11 @@ export const DANH_MUC: DanhMuc[] = [
     tieuDeCauChuyen: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
     cauChuyen: 'Chế tác từ một tấm da bò thật, cắt liền mạch, gấp nếp nguyên khối vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
   },
-  { slug: 'vi-da-nu', ten: 'Ví da nữ', hinh: 'vinu', moTa: 'Ví dài, ví gập, ví cầm tay — nhỏ gọn, thanh lịch.', coSize: false },
+  { slug: 'vi-da-nu', ten: 'Ví da nữ', hinh: 'vinu', moTa: 'Ví dài, ví gập, ví cầm tay đồ da cao cấp — nhỏ gọn, thanh lịch.', coSize: false },
   { slug: 'that-lung', ten: 'Thắt lưng', hinh: 'thatlung', moTa: 'Thắt lưng khóa kim, khóa tự động, bản nhỏ — cắt vừa vòng eo theo yêu cầu.', coSize: false },
-  { slug: 'giay', ten: 'Giày', hinh: 'giay', moTa: 'Giày lười, giày tây, giày cổ lửng da bò — đủ size.', coSize: true },
-  { slug: 'dep', ten: 'Dép', hinh: 'dep', moTa: 'Dép quai ngang, quai chéo, sandal da bò — êm chân, dễ phối.', coSize: true },
-  { slug: 'tui-dung-tai-lieu', ten: 'Túi đựng tài liệu', hinh: 'tui', moTa: 'Túi A4, túi hồ sơ, túi iPad cho người đi làm.', coSize: false },
+  { slug: 'giay', ten: 'Giày', hinh: 'giay', moTa: 'Giày lười, giày tây, giày cổ lửng đồ da cao cấp — chuẩn tỷ lệ size người Việt.', coSize: true },
+  { slug: 'dep', ten: 'Dép', hinh: 'dep', moTa: 'Dép quai ngang, quai chéo, sandal đồ da cao cấp — êm chân, dễ phối.', coSize: true },
+  { slug: 'tui-dung-tai-lieu', ten: 'Túi đựng tài liệu', hinh: 'tui', moTa: 'Túi A4, túi hồ sơ, túi laptop đồ da cao cấp cho người đi làm.', coSize: false },
   { slug: 'cap-da', ten: 'Cặp da', hinh: 'cap', moTa: 'Cặp công sở, cặp đeo chéo, cặp laptop — đứng dáng, bền màu theo năm tháng.', coSize: false },
 ];
 
@@ -121,6 +123,13 @@ export function laySanPham(): SanPham[] {
 }
 
 export const coDuLieuMau = () => laySanPham().some((s) => s.laMau);
+
+/** Chỉ trả về các danh mục hiện đang có ít nhất 1 sản phẩm trong products.csv (ẩn tạm danh mục trống). */
+export function layDanhMucCoSanPham(): DanhMuc[] {
+  const tap = new Set(laySanPham().map((s) => s.danhMuc.slug));
+  const co = DANH_MUC.filter((d) => tap.has(d.slug));
+  return co.length ? co : DANH_MUC;
+}
 
 export const giaVN = (n: number) => `${n.toLocaleString('vi-VN')}đ`;
 
