@@ -17,8 +17,8 @@ const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
       <div class="duong-khau pointer-events-none absolute inset-4"></div>
       <div class="relative grid items-center gap-10 md:grid-cols-[1.25fr_0.75fr]">
         <div>
-          <p class="text-[11px] hoa text-trang">Về L&amp;L LUXURY AND LIFESTYLE</p>
-          <h1 class="mt-3 font-serif text-4xl font-bold leading-tight text-kem md:text-6xl">
+          <p class="text-xs font-semibold hoa text-trang">Về L&amp;L LUXURY AND LIFESTYLE</p>
+          <h1 class="tieu-de mt-3 text-kem">
             {SHOP.khauHieuPhu}
           </h1>
           <p class="mt-4 text-sm leading-relaxed text-kem/85 md:text-base">
@@ -37,7 +37,7 @@ const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
             height="156"
             class="h-32 w-auto object-contain md:h-40"
           />
-          <p class="mt-4 font-serif text-2xl font-bold tracking-[0.22em] text-[#F5F0E6]">L&amp;L</p>
+          <p class="mt-4 font-serif text-2xl font-semibold tracking-[0.22em] text-[#F5F0E6]">L&amp;L</p>
           <p class="mt-1 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.24em] text-trang">LUXURY AND LIFESTYLE</p>
         </div>
       </div>
@@ -45,9 +45,9 @@ const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
   </section>
 
   <!-- 2 cột: Giá trị cốt lõi + Thông tin cửa hàng -->
-  <section class="khung mt-10 grid gap-6 md:grid-cols-2">
+  <section class="khung mt-16 grid gap-6 md:mt-24 md:grid-cols-2">
     <div class="border border-[#D4CEC3] bg-white p-6 md:p-8">
-      <p class="text-[11px] hoa text-dasang">Giá trị &amp; trách nhiệm dài lâu</p>
+      <p class="text-xs font-semibold hoa text-dasang">Giá trị &amp; trách nhiệm dài lâu</p>
       <h2 class="tieu-de mt-2">Uy tín của chúng tôi, phong cách của bạn</h2>
       <ul class="mt-4 space-y-3 text-sm leading-relaxed text-than/85">
         <li>✦ <b>Đồ da cao cấp tuyển chọn:</b> tập trung vào phom dáng tinh gọn, đường nét sắc sảo và độ bền thực tế.</li>
@@ -59,28 +59,28 @@ const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
     </div>
 
     <div class="border border-[#D4CEC3] bg-white p-6 md:p-8">
-      <p class="text-[11px] hoa text-dasang">Thông tin cửa hàng &amp; liên hệ</p>
+      <p class="text-xs font-semibold hoa text-dasang">Thông tin cửa hàng &amp; liên hệ</p>
       <h2 class="tieu-de mt-2">Mời quý khách ghé trực tiếp</h2>
       <dl class="mt-4 divide-y divide-than/10 text-sm">
         <div class="grid gap-1 py-3 sm:grid-cols-[135px_1fr]">
-          <dt class="text-than/60">Người bán</dt>
+          <dt class="text-than/70">Người bán</dt>
           <dd class="font-semibold text-than">{SHOP.nguoiBan}</dd>
         </div>
         <div class="grid gap-1 py-3 sm:grid-cols-[135px_1fr]">
-          <dt class="text-than/60">Địa chỉ</dt>
+          <dt class="text-than/70">Địa chỉ</dt>
           <dd class="font-semibold text-than">{SHOP.diaChi}</dd>
         </div>
         <div class="grid gap-1 py-3 sm:grid-cols-[135px_1fr]">
-          <dt class="text-than/60">Điện thoại / Zalo</dt>
+          <dt class="text-than/70">Điện thoại / Zalo</dt>
           <dd class="font-semibold text-than"><a href={`tel:${SHOP.dienThoaiSo}`} class="text-dasang underline">{SHOP.dienThoai}</a></dd>
         </div>
         <div class="grid gap-1 py-3 sm:grid-cols-[135px_1fr]">
-          <dt class="text-than/60">Giờ mở cửa</dt>
+          <dt class="text-than/70">Giờ mở cửa</dt>
           <dd class="font-semibold text-than">{SHOP.gioLamViec}</dd>
         </div>
         {SHOP.messenger && (
           <div class="grid gap-1 py-3 sm:grid-cols-[135px_1fr]">
-            <dt class="text-than/60">Fanpage</dt>
+            <dt class="text-than/70">Fanpage</dt>
             <dd class="font-semibold text-than"><a href={SHOP.messenger} target="_blank" rel="noopener" class="text-dasang underline">{SHOP.ten}</a></dd>
           </div>
         )}

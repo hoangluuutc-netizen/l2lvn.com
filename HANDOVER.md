@@ -75,3 +75,52 @@
 - Nếu môi trường không nạp được `sharp`, script cảnh báo, chỉ chép ảnh gốc và build vẫn tiếp tục; khi đó ảnh tương ứng không có bản WebP nhỏ.
 - Chưa kiểm tra trực quan trên trình duyệt tại 390/1280px; e2e không chạy theo TASK.
 - Chưa commit vì `.git` được cấp quyền chỉ đọc trong môi trường này; không push/merge.
+
+## LL-M3 — Nâng thẩm mỹ L&L: thang chữ, màu, khung ảnh, ánh nắng trên da, chuyển trang
+
+- **Ngày:** 08/12/2026
+- **Agent:** Antigravity
+- **TASK:** `.dieuphoi/TASK_LL-M3.md`
+- **Nhánh:** `task/LL-M3`
+- **Trạng thái:** hoàn tất trên nhánh task, chưa push/merge.
+
+### Đã làm
+
+- **Thang chữ:**
+  - Cập nhật `web/src/data/giao-dien.json` (`kichThuoc.coChuThanPx = 16`, `kichThuoc.coTieuDeMucPx = 46`) và giá trị mặc định tương ứng trong `web/src/lib/giao-dien.ts`.
+  - Nhập `@fontsource/cormorant-garamond` cỡ đậm `600` (vietnamese + latin) và bỏ cỡ `700` không còn dùng trong `web/src/styles/global.css`. Đồng bộ `.tieu-de` và các tiêu đề `h1`/`h2` trang & khối sang Cormorant Garamond 600, không in hoa, `letter-spacing: 0.005em`, `line-height: 1.15`, co giãn mượt `32px` (390px) → `46px` (1280px). Tiêu đề `h3` trong thẻ dùng Be Vietnam Pro 600, `17–20px`, không in hoa.
+  - Chuẩn hóa nhãn nhỏ (`12–13px`, 600, giãn chữ `≤ 0.16em`), nút bấm (`13px`, giãn chữ `0.1em`, cao `≥ 48px`), và nâng toàn bộ chữ `< 12px` lên tối thiểu `12px` trên mọi trang khách hàng (trừ dòng phụ trong logo).
+  - Dọn `kieuTuyChinh` trong `giao-dien.json`: đưa `id::home.hero.nhan` về nhãn mảnh `13px`, bỏ khung bo tròn lớn; xóa các khóa nhãn/tiêu đề bị phóng to quá thang; giữ `noiDung::sloganTruongTon` `38px`; giữ nguyên `vanBanTuyChinh`, `noiDung`, `hienThi` và toàn bộ `data-ll-id`, `data-sua-chu`, `data-khoi-hien`.
+- **Màu sắc:**
+  - Cập nhật `vangDong` `#B8935A`, `vangDongDam` `#7A5C22` trong `giao-dien.json`, `giao-dien.ts`, `global.css`; thay toàn bộ `rgba(194,155,73,…)` và `#C29B49` cũ sang `rgba(184,147,90,…)` / `#B8935A`.
+  - Tiết chế sắc vàng đồng chỉ ở nút chính, nhãn nhỏ và viền mảnh; nâng độ tương phản chữ mờ lên chuẩn WCAG `≥ 4.5:1`.
+- **Khung ảnh, hiệu ứng hiện dần và nhịp trang:**
+  - Trang sản phẩm (`san-pham/[sku].astro`) và LP (`lp/[slug].astro`): khung ảnh lớn `aspect-[4/5]` tràn kín không hở viền trắng 3 cạnh; ảnh vuông nền trắng `1200×1200` (`*-3/-4`) tự động dùng `object-contain bg-white` để hiện trọn sản phẩm không bị cắt góc.
+  - Hiệu ứng hiện dần (`data-hien-len`): chỉ dịch/hiện nội dung con (`> *`), giữ nền các khối tối luôn đặc `opacity: 1`; bọc `try/catch` và kích hoạt `.da-hien` sẵn cho khối trong tầm nhìn nên chữ không bao giờ bị ẩn nếu JS lỗi.
+  - Bỏ lớp `.duong-khau` lồng khung ở khối bảo hành (`index.astro`) và khối quà tặng (`index.astro`, `qua-tang.astro`); điều chỉnh nhịp dọc giữa các khối `64px` (điện thoại) / `112px` (máy tính).
+- **Chuyển động (< 10 KB, hỗ trợ `prefers-reduced-motion: reduce`):**
+  - **Ánh nắng trên da** (`.anh-nang-da::after`) trên ảnh lớn đầu trang chủ: `radial-gradient` ấm, `mix-blend-mode: soft-light`, bám chuột qua GPU `transform` với trễ `900ms cubic-bezier(.16,1,.3,1)`; màn cảm ứng lướt đúng 1 lần khi tải.
+  - **Chuyển trang:** `@view-transition { navigation: auto }` (`400ms`), gắn `view-transition-name` duy nhất (không dấu chấm, dạng `sp-anh-<sku>`) chỉ ở lưới sản phẩm bộ sưu tập/danh mục/tìm kiếm/liên quan và ảnh chính trang sản phẩm (tắt ở hero, danh mục trang chủ và `/qua-tang` nơi sản phẩm có thể lặp).
+  - **Menu:** gạch chân `1px` `.menu-link::after` vẽ từ trái sang khi rê chuột/focus/đang mở.
+  - Tắt cả 3 hiệu ứng khi `prefers-reduced-motion: reduce`.
+- Cập nhật test `web/tests/giao-dien.test.mts` khớp cấu hình `home.hero.nhan` mới.
+
+### Kiểm tra
+
+- `cd web; npm.cmd test`: đạt **68/68** (16 suites, 0 lỗi).
+- `cd web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build`: đạt **31/31 trang**; CSS bản dựng có `view-transition`, `anh-nang-da`, `menu-link`, `cormorant-garamond-vietnamese-600`; không còn `cormorant-garamond-vietnamese-700`, `rgba(194,155,73` hay `ll-studio`.
+- Kiểm tra trực quan bằng Chrome không giao diện trên bản dựng `web/dist/` (8 tuyến: `/`, `/danh-muc/vi-da-nu`, `/san-pham/vn.uw.n01` kèm bấm đủ 4 ảnh nhỏ, `/lp/vi-da-nguyen-khoi`, `/ca-nhan-hoa`, `/gio-hang`, `/doanh-nghiep`, `/chinh-sach/bao-hanh` ở `390px` và `1280px`, thêm kiểm tra menu ở `1024px`):
+  - Không tràn ngang (`overflow <= 0`), không lỗi console/exception (`0/16` lượt).
+  - Không có chữ nào dưới `12px` (trừ dòng phụ logo).
+  - Mọi nút `.nut-*` cao `≥ 48px`, cỡ chữ `13px`.
+  - `.tieu-de` hiển thị `Cormorant Garamond`, không in hoa, `line-height: 1.15`, `32px` (390px) → `46px` (1280px).
+  - Menu máy tính `1024px` nằm gọn 1 dòng (`5/5` mục cùng tọa độ `top: 56px`), đã tinh chỉnh thêm khoảng thở trước ô tìm kiếm.
+  - Trang `/san-pham/vn.uw.n01` bấm đủ 4 ảnh nhỏ: ảnh 1/2/4 tràn kín khung (`cover`), ảnh 3 nền trắng hiện trọn ví (`contain`).
+  - Khối `#bao-hanh-tron-doi` giữ `opacity: 1` trước khi cuộn; ánh nắng trên da cập nhật `--nx/--ny` khi di chuột; `view-transition-name` duy nhất, không dấu chấm.
+- `git diff --check`: đạt.
+- Không chạy e2e theo yêu cầu TASK.
+
+### Còn lại / rủi ro
+
+- Tác động thực tế của cross-document `@view-transition` và cảm nhận mượt của ánh nắng trên da khi di chuột thực tế / lướt 1 lần trên thiết bị cảm ứng nên được chủ dự án xem lướt thêm khi nghiệm thu.
+- Lưu ý: lệnh `astro build` cần `ASTRO_TELEMETRY_DISABLED=1` trong môi trường sandbox Windows để tránh lỗi quyền ghi telemetry ngoài thư mục dự án.

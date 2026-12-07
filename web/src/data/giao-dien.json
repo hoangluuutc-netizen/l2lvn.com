@@ -3,8 +3,8 @@
     "nenToi": "#351717",
     "nenPhuToi": "#211E1A",
     "nenThanhTren": "#0D0C0B",
-    "vangDong": "#d79e23",
-    "vangDongDam": "#8E6D28",
+    "vangDong": "#B8935A",
+    "vangDongDam": "#7A5C22",
     "nenKem": "#EEEAE2",
     "chuTrenNenSang": "#151412"
   },
@@ -13,8 +13,8 @@
     "coPhuLogoPx": 8.5,
     "gianPhuLogoEm": 0.24,
     "coHeroPx": 62,
-    "coTieuDeMucPx": 35,
-    "coChuThanPx": 15,
+    "coTieuDeMucPx": 46,
+    "coChuThanPx": 16,
     "boGocPx": 0
   },
   "hienThi": {
@@ -43,60 +43,20 @@
   },
   "kieuTuyChinh": {
     "id::home.hero.nhan": {
-      "fontSize": 28,
-      "letterSpacing": -0.01,
-      "fontWeight": "700",
-      "paddingX": 42,
-      "paddingY": 14,
-      "borderRadius": 32
+      "fontSize": 13,
+      "fontWeight": "600",
+      "letterSpacing": 0.14
     },
     "noiDung::tieuDeHero1": {
       "paddingX": 8,
       "paddingY": 0
     },
-    "id::home.danh-muc.gioi-thieu": {
-      "fontSize": 24,
-      "paddingX": 6,
-      "paddingY": 8,
-      "borderRadius": 15,
-      "letterSpacing": 0
-    },
-    "id::home.qua-tang.ca-nhan-nhan": {
-      "fontSize": 26,
-      "letterSpacing": -0.04
-    },
-    "id::home.qua-tang.ca-nhan-tieu-de": {
-      "letterSpacing": -0.01,
-      "textAlign": "center"
-    },
-    "id::home.khac-chu.quy-trinh": {
-      "fontSize": 20
-    },
-    "id::home.danh-muc.qua-tang": {
-      "fontSize": 17
-    },
-    "id::home.danh-muc.tieu-de": {
-      "letterSpacing": -0.03
-    },
     "noiDung::sloganTruongTon": {
       "fontSize": 38
-    },
-    "id::home.bao-hanh.tieu-de-muc": {
-      "fontSize": 32
     },
     "id::home.noel.diem-noi-bat": {
       "fontSize": 19,
       "letterSpacing": 0.03
-    },
-    "id::home.bo-suu-tap.gioi-thieu": {
-      "fontSize": 27,
-      "letterSpacing": 0.04
-    },
-    "id::home.bo-suu-tap.tieu-de": {
-      "paddingY": 8
-    },
-    "id::header.menu.nhom-danh-muc": {
-      "fontSize": 14
     }
   }
 }

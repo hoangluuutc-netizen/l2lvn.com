@@ -68,11 +68,16 @@ describe('Cấu hình giao diện trực quan mở rộng (giao-dien.json)', () 
 
   test('chu và kieu đọc cấu hình id::, kiểu dùng đúng giới hạn của Inspector', () => {
     assert.equal(chu('home.hero.nhan', 'mặc định'), 'XIN KÍNH CHÀO QUÝ KHÁCH !');
-    assert.match(kieu('home.hero.nhan'), /font-size:clamp\(20px, 2\.734vw, 28px\)/);
-    assert.match(kieu('home.hero.nhan'), /padding-left:clamp\(16px, 4\.102vw, 42px\)/);
+    assert.match(kieu('home.hero.nhan'), /font-size:13px/);
+    assert.match(kieu('home.hero.nhan'), /font-weight:600/);
+    assert.match(kieu('home.hero.nhan'), /letter-spacing:0\.14em/);
     const styles: Record<string, string> = {};
-    apDungMotKieu({ style: { setProperty: (name: string, value: string) => { styles[name] = value; } } } as unknown as HTMLElement, GIAO_DIEN.kieuTuyChinh['id::home.hero.nhan']);
+    apDungMotKieu(
+      { style: { setProperty: (name: string, value: string) => { styles[name] = value; } } } as unknown as HTMLElement,
+      { fontSize: 28, paddingX: 42 }
+    );
     assert.equal(styles['font-size'], 'clamp(20px, 2.734vw, 28px)');
+    assert.equal(styles['padding-left'], 'clamp(16px, 4.102vw, 42px)');
   });
 
   test('thuocTinhAnh tạo srcset đúng kích thước thực và giữ fallback cho ảnh chưa có biến thể', () => {

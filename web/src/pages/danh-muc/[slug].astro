@@ -21,14 +21,14 @@ const coHuongDanSize = dm.coSize || dm.slug === 'that-lung';
       <div class="duong-khau pointer-events-none absolute inset-3"></div>
       <div class="relative flex flex-wrap items-end justify-between gap-4">
         <div class="max-w-3xl">
-          <p class="text-[10px] font-bold uppercase tracking-[0.26em] text-trang">Tủ đồ da · L&amp;L LUXURY AND LIFESTYLE</p>
-          <h1 class="mt-2 font-sans text-3xl font-bold uppercase leading-tight tracking-[0.08em] text-[#F5F0E6] md:text-4xl">{dm.ten}</h1>
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-trang">Tủ đồ da · L&amp;L LUXURY AND LIFESTYLE</p>
+          <h1 class="tieu-de mt-2 text-[#F5F0E6]">{dm.ten}</h1>
           {dm.tieuDeCauChuyen ? (
-            <div class="mt-5 border-l-[3px] border-trang pl-4 md:pl-5">
-              <p class="font-sans text-sm font-bold uppercase leading-snug tracking-[0.14em] text-trang sm:text-base md:text-[17px]">
+            <div class="mt-5 border-l-2 border-trang pl-4 md:pl-5">
+              <p class="font-sans text-sm font-semibold leading-snug tracking-[0.06em] text-trang sm:text-base">
                 {dm.tieuDeCauChuyen}
               </p>
-              <p class="mt-2 text-sm leading-relaxed text-[#EAE4D9] md:text-[15px]">
+              <p class="mt-2 text-sm leading-relaxed text-[#EAE4D9] md:text-base">
                 {dm.cauChuyen ?? dm.moTa}
               </p>
             </div>

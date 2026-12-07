@@ -17,6 +17,12 @@ if (!sp) throw new Error(`Không tìm thấy sản phẩm SKU "${lp.sku}" trong 
 const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.diaChi)}`;
 const gia2Sp = tinhGiaComboLP(sp.giaBan, 2, lp.combo);
 const zaloUrl = `${SHOP.zalo}`;
+const laAnhVuong = (duongDan?: string) => {
+  if (!duongDan) return false;
+  const m = thuocTinhAnh(duongDan, 600, 750, '100vw');
+  return Boolean(m.width && m.height && m.width === m.height);
+};
+const anhDauVuong = laAnhVuong(sp.anh[0]);
 
 const lpConfig = {
   sku: sp.sku,
@@ -35,68 +41,72 @@ const lpConfig = {
   <div data-lp-root data-lp-config={JSON.stringify(lpConfig)}>
     <!-- 1. HERO 2 CỘT SẮC CẠNH (390px thấy ngay ảnh thật + giá + ưu đãi + nút chốt đơn) -->
     <section class="overflow-x-clip bg-than text-[#F5F0E6]">
-      <div class="khung grid items-start gap-8 py-8 md:grid-cols-[0.95fr_1.05fr] md:gap-12 md:py-14">
+      <div class="khung grid items-start gap-8 py-12 md:grid-cols-[0.95fr_1.05fr] md:gap-12 md:py-20">
         <!-- Cột ảnh thật 4 góc -->
         <div class="min-w-0">
-          <div class="relative overflow-hidden border border-trang/45 bg-da">
+          <div class="relative aspect-[4/5] overflow-hidden border border-trang/35 bg-white">
             <img
               data-lp-anh-chinh
               src={sp.anh[0]}
-              {...thuocTinhAnh(sp.anh[0], 600, 690, '(max-width: 768px) 100vw, 48vw')}
+              {...thuocTinhAnh(sp.anh[0], 600, 750, '(max-width: 768px) 100vw, 48vw')}
               alt={sp.ten}
               loading="eager"
               fetchpriority="high"
-              class="aspect-[4/4.6] w-full object-cover"
+              class:list={['absolute inset-0 h-full w-full', anhDauVuong ? 'bg-white object-contain' : 'object-cover']}
             />
             {sp.phanTramGiam && (
-              <span class="absolute left-3 top-3 bg-than px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-trang border border-trang/60">
+              <span class="absolute left-3 top-3 border border-trang/50 bg-than px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-trang">
                 Ưu đãi -{sp.phanTramGiam}%
               </span>
             )}
           </div>
           {sp.anh.length > 1 && (
             <div class="mt-3 grid grid-cols-4 gap-2.5">
-              {sp.anh.slice(0, 4).map((src, idx) => (
-                <button
-                  type="button"
-                  data-lp-thumb={src}
-                  data-lp-srcset={thuocTinhAnh(src, 600, 690, '(max-width: 768px) 100vw, 48vw').srcset ?? ''}
-                  aria-pressed={idx === 0 ? 'true' : 'false'}
-                  aria-label={`Xem ảnh góc ${idx + 1}`}
-                  class:list={[
-                    'overflow-hidden border-2 bg-da transition',
-                    idx === 0 ? 'border-trang' : 'border-white/20 hover:border-trang/70',
-                  ]}
-                >
-                  <img src={src} {...thuocTinhAnh(src, 140, 140, '25vw')} alt="" class="aspect-square w-full object-cover" loading="lazy" />
-                </button>
-              ))}
+              {sp.anh.slice(0, 4).map((src, idx) => {
+                const vuong = laAnhVuong(src);
+                return (
+                  <button
+                    type="button"
+                    data-lp-thumb={src}
+                    data-lp-srcset={thuocTinhAnh(src, 600, 750, '(max-width: 768px) 100vw, 48vw').srcset ?? ''}
+                    data-lp-vuong={vuong ? '1' : '0'}
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                    aria-label={`Xem ảnh góc ${idx + 1}`}
+                    class:list={[
+                      'overflow-hidden border-2 bg-white transition',
+                      idx === 0 ? 'border-trang' : 'border-white/20 hover:border-trang/70',
+                    ]}
+                  >
+                    <img src={src} {...thuocTinhAnh(src, 140, 140, '25vw')} alt="" class:list={['aspect-square w-full', vuong ? 'bg-white object-contain' : 'object-cover']} loading="lazy" />
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
 
         <!-- Cột thông tin & ưu đãi chốt đơn -->
         <div class="min-w-0">
-          <span class="inline-block border border-trang px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-trang">
+          <span class="inline-block border-b border-trang/45 pb-1 text-xs font-semibold uppercase tracking-[0.14em] text-trang">
             {lp.nhanTren}
           </span>
-          <h1 data-ll-id={`lp.${lp.slug}.tieu-de`} class="mt-4 font-sans text-2xl font-bold uppercase leading-[1.2] tracking-[0.06em] text-[#F5F0E6] sm:text-3xl md:text-[34px]">
+          <h1 data-ll-id={`lp.${lp.slug}.tieu-de`} class="tieu-de mt-4 text-[#F5F0E6]">
             {chu(`lp.${lp.slug}.tieu-de`, lp.tieuDeChinh)}
           </h1>
-          <p class="mt-2.5 text-sm font-semibold uppercase tracking-[0.1em] text-trang">
+          <p class="mt-3 text-sm font-semibold tracking-[0.04em] text-[#DFD6C5]">
             {sp.ten}
           </p>
 
           <!-- Giá thật từ products.csv -->
           <div class="mt-4 flex flex-wrap items-baseline gap-3 border-y border-white/15 py-3.5">
-            <b class="font-sans text-3xl font-bold tracking-tight text-trang sm:text-4xl">{giaVN(sp.giaBan)}</b>
-            {sp.giaGoc && <s class="text-base text-[#A39D91]">{giaVN(sp.giaGoc)}</s>}
-            <span class="ml-auto text-[11px] font-bold uppercase tracking-[0.16em] text-[#EAE4D9]">Miễn phí ship toàn quốc</span>
+            <b class="font-sans text-3xl font-bold tracking-tight text-[#F5F0E6] sm:text-4xl">{giaVN(sp.giaBan)}</b>
+            {sp.giaGoc && <s class="text-base text-[#C2BBB0]">{giaVN(sp.giaGoc)}</s>}
+            <span class="ml-auto text-xs font-semibold uppercase tracking-[0.12em] text-trang">Miễn phí ship toàn quốc</span>
           </div>
 
           <!-- Hộp ưu đãi riêng hôm nay (đúng 100% chính sách chủ shop chốt) -->
-          <div class="mt-5 border border-trang/55 bg-da p-4 sm:p-5">
-            <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-trang">✦ Ưu đãi độc quyền khi đặt ngay hôm nay</p>
+          <div class="mt-5 border border-trang/40 bg-da p-4 sm:p-5">
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-trang">✦ Ưu đãi độc quyền khi đặt ngay hôm nay</p>
             <ul class="mt-2.5 space-y-2 text-sm leading-relaxed text-[#F5F0E6]">
               <li class="flex items-start gap-2.5">
                 <span class="mt-0.5 font-bold text-trang" aria-hidden="true">01</span>
@@ -129,7 +139,7 @@ const lpConfig = {
             </a>
           </div>
 
-          <div class="mt-5 grid grid-cols-3 gap-2 border-t border-white/15 pt-4 text-center text-[11px] text-[#C2BBB0]">
+          <div class="mt-5 grid grid-cols-3 gap-2 border-t border-white/15 pt-4 text-center text-xs text-[#CFC8BC]">
             <div><b class="block text-[#F5F0E6]">Kiểm hàng COD</b>Mở kiểm trước</div>
             <div class="border-x border-white/15"><b class="block text-[#F5F0E6]">Bảo hành 3 tháng</b>Độ bền da thật</div>
             <div><b class="block text-[#F5F0E6]">Đổi trả 3 ngày</b>Lỗi nhà sản xuất</div>
@@ -139,10 +149,10 @@ const lpConfig = {
     </section>
 
     <!-- 2. CÂU CHUYỆN & GIẢI PHẪU 4 GÓC ẢNH THẬT + SỨC CHỨA (Carl Friedrik + Bellroy) -->
-    <section class="khung py-12 md:py-16">
-      <div class="mx-auto max-w-3xl border-l-[3px] border-trang bg-[#F8F6F1] p-6 sm:p-8 border border-[#D4CEC3]">
-        <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-dasang">Câu chuyện chế tác · L&amp;L LUXURY AND LIFESTYLE</p>
-        <h2 class="mt-2 font-sans text-xl font-bold uppercase leading-snug tracking-[0.06em] text-than sm:text-2xl">
+    <section class="khung py-16 md:py-28">
+      <div class="mx-auto max-w-3xl border border-[#D4CEC3] border-l-[3px] border-l-trang bg-[#F8F6F1] p-6 sm:p-8">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Câu chuyện chế tác · L&amp;L LUXURY AND LIFESTYLE</p>
+        <h2 class="tieu-de mt-2">
           {lp.tieuDeChinh}
         </h2>
         <p class="mt-3 text-sm leading-relaxed text-than/85 sm:text-base">{lp.cauChuyen}</p>
@@ -152,7 +162,7 @@ const lpConfig = {
       <div class="mt-8 grid grid-cols-2 border border-[#D4CEC3] bg-[#F8F6F1] md:grid-cols-4">
         {lp.sucChua.map((o, i) => (
           <div class:list={['p-4 sm:p-5', i % 2 === 0 && 'border-r border-[#D4CEC3]', i < 2 && 'border-b border-[#D4CEC3] md:border-b-0', i === 1 && 'md:border-r md:border-[#D4CEC3]']}>
-            <span class="block text-[10px] font-bold uppercase tracking-[0.2em] text-dasang">{o.nhan}</span>
+            <span class="block text-xs font-semibold uppercase tracking-[0.14em] text-dasang">{o.nhan}</span>
             <strong class="mt-1.5 block text-sm font-bold text-than">{o.giaTri}</strong>
           </div>
         ))}
@@ -160,35 +170,39 @@ const lpConfig = {
 
       <!-- Giải phẫu 4 góc ảnh thật -->
       <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {lp.giaiPhauAnh.map((m, idx) => (
-          <article class="flex flex-col border border-[#D4CEC3] bg-[#F8F6F1]">
-            <div class="aspect-[4/4.6] overflow-hidden border-b border-[#D4CEC3] bg-kemdam">
-              <img src={sp.anh[idx] ?? sp.anh[0]} {...thuocTinhAnh(sp.anh[idx] ?? sp.anh[0], 420, 480, '(max-width: 768px) 100vw, 25vw')} alt={m.tieuDe} loading="lazy" class="h-full w-full object-cover" />
-            </div>
-            <div class="p-4">
-              <h3 class="text-xs font-bold uppercase tracking-[0.1em] text-than">{m.tieuDe}</h3>
-              <p class="mt-2 text-xs leading-relaxed text-than/75">{m.moTa}</p>
-            </div>
-          </article>
-        ))}
+        {lp.giaiPhauAnh.map((m, idx) => {
+          const anhSrc = sp.anh[idx] ?? sp.anh[0];
+          const vuong = laAnhVuong(anhSrc);
+          return (
+            <article class="flex flex-col border border-[#D4CEC3] bg-[#F8F6F1]">
+              <div class="aspect-[4/5] overflow-hidden border-b border-[#D4CEC3] bg-white">
+                <img src={anhSrc} {...thuocTinhAnh(anhSrc, 420, 525, '(max-width: 768px) 100vw, 25vw')} alt={m.tieuDe} loading="lazy" class:list={['h-full w-full', vuong ? 'bg-white object-contain' : 'object-cover']} />
+              </div>
+              <div class="p-4">
+                <h3 class="font-sans text-[17px] font-semibold leading-snug text-than">{m.tieuDe}</h3>
+                <p class="mt-2 text-xs leading-relaxed text-than/80">{m.moTa}</p>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
 
     <!-- 3. BẢNG SO SÁNH TRỰC DIỆN (The Ridge CRO Pattern) -->
-    <section class="border-y border-[#D4CEC3] bg-[#F8F6F1] py-12 md:py-16">
+    <section class="border-y border-[#D4CEC3] bg-[#F8F6F1] py-16 md:py-28">
       <div class="khung">
-        <div class="border-b-2 border-than pb-3">
-          <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-dasang">Vì sao nên chọn thiết kế nguyên khối?</p>
-          <h2 class="tieu-de mt-1">So sánh trực diện</h2>
+        <div class="border-b border-than/25 pb-3">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Vì sao nên chọn thiết kế nguyên khối?</p>
+          <h2 class="tieu-de mt-2">So sánh trực diện</h2>
         </div>
 
         <div class="mt-6 overflow-x-auto border border-[#D4CEC3] bg-white">
           <table class="w-full min-w-[540px] border-collapse text-left text-sm">
             <thead>
               <tr class="border-b border-[#D4CEC3]">
-                <th class="w-1/4 bg-kem px-4 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-than">Tiêu chí</th>
-                <th class="w-2/5 bg-than px-4 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-trang">Ví Nguyên Khối L&amp;L ({sp.sku})</th>
-                <th class="bg-kem px-4 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-than/65">Ví khâu thông thường</th>
+                <th class="w-1/4 bg-kem px-4 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-than">Tiêu chí</th>
+                <th class="w-2/5 bg-than px-4 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-trang">Ví Nguyên Khối L&amp;L ({sp.sku})</th>
+                <th class="bg-kem px-4 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-than/75">Ví khâu thông thường</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[#D4CEC3]">
@@ -198,7 +212,7 @@ const lpConfig = {
                   <td class="bg-[#FAF6EC] px-4 py-3.5 font-semibold text-than">
                     <span class="mr-1.5 text-dasang" aria-hidden="true">✓</span>{row.ll}
                   </td>
-                  <td class="px-4 py-3.5 text-than/65">{row.thongThuong}</td>
+                  <td class="px-4 py-3.5 text-than/75">{row.thongThuong}</td>
                 </tr>
               ))}
             </tbody>
@@ -209,25 +223,25 @@ const lpConfig = {
 
     <!-- 4. MÔ PHỎNG KHẮC TÊN TRỰC TIẾP (chỉ hiện với sản phẩm có khắc tên) -->
     {sp.khacTen && (
-      <section class="border-b-2 border-trang bg-than py-12 text-[#F5F0E6] md:py-16">
+      <section class="border-b border-trang/30 bg-than py-16 text-[#F5F0E6] md:py-28">
         <div class="khung grid items-center gap-8 md:grid-cols-2">
-          <div class="relative grid aspect-[4/3] place-items-center overflow-hidden border border-trang/45 bg-da p-6">
+          <div class="relative grid aspect-[4/3] place-items-center overflow-hidden border border-trang/35 bg-da p-6">
             <div class="duong-khau pointer-events-none absolute inset-4"></div>
-            <span class="pointer-events-none absolute left-6 top-5 text-[10px] hoa text-[#C2BBB0]">Xem trước chữ khắc lên ví</span>
-            <p data-lp-xem-khac class="relative px-4 text-center font-serif text-4xl font-bold tracking-wide text-trang md:text-5xl">
+            <span class="pointer-events-none absolute left-6 top-5 text-xs font-semibold hoa text-[#C2BBB0]">Xem trước chữ khắc lên ví</span>
+            <p data-lp-xem-khac class="relative px-4 text-center font-serif text-4xl font-semibold tracking-wide text-trang md:text-5xl">
               Minh Anh
             </p>
             <img src="/logo-vang.webp" alt="" width="44" height="38" class="pointer-events-none absolute bottom-5 right-6 h-9 w-auto opacity-85" loading="lazy" />
           </div>
 
           <div>
-            <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-trang">Cá nhân hóa theo yêu cầu</p>
-            <h2 class="mt-2 font-sans text-2xl font-bold uppercase tracking-[0.06em] sm:text-3xl">Tạo dấu ấn riêng trên ví da</h2>
-            <p class="mt-3 text-sm leading-relaxed text-[#C2BBB0]">
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-trang">Cá nhân hóa theo yêu cầu</p>
+            <h2 class="tieu-de mt-2 text-[#F5F0E6]">Tạo dấu ấn riêng trên ví da</h2>
+            <p class="mt-3 text-sm leading-relaxed text-[#CFC8BC]">
               Gõ tên, ngày kỷ niệm hoặc chữ viết tắt (tối đa 20 ký tự) để xem trước. Dịch vụ khắc tên có tính thêm phí &amp; đặt cọc trước 200.000đ/sản phẩm — L&amp;L báo giá rõ qua Zalo trước khi thực hiện.
             </p>
             <label class="mt-5 block">
-              <span class="text-xs font-semibold uppercase tracking-[0.14em] text-[#EAE4D9]">Nhập nội dung muốn khắc</span>
+              <span class="text-xs font-semibold uppercase tracking-[0.12em] text-[#EAE4D9]">Nhập nội dung muốn khắc</span>
               <input
                 type="text"
                 maxlength="20"
@@ -246,17 +260,17 @@ const lpConfig = {
     )}
 
     <!-- 5. FORM ĐẶT HÀNG 1 BƯỚC NHÚNG TRỰC TIẾP + CHỌN COMBO -->
-    <section id="dat-hang-ngay" class="khung scroll-mt-20 py-12 md:py-16">
+    <section id="dat-hang-ngay" class="khung scroll-mt-20 py-16 md:py-28">
       <div class="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]">
         <!-- Cột trái: Tóm tắt ưu đãi + Showroom tạo niềm tin thật -->
         <div class="space-y-5">
-          <div class="border border-trang/60 bg-than p-6 text-[#F5F0E6]">
-            <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-trang">Ưu đãi đang áp dụng</p>
-            <h2 class="mt-2 font-sans text-2xl font-bold uppercase tracking-[0.05em]">Đặt hàng ngay — Nhận đủ quà tặng</h2>
+          <div class="border border-trang/40 bg-than p-6 text-[#F5F0E6]">
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-trang">Ưu đãi đang áp dụng</p>
+            <h2 class="tieu-de mt-2 text-[#F5F0E6]">Đặt hàng ngay — Nhận đủ quà tặng</h2>
             <ul class="mt-4 space-y-2.5 text-sm text-[#EAE4D9]">
-              <li class="flex gap-2"><span class="text-trang">✓</span><span>Đơn giá ưu đãi: <b class="text-trang">{giaVN(sp.giaBan)}</b> {sp.giaGoc && <s class="text-[#A39D91]">{giaVN(sp.giaGoc)}</s>}</span></li>
+              <li class="flex gap-2"><span class="text-trang">✓</span><span>Đơn giá ưu đãi: <b class="text-[#F5F0E6]">{giaVN(sp.giaBan)}</b> {sp.giaGoc && <s class="text-[#C2BBB0]">{giaVN(sp.giaGoc)}</s>}</span></li>
               <li class="flex gap-2"><span class="text-trang">✓</span><span><b>Tặng kèm:</b> {lp.combo.quaTang}</span></li>
-              <li class="flex gap-2"><span class="text-trang">✓</span><span><b>Mua từ 2 ví trở lên:</b> Giảm thêm <b class="text-trang">{giaVN(lp.combo.soTienGiam)}</b> tổng hóa đơn</span></li>
+              <li class="flex gap-2"><span class="text-trang">✓</span><span><b>Mua từ 2 ví trở lên:</b> Giảm thêm <b class="text-[#F5F0E6]">{giaVN(lp.combo.soTienGiam)}</b> tổng hóa đơn</span></li>
               <li class="flex gap-2"><span class="text-trang">✓</span><span><b>Miễn phí giao hàng toàn quốc</b> · Mở kiểm tra hàng trước khi trả tiền</span></li>
             </ul>
           </div>
@@ -264,10 +278,10 @@ const lpConfig = {
           <div class="border border-[#D4CEC3] bg-[#F8F6F1] p-6">
             <div class="flex items-center gap-3">
               <img src="/logo-den.webp" alt="" width="40" height="35" class="h-8 w-auto opacity-85" loading="lazy" />
-              <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-dasang">Showroom thật tại Hà Nội</p>
+              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Showroom thật tại Hà Nội</p>
             </div>
             <p class="mt-3 text-sm font-semibold text-than">{SHOP.diaChi}</p>
-            <p class="mt-1 text-xs text-than/70">Giờ mở cửa: {SHOP.gioLamViec} · Hotline/Zalo: <a href={`tel:${SHOP.dienThoaiSo}`} class="font-bold text-than underline">{SHOP.dienThoai}</a></p>
+            <p class="mt-1 text-xs text-than/75">Giờ mở cửa: {SHOP.gioLamViec} · Hotline/Zalo: <a href={`tel:${SHOP.dienThoaiSo}`} class="font-bold text-than underline">{SHOP.dienThoai}</a></p>
             <div class="mt-4 flex flex-wrap gap-2.5">
               <a href={zaloUrl} target="_blank" rel="noopener" class="nut-phu flex-1 text-center">Nhắn Zalo tư vấn</a>
               <a href={banDo} target="_blank" rel="noopener" class="nut-phu flex-1 text-center">Xem bản đồ</a>
@@ -278,13 +292,13 @@ const lpConfig = {
         <!-- Cột phải: Form đặt hàng 1 bước -->
         <form data-lp-form novalidate class="border-2 border-than bg-white p-5 sm:p-7">
           <div class="border-b border-[#D4CEC3] pb-4">
-            <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-dasang">Đặt hàng nhanh trong 30 giây</p>
-            <h3 class="mt-1 font-sans text-xl font-bold uppercase tracking-[0.04em] text-than">Thông tin nhận hàng</h3>
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Đặt hàng nhanh trong 30 giây</p>
+            <h3 class="mt-1 font-sans text-[20px] font-semibold leading-snug text-than">Thông tin nhận hàng</h3>
           </div>
 
           <!-- Chọn gói ưu đãi -->
           <div class="mt-5">
-            <p class="text-xs font-bold uppercase tracking-[0.14em] text-than">1. Chọn gói ưu đãi</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.12em] text-than">1. Chọn gói ưu đãi</p>
             <div class="mt-2.5 space-y-2">
               {lp.goiChonNhanh.map((g, i) => {
                 const kq = tinhGiaComboLP(sp.giaBan, g.sl, lp.combo);
@@ -302,14 +316,14 @@ const lpConfig = {
                       <span class="flex flex-wrap items-center gap-2">
                         <b class="text-sm">{g.nhan}</b>
                         {g.noiBat && (
-                          <span class="bg-trang px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-than">ĐƯỢC CHỌN NHIỀU</span>
+                          <span class="bg-trang px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.1em] text-than">ĐƯỢC CHỌN NHIỀU</span>
                         )}
                       </span>
-                      <span class="mt-0.5 block text-xs opacity-75">{g.phuDe}</span>
+                      <span class="mt-0.5 block text-xs opacity-80">{g.phuDe}</span>
                     </span>
                     <span class="shrink-0 text-right">
                       <b class="block text-sm sm:text-base">{giaVN(kq.tongThanhToan)}</b>
-                      {kq.giamCombo > 0 && <s class="text-[11px] opacity-60">{giaVN(kq.tamTinhGoc)}</s>}
+                      {kq.giamCombo > 0 && <s class="text-xs opacity-75">{giaVN(kq.tamTinhGoc)}</s>}
                     </span>
                   </button>
                 );
@@ -419,10 +433,10 @@ const lpConfig = {
 
           <p data-loi-chung class="mt-3 hidden border border-red-300 bg-red-50 p-3 text-xs text-red-800"></p>
 
-          <button type="submit" data-lp-nut-dat class="nut-chinh mt-5 w-full text-sm">
+          <button type="submit" data-lp-nut-dat class="nut-chinh mt-5 w-full">
             Xác nhận đặt hàng · {giaVN(sp.giaBan)}
           </button>
-          <p class="mt-2.5 text-center text-xs text-than/65">
+          <p class="mt-2.5 text-center text-xs text-than/70">
             L&amp;L gọi/nhắn Zalo xác nhận đơn trong giờ làm việc ({SHOP.gioLamViec}). Không cần thanh toán trước khi chọn COD.
           </p>
         </form>
@@ -430,10 +444,10 @@ const lpConfig = {
     </section>
 
     <!-- 6. FAQ 5 CÂU HỎI DẠNG ACCORDION (Bellroy + The Ridge) -->
-    <section class="border-t border-[#D4CEC3] bg-[#F8F6F1] py-12 md:py-16">
+    <section class="border-t border-[#D4CEC3] bg-[#F8F6F1] py-16 md:py-28">
       <div class="khung max-w-3xl">
-        <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-dasang">Giải đáp nhanh</p>
-        <h2 class="tieu-de mt-1">Câu hỏi thường gặp</h2>
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Giải đáp nhanh</p>
+        <h2 class="tieu-de mt-2">Câu hỏi thường gặp</h2>
         <div class="mt-6 divide-y divide-[#D4CEC3] border-y border-[#D4CEC3] bg-white">
           {lp.faq.map((f, idx) => (
             <details class="group p-4 sm:p-5" open={idx === 0}>
@@ -441,7 +455,7 @@ const lpConfig = {
                 <span>{f.hoi}</span>
                 <span class="shrink-0 text-lg font-normal text-dasang transition group-open:rotate-45" aria-hidden="true">+</span>
               </summary>
-              <p class="mt-3 text-sm leading-relaxed text-than/75">{f.dap}</p>
+              <p class="mt-3 text-sm leading-relaxed text-than/80">{f.dap}</p>
             </details>
           ))}
         </div>
@@ -451,21 +465,21 @@ const lpConfig = {
     <!-- 7. STICKY BOTTOM CTA BAR CHO ĐIỆN THOẠI 390px (ẩn tự động khi ở vùng Form) -->
     <div
       data-lp-sticky
-      class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t-2 border-trang bg-than px-3 py-2.5 text-[#F5F0E6] opacity-0 shadow-2xl transition duration-300 md:hidden"
+      class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t border-trang/40 bg-than px-3 py-2.5 text-[#F5F0E6] opacity-0 shadow-2xl transition duration-300 md:hidden"
     >
       <div class="flex items-center justify-between gap-2.5">
         <div class="flex min-w-0 items-center gap-2.5">
           <img src={sp.anh[0]} {...thuocTinhAnh(sp.anh[0], 44, 44, '44px')} alt="" class="h-11 w-11 shrink-0 border border-trang/40 object-cover" loading="lazy" />
           <div class="min-w-0">
-            <p class="truncate text-[11px] font-bold uppercase tracking-[0.06em] text-[#F5F0E6]">{sp.ten}</p>
-            <p class="text-sm font-bold text-trang" data-sticky-gia>{giaVN(sp.giaBan)}</p>
+            <p class="truncate text-xs font-semibold text-[#F5F0E6]">{sp.ten}</p>
+            <p class="text-sm font-semibold text-[#F5F0E6]" data-sticky-gia>{giaVN(sp.giaBan)}</p>
           </div>
         </div>
         <div class="flex shrink-0 items-center gap-1.5">
-          <a href={zaloUrl} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center border border-white/30 px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#F5F0E6]">
+          <a href={zaloUrl} target="_blank" rel="noopener" class="inline-flex min-h-12 items-center border border-white/30 px-3.5 text-[13px] font-semibold uppercase tracking-[0.1em] text-[#F5F0E6]">
             Zalo
           </a>
-          <a href="#dat-hang-ngay" class="inline-flex min-h-11 items-center bg-trang px-4 text-[10.5px] font-bold uppercase tracking-[0.14em] text-than">
+          <a href="#dat-hang-ngay" class="inline-flex min-h-12 items-center bg-trang px-4 text-[13px] font-semibold uppercase tracking-[0.1em] text-than">
             Đặt ngay
           </a>
         </div>
@@ -477,4 +491,14 @@ const lpConfig = {
 <script>
   import { khoiTaoLandingPage } from '../../scripts/dat-hang-lp';
   khoiTaoLandingPage();
+  const anhLp = document.querySelector<HTMLImageElement>('[data-lp-anh-chinh]');
+  document.querySelectorAll<HTMLButtonElement>('[data-lp-thumb]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!anhLp) return;
+      const vuong = btn.dataset.lpVuong === '1';
+      anhLp.classList.toggle('object-contain', vuong);
+      anhLp.classList.toggle('bg-white', vuong);
+      anhLp.classList.toggle('object-cover', !vuong);
+    });
+  });
 </script>

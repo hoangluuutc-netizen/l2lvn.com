@@ -26,8 +26,8 @@ const bonBuoc = [
     <div class="van-da relative overflow-hidden p-7 text-kem md:p-12">
       <div class="duong-khau pointer-events-none absolute inset-3.5"></div>
       <div class="relative max-w-2xl">
-        <p class="text-[11px] hoa text-trang">Cá nhân hóa · Quy trình 4 bước chuẩn boutique</p>
-        <h1 class="mt-2 font-serif text-4xl font-bold leading-tight text-kem md:text-6xl">
+        <p class="text-xs font-semibold hoa text-trang">Cá nhân hóa · Quy trình 4 bước chuẩn boutique</p>
+        <h1 class="tieu-de mt-2 text-kem">
           Khắc chữ tạo dấu ấn riêng trên đồ da cao cấp
         </h1>
         <p class="mt-3 text-sm leading-relaxed text-kem/85 md:text-base">
@@ -38,13 +38,13 @@ const bonBuoc = [
   </section>
 
   <!-- 4 bước chuẩn hóa -->
-  <section class="khung mt-10">
-    <p class="text-[11px] hoa text-dasang">Quy trình thực hiện 4 bước</p>
+  <section class="khung mt-16 md:mt-24">
+    <p class="text-xs font-semibold hoa text-dasang">Quy trình thực hiện 4 bước</p>
     <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {bonBuoc.map((b) => (
         <div class="border border-[#D4CEC3] bg-white p-5">
-          <span class="font-serif text-3xl font-bold text-dasang">{b.so}</span>
-          <h2 class="mt-2 font-sans text-sm font-bold uppercase tracking-[0.08em] text-than">{b.tieuDe}</h2>
+          <span class="font-serif text-3xl font-semibold text-dasang">{b.so}</span>
+          <h2 class="mt-2 font-sans text-[18px] font-semibold leading-snug text-than">{b.tieuDe}</h2>
           <p class="mt-2 text-xs leading-relaxed text-than/75">{b.moTa}</p>
         </div>
       ))}
@@ -52,12 +52,12 @@ const bonBuoc = [
   </section>
 
   <!-- Bộ mô phỏng trực quan + Form 4 bước -->
-  <section class="khung mt-10 grid gap-8 lg:grid-cols-[1fr_1.18fr]">
+  <section class="khung mt-16 grid gap-8 md:mt-24 lg:grid-cols-[1fr_1.18fr]">
     <div class="space-y-5">
       <div class="bg-than p-6 text-kem sm:p-8">
         <div class="flex items-center justify-between gap-2">
-          <p class="text-[10px] hoa text-trang">Xem trước trực tiếp trên da</p>
-          <span id="nhan-sp-da" class="text-[10px] font-semibold uppercase tracking-[0.14em] text-kem/75">
+          <p class="text-xs font-semibold hoa text-trang">Xem trước trực tiếp trên da</p>
+          <span id="nhan-sp-da" class="text-xs font-semibold uppercase tracking-[0.12em] text-kem/80">
             {dsChon[0]?.sku ?? 'VN.UW.N01'}
           </span>
         </div>
@@ -70,23 +70,23 @@ const bonBuoc = [
           <img src="/logo-vang.webp" alt="" width="40" height="35" class="pointer-events-none absolute left-6 top-6 h-8 w-auto opacity-35" loading="lazy" />
           <p
             id="xem-truoc-da"
-            class="relative max-w-full break-words font-serif text-3xl font-bold tracking-wide text-[#e8c88e] drop-shadow transition-all sm:text-4xl"
+            class="relative max-w-full break-words font-serif text-3xl font-semibold tracking-wide text-[#e8c88e] drop-shadow transition-all sm:text-4xl"
           >
             Minh Anh
           </p>
-          <span id="nhan-vitri-da" class="pointer-events-none absolute bottom-5 left-6 text-[10px] hoa text-trang/80">
+          <span id="nhan-vitri-da" class="pointer-events-none absolute bottom-5 left-6 text-xs font-semibold hoa text-trang/90">
             Chính giữa · Cổ điển Serif
           </span>
         </div>
 
-        <p class="mt-4 text-xs leading-relaxed text-kem/70">
+        <p class="mt-4 text-xs leading-relaxed text-kem/80">
           Mô phỏng trực quan kiểu chữ và vị trí khắc trên bề mặt da. Trước khi chế tác thật, L&amp;L gửi bản duyệt bố cục qua Zalo <b>{SHOP.dienThoai}</b> để quý khách xác nhận.
         </p>
       </div>
 
       <!-- Quy định đặt cọc bắt buộc -->
-      <div class="border border-trang/60 bg-white p-6 text-sm leading-relaxed text-than/85">
-        <p class="text-[11px] font-bold hoa text-dasang">Quy định bắt buộc về đặt cọc khắc chữ</p>
+      <div class="border border-trang/45 bg-white p-6 text-sm leading-relaxed text-than/85">
+        <p class="text-xs font-semibold hoa text-dasang">Quy định bắt buộc về đặt cọc khắc chữ</p>
         <ul class="mt-3 space-y-2.5 text-sm">
           <li>✦ <b>Bắt buộc đặt cọc trước:</b> Do sản phẩm khắc chữ mang dấu ấn riêng của từng khách hàng, quý khách bắt buộc <b>đặt cọc trước 200.000đ/sản phẩm qua mã QR</b> trước khi L&amp;L thực hiện khắc.</li>
           <li>✦ Phần giá trị còn lại quý khách có thể thanh toán tiền mặt khi nhận hàng (COD) hoặc chuyển khoản.</li>
@@ -96,8 +96,8 @@ const bonBuoc = [
     </div>
 
     <div class="border border-[#D4CEC3] bg-white p-6 sm:p-8">
-      <p class="text-[11px] hoa text-dasang">Tùy chỉnh 4 bước &amp; gửi yêu cầu</p>
-      <h2 class="mt-1 font-serif text-3xl font-bold text-than">Thiết kế chữ khắc của bạn</h2>
+      <p class="text-xs font-semibold hoa text-dasang">Tùy chỉnh 4 bước &amp; gửi yêu cầu</p>
+      <h2 class="tieu-de mt-2">Thiết kế chữ khắc của bạn</h2>
 
       <form data-yeu-cau class="mt-6 space-y-5" novalidate>
         <!-- Bước 1: Chọn sản phẩm -->
@@ -124,33 +124,33 @@ const bonBuoc = [
               required
               placeholder="Ví dụ: Minh Anh, N.M.A, 24.12.2026..."
             />
-            <span class="mt-1 block text-xs text-than/55">Tối đa 40 ký tự — gõ để xem trực tiếp trên khung da bên trái.</span>
+            <span class="mt-1 block text-xs text-than/70">Tối đa 40 ký tự — gõ để xem trực tiếp trên khung da bên trái.</span>
           </label>
         </div>
 
         <!-- Bước 3: Chọn kiểu chữ -->
         <fieldset>
-          <legend class="text-xs font-bold hoa text-dasang">Bước 3 · Chọn kiểu chữ *</legend>
+          <legend class="text-xs font-semibold hoa text-dasang">Bước 3 · Chọn kiểu chữ *</legend>
           <div class="mt-2.5 grid gap-2 sm:grid-cols-3">
             <label class="cursor-pointer">
               <input type="radio" name="kieuChu" value="serif-co-dien" checked class="peer sr-only" />
               <span class="chip w-full flex-col items-start py-2.5 peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">
-                <span class="font-serif text-base font-bold">Cổ điển Serif</span>
-                <span class="text-[11px] opacity-70">Uy nghiêm, sắc nét</span>
+                <span class="font-serif text-base font-semibold">Cổ điển Serif</span>
+                <span class="text-xs opacity-80">Uy nghiêm, sắc nét</span>
               </span>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="kieuChu" value="chu-ky-nghieng" class="peer sr-only" />
               <span class="chip w-full flex-col items-start py-2.5 peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">
                 <span class="font-serif text-base italic">Chữ ký Nghiêng</span>
-                <span class="text-[11px] opacity-70">Mềm mại, tinh tế</span>
+                <span class="text-xs opacity-80">Mềm mại, tinh tế</span>
               </span>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="kieuChu" value="sans-hien-dai" class="peer sr-only" />
               <span class="chip w-full flex-col items-start py-2.5 peer-checked:border-than peer-checked:bg-than peer-checked:text-kem">
-                <span class="font-sans text-xs font-bold uppercase tracking-[0.18em]">Tối giản Sans</span>
-                <span class="mt-0.5 text-[11px] opacity-70">Hiện đại, mạnh mẽ</span>
+                <span class="font-sans text-xs font-semibold uppercase tracking-[0.14em]">Tối giản Sans</span>
+                <span class="mt-0.5 text-xs opacity-80">Hiện đại, mạnh mẽ</span>
               </span>
             </label>
           </div>
@@ -259,11 +259,11 @@ const bonBuoc = [
       xemTruoc.textContent = val || 'Minh Anh';
       xemTruoc.className = 'relative max-w-full break-words text-[#e8c88e] drop-shadow transition-all';
       if (kieuChu === 'serif-co-dien') {
-        xemTruoc.classList.add('font-serif', 'text-3xl', 'sm:text-4xl', 'font-bold', 'tracking-wide');
+        xemTruoc.classList.add('font-serif', 'text-3xl', 'sm:text-4xl', 'font-semibold', 'tracking-wide');
       } else if (kieuChu === 'chu-ky-nghieng') {
         xemTruoc.classList.add('font-serif', 'text-4xl', 'sm:text-5xl', 'italic', 'font-medium');
       } else {
-        xemTruoc.classList.add('font-sans', 'text-xl', 'sm:text-2xl', 'font-bold', 'uppercase', 'tracking-[0.26em]');
+        xemTruoc.classList.add('font-sans', 'text-xl', 'sm:text-2xl', 'font-semibold', 'uppercase', 'tracking-[0.16em]');
       }
     }
 

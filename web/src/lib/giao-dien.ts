@@ -63,8 +63,8 @@ const MAC_DINH_MAU = {
   nenToi: '#351717',
   nenPhuToi: '#211E1A',
   nenThanhTren: '#0D0C0B',
-  vangDong: '#d79e23',
-  vangDongDam: '#8E6D28',
+  vangDong: '#B8935A',
+  vangDongDam: '#7A5C22',
   nenKem: '#EEEAE2',
   chuTrenNenSang: '#151412',
 };
@@ -74,8 +74,8 @@ const MAC_DINH_KICH_THUOC = {
   coPhuLogoPx: 8.5,
   gianPhuLogoEm: 0.24,
   coHeroPx: 74,
-  coTieuDeMucPx: 30,
-  coChuThanPx: 15,
+  coTieuDeMucPx: 46,
+  coChuThanPx: 16,
   boGocPx: 0,
 };
 
@@ -115,8 +115,8 @@ export function taoCssBienGiaoDien(gd: CauHinhGiaoDien = GIAO_DIEN): string {
   const coPhuLogo = Math.max(7.5, Math.min(14, Number(gd.kichThuoc.coPhuLogoPx) || 8.5));
   const gianPhu = Math.max(0.08, Math.min(0.4, Number(gd.kichThuoc.gianPhuLogoEm) || 0.24));
   const coHero = Math.max(40, Math.min(88, Number(gd.kichThuoc.coHeroPx) || 74));
-  const coTieuDeMuc = Math.max(20, Math.min(46, Number(gd.kichThuoc.coTieuDeMucPx) || 30));
-  const coChuThan = Math.max(13, Math.min(19, Number(gd.kichThuoc.coChuThanPx) || 15));
+  const coTieuDeMuc = Math.max(20, Math.min(46, Number(gd.kichThuoc.coTieuDeMucPx) || 46));
+  const coChuThan = Math.max(13, Math.min(19, Number(gd.kichThuoc.coChuThanPx) || 16));
   const boGoc = Math.max(0, Math.min(16, Number(gd.kichThuoc.boGocPx) || 0));
 
   return [

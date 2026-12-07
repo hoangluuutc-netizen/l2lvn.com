@@ -3,11 +3,12 @@ import HinhMinhHoa from './HinhMinhHoa.astro';
 import { giaVN, maMau, khoangGiaCua, nhanSize, type SanPham } from '../lib/san-pham';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
 import { chu } from '../lib/sua-chu-toan-trang';
-interface Props { sp: SanPham; uuTien?: boolean }
-const { sp, uuTien = false } = Astro.props;
+interface Props { sp: SanPham; uuTien?: boolean; chuyenTrang?: boolean }
+const { sp, uuTien = false, chuyenTrang = true } = Astro.props;
 const hetHang = sp.tonKho <= 0;
 const sizeText = nhanSize(sp);
 const anhThuocTinh = sp.anh[0] ? thuocTinhAnh(sp.anh[0], 480, 600, '(max-width: 640px) 50vw, 25vw') : {};
+const tenChuyenTrang = chuyenTrang ? `sp-anh-${sp.sku.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : undefined;
 ---
 <article
   class="the-sang group relative flex flex-col border border-[#D4CEC3] bg-[#F8F6F1]"
@@ -28,6 +29,7 @@ const anhThuocTinh = sp.anh[0] ? thuocTinhAnh(sp.anh[0], 480, 600, '(max-width: 
         loading={uuTien ? 'eager' : 'lazy'}
         fetchpriority={uuTien ? 'high' : undefined}
         decoding="async"
+        style={tenChuyenTrang ? `view-transition-name:${tenChuyenTrang}` : undefined}
         class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
       />
     ) : (
@@ -36,28 +38,28 @@ const anhThuocTinh = sp.anh[0] ? thuocTinhAnh(sp.anh[0], 480, 600, '(max-width: 
       </span>
     )}
     {sp.phanTramGiam && (
-      <span class="absolute bottom-2.5 left-2.5 bg-than/95 px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-trang">
+      <span class="absolute bottom-2.5 left-2.5 bg-than/95 px-2.5 py-1 text-xs font-semibold tracking-[0.12em] text-trang">
         -{sp.phanTramGiam}% · {sp.sku}
       </span>
     )}
     {hetHang && (
-      <span class="absolute inset-x-0 top-0 bg-than/90 py-1.5 text-center text-[10px] hoa font-semibold text-[#F5F0E6]">Tạm hết hàng</span>
+      <span class="absolute inset-x-0 top-0 bg-than/90 py-1.5 text-center text-xs hoa font-semibold text-[#F5F0E6]">Tạm hết hàng</span>
     )}
   </a>
 
   <div class="flex flex-1 flex-col p-3.5 sm:p-4">
-    <p data-ll-id={`san-pham.${sp.sku}.danh-muc`} class="text-[10px] font-bold uppercase tracking-[0.18em] text-dasang">{chu(`san-pham.${sp.sku}.danh-muc`, sp.danhMuc.ten)}</p>
-    <h3 class="mt-1.5 line-clamp-2 text-sm font-bold leading-snug text-than">
+    <p data-ll-id={`san-pham.${sp.sku}.danh-muc`} class="text-xs font-semibold uppercase tracking-[0.12em] text-dasang">{chu(`san-pham.${sp.sku}.danh-muc`, sp.danhMuc.ten)}</p>
+    <h3 class="mt-1.5 line-clamp-2 font-sans text-[17px] font-semibold leading-snug text-than">
       <a data-ll-id={`san-pham.${sp.sku}.ten`} href={sp.url} class="after:absolute after:inset-0 after:content-[''] group-hover:text-dasang">{chu(`san-pham.${sp.sku}.ten`, sp.ten)}</a>
     </h3>
 
     <div class="mt-auto space-y-1.5 pt-3">
-      {sizeText && <p class="text-[11px] text-than/60">{sizeText}</p>}
-      {sp.khacTen && <p class="text-[11px] font-semibold text-dasang">✦ Nhận khắc chữ theo yêu cầu</p>}
+      {sizeText && <p class="text-xs text-than/70">{sizeText}</p>}
+      {sp.khacTen && <p class="text-xs font-semibold text-dasang">✦ Nhận khắc chữ theo yêu cầu</p>}
       <div class="flex items-center justify-between gap-2 border-t border-[#D4CEC3] pt-2.5">
         <div class="flex flex-wrap items-baseline gap-x-1.5">
-          <b class="text-sm font-bold text-than sm:text-[15px]">{giaVN(sp.giaBan)}</b>
-          {sp.giaGoc && <s class="text-[11px] text-than/45">{giaVN(sp.giaGoc)}</s>}
+          <b class="text-sm font-bold text-than sm:text-base">{giaVN(sp.giaBan)}</b>
+          {sp.giaGoc && <s class="text-xs text-than/65">{giaVN(sp.giaGoc)}</s>}
         </div>
         {sp.mau.length > 0 && (
           <div class="flex items-center gap-1" aria-label={`Màu: ${sp.mau.join(', ')}`}>

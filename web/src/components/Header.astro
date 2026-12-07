@@ -49,7 +49,7 @@ if (mucTuiCap.length > 1) {
 )}
 
 <!-- Thanh thông báo đầu trang chuẩn thông điệp L&L -->
-<div class="border-b border-trang/20 bg-dasam px-3 py-2 text-center text-[10px] leading-snug text-[#DDD6C8] sm:px-4 sm:py-2.5 sm:text-[11px]">
+<div class="border-b border-trang/20 bg-dasam px-3 py-2 text-center text-xs leading-snug text-[#DDD6C8] sm:px-4 sm:py-2.5">
   <div class="khung flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 tracking-[0.04em]">
     <span class="font-medium text-[#F5F0E6]" data-sua-chu="thongBaoVe1">{GIAO_DIEN.noiDung.thongBaoVe1}</span>
     <span class="hidden text-trang md:inline" aria-hidden="true">✦</span>
@@ -57,18 +57,18 @@ if (mucTuiCap.length > 1) {
   </div>
 </div>
 
-<header class="sticky top-0 z-30 border-b-2 border-trang bg-than/98 text-[#F5F0E6] backdrop-blur-md">
+<header class="sticky top-0 z-30 border-b border-trang/35 bg-than/98 text-[#F5F0E6] backdrop-blur-md">
   <div class="khung flex h-[74px] items-center gap-3 sm:h-20">
     <Logo />
 
-    <nav aria-label="Điều hướng chính" class="ml-3 hidden min-w-0 items-center gap-1 xl:ml-6 xl:gap-2 lg:flex">
+    <nav aria-label="Điều hướng chính" class="ml-2 hidden min-w-0 items-center gap-0.5 xl:ml-6 xl:gap-2 lg:flex">
       {nhomMenu.map((item) =>
         item.muc ? (
           <details class="group relative" data-menu-nhom>
             <summary
               class:list={[
-                'inline-flex min-h-11 cursor-pointer list-none items-center gap-1 whitespace-nowrap px-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition hover:text-trang [&::-webkit-details-marker]:hidden',
-                item.muc.some((m) => laTrang(`/danh-muc/${m.slug}`)) ? 'text-trang' : 'text-kem/85',
+                'menu-link inline-flex min-h-11 cursor-pointer list-none items-center gap-1 whitespace-nowrap px-1.5 text-xs font-semibold uppercase tracking-[0.09em] transition hover:text-trang xl:px-2 xl:tracking-[0.1em] [&::-webkit-details-marker]:hidden',
+                item.muc.some((m) => laTrang(`/danh-muc/${m.slug}`)) ? 'text-trang' : 'text-kem/90',
               ]}
             >
               <span data-ll-id="header.menu.nhom-danh-muc" style={kieu('header.menu.nhom-danh-muc')}>{item.ten}</span>
@@ -94,8 +94,8 @@ if (mucTuiCap.length > 1) {
             href={item.url}
             aria-current={laTrang(item.url!) ? 'page' : undefined}
             class:list={[
-              'inline-flex min-h-11 items-center whitespace-nowrap px-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition hover:text-trang',
-              laTrang(item.url!) ? 'text-trang' : 'text-kem/85',
+              'menu-link inline-flex min-h-11 items-center whitespace-nowrap px-1.5 text-xs font-semibold uppercase tracking-[0.09em] transition hover:text-trang xl:px-2 xl:tracking-[0.1em]',
+              laTrang(item.url!) ? 'text-trang' : 'text-kem/90',
             ]}
           >
             {item.ten}
@@ -107,8 +107,8 @@ if (mucTuiCap.length > 1) {
         href="/qua-tang"
         aria-current={laTrang('/qua-tang') ? 'page' : undefined}
         class:list={[
-          'inline-flex min-h-11 items-center whitespace-nowrap px-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition hover:text-trang',
-          laTrang('/qua-tang') ? 'text-trang' : 'text-kem/85',
+          'menu-link inline-flex min-h-11 items-center whitespace-nowrap px-1.5 text-xs font-semibold uppercase tracking-[0.09em] transition hover:text-trang xl:px-2 xl:tracking-[0.1em]',
+          laTrang('/qua-tang') ? 'text-trang' : 'text-kem/90',
         ]}
       >
         {chu('header.desktop.qua-tang', 'Quà tặng')}
@@ -118,8 +118,8 @@ if (mucTuiCap.length > 1) {
         href="/ca-nhan-hoa"
         aria-current={laTrang('/ca-nhan-hoa') ? 'page' : undefined}
         class:list={[
-          'inline-flex min-h-11 items-center whitespace-nowrap px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-trang transition hover:brightness-115',
-          laTrang('/ca-nhan-hoa') && 'underline underline-offset-8',
+          'menu-link inline-flex min-h-11 items-center whitespace-nowrap px-1.5 text-xs font-semibold uppercase tracking-[0.09em] transition hover:text-trang xl:px-2 xl:tracking-[0.1em]',
+          laTrang('/ca-nhan-hoa') ? 'text-trang' : 'text-kem/90',
         ]}
       >
         {chu('header.desktop.khac-chu', 'Khắc chữ')}
@@ -129,8 +129,8 @@ if (mucTuiCap.length > 1) {
         href="/doanh-nghiep"
         aria-current={laTrang('/doanh-nghiep') ? 'page' : undefined}
         class:list={[
-          'inline-flex min-h-11 items-center whitespace-nowrap px-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition hover:text-trang',
-          laTrang('/doanh-nghiep') ? 'text-trang' : 'text-kem/85',
+          'menu-link inline-flex min-h-11 items-center whitespace-nowrap px-1.5 text-xs font-semibold uppercase tracking-[0.09em] transition hover:text-trang xl:px-2 xl:tracking-[0.1em]',
+          laTrang('/doanh-nghiep') ? 'text-trang' : 'text-kem/90',
         ]}
       >
         {chu('header.desktop.doanh-nghiep', 'Doanh nghiệp')}
@@ -139,7 +139,7 @@ if (mucTuiCap.length > 1) {
 
     <div class="ml-auto flex items-center gap-1.5 sm:gap-2.5">
       <form action="/tim-kiem" method="get" role="search" class="hidden md:block">
-        <label class="relative block w-32 xl:w-44">
+        <label class="relative block w-28 xl:w-44">
           <span class="sr-only">Tìm sản phẩm đồ da cao cấp</span>
           <input
             name="q"
@@ -174,7 +174,7 @@ if (mucTuiCap.length > 1) {
         </svg>
         <span
           data-so-gio
-          class="absolute right-0.5 top-0.5 hidden h-5 min-w-5 place-items-center rounded-full bg-trang px-1 text-[10px] font-bold text-than ring-2 ring-than"
+          class="absolute right-0.5 top-0.5 hidden h-5 min-w-5 place-items-center rounded-full bg-trang px-1 text-xs font-semibold text-than ring-2 ring-than"
         >
           0
         </span>
@@ -211,7 +211,7 @@ if (mucTuiCap.length > 1) {
   <!-- Menu mở rộng trên điện thoại / máy tính bảng -->
   <div id="menu-di-dong" data-menu-di-dong class="hidden border-t border-kem/15 bg-than lg:hidden">
     <div class="khung py-4">
-      <p data-ll-id="header.mobile.bo-suu-tap" class="text-[10px] hoa text-trang">{chu('header.mobile.bo-suu-tap', 'Bộ sưu tập đồ da cao cấp')}</p>
+      <p data-ll-id="header.mobile.bo-suu-tap" class="text-xs font-semibold hoa text-trang">{chu('header.mobile.bo-suu-tap', 'Bộ sưu tập đồ da cao cấp')}</p>
       <div class="mt-2 grid grid-cols-2 gap-1.5">
         {dmCoHang.map((d) => (
           <a
@@ -230,7 +230,7 @@ if (mucTuiCap.length > 1) {
         ))}
         <a data-ll-id="header.mobile.tat-ca-san-pham" href="/tim-kiem" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/90 hover:border-trang/50">{chu('header.mobile.tat-ca-san-pham', 'Tất cả sản phẩm')}</a>
       </div>
-      <p data-ll-id="header.mobile.dich-vu" class="mt-4 text-[10px] hoa text-trang">{chu('header.mobile.dich-vu', 'Dịch vụ & hướng dẫn')}</p>
+      <p data-ll-id="header.mobile.dich-vu" class="mt-4 text-xs font-semibold hoa text-trang">{chu('header.mobile.dich-vu', 'Dịch vụ & hướng dẫn')}</p>
       <div class="mt-2 grid grid-cols-2 gap-1.5">
         <a data-ll-id="header.mobile.qua-tang" href="/qua-tang" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem hover:border-trang/50">{chu('header.mobile.qua-tang', 'Quà tặng')}</a>
         <a data-ll-id="header.mobile.khac-chu" href="/ca-nhan-hoa" class="flex min-h-11 items-center border border-trang/40 bg-trang/10 px-3 text-sm font-semibold text-trang">{chu('header.mobile.khac-chu', 'Khắc chữ 4 bước')}</a>

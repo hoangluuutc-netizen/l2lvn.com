@@ -6,8 +6,8 @@ import { CHINH_SACH } from '../lib/shop';
 <Base title="Giỏ hàng" description="Giỏ hàng của anh/chị tại L&L LUXURY AND LIFESTYLE — miễn phí giao hàng toàn quốc, kiểm tra khi nhận." noindex anNutNoiDiDong>
   <Breadcrumb muc={[{ ten: 'Giỏ hàng' }]} />
   <div class="khung mt-4">
-    <p class="text-[11px] hoa text-dasang">L&L LUXURY AND LIFESTYLE</p>
-    <h1 class="tieu-de mt-1 md:text-5xl">Giỏ hàng</h1>
+    <p class="text-xs font-semibold hoa text-dasang">L&L LUXURY AND LIFESTYLE</p>
+    <h1 class="tieu-de mt-1">Giỏ hàng</h1>
   </div>
 
   <div data-gio class="khung mt-6 grid gap-8 md:grid-cols-[1fr_360px]">
@@ -27,19 +27,19 @@ import { CHINH_SACH } from '../lib/shop';
       </section>
 
       <div data-trong class="hidden border border-than/15 bg-white p-10 text-center">
-        <p class="font-serif text-3xl font-bold text-than">Giỏ hàng đang trống</p>
-        <p class="mt-2 text-sm text-than/65">L&L LUXURY AND LIFESTYLE kính chào quý khách. Mời anh/chị khám phá bộ sưu tập đồ da cao cấp của shop.</p>
+        <p class="font-serif text-3xl font-semibold text-than">Giỏ hàng đang trống</p>
+        <p class="mt-2 text-sm text-than/70">L&L LUXURY AND LIFESTYLE kính chào quý khách. Mời anh/chị khám phá bộ sưu tập đồ da cao cấp của shop.</p>
         <div class="mt-6 flex flex-wrap justify-center gap-3">
           <a href="/tim-kiem" class="nut-chinh">Xem sản phẩm</a>
           <a href="/qua-tang" class="nut-phu">Chọn quà tặng</a>
         </div>
       </div>
 
-      <p data-dang-tai class="py-12 text-center text-sm text-than/60">Đang tải giỏ hàng…</p>
+      <p data-dang-tai class="py-12 text-center text-sm text-than/70">Đang tải giỏ hàng…</p>
     </div>
 
     <aside data-tong class="hidden h-fit border border-than/15 bg-white p-6 md:sticky md:top-24">
-      <h2 class="font-serif text-2xl font-bold text-than">Tóm tắt đơn</h2>
+      <h2 class="font-serif text-2xl font-semibold text-than">Tóm tắt đơn</h2>
       <dl class="mt-4 space-y-2.5 text-sm">
         <div class="flex justify-between gap-4">
           <dt class="text-than/70">Tạm tính (<span data-so-sp></span> sản phẩm)</dt>
@@ -52,10 +52,10 @@ import { CHINH_SACH } from '../lib/shop';
       </dl>
       <div class="mt-4 flex items-baseline justify-between border-t border-than/15 pt-4">
         <span class="text-xs hoa font-bold text-than">Tổng tạm tính</span>
-        <span data-tong-tien class="font-serif text-2xl font-bold text-ngoc"></span>
+        <span data-tong-tien class="font-serif text-2xl font-semibold text-ngoc"></span>
       </div>
       <a href="/dat-hang" class="nut-chinh mt-5 w-full">Tiến hành đặt hàng</a>
-      <ul class="mt-5 space-y-1.5 border-t border-than/10 pt-4 text-xs text-than/65">
+      <ul class="mt-5 space-y-1.5 border-t border-than/10 pt-4 text-xs text-than/70">
         <li>✦ {CHINH_SACH.kiemTra}</li>
         <li>✦ {CHINH_SACH.thanhToan}</li>
         <li>✦ {CHINH_SACH.baoHanh}</li>
@@ -149,7 +149,7 @@ import { CHINH_SACH } from '../lib/shop';
         <a class="grid h-20 w-20 shrink-0 place-items-center overflow-hidden border border-than/10 bg-kem" data-anh></a>
         <div class="min-w-0 flex-1">
           <a class="line-clamp-2 text-sm font-semibold leading-snug text-than hover:text-ngoc" data-ten></a>
-          <p class="mt-0.5 text-xs text-than/60" data-phu></p>
+          <p class="mt-0.5 text-xs text-than/70" data-phu></p>
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex items-center border border-than/25">
               <button type="button" class="grid h-11 w-11 place-items-center text-lg text-than hover:bg-kem" data-giam aria-label="Giảm số lượng">−</button>
@@ -159,11 +159,11 @@ import { CHINH_SACH } from '../lib/shop';
             <b class="text-sm font-bold text-ngoc" data-tien></b>
           </div>
         </div>
-        <button type="button" class="grid h-11 w-11 shrink-0 place-items-center text-than/45 transition hover:bg-kem hover:text-than" data-xoa>✕</button>`;
+        <button type="button" class="grid h-11 w-11 shrink-0 place-items-center text-than/70 transition hover:bg-kem hover:text-than" data-xoa>✕</button>`;
       const anh = li.querySelector<HTMLAnchorElement>('[data-anh]')!;
       anh.href = p.url;
       if (p.anh) { const im = document.createElement('img'); im.src = p.anh; im.alt = p.ten; im.className = 'h-full w-full object-cover'; anh.append(im); }
-      else anh.innerHTML = '<span class="text-[10px] hoa text-da/70">2D</span>';
+      else anh.innerHTML = '<span class="text-xs hoa text-da/70">2D</span>';
       const t = li.querySelector<HTMLAnchorElement>('[data-ten]')!; t.href = p.url; t.textContent = p.ten;
       li.querySelector('[data-phu]')!.textContent = [d.mau && `Màu: ${d.mau}`, d.size && `Size ${d.size}`, `${giaVN(p.gia)}/món`].filter(Boolean).join(' · ');
       li.querySelector('[data-sl]')!.textContent = String(d.sl);

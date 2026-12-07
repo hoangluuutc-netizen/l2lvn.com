@@ -9,8 +9,8 @@ const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
   <Breadcrumb muc={[{ ten: 'Tra cứu đơn hàng' }]} />
 
   <div class="khung mt-4 max-w-xl" data-tra-cuu data-endpoint={endpoint} data-dung-api={dungApiDon ? '1' : '0'}>
-    <p class="text-[11px] hoa text-dasang">Theo dõi đơn hàng</p>
-    <h1 class="tieu-de mt-1 md:text-5xl">Tra cứu đơn hàng</h1>
+    <p class="text-xs font-semibold hoa text-dasang">Theo dõi đơn hàng</p>
+    <h1 class="tieu-de mt-2">Tra cứu đơn hàng</h1>
     <p class="mt-2 text-sm leading-relaxed text-than/75">
       Anh/chị nhập mã đơn (ví dụ <code class="bg-white px-1.5 py-0.5 font-semibold text-da">2D031226-123</code>) và số điện thoại đã đặt để kiểm tra trạng thái.
     </p>
@@ -50,16 +50,16 @@ const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
     <section data-ket-qua class="mt-6 hidden border border-than/15 bg-white p-6" aria-live="polite">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="text-sm text-than/70">Mã đơn: <b data-kq-ma class="text-than"></b></p>
-        <span data-kq-trang-thai class="bg-ngoc px-3 py-1 text-[11px] hoa font-bold text-kem"></span>
+        <span data-kq-trang-thai class="bg-ngoc px-3 py-1 text-xs hoa font-semibold text-kem"></span>
       </div>
       <dl class="mt-4 space-y-2 border-t border-than/10 pt-4 text-sm">
-        <div class="flex justify-between gap-3"><dt class="text-than/60">Thời gian đặt</dt><dd data-kq-tg class="text-right"></dd></div>
-        <div class="flex justify-between gap-3"><dt class="text-than/60">Thanh toán</dt><dd data-kq-tt class="text-right"></dd></div>
-        <div class="flex justify-between gap-3"><dt class="text-than/60">Tiền hàng</dt><dd data-kq-tien class="text-right font-bold text-ngoc"></dd></div>
-        <div class="flex justify-between gap-3"><dt class="text-than/60">Phí ship</dt><dd data-kq-ship class="text-right"></dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-than/70">Thời gian đặt</dt><dd data-kq-tg class="text-right"></dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-than/70">Thanh toán</dt><dd data-kq-tt class="text-right"></dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-than/70">Tiền hàng</dt><dd data-kq-tien class="text-right font-bold text-ngoc"></dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-than/70">Phí ship</dt><dd data-kq-ship class="text-right"></dd></div>
       </dl>
       <div class="mt-4 border-t border-than/10 pt-4">
-        <p class="text-[11px] hoa text-dasang">Sản phẩm</p>
+        <p class="text-xs font-semibold hoa text-dasang">Sản phẩm</p>
         <p data-kq-sp class="mt-1 whitespace-pre-line text-sm text-than"></p>
       </div>
     </section>

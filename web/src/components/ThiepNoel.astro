@@ -16,7 +16,7 @@ const hien = dangBatChienDichNoel() && GIAO_DIEN.hienThi.thiepNoel;
       class="pointer-events-auto hidden w-[320px] max-w-full border border-trang/60 bg-than p-5 text-[#F5F0E6] shadow-2xl transition duration-300 sm:w-[340px]"
     >
       <div class="flex items-start justify-between gap-3">
-        <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-trang">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-trang">
           ✦ Quà Tặng Giáng Sinh
         </p>
         <button
@@ -28,21 +28,21 @@ const hien = dangBatChienDichNoel() && GIAO_DIEN.hienThi.thiepNoel;
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
-      <p class="mt-2 font-serif text-2xl font-bold leading-snug text-[#F5F0E6]">
+      <p class="mt-2 font-serif text-2xl font-semibold leading-snug text-[#F5F0E6]">
         Đặc quyền quà Noel từ L&amp;L
       </p>
       <p class="mt-2 text-xs leading-relaxed text-[#CFC8BC]">
         {CHIEN_DICH_NOEL.noiDungQuaTang}
       </p>
       <div class="mt-4 flex items-center gap-2">
-        <a href={CHIEN_DICH_NOEL.urlNutChinh} class="inline-flex min-h-10 flex-1 items-center justify-center bg-trang px-3.5 text-[10px] font-bold uppercase tracking-[0.18em] text-than transition hover:brightness-105">
+        <a href={CHIEN_DICH_NOEL.urlNutChinh} class="inline-flex min-h-12 flex-1 items-center justify-center bg-trang px-3.5 text-[13px] font-semibold uppercase tracking-[0.1em] text-than transition hover:brightness-105">
           Xem quà tặng
         </a>
         <a
           href={CHIEN_DICH_NOEL.urlNutPhu}
           target="_blank"
           rel="noopener"
-          class="inline-flex min-h-10 items-center justify-center border border-white/25 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F5F0E6] transition hover:border-trang hover:text-trang"
+          class="inline-flex min-h-12 items-center justify-center border border-white/25 px-3 text-[13px] font-semibold uppercase tracking-[0.1em] text-[#F5F0E6] transition hover:border-trang hover:text-trang"
         >
           Zalo
         </a>
@@ -54,7 +54,7 @@ const hien = dangBatChienDichNoel() && GIAO_DIEN.hienThi.thiepNoel;
       type="button"
       data-noel-mo
       aria-label="Mở thiệp ưu đãi Quà Noel L&L"
-      class="pointer-events-auto inline-flex items-center gap-2 border border-trang/70 bg-than/95 px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-trang shadow-lg backdrop-blur transition hover:bg-trang hover:text-than"
+      class="pointer-events-auto inline-flex min-h-12 items-center gap-2 border border-trang/70 bg-than/95 px-3.5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-trang shadow-lg backdrop-blur transition hover:bg-trang hover:text-than"
     >
       <span aria-hidden="true">✦</span>
       <span>{CHIEN_DICH_NOEL.nhanNutThuGon}</span>

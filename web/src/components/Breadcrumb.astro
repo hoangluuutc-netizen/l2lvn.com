@@ -9,7 +9,7 @@ const schema = {
   itemListElement: ds.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.ten, ...(m.url ? { item: site + m.url } : {}) })),
 };
 ---
-<nav aria-label="Đường dẫn" class="khung pt-5 text-xs text-than/60">
+<nav aria-label="Đường dẫn" class="khung pt-5 text-xs text-than/70">
   <ol class="flex flex-wrap items-center gap-1.5">
     {ds.map((m, i) => (
       <li class="flex items-center gap-1.5">

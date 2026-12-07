@@ -12,10 +12,10 @@ const ds = laySanPham();
 >
   <Breadcrumb muc={[{ ten: 'Tất cả sản phẩm' }]} />
   <section class="khung mt-4">
-    <p class="text-[11px] hoa text-dasang">Bộ sưu tập đồ da cao cấp</p>
-    <h1 class="tieu-de mt-1 md:text-5xl" data-tieu-de-tim>Tất cả sản phẩm</h1>
+    <p class="text-xs font-semibold hoa text-dasang">Bộ sưu tập đồ da cao cấp</p>
+    <h1 class="tieu-de mt-2" data-tieu-de-tim>Tất cả sản phẩm</h1>
     <div class="mt-4 flex flex-wrap items-center gap-2">
-      <span class="mr-1 text-[11px] hoa text-than/55">Gợi ý:</span>
+      <span class="mr-1 text-xs font-semibold hoa text-than/70">Gợi ý:</span>
       {GOI_Y_TIM.map((g) => (
         <a href={g.url} class="chip">{g.ten}</a>
       ))}

@@ -16,8 +16,8 @@ const bangSize = danhSachBangSize();
     <div class="van-da relative overflow-hidden p-7 text-kem md:p-12">
       <div class="duong-khau pointer-events-none absolute inset-3.5"></div>
       <div class="relative max-w-2xl">
-        <p class="text-[11px] hoa text-trang">Chuẩn tỷ lệ bàn chân người Việt Nam</p>
-        <h1 class="mt-2 font-serif text-4xl font-bold leading-tight text-kem md:text-6xl">
+        <p class="text-xs font-semibold hoa text-trang">Chuẩn tỷ lệ bàn chân người Việt Nam</p>
+        <h1 class="tieu-de mt-2 text-kem">
           Công thức tính size giày &amp; cách đo thắt lưng
         </h1>
         <p class="mt-3 text-sm leading-relaxed text-kem/85 md:text-base">
@@ -28,13 +28,13 @@ const bangSize = danhSachBangSize();
   </section>
 
   <!-- Công thức tính size chuẩn người Việt Nam -->
-  <section class="khung mt-10">
-    <div class="border border-trang/45 bg-than p-6 text-[#F5F0E6] md:p-9">
-      <p class="text-[10px] font-bold hoa text-trang">Công thức chuẩn tỷ lệ người Việt</p>
+  <section class="khung mt-16 md:mt-24">
+    <div class="border border-trang/35 bg-than p-6 text-[#F5F0E6] md:p-9">
+      <p class="text-xs font-semibold hoa text-trang">Công thức chuẩn tỷ lệ người Việt</p>
       <div class="mt-4 grid gap-6 md:grid-cols-3">
         <div class="border border-white/15 bg-white/[0.03] p-5">
-          <p class="text-[10px] hoa text-trang">01 · Công thức quy đổi</p>
-          <p class="mt-2 font-serif text-2xl font-bold text-[#F5F0E6]">
+          <p class="text-xs font-semibold hoa text-trang">01 · Công thức quy đổi</p>
+          <p class="mt-2 font-serif text-2xl font-semibold text-[#F5F0E6]">
             Size VN = (L + 1,5) × 1,5
           </p>
           <p class="mt-2 text-xs leading-relaxed text-[#CFC8BC]">
@@ -43,8 +43,8 @@ const bangSize = danhSachBangSize();
         </div>
 
         <div class="border border-white/15 bg-white/[0.03] p-5">
-          <p class="text-[10px] hoa text-trang">02 · Đặc trưng phom chân Việt</p>
-          <p class="mt-2 font-serif text-2xl font-bold text-[#F5F0E6]">
+          <p class="text-xs font-semibold hoa text-trang">02 · Đặc trưng phom chân Việt</p>
+          <p class="mt-2 font-serif text-2xl font-semibold text-[#F5F0E6]">
             Chân bè / mu dày: +0,5 cm
           </p>
           <p class="mt-2 text-xs leading-relaxed text-[#CFC8BC]">
@@ -53,8 +53,8 @@ const bangSize = danhSachBangSize();
         </div>
 
         <div class="border border-white/15 bg-white/[0.03] p-5">
-          <p class="text-[10px] hoa text-trang">03 · Thời điểm đo chuẩn</p>
-          <p class="mt-2 font-serif text-2xl font-bold text-[#F5F0E6]">
+          <p class="text-xs font-semibold hoa text-trang">03 · Thời điểm đo chuẩn</p>
+          <p class="mt-2 font-serif text-2xl font-semibold text-[#F5F0E6]">
             Đo cuối ngày · lấy chân lớn hơn
           </p>
           <p class="mt-2 text-xs leading-relaxed text-[#CFC8BC]">
@@ -66,10 +66,10 @@ const bangSize = danhSachBangSize();
   </section>
 
   <!-- Phần 1: Công cụ tính size & Bảng quy đổi -->
-  <section class="khung mt-10 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+  <section class="khung mt-16 grid gap-8 md:mt-24 lg:grid-cols-[1.2fr_1fr]">
     <div class="border border-than/15 bg-white p-6 sm:p-8">
-      <p class="text-[11px] hoa text-dasang">Giày &amp; Dép đồ da cao cấp</p>
-      <h2 class="tieu-de mt-1">Bảng size chuẩn người Việt (38 – 44)</h2>
+      <p class="text-xs font-semibold hoa text-dasang">Giày &amp; Dép đồ da cao cấp</p>
+      <h2 class="tieu-de mt-2">Bảng size chuẩn người Việt (38 – 44)</h2>
       <p class="mt-2 text-sm text-than/75">
         Nhập số đo chiều dài bàn chân vào khung bên dưới để hệ thống tự tính size theo công thức Việt Nam và tô sáng cỡ phù hợp trong bảng.
       </p>
@@ -86,9 +86,9 @@ const bangSize = danhSachBangSize();
             autocomplete="off"
             placeholder="VD: 25,5 hoặc 255"
             data-goi-y-size="nhap"
-            class="o-nhap min-h-11 min-w-0 flex-1 text-sm"
+            class="o-nhap min-w-0 flex-1 text-sm"
           />
-          <button type="button" data-goi-y-size="nut" class="nut-chinh min-h-11 shrink-0 px-6">
+          <button type="button" data-goi-y-size="nut" class="nut-chinh shrink-0 px-6">
             Tính size VN
           </button>
         </div>
@@ -111,7 +111,7 @@ const bangSize = danhSachBangSize();
           <tbody class="divide-y divide-than/10">
             {bangSize.map((m) => (
               <tr data-dong-size={m.size} class="transition-colors hover:bg-kem/40">
-                <td class="px-4 py-3 font-serif text-lg font-bold text-than">{m.size}</td>
+                <td class="px-4 py-3 font-serif text-lg font-semibold text-than">{m.size}</td>
                 <td class="px-4 py-3 font-medium text-than">{dinhDangCm(m.chieuDaiMm, true)}</td>
                 <td class="px-4 py-3 text-than/75">{m.chieuRongThamKhao}</td>
               </tr>
@@ -123,7 +123,7 @@ const bangSize = danhSachBangSize();
 
     <div class="space-y-5">
       <div class="border border-than/15 bg-white p-6">
-        <p class="text-[11px] hoa text-dasang">3 bước đo bàn chân tại nhà</p>
+        <p class="text-xs font-semibold hoa text-dasang">3 bước đo bàn chân tại nhà</p>
         <ol class="mt-4 space-y-3 text-sm leading-relaxed text-than/85">
           <li><b>Bước 1:</b> Đặt tờ giấy trắng sát chân tường, đứng thẳng đặt gót chân chạm nhẹ tường (nên đo vào buổi tối).</li>
           <li><b>Bước 2:</b> Đánh dấu điểm đầu ngón chân dài nhất và điểm bè rộng nhất 2 bên bàn chân, dùng thước đo theo đơn vị cm.</li>
@@ -131,8 +131,8 @@ const bangSize = danhSachBangSize();
         </ol>
       </div>
 
-      <div class="border border-trang/40 bg-than p-6 text-kem">
-        <p class="text-[11px] hoa text-trang">Chính sách đổi size &amp; tư vấn riêng</p>
+      <div class="border border-trang/35 bg-than p-6 text-kem">
+        <p class="text-xs font-semibold hoa text-trang">Chính sách đổi size &amp; tư vấn riêng</p>
         <p class="mt-2 text-sm leading-relaxed text-kem/90">
           {CHINH_SACH.doiSize}. Anh/chị xem thêm tại <a href="/chinh-sach/doi-tra" class="font-semibold text-trang underline">Chính sách đổi trả &amp; đổi size</a> hoặc nhắn Zalo <b>{SHOP.dienThoai}</b> để L&amp;L tư vấn theo từng phom giày.
         </p>
@@ -141,11 +141,11 @@ const bangSize = danhSachBangSize();
   </section>
 
   <!-- Phần 2: Cách đo thắt lưng -->
-  <section class="khung mt-10">
+  <section class="khung mt-16 md:mt-24">
     <div class="grid gap-8 border border-than/15 bg-white p-6 md:grid-cols-2 md:p-10">
       <div>
-        <p class="text-[11px] hoa text-dasang">Thắt lưng đồ da cao cấp</p>
-        <h2 class="tieu-de mt-1">Cách đo vòng eo &amp; chọn chiều dài dây</h2>
+        <p class="text-xs font-semibold hoa text-dasang">Thắt lưng đồ da cao cấp</p>
+        <h2 class="tieu-de mt-2">Cách đo vòng eo &amp; chọn chiều dài dây</h2>
         <p class="mt-3 text-sm leading-relaxed text-than/80">
           Thắt lưng tại L&amp;L có thể cắt ngắn đầu khóa vừa vặn hoàn hảo với vòng eo của anh/chị theo 2 cách đơn giản:
         </p>
@@ -158,7 +158,7 @@ const bangSize = danhSachBangSize();
 
       <div class="flex flex-col justify-between border border-than/10 bg-kem p-6">
         <div>
-          <p class="text-[11px] hoa text-dasang">Tư vấn thông số dây thắt lưng</p>
+          <p class="text-xs font-semibold hoa text-dasang">Tư vấn thông số dây thắt lưng</p>
           <dl class="mt-4 divide-y divide-than/10 text-sm">
             <div class="flex justify-between gap-4 py-2.5"><dt class="text-than/70">Bản dây nam phổ biến</dt><dd class="font-semibold">3,2 – 3,5 cm (theo từng mẫu)</dd></div>
             <div class="flex justify-between gap-4 py-2.5"><dt class="text-than/70">Bản dây công sở / thanh lịch</dt><dd class="font-semibold">2,8 – 3,2 cm (theo từng mẫu)</dd></div>

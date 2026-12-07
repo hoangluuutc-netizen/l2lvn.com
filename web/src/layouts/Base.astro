@@ -74,8 +74,8 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
 
   <dialog id="chon-mau-nhanh" class="m-auto mb-0 w-full max-w-md border border-than/15 bg-kem p-0 text-than backdrop:bg-than/60 sm:mb-auto">
     <div class="p-6">
-      <p class="text-[11px] hoa text-dasang">Chọn màu cho</p>
-      <p data-ten class="mt-1 font-serif text-2xl font-bold text-than"></p>
+      <p class="text-xs font-semibold hoa text-dasang">Chọn màu cho</p>
+      <p data-ten class="mt-1 font-serif text-2xl font-semibold text-than"></p>
       <div data-ds-mau class="mt-4 flex flex-wrap gap-2"></div>
       <form method="dialog" class="mt-5"><button class="nut-phu w-full">Đóng</button></form>
     </div>
@@ -96,22 +96,40 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
     const q = new URLSearchParams(location.search).get('q');
     if (q) document.querySelectorAll<HTMLInputElement>('[data-o-tim]').forEach((o) => (o.value = q));
 
-    // Hiệu ứng xuất hiện mượt theo tầm nhìn (IntersectionObserver — không gây giật cuộn)
+    // Hiệu ứng xuất hiện mượt theo tầm nhìn: chỉ dịch/hiện nội dung bên trong, không bao giờ ẩn chữ nếu JS lỗi
     const dsHien = [...document.querySelectorAll<HTMLElement>('[data-hien-len]')];
-    if (dsHien.length && 'IntersectionObserver' in window) {
-      document.documentElement.classList.add('js-hien');
-      const obs = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) {
-            if (e.isIntersecting) {
-              e.target.classList.add('da-hien');
-              obs.unobserve(e.target);
-            }
+    if (dsHien.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      try {
+        const vh = window.innerHeight || 800;
+        const cho = dsHien.filter((el) => {
+          if (el.getBoundingClientRect().top < vh * 0.95) {
+            el.classList.add('da-hien');
+            return false;
           }
-        },
-        { rootMargin: '0px 0px -40px 0px', threshold: 0.05 }
-      );
-      dsHien.forEach((el) => obs.observe(el));
+          return true;
+        });
+        if (cho.length) {
+          const obs = new IntersectionObserver(
+            (entries) => {
+              try {
+                for (const e of entries) {
+                  if (e.isIntersecting) {
+                    e.target.classList.add('da-hien');
+                    obs.unobserve(e.target);
+                  }
+                }
+              } catch {
+                document.documentElement.classList.remove('js-hien');
+              }
+            },
+            { rootMargin: '0px 0px -24px 0px', threshold: 0.01 }
+          );
+          cho.forEach((el) => obs.observe(el));
+          document.documentElement.classList.add('js-hien');
+        }
+      } catch {
+        document.documentElement.classList.remove('js-hien');
+      }
     }
   </script>
 </body>
