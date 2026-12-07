@@ -6,6 +6,7 @@ import TheSanPham from '../components/TheSanPham.astro';
 import HinhMinhHoa from '../components/HinhMinhHoa.astro';
 import { layDanhMucCoSanPham, laySanPham, giaVN } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
+import { GIAO_DIEN } from '../lib/giao-dien';
 
 const sp = laySanPham();
 const conHang = sp.filter((s) => s.tonKho > 0);
@@ -28,12 +29,12 @@ const dmHienThi = layDanhMucCoSanPham();
         <span class="inline-block border border-trang/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.26em] text-trang">
           L&amp;L · Luxury And Lifestyle
         </span>
-        <h1 class="mt-5 font-serif text-5xl font-bold uppercase leading-[1.04] tracking-[0.06em] sm:text-6xl md:text-[66px]">
-          L&amp;L <span class="text-trang">LUXURY</span><br />
-          <span class="font-sans text-2xl font-bold tracking-[0.22em] text-[#E6DFD3] sm:text-3xl md:text-[32px]">AND LIFESTYLE</span>
+        <h1 class="mt-5 font-serif font-bold uppercase leading-[1.04] tracking-[0.06em]" style="font-size: clamp(38px, 6vw, var(--ll-hero-size, 66px));">
+          <span data-sua-chu="tieuDeHero1">{GIAO_DIEN.noiDung.tieuDeHero1}</span><br />
+          <span class="font-sans text-2xl font-bold tracking-[0.22em] text-trang sm:text-3xl md:text-[32px]" data-sua-chu="tieuDeHero2">{GIAO_DIEN.noiDung.tieuDeHero2}</span>
         </h1>
-        <p class="mt-5 max-w-xl text-sm leading-relaxed text-[#C7C0B4] sm:text-[15px]">
-          Chế tác <b class="font-semibold text-[#F5F0E6]">đồ da cao cấp</b> nguyên khối và thủ công — phom dáng cứng cáp, đường nét tinh giản chuẩn mực quốc tế. Đồng hành bền bỉ từ phong thái thường ngày đến món quà tặng đẳng cấp.
+        <p class="mt-5 max-w-xl text-sm leading-relaxed text-[#C7C0B4] sm:text-[15px]" data-sua-chu="moTaHero">
+          {GIAO_DIEN.noiDung.moTaHero}
         </p>
 
         <div class="mt-8 grid border border-white/15 bg-white/[0.03] sm:grid-cols-3">
@@ -110,14 +111,19 @@ const dmHienThi = layDanhMucCoSanPham();
   <BannerNoel />
 
   <!-- Tuyên ngôn trường tồn & Chính sách Bảo hành nổi bật ngay trên trang chủ -->
-  <section id="bao-hanh-tron-doi" class="mt-10 border-y-2 border-trang bg-than py-16 text-[#F5F0E6] md:py-24" data-hien-len>
+  <section
+    id="bao-hanh-tron-doi"
+    data-khoi-hien="khoiBaoHanh"
+    class:list={['mt-10 border-y-2 border-trang bg-than py-16 text-[#F5F0E6] md:py-24', !GIAO_DIEN.hienThi.khoiBaoHanh && 'hidden']}
+    data-hien-len
+  >
     <div class="khung">
       <div class="mx-auto max-w-4xl text-center">
         <p class="text-[10px] font-bold uppercase tracking-[0.28em] text-trang">
           ✦ Tuyên ngôn chất lượng &amp; Cam kết bảo hành L&amp;L
         </p>
-        <blockquote class="mt-6 font-serif text-3xl font-medium italic leading-[1.35] text-[#F5F0E6] sm:text-4xl md:text-[42px]">
-          “{SHOP.sloganTruongTon}”
+        <blockquote class="mt-6 font-serif text-3xl font-medium italic leading-[1.35] text-[#F5F0E6] sm:text-4xl md:text-[42px]" data-sua-chu="sloganTruongTon">
+          {GIAO_DIEN.noiDung.sloganTruongTon}
         </blockquote>
         <div class="mx-auto mt-6 h-px w-20 bg-trang/60" aria-hidden="true"></div>
         <p class="mt-4 text-xs font-semibold uppercase tracking-[0.22em] text-[#C7C0B4]">
@@ -220,7 +226,11 @@ const dmHienThi = layDanhMucCoSanPham();
   </section>
 
   <!-- Ô thử khắc chữ tương tác nhanh -->
-  <section class="border-y border-trang/40 bg-than text-[#F5F0E6]" data-hien-len>
+  <section
+    data-khoi-hien="khoiKhacChu"
+    class:list={['border-y border-trang/40 bg-than text-[#F5F0E6]', !GIAO_DIEN.hienThi.khoiKhacChu && 'hidden']}
+    data-hien-len
+  >
     <div class="khung grid items-center gap-10 py-16 md:grid-cols-2 md:py-20">
       <div class="relative grid aspect-[4/3] place-items-center overflow-hidden border border-trang/40 bg-da p-6">
         <div class="duong-khau pointer-events-none absolute inset-4"></div>
@@ -259,7 +269,11 @@ const dmHienThi = layDanhMucCoSanPham();
   </section>
 
   <!-- Quà tặng cá nhân + Quà tặng Doanh nghiệp & Sỉ -->
-  <section class="khung grid gap-6 py-16 md:grid-cols-2 md:py-20" data-hien-len>
+  <section
+    data-khoi-hien="khoiQuaTangDoanhNghiep"
+    class:list={['khung grid gap-6 py-16 md:grid-cols-2 md:py-20', !GIAO_DIEN.hienThi.khoiQuaTangDoanhNghiep && 'hidden']}
+    data-hien-len
+  >
     <div class="the-sang flex flex-col justify-between border border-[#D4CEC3] bg-[#F8F6F1] p-8 text-than md:p-10">
       <div>
         <p class="text-[10px] font-bold hoa text-dasang">Quà tặng cá nhân</p>

@@ -1,9 +1,14 @@
 ---
 import { CHIEN_DICH_NOEL, dangBatChienDichNoel } from '../lib/chien-dich';
-const hien = dangBatChienDichNoel();
+import { GIAO_DIEN } from '../lib/giao-dien';
+const hien = dangBatChienDichNoel() && GIAO_DIEN.hienThi.thiepNoel;
 ---
-{hien && (
-  <div data-noel-root class="pointer-events-none fixed bottom-20 left-4 z-40 max-w-[calc(100vw-2rem)] sm:bottom-6 sm:left-6">
+{dangBatChienDichNoel() && (
+  <div
+    data-noel-root
+    data-khoi-hien="thiepNoel"
+    class:list={['pointer-events-none fixed bottom-20 left-4 z-40 max-w-[calc(100vw-2rem)] sm:bottom-6 sm:left-6', !hien && 'hidden']}
+  >
     <!-- Thiệp mời Noel nổi nhẹ ở góc dưới bên trái (mặc định thu gọn, chỉ tự mở 1 lần sau khi cuộn qua Hero trên Trang chủ hoặc khi khách bấm mở) -->
     <aside
       data-noel-thiep

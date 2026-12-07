@@ -2,6 +2,7 @@
 import Logo from './Logo.astro';
 import { layDanhMucCoSanPham, coDuLieuMau } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
+import { GIAO_DIEN } from '../lib/giao-dien';
 
 const duongDan = Astro.url.pathname;
 const laTrang = (p: string) => duongDan === p || duongDan.startsWith(`${p}/`);
@@ -49,9 +50,9 @@ if (mucTuiCap.length > 1) {
 <!-- Thanh thông báo đầu trang chuẩn thông điệp L&L -->
 <div class="border-b border-trang/20 bg-dasam px-3 py-2 text-center text-[10px] leading-snug text-[#DDD6C8] sm:px-4 sm:py-2.5 sm:text-[11px]">
   <div class="khung flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 tracking-[0.04em]">
-    <span class="font-medium text-[#F5F0E6]">Uy tín và chất lượng của chúng tôi. Sản phẩm và phong cách là của bạn.</span>
+    <span class="font-medium text-[#F5F0E6]" data-sua-chu="thongBaoVe1">{GIAO_DIEN.noiDung.thongBaoVe1}</span>
     <span class="hidden text-trang md:inline" aria-hidden="true">✦</span>
-    <span class="font-semibold text-trang">Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc</span>
+    <span class="font-semibold text-trang" data-sua-chu="thongBaoVe2">{GIAO_DIEN.noiDung.thongBaoVe2}</span>
   </div>
 </div>
 

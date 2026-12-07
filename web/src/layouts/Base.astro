@@ -4,9 +4,11 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import NutNoi from '../components/NutNoi.astro';
 import ThiepNoel from '../components/ThiepNoel.astro';
+import TrinhChinhTrucQuan from '../components/TrinhChinhTrucQuan.astro';
 import MetaPixel from '../components/MetaPixel.astro';
 import { coDuLieuMau } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
+import { taoCssBienGiaoDien } from '../lib/giao-dien';
 
 interface Props {
   title: string;
@@ -33,7 +35,7 @@ const toChuc = {
 };
 ---
 <!doctype html>
-<html lang="vi">
+<html lang="vi" style={taoCssBienGiaoDien()}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -64,6 +66,7 @@ const toChuc = {
   <Footer />
   <div class:list={[anNutNoiDiDong && 'hidden md:block']}><NutNoi /></div>
   {!anNutNoiDiDong && <ThiepNoel />}
+  <TrinhChinhTrucQuan />
 
   <dialog id="chon-mau-nhanh" class="m-auto mb-0 w-full max-w-md border border-than/15 bg-kem p-0 text-than backdrop:bg-than/60 sm:mb-auto">
     <div class="p-6">

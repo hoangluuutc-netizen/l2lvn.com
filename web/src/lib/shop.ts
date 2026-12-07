@@ -1,11 +1,11 @@
 // Thông tin shop — L&L LUXURY AND LIFESTYLE (l2lvn.com)
+import { GIAO_DIEN } from './giao-dien.ts';
+
 export const SHOP = {
   ten: 'L&L LUXURY AND LIFESTYLE',
   slogan: 'Đồ Da Cao Cấp · Tinh Tế & Bền Bỉ',
-  sloganTruongTon:
-    'Hãy tận hưởng chất lượng và phong cách sống trường tồn. Đừng bao giờ nghĩ tới bảo hành bởi vì bạn sẽ chẳng cần đến nó đâu. Yên tâm, trách nhiệm của chúng tôi luôn đi theo bạn và sản phẩm đến trọn đời.',
-  thongBaoDauTrang:
-    'Uy tín và chất lượng của chúng tôi. Sản phẩm và phong cách là của bạn. Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc',
+  sloganTruongTon: GIAO_DIEN.noiDung.sloganTruongTon,
+  thongBaoDauTrang: `${GIAO_DIEN.noiDung.thongBaoVe1} ${GIAO_DIEN.noiDung.thongBaoVe2}`,
   moTa: 'Đồ da cao cấp chế tác tinh xảo: ví da nam nguyên khối, ví da nữ và túi đựng tài liệu. Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc.',
   nguoiBan: 'Sự kết hợp hoàn hảo của Iron Dragon',
   diaChi: 'B1.1 Khu đô thị Thanh Hà B Cienco5',

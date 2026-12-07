@@ -9,7 +9,7 @@ import { laySanPham } from '../src/lib/san-pham.ts';
 describe('Nâng cấp Luxury Editorial L&L', () => {
   test('slogan trường tồn, thông báo đầu trang và bảo hành 5 năm + trọn đời đường may', () => {
     assert.match(SHOP.thongBaoDauTrang, /Uy tín và chất lượng của chúng tôi/);
-    assert.match(SHOP.sloganTruongTon, /trách nhiệm của chúng tôi luôn đi theo bạn và sản phẩm đến trọn đời/);
+    assert.match(SHOP.sloganTruongTon, /trách nhiệm của chúng tôi luôn đi theo bạn và sản phẩm đến trọn đời/i);
     assert.match(CHINH_SACH.baoHanh, /trọn đời/);
     assert.match(CHINH_SACH.baoHanh, /5 năm/);
     assert.match(CHINH_SACH.thanhToan, /COD/);

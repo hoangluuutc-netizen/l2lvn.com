@@ -1,5 +1,6 @@
-// Cấu hình tập trung cho chiến dịch Quà tặng Noel — chỉ cần sửa nội dung quà tặng ở tệp này.
-// Bật/tắt nhanh toàn bộ Banner & Thiệp Noel bằng biến môi trường PUBLIC_NOEL_BANNER=1 (hoặc 0 để tắt).
+// Cấu hình tập trung cho chiến dịch Quà tặng Noel — đồng bộ với src/data/giao-dien.json.
+// Bật/tắt nhanh toàn bộ Banner & Thiệp Noel bằng PUBLIC_NOEL_BANNER=1 (hoặc trong Bảng Chỉnh Trực Quan).
+import { GIAO_DIEN } from './giao-dien.ts';
 
 export interface CauHinhNoel {
   nhan: string;
@@ -16,11 +17,9 @@ export interface CauHinhNoel {
 
 export const CHIEN_DICH_NOEL: CauHinhNoel = {
   nhan: 'CHIẾN DỊCH GIÁNG SINH · L&L NOEL EDITION',
-  tieuDe: 'Mùa lễ hội tinh tế — Quà tặng Giáng Sinh đặc biệt từ L&L',
-  moTaNgan:
-    'Tặng món đồ da cao cấp khắc tên riêng trong hộp quà chỉn chu, đi kèm đặc quyền quà tặng mùa Noel dành riêng cho quý khách đặt hàng trong dịp lễ.',
-  noiDungQuaTang:
-    'Quà tặng Noel kèm đơn & thiệp chúc Giáng Sinh thiết kế riêng (chi tiết quà tặng ưu đãi sẽ được L&L công bố và xác nhận trực tiếp khi đặt đơn).',
+  tieuDe: GIAO_DIEN.noiDung.noelTieuDe,
+  moTaNgan: GIAO_DIEN.noiDung.noelMoTa,
+  noiDungQuaTang: GIAO_DIEN.noiDung.noelQuaTang,
   diemNoiBat: [
     'Hộp quà Giáng Sinh sang trọng kèm thiệp viết lời chúc',
     'Khắc chữ cá nhân hóa 4 bước mang dấu ấn người nhận',
