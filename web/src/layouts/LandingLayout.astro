@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { moTaSeoNgon } from '../lib/seo';
 import Logo from '../components/Logo.astro';
 import MetaPixel from '../components/MetaPixel.astro';
 import { SHOP } from '../lib/shop';
@@ -11,6 +12,7 @@ interface Props {
   anhChiaSe?: string;
 }
 const { title, description, anhChiaSe = '/og-mac-dinh.png' } = Astro.props;
+const moTaTimKiem = moTaSeoNgon(description);
 const duongDanChuan = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 const canonical = new URL(duongDanChuan, Astro.site);
 const anhOg = new URL(anhChiaSe, Astro.site);
@@ -27,7 +29,7 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
-  <meta name="description" content={description} />
+  <meta name="description" content={moTaTimKiem} />
   <link rel="canonical" href={canonical} />
   <meta name="theme-color" content="#151412" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
@@ -36,7 +38,7 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:site_name" content={SHOP.ten} />
   <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
+  <meta property="og:description" content={moTaTimKiem} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={anhOg} />
   <meta name="twitter:card" content="summary_large_image" />

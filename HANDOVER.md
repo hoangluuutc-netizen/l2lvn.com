@@ -124,3 +124,40 @@
 
 - Tác động thực tế của cross-document `@view-transition` và cảm nhận mượt của ánh nắng trên da khi di chuột thực tế / lướt 1 lần trên thiết bị cảm ứng nên được chủ dự án xem lướt thêm khi nghiệm thu.
 - Lưu ý: lệnh `astro build` cần `ASTRO_TELEMETRY_DISABLED=1` trong môi trường sandbox Windows để tránh lỗi quyền ghi telemetry ngoài thư mục dự án.
+
+## LL-M4 — Lọc danh mục, SEO sản phẩm và E2E L&L
+
+- **Ngày:** 08/12/2026
+- **Agent:** Codex
+- **TASK:** `D:\AI\_DIEU_PHOI\TASK_LL-M4.md`
+- **Nhánh:** `task/LL-M4`
+- **Trạng thái:** hoàn tất trên nhánh task, chưa push/merge.
+
+### Đã làm
+
+- Danh mục, bộ lọc và gợi ý ở trang 404 chỉ lấy nhóm có sản phẩm tồn kho; trang danh mục trống không được sinh. Thêm redirect 302 cho các đường dẫn cũ giày, dép, thắt lưng và cặp về `/tim-kiem`.
+- Hướng dẫn size, link chọn size, nội dung đổi size và nội dung liên quan giày chỉ hiển thị khi CSV có hàng thuộc nhóm cần size/thắt lưng. Trang hướng dẫn tự `noindex` và bị loại khỏi sitemap khi không có nhóm hàng đó. Bỏ dòng “Kích cỡ” khi sản phẩm không có size; phần gập thứ hai chuyển sang nội dung chăm sóc đồ da và link bảo quản.
+- Trang sản phẩm có Product JSON-LD an toàn với dữ liệu chứa `<`, giá và tồn kho lấy từ CSV, URL canonical và ảnh sản phẩm đầu làm `image`/`og:image`; không thêm review, rating hay giá gốc. `description` trên Base và LandingLayout được rút gọn tại ranh giới từ, tối đa 160 ký tự.
+- Viết lại E2E cho L&L; kiểm tra ở 390/1280px, luồng sản phẩm → giỏ → form đặt hàng và 404. Mọi POST ngoài localhost được giả lập trước khi rời trình duyệt; giữ nguyên khóa localStorage hiện tại.
+
+### Kiểm tra
+
+- `ASTRO_TELEMETRY_DISABLED=1 npm.cmd run build`: đạt, 27 trang; ba danh mục có hàng được xuất.
+- `npm.cmd test`: đạt 72/72; có kiểm tra HTML build, JSON-LD so với CSV, description ≤ 160, sitemap và link hướng dẫn size.
+- `npm.cmd run test:e2e:cai`: cài Playwright vào bộ e2e riêng theo hướng dẫn dự án.
+- `npm.cmd run test:e2e`: đạt 20/20 ở 390px và 1280px; không tràn ngang, không lỗi trình duyệt, không lộ chữ giày/dép/2Dragon. Đơn thử hoàn tất bằng phản hồi giả, không gửi vào Sheet.
+- `git diff --check`: đạt.
+
+### Còn lại / rủi ro
+
+- Chưa commit do môi trường giới hạn quyền ghi `.git/index` như các lần bàn giao trước; thay đổi vẫn nằm trên đĩa ở nhánh `task/LL-M4`.
+- Không gửi thử đơn vào hệ thống thật. Mọi kiểm tra đặt hàng đều dùng chế độ thử/response giả lập.
+
+### Vòng 1 — cập nhật sau rà soát
+
+- Danh mục và hướng dẫn size được giữ theo sự hiện diện của sản phẩm trong CSV, kể cả sản phẩm hết hàng; sitemap dùng cùng quy tắc. Test tạo trường hợp hết hàng để ngăn lỗi tái diễn.
+- Test kiểm tra mọi slug trong `web/public/_redirects`; nếu slug đã có sản phẩm trong CSV, test báo rõ slug bị redirect.
+- Viết gọn các mô tả SEO bị cắt thành câu trọn ý; mô tả sản phẩm nêu tên, kích thước khi có, giá và giao hàng miễn phí. `moTaSeoNgon` chỉ còn giới hạn an toàn, không tự thêm dấu ba chấm.
+- `npm.cmd run build` với `ASTRO_TELEMETRY_DISABLED=1`: đạt, 27 trang.
+- `npm.cmd test`: đạt, 73/73.
+- Chưa commit; không push/merge.

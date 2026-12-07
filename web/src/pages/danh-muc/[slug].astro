@@ -2,10 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import DanhSachLoc from '../../components/DanhSachLoc.astro';
-import { DANH_MUC, laySanPham, type DanhMuc } from '../../lib/san-pham';
+import { layDanhMucCoSanPham, laySanPham, type DanhMuc } from '../../lib/san-pham';
 
 export function getStaticPaths() {
-  return DANH_MUC.map((d) => ({ params: { slug: d.slug }, props: { dm: d } }));
+  return layDanhMucCoSanPham().map((d) => ({ params: { slug: d.slug }, props: { dm: d } }));
 }
 const { dm } = Astro.props as { dm: DanhMuc };
 const ds = laySanPham().filter((s) => s.danhMuc.slug === dm.slug);
@@ -13,7 +13,9 @@ const coHuongDanSize = dm.coSize || dm.slug === 'that-lung';
 ---
 <Base
   title={`${dm.ten} da bò thật`}
-  description={`${dm.moTa} Miễn phí giao hàng toàn quốc, hỏa tốc nội thành Hà Nội, được kiểm tra hàng khi nhận.`}
+  description={dm.slug === 'vi-da-nam'
+    ? 'Ví da nam L&L chế tác từ một tấm da bò, gấp nếp nguyên khối. Thiết kế liền mạch, tối giản.'
+    : dm.moTa}
 >
   <Breadcrumb muc={[{ ten: dm.ten }]} />
   <section class="khung mt-4">

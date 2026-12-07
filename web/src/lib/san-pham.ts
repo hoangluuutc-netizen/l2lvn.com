@@ -124,11 +124,15 @@ export function laySanPham(): SanPham[] {
 
 export const coDuLieuMau = () => laySanPham().some((s) => s.laMau);
 
-/** Chỉ trả về các danh mục hiện đang có ít nhất 1 sản phẩm trong products.csv (ẩn tạm danh mục trống). */
-export function layDanhMucCoSanPham(): DanhMuc[] {
-  const tap = new Set(laySanPham().map((s) => s.danhMuc.slug));
-  const co = DANH_MUC.filter((d) => tap.has(d.slug));
-  return co.length ? co : DANH_MUC;
+/** Chỉ trả về danh mục có ít nhất một sản phẩm trong products.csv, kể cả khi đã hết hàng. */
+export function layDanhMucCoSanPham(sanPham = laySanPham()): DanhMuc[] {
+  const tap = new Set(sanPham.map((s) => s.danhMuc.slug));
+  return DANH_MUC.filter((d) => tap.has(d.slug));
+}
+
+/** Danh mục có sản phẩm cần hướng dẫn chọn size hoặc đo thắt lưng. */
+export function coDanhMucCanHuongDanSize(sanPham = laySanPham()): boolean {
+  return sanPham.some((s) => s.danhMuc.coSize || s.danhMuc.slug === 'that-lung');
 }
 
 export const giaVN = (n: number) => `${n.toLocaleString('vi-VN')}đ`;

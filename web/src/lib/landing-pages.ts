@@ -58,7 +58,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     sku: 'VN.UW.N01',
     tieuDeSeo: 'Ví Da Nguyên Khối Unibody Wallet — L&L LUXURY AND LIFESTYLE',
     moTaSeo:
-      'Ví da bò thật nguyên tấm nguyên khối không đường may (VN.UW.N01) — 390.000đ, miễn phí giao hàng toàn quốc, tặng túi đựng phong bao lì xì bằng da, mua từ 2 ví giảm thêm 50.000đ.',
+      'Ví da bò thật nguyên khối VN.UW.N01, kích thước 12 × 10 cm, giá 390.000đ. Miễn phí giao hàng toàn quốc.',
     nhanTren: 'VÍ DA NGUYÊN KHỐI · MÃ VN.UW.N01',
     tieuDeChinh: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
     cauChuyen:

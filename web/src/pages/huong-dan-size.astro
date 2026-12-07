@@ -3,12 +3,15 @@ import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { CHINH_SACH, SHOP } from '../lib/shop';
 import { danhSachBangSize, dinhDangCm } from '../lib/goi-y-size';
+import { coDanhMucCanHuongDanSize } from '../lib/san-pham';
 
 const bangSize = danhSachBangSize();
+const coHuongDanSize = coDanhMucCanHuongDanSize();
 ---
 <Base
   title="Hướng dẫn chọn size giày chuẩn tỷ lệ người Việt & thắt lưng"
   description="Công thức tính số đo giày chuẩn theo tỷ lệ bàn chân người Việt Nam và cách đo vòng eo thắt lưng tại L&L LUXURY AND LIFESTYLE."
+  noindex={!coHuongDanSize}
 >
   <Breadcrumb muc={[{ ten: 'Hướng dẫn chọn size' }]} />
 

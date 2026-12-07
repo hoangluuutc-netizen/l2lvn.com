@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { DANH_MUC } from '../lib/san-pham';
+import { layDanhMucCoSanPham } from '../lib/san-pham';
+const danhMuc = layDanhMucCoSanPham();
 ---
 <Base title="Không tìm thấy trang" description="Trang anh/chị tìm không tồn tại tại L&L LUXURY AND LIFESTYLE." noindex>
   <div class="khung mt-14 max-w-2xl">
@@ -11,7 +12,7 @@ import { DANH_MUC } from '../lib/san-pham';
         L&L LUXURY AND LIFESTYLE kính chào quý khách. Có thể đường dẫn đã thay đổi hoặc không còn tồn tại. Mời anh/chị chọn danh mục đồ da bên dưới để tiếp tục khám phá.
       </p>
       <div class="mt-6 flex flex-wrap justify-center gap-2">
-        {DANH_MUC.map((d) => <a href={`/danh-muc/${d.slug}`} class="chip">{d.ten}</a>)}
+        {danhMuc.map((d) => <a href={`/danh-muc/${d.slug}`} class="chip">{d.ten}</a>)}
       </div>
       <div class="mt-7 flex flex-wrap justify-center gap-3">
         <a href="/" class="nut-chinh">Về trang chủ</a>

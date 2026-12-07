@@ -7,6 +7,7 @@ import ThiepNoel from '../components/ThiepNoel.astro';
 import MetaPixel from '../components/MetaPixel.astro';
 import { coDuLieuMau } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
+import { moTaSeoNgon } from '../lib/seo';
 import { GIAO_DIEN, taoCssBienGiaoDien } from '../lib/giao-dien';
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
   loaiOg?: 'website' | 'product';
 }
 const { title, description, anhChiaSe = '/og-mac-dinh.png', noindex = false, loaiOg = 'website', anNutNoiDiDong = false } = Astro.props;
+const moTaTimKiem = moTaSeoNgon(description);
 const tieuDe = title.includes('L&L LUXURY AND LIFESTYLE') ? title : `${title} | L&L LUXURY AND LIFESTYLE`;
 const duongDanChuan = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 const canonical = new URL(duongDanChuan, Astro.site);
@@ -43,7 +45,7 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{tieuDe}</title>
-  <meta name="description" content={description} />
+  <meta name="description" content={moTaTimKiem} />
   <link rel="canonical" href={canonical} />
   {chanIndex && <meta name="robots" content="noindex, nofollow" />}
   <meta name="theme-color" content="#151412" />
@@ -54,7 +56,7 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:site_name" content="L&L LUXURY AND LIFESTYLE" />
   <meta property="og:title" content={tieuDe} />
-  <meta property="og:description" content={description} />
+  <meta property="og:description" content={moTaTimKiem} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={anhOg} />
   <meta name="twitter:card" content="summary_large_image" />

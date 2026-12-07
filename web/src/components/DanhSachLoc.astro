@@ -1,12 +1,13 @@
 ---
 import TheSanPham from './TheSanPham.astro';
-import { DANH_MUC, KHOANG_GIA, maMau, type SanPham } from '../lib/san-pham';
+import { layDanhMucCoSanPham, KHOANG_GIA, maMau, type SanPham } from '../lib/san-pham';
 interface Props { ds: SanPham[]; hienLoai?: boolean }
 const { ds, hienLoai = false } = Astro.props;
 const mau = [...new Set(ds.flatMap((s) => s.mau))];
 const size = [...new Set(ds.flatMap((s) => s.size))];
+const danhMuc = layDanhMucCoSanPham();
 const nhom = [
-  ...(hienLoai ? [{ ten: 'Danh mục', khoa: 'loai', muc: DANH_MUC.map((d) => ({ gt: d.slug, ten: d.ten })) }] : []),
+  ...(hienLoai ? [{ ten: 'Danh mục', khoa: 'loai', muc: danhMuc.map((d) => ({ gt: d.slug, ten: d.ten })) }] : []),
   { ten: 'Khoảng giá', khoa: 'gia', muc: KHOANG_GIA.map((g) => ({ gt: g.slug, ten: g.ten })) },
   { ten: 'Màu sắc', khoa: 'mau', muc: mau.map((m) => ({ gt: m, ten: m, mau: maMau(m) })) },
   ...(size.length ? [{ ten: 'Size', khoa: 'size', muc: size.map((s) => ({ gt: s, ten: s })) }] : []),

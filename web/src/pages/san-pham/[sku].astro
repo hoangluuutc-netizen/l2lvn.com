@@ -8,6 +8,7 @@ import { tachThongSoSanPham } from '../../lib/thong-so';
 import { CHINH_SACH, SHOP } from '../../lib/shop';
 import { thuocTinhAnh } from '../../lib/anh-nhieu-co';
 import { chu } from '../../lib/sua-chu-toan-trang';
+import { moTaSeoNgon } from '../../lib/seo';
 
 const ds = laySanPham();
 export function getStaticPaths() {
@@ -26,12 +27,34 @@ const laAnhVuong = (duongDan?: string) => {
   return Boolean(m.width && m.height && m.width === m.height);
 };
 const anhDauVuong = laAnhVuong(sp.anh[0]);
+const moTaSanPham = moTaSeoNgon(`${sp.ten}${thongSo.kichThuoc ? ` — kích thước ${thongSo.kichThuoc};` : ''} Giá ${giaVN(sp.giaBan)}, miễn phí giao hàng toàn quốc.`);
+const anhSanPhamSeo = new URL(sp.anh[0] ?? '/og-mac-dinh.png', Astro.site).toString();
+const urlSanPhamSeo = new URL(sp.url, Astro.site).toString();
+const productJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: sp.ten,
+  image: anhSanPhamSeo,
+  description: moTaSanPham,
+  sku: sp.sku,
+  brand: { '@type': 'Brand', name: 'L&L LUXURY AND LIFESTYLE' },
+  offers: {
+    '@type': 'Offer',
+    price: sp.giaBan,
+    priceCurrency: 'VND',
+    availability: `https://schema.org/${sp.tonKho > 0 ? 'InStock' : 'OutOfStock'}`,
+    url: urlSanPhamSeo,
+  },
+};
+const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c');
 ---
 <Base
   title={sp.ten}
-  description={`${sp.ten} — đồ da cao cấp (${thongSo.chatLieuHienThi}). Giá ${giaVN(sp.giaBan)}. Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc, bảo hành 5 năm đồ da và đường may trọn đời.`}
+  description={moTaSanPham}
+  anhChiaSe={sp.anh[0] ?? '/og-mac-dinh.png'}
   loaiOg="product"
 >
+  <script slot="head" type="application/ld+json" is:inline set:html={jsonSanPhamAnToan} />
   <Breadcrumb muc={[{ ten: sp.danhMuc.ten, url: `/danh-muc/${sp.danhMuc.slug}` }, { ten: sp.ten }]} />
 
   <section class="khung mt-6 grid gap-8 md:grid-cols-2 lg:gap-12">
@@ -172,9 +195,9 @@ const anhDauVuong = laAnhVuong(sp.anh[0]);
         <fieldset class="mt-6">
           <div class="flex items-center justify-between gap-2">
             <legend class="text-xs hoa font-semibold text-than">Chọn size (chuẩn VN) *</legend>
-            <a href="/huong-dan-size" class="text-xs font-semibold text-dasang underline underline-offset-4 hover:text-than">
+            {coHuongDanSize && <a href="/huong-dan-size" class="text-xs font-semibold text-dasang underline underline-offset-4 hover:text-than">
               Công thức đo chân người Việt
-            </a>
+            </a>}
           </div>
           <div class="mt-2.5 flex flex-wrap gap-2">
             {sp.size.map((s, i) => (
@@ -218,7 +241,7 @@ const anhDauVuong = laAnhVuong(sp.anh[0]);
 
       {!sp.danhMuc.coSize && coHuongDanSize && (
         <p class="mt-4 text-xs text-than/70">
-          L&amp;L cắt vừa vòng eo theo yêu cầu. <a href="/huong-dan-size" class="font-semibold text-dasang underline">Xem cách đo thắt lưng</a>.
+          L&amp;L cắt vừa vòng eo theo yêu cầu. {coHuongDanSize && <a href="/huong-dan-size" class="font-semibold text-dasang underline">Xem cách đo thắt lưng</a>}.
         </p>
       )}
 
@@ -319,10 +342,12 @@ const anhDauVuong = laAnhVuong(sp.anh[0]);
             <dt class="text-than/70">Màu sắc</dt>
             <dd class="font-semibold text-than">{sp.mau.length ? sp.mau.join(', ') : 'Tiêu chuẩn'}</dd>
           </div>
-          <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
-            <dt class="text-than/70">Kích cỡ</dt>
-            <dd class="font-semibold text-than">{sp.size.length ? sp.size.join(', ') : 'Kích thước tiêu chuẩn'}</dd>
-          </div>
+          {sp.size.length > 0 && (
+            <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
+              <dt class="text-than/70">Kích cỡ</dt>
+              <dd class="font-semibold text-than">{sp.size.join(', ')}</dd>
+            </div>
+          )}
           <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
             <dt class="text-than/70">Bảo hành</dt>
             <dd class="font-semibold text-dasang">5 năm đồ da · Đường may chỉ may trọn đời</dd>
@@ -358,18 +383,17 @@ const anhDauVuong = laAnhVuong(sp.anh[0]);
 
       <details class="group py-5">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold uppercase tracking-[0.12em] text-than [&::-webkit-details-marker]:hidden">
-          <span>Công thức tính size giày chuẩn tỷ lệ người Việt &amp; cách bảo quản</span>
+          <span>{coHuongDanSize ? (sp.danhMuc.coSize ? 'Hướng dẫn chọn size & cách bảo quản' : 'Cách đo thắt lưng & bảo quản') : 'Cách bảo quản đồ da'}</span>
           <span class="font-mono text-lg text-dasang transition group-open:rotate-45" aria-hidden="true">+</span>
         </summary>
         <div class="mt-4 max-w-3xl space-y-2 text-sm leading-relaxed text-than/80">
+          {coHuongDanSize && sp.danhMuc.coSize && <p>✦ <b>Công thức size giày chuẩn người Việt:</b> <code>Size VN = làm tròn((Chiều dài bàn chân (cm) + 1,5) × 1,5)</code>. Với phom chân người Việt bè ngang hoặc mu bàn chân dày, cộng thêm <b>0,5 cm</b> (tương đương +1 size) để mang êm chân.</p>}
+          {coHuongDanSize && sp.danhMuc.slug === 'that-lung' && <p>✦ Tham khảo cách đo vòng eo hoặc đo dây thắt lưng đang dùng tại <a href="/huong-dan-size" class="font-semibold text-dasang underline">Hướng dẫn chọn size</a>.</p>}
           <p>
-            ✦ <b>Công thức size giày chuẩn người Việt:</b> <code>Size VN = làm tròn((Chiều dài bàn chân (cm) + 1,5) × 1,5)</code>. Với phom chân người Việt bè ngang hoặc mu bàn chân dày, cộng thêm <b>0,5 cm</b> (tương đương +1 size) để mang êm chân.
-          </p>
-          <p>
-            ✦ <b>Chăm sóc đồ da cao cấp:</b> Lau nhẹ bằng khăn mềm khô, cất nơi thoáng mát, tránh nắng gắt và chất tẩy mạnh.
+            ✦ <b>Chăm sóc đồ da:</b> Lau nhẹ bằng khăn mềm khô, cất nơi thoáng mát, tránh nắng gắt và chất tẩy mạnh. <a href="/bao-quan-do-da" class="font-semibold text-dasang underline">Xem cách bảo quản đồ da</a>.
           </p>
           <p class="pt-1 text-xs font-semibold">
-            <a href="/huong-dan-size" class="text-dasang underline">Mở bảng tính size chuẩn VN →</a> ·
+            {coHuongDanSize && <><a href="/huong-dan-size" class="text-dasang underline">Mở bảng tính size chuẩn VN →</a> ·</>}
             <a href="/bao-quan-do-da" class="ml-2 text-dasang underline">Hướng dẫn bảo quản đồ da cao cấp →</a>
           </p>
         </div>

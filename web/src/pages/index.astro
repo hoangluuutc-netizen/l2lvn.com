@@ -4,7 +4,7 @@ import CamKet from '../components/CamKet.astro';
 import BannerNoel from '../components/BannerNoel.astro';
 import TheSanPham from '../components/TheSanPham.astro';
 import HinhMinhHoa from '../components/HinhMinhHoa.astro';
-import { layDanhMucCoSanPham, laySanPham, giaVN } from '../lib/san-pham';
+import { layDanhMucCoSanPham, laySanPham, giaVN, coDanhMucCanHuongDanSize } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
 import { GIAO_DIEN } from '../lib/giao-dien';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
@@ -19,10 +19,11 @@ const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
 const demTheoDm = new Map<string, number>();
 for (const s of sp) demTheoDm.set(s.danhMuc.slug, (demTheoDm.get(s.danhMuc.slug) ?? 0) + 1);
 const dmHienThi = layDanhMucCoSanPham();
+const coHuongDanSize = coDanhMucCanHuongDanSize();
 ---
 <Base
   title="L&L LUXURY AND LIFESTYLE — Đồ Da Cao Cấp"
-  description="L&L LUXURY AND LIFESTYLE — đồ da cao cấp nguyên khối và chế tác thủ công: ví da nam nữ, túi đựng tài liệu, khắc chữ cá nhân hóa 4 bước. Bảo hành 5 năm đồ da, đường may trọn đời."
+  description="L&L chế tác ví da nam, ví da nữ và túi đựng tài liệu; hỗ trợ khắc chữ cá nhân hóa. Bảo hành đồ da 5 năm, đường may trọn đời."
 >
   <!-- Hero · Travertine & Brushed Brass -->
   <section class="overflow-x-clip bg-than text-[#F5F0E6]">
@@ -341,9 +342,9 @@ const dmHienThi = layDanhMucCoSanPham();
           <a href={banDo} target="_blank" rel="noopener" class="nut-toi flex-1">Xem bản đồ</a>
           <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-phu flex-1">Nhắn Zalo</a>
         </div>
-        <a href="/huong-dan-size" class="mt-1 inline-flex min-h-11 items-center text-xs font-semibold text-than underline underline-offset-4 hover:text-dasang">
+        {coHuongDanSize && <a href="/huong-dan-size" class="mt-1 inline-flex min-h-11 items-center text-xs font-semibold text-than underline underline-offset-4 hover:text-dasang">
           Công thức tính size giày chuẩn người Việt →
-        </a>
+        </a>}
       </div>
     </div>
   </section>

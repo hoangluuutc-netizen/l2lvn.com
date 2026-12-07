@@ -3,9 +3,18 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import { CHINH_SACH_TRANG, type TrangChinhSach } from '../../lib/chinh-sach';
 import { SHOP } from '../../lib/shop';
+import { coDanhMucCanHuongDanSize } from '../../lib/san-pham';
 
 export function getStaticPaths() {
-  return CHINH_SACH_TRANG.map((t) => ({ params: { slug: t.slug }, props: { trang: t } }));
+  const coHuongDanSize = coDanhMucCanHuongDanSize();
+  return CHINH_SACH_TRANG.map((t) => ({
+    params: { slug: t.slug },
+    props: {
+      trang: coHuongDanSize || t.slug !== 'doi-tra'
+        ? t
+        : { ...t, doan: t.doan.filter((doan) => doan.tieuDe !== 'Đổi size') },
+    },
+  }));
 }
 const { trang } = Astro.props as { trang: TrangChinhSach };
 ---

@@ -2,11 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { SHOP } from '../lib/shop';
+import { coDanhMucCanHuongDanSize } from '../lib/san-pham';
 const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.phapLy.diaChiDayDu)}`;
+const coHuongDanSize = coDanhMucCanHuongDanSize();
 ---
 <Base
   title="Liên hệ L&L LUXURY AND LIFESTYLE"
-  description={`Liên hệ L&L LUXURY AND LIFESTYLE (${SHOP.khauHieuPhu}): gọi hoặc nhắn Zalo ${SHOP.dienThoai}, giờ làm việc ${SHOP.gioLamViec}. Cửa hàng tại ${SHOP.diaChi}.`}
+  description={`Liên hệ L&L qua điện thoại hoặc Zalo ${SHOP.dienThoai}; giờ làm việc ${SHOP.gioLamViec}. Cửa hàng tại ${SHOP.diaChi}.`}
 >
   <Breadcrumb muc={[{ ten: 'Liên hệ' }]} />
 
@@ -14,7 +16,9 @@ const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
     <p class="text-xs font-semibold hoa text-dasang">L&amp;L LUXURY AND LIFESTYLE kính chào quý khách</p>
     <h1 class="tieu-de mt-2">Liên hệ &amp; ghé cửa hàng</h1>
     <p class="mt-2 max-w-2xl text-sm leading-relaxed text-than/75 md:text-base">
-      Anh/chị cần tư vấn chọn size giày chuẩn người Việt, khắc chữ 4 bước, đặt quà tặng doanh nghiệp hay hỗ trợ bảo hành — liên hệ trực tiếp với L&amp;L trong khung giờ {SHOP.gioLamViec}.
+      {coHuongDanSize
+        ? <>Anh/chị cần tư vấn chọn size, khắc chữ 4 bước, đặt quà tặng doanh nghiệp hay hỗ trợ bảo hành — liên hệ trực tiếp với L&amp;L trong khung giờ {SHOP.gioLamViec}.</>
+        : <>Anh/chị cần khắc chữ 4 bước, đặt quà tặng doanh nghiệp hay hỗ trợ bảo hành — liên hệ trực tiếp với L&amp;L trong khung giờ {SHOP.gioLamViec}.</>}
     </p>
 
     <div class="mt-6 grid gap-4 sm:grid-cols-2">

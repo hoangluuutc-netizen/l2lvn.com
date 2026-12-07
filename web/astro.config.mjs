@@ -5,9 +5,16 @@ import sitemap from '@astrojs/sitemap';
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { parse } from 'csv-parse/sync';
 import { cauHinhGiaoDienHopLe, kiemTraNguonLuuGiaoDien } from './src/lib/kiem-tra-luu-giao-dien.mjs';
 
 const SITE_URL = process.env.SITE_URL || 'https://l2lvn.com';
+const products = parse(fs.readFileSync(path.resolve(process.cwd(), '../products/products.csv'), 'utf8'), {
+  columns: true, skip_empty_lines: true, trim: true, bom: true,
+});
+const coHuongDanSize = products.some((p) =>
+  /^(giày|dép|thắt lưng)$/i.test((p.danh_muc ?? '').trim()),
+);
 
 /** Plugin chỉ chạy ở chế độ dev cục bộ: cho phép Bảng Chỉnh Trực Quan lưu thẳng về src/data/giao-dien.json. */
 function llVisualStudioSavePlugin() {
@@ -71,7 +78,7 @@ export default defineConfig({
   build: { format: 'file' },
   integrations: [
     sitemap({
-      filter: (page) => !/\/(gio-hang|dat-hang|cam-on)\/?$/.test(page),
+      filter: (page) => !/\/(gio-hang|dat-hang|cam-on)\/?$/.test(page) && (coHuongDanSize || !/\/huong-dan-size\/?$/.test(page)),
     }),
   ],
   vite: { plugins: [tailwindcss(), llVisualStudioSavePlugin()] },

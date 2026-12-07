@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { layDanhMucCoSanPham, coDuLieuMau } from '../lib/san-pham';
+import { layDanhMucCoSanPham, coDuLieuMau, coDanhMucCanHuongDanSize } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
 import { GIAO_DIEN } from '../lib/giao-dien';
 import { chu, kieu } from '../lib/sua-chu-toan-trang';
@@ -9,6 +9,7 @@ const duongDan = Astro.url.pathname;
 const laTrang = (p: string) => duongDan === p || duongDan.startsWith(`${p}/`);
 
 const dmCoHang = layDanhMucCoSanPham();
+const coHuongDanSize = coDanhMucCanHuongDanSize();
 const tapSlug = new Set(dmCoHang.map((d) => d.slug));
 
 // Tự động ẩn các danh mục chưa có sản phẩm — sẽ tự hiện lại khi thêm hàng vào products.csv
@@ -236,7 +237,7 @@ if (mucTuiCap.length > 1) {
         <a data-ll-id="header.mobile.khac-chu" href="/ca-nhan-hoa" class="flex min-h-11 items-center border border-trang/40 bg-trang/10 px-3 text-sm font-semibold text-trang">{chu('header.mobile.khac-chu', 'Khắc chữ 4 bước')}</a>
         <a data-ll-id="header.mobile.doanh-nghiep" href="/doanh-nghiep" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem hover:border-trang/50">{chu('header.mobile.doanh-nghiep', 'Doanh nghiệp & sỉ')}</a>
         <a href="/chinh-sach/bao-hanh" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/85 hover:border-trang/50">Bảo hành 5 năm</a>
-        <a href="/huong-dan-size" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/85 hover:border-trang/50">Hướng dẫn size</a>
+        {coHuongDanSize && <a href="/huong-dan-size" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/85 hover:border-trang/50">Hướng dẫn size</a>}
         <a href="/bao-quan-do-da" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/85 hover:border-trang/50">Bảo quản đồ da</a>
         <a href="/gioi-thieu" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/85 hover:border-trang/50">Giới thiệu</a>
         <a href="/lien-he" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/85 hover:border-trang/50">Liên hệ · {SHOP.dienThoai}</a>
