@@ -1,6 +1,6 @@
 // Hệ thống định vị, áp dụng chỉnh sửa văn bản & kiểu dáng riêng cho MỌI phần tử trên MỌI trang.
 // Dùng textContent và style properties an toàn tuyệt đối (không innerHTML).
-import { chuanHoaDuongDanTrang, maMauHopLe, type KieuPhanTu } from './giao-dien.ts';
+import { GIAO_DIEN, chuanHoaDuongDanTrang, maMauHopLe, type KieuPhanTu } from './giao-dien.ts';
 
 const THE_CHO_PHEP = new Set([
   'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
@@ -59,6 +59,10 @@ function taoDuongDanTrongVung(el: HTMLElement, root: HTMLElement): string {
 /** Tìm lại phần tử DOM từ đường dẫn `tag[idx]>tag[idx]` tương đối với vùng gốc. */
 export function timPhanTuTheoKhoa(khoa: string, pathname = location.pathname): HTMLElement | null {
   if (!khoa) return null;
+  if (khoa.startsWith('id::')) {
+    const id = khoa.slice('id::'.length);
+    return id ? document.querySelector<HTMLElement>(`[data-ll-id="${CSS.escape(id)}"]`) : null;
+  }
   if (khoa.startsWith('noiDung::')) {
     const truong = khoa.slice('noiDung::'.length);
     return document.querySelector<HTMLElement>(`[data-sua-chu="${CSS.escape(truong)}"]`);
@@ -105,6 +109,8 @@ export function timPhanTuTheoKhoa(khoa: string, pathname = location.pathname): H
 export function taoKhoaVanBan(el: HTMLElement, pathname = location.pathname): string {
   const fixed = el.dataset.suaChu;
   if (fixed) return `noiDung::${fixed}`;
+  const id = el.dataset.llId;
+  if (id) return `id::${id}`;
 
   const header = el.closest('header');
   if (header) return `global::header::${taoDuongDanTrongVung(el, header)}`;
@@ -147,44 +153,52 @@ export function coTheoManHinh(px: number, nhoNhat: number): string {
 
 /** Áp dụng 1 bộ KieuPhanTu lên đúng 1 phần tử DOM (đã kiểm tra giới hạn & mã màu an toàn). */
 export function apDungMotKieu(el: HTMLElement, k: KieuPhanTu | undefined): void {
-  if (!k) return;
-  if (k.color) el.style.color = maMauHopLe(k.color, '');
-  if (k.backgroundColor) el.style.backgroundColor = maMauHopLe(k.backgroundColor, '');
-  if (k.fontFamily === 'sans') el.style.fontFamily = 'var(--font-sans)';
-  else if (k.fontFamily === 'serif') el.style.fontFamily = 'var(--font-serif)';
+  for (const [property, value] of Object.entries(taoThuocTinhKieu(k))) {
+    el.style.setProperty(property, value);
+  }
+}
+
+/** Tạo map thuộc tính CSS đã kiểm tra dùng chung cho HTML build và Inspector. */
+export function taoThuocTinhKieu(k: KieuPhanTu | undefined): Record<string, string> {
+  const css: Record<string, string> = {};
+  if (!k) return css;
+  if (k.color) css.color = maMauHopLe(k.color, '');
+  if (k.backgroundColor) css['background-color'] = maMauHopLe(k.backgroundColor, '');
+  if (k.fontFamily === 'sans') css['font-family'] = 'var(--font-sans)';
+  else if (k.fontFamily === 'serif') css['font-family'] = 'var(--font-serif)';
   if (typeof k.fontSize === 'number' && Number.isFinite(k.fontSize)) {
     const co = Math.max(9, Math.min(110, k.fontSize));
-    el.style.fontSize = coTheoManHinh(co, co <= 16 ? co : Math.round(16 + (co - 16) * 0.35));
+    css['font-size'] = coTheoManHinh(co, co <= 16 ? co : Math.round(16 + (co - 16) * 0.35));
   }
-  if (k.fontWeight === '400' || k.fontWeight === '600' || k.fontWeight === '700') {
-    el.style.fontWeight = k.fontWeight;
-  }
-  if (k.fontStyle === 'normal' || k.fontStyle === 'italic') {
-    el.style.fontStyle = k.fontStyle;
-  }
-  if (k.textTransform === 'none' || k.textTransform === 'uppercase') {
-    el.style.textTransform = k.textTransform;
-  }
-  if (k.textAlign === 'left' || k.textAlign === 'center' || k.textAlign === 'right') {
-    el.style.textAlign = k.textAlign;
-  }
-  if (typeof k.letterSpacing === 'number' && Number.isFinite(k.letterSpacing)) {
-    el.style.letterSpacing = `${Math.max(-0.08, Math.min(0.5, k.letterSpacing))}em`;
-  }
+  if (k.fontWeight === '400' || k.fontWeight === '600' || k.fontWeight === '700') css['font-weight'] = k.fontWeight;
+  if (k.fontStyle === 'normal' || k.fontStyle === 'italic') css['font-style'] = k.fontStyle;
+  if (k.textTransform === 'none' || k.textTransform === 'uppercase') css['text-transform'] = k.textTransform;
+  if (k.textAlign === 'left' || k.textAlign === 'center' || k.textAlign === 'right') css['text-align'] = k.textAlign;
+  if (typeof k.letterSpacing === 'number' && Number.isFinite(k.letterSpacing)) css['letter-spacing'] = `${Math.max(-0.08, Math.min(0.5, k.letterSpacing))}em`;
   if (typeof k.paddingX === 'number' && Number.isFinite(k.paddingX)) {
     const px = coTheoManHinh(Math.max(0, Math.min(96, k.paddingX)), 16);
-    el.style.paddingLeft = px;
-    el.style.paddingRight = px;
+    css['padding-left'] = px; css['padding-right'] = px;
   }
   if (typeof k.paddingY === 'number' && Number.isFinite(k.paddingY)) {
     const py = `${Math.max(0, Math.min(96, k.paddingY))}px`;
-    el.style.paddingTop = py;
-    el.style.paddingBottom = py;
+    css['padding-top'] = py; css['padding-bottom'] = py;
   }
-  if (typeof k.borderRadius === 'number' && Number.isFinite(k.borderRadius)) {
-    el.style.borderRadius = `${Math.max(0, Math.min(48, k.borderRadius))}px`;
-  }
+  if (typeof k.borderRadius === 'number' && Number.isFinite(k.borderRadius)) css['border-radius'] = `${Math.max(0, Math.min(48, k.borderRadius))}px`;
+  return css;
 }
+
+/** Lấy nội dung đã lưu theo mã cố định; nếu chưa có thì dùng chữ mặc định. */
+export function chu(ma: string, macDinh: string): string {
+  return GIAO_DIEN.vanBanTuyChinh[`id::${ma}`] ?? macDinh;
+}
+
+/** Trả style inline theo mã cố định, giữ nguyên phần style do thành phần khai báo. */
+export function kieu(ma: string): string {
+  const css = taoThuocTinhKieu(GIAO_DIEN.kieuTuyChinh[`id::${ma}`]);
+  return Object.entries(css).map(([p, v]) => `${p}:${v}`).join(';');
+}
+
+export const kieuTheoMa = kieu;
 
 /** Xóa sạch các thuộc tính inline mà Inspector đã gắn lên phần tử để trả về gốc. */
 export function xoaKieuTrenPhanTu(el: HTMLElement): void {

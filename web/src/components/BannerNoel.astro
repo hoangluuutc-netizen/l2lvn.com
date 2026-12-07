@@ -1,6 +1,7 @@
 ---
 import { CHIEN_DICH_NOEL, dangBatChienDichNoel } from '../lib/chien-dich';
 import { GIAO_DIEN } from '../lib/giao-dien';
+import { kieu } from '../lib/sua-chu-toan-trang';
 const hien = dangBatChienDichNoel() && GIAO_DIEN.hienThi.bannerNoel;
 ---
 {!dangBatChienDichNoel() ? (
@@ -32,7 +33,7 @@ const hien = dangBatChienDichNoel() && GIAO_DIEN.hienThi.bannerNoel;
         <div>
           <p class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.26em] text-trang">
             <span aria-hidden="true">✦</span>
-            <span>{CHIEN_DICH_NOEL.nhan}</span>
+            <span data-ll-id="home.noel.diem-noi-bat" style={kieu('home.noel.diem-noi-bat')}>{CHIEN_DICH_NOEL.nhan}</span>
           </p>
           <h2 class="mt-3 font-serif text-3xl font-bold leading-tight text-[#F5F0E6] sm:text-4xl" data-sua-chu="noelTieuDe">
             {CHIEN_DICH_NOEL.tieuDe}

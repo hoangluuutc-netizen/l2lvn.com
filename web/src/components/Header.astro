@@ -3,6 +3,7 @@ import Logo from './Logo.astro';
 import { layDanhMucCoSanPham, coDuLieuMau } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
 import { GIAO_DIEN } from '../lib/giao-dien';
+import { chu, kieu } from '../lib/sua-chu-toan-trang';
 
 const duongDan = Astro.url.pathname;
 const laTrang = (p: string) => duongDan === p || duongDan.startsWith(`${p}/`);
@@ -70,7 +71,7 @@ if (mucTuiCap.length > 1) {
                 item.muc.some((m) => laTrang(`/danh-muc/${m.slug}`)) ? 'text-trang' : 'text-kem/85',
               ]}
             >
-              <span>{item.ten}</span>
+              <span data-ll-id="header.menu.nhom-danh-muc" style={kieu('header.menu.nhom-danh-muc')}>{item.ten}</span>
               <svg class="h-3 w-3 opacity-70 transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             </summary>
             <div class="absolute left-0 top-full z-40 mt-1.5 min-w-52 border border-trang/25 bg-than py-1.5 shadow-2xl">
@@ -102,6 +103,7 @@ if (mucTuiCap.length > 1) {
         )
       )}
       <a
+        data-ll-id="header.desktop.qua-tang"
         href="/qua-tang"
         aria-current={laTrang('/qua-tang') ? 'page' : undefined}
         class:list={[
@@ -109,9 +111,10 @@ if (mucTuiCap.length > 1) {
           laTrang('/qua-tang') ? 'text-trang' : 'text-kem/85',
         ]}
       >
-        Quà tặng
+        {chu('header.desktop.qua-tang', 'Quà tặng')}
       </a>
       <a
+        data-ll-id="header.desktop.khac-chu"
         href="/ca-nhan-hoa"
         aria-current={laTrang('/ca-nhan-hoa') ? 'page' : undefined}
         class:list={[
@@ -119,9 +122,10 @@ if (mucTuiCap.length > 1) {
           laTrang('/ca-nhan-hoa') && 'underline underline-offset-8',
         ]}
       >
-        Khắc chữ
+        {chu('header.desktop.khac-chu', 'Khắc chữ')}
       </a>
       <a
+        data-ll-id="header.desktop.doanh-nghiep"
         href="/doanh-nghiep"
         aria-current={laTrang('/doanh-nghiep') ? 'page' : undefined}
         class:list={[
@@ -129,7 +133,7 @@ if (mucTuiCap.length > 1) {
           laTrang('/doanh-nghiep') ? 'text-trang' : 'text-kem/85',
         ]}
       >
-        Doanh nghiệp
+        {chu('header.desktop.doanh-nghiep', 'Doanh nghiệp')}
       </a>
     </nav>
 
@@ -207,10 +211,11 @@ if (mucTuiCap.length > 1) {
   <!-- Menu mở rộng trên điện thoại / máy tính bảng -->
   <div id="menu-di-dong" data-menu-di-dong class="hidden border-t border-kem/15 bg-than lg:hidden">
     <div class="khung py-4">
-      <p class="text-[10px] hoa text-trang">Bộ sưu tập đồ da cao cấp</p>
+      <p data-ll-id="header.mobile.bo-suu-tap" class="text-[10px] hoa text-trang">{chu('header.mobile.bo-suu-tap', 'Bộ sưu tập đồ da cao cấp')}</p>
       <div class="mt-2 grid grid-cols-2 gap-1.5">
         {dmCoHang.map((d) => (
           <a
+            data-ll-id={`header.category.${d.slug}`}
             href={`/danh-muc/${d.slug}`}
             aria-current={laTrang(`/danh-muc/${d.slug}`) ? 'page' : undefined}
             class:list={[
@@ -220,16 +225,16 @@ if (mucTuiCap.length > 1) {
                 : 'border-kem/15 text-kem/90 hover:border-trang/50',
             ]}
           >
-            {d.ten}
+            {chu(`header.category.${d.slug}`, d.ten)}
           </a>
         ))}
-        <a href="/tim-kiem" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/90 hover:border-trang/50">Tất cả sản phẩm</a>
+        <a data-ll-id="header.mobile.tat-ca-san-pham" href="/tim-kiem" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/90 hover:border-trang/50">{chu('header.mobile.tat-ca-san-pham', 'Tất cả sản phẩm')}</a>
       </div>
-      <p class="mt-4 text-[10px] hoa text-trang">Dịch vụ &amp; hướng dẫn</p>
+      <p data-ll-id="header.mobile.dich-vu" class="mt-4 text-[10px] hoa text-trang">{chu('header.mobile.dich-vu', 'Dịch vụ & hướng dẫn')}</p>
       <div class="mt-2 grid grid-cols-2 gap-1.5">
-        <a href="/qua-tang" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem hover:border-trang/50">Quà tặng</a>
-        <a href="/ca-nhan-hoa" class="flex min-h-11 items-center border border-trang/40 bg-trang/10 px-3 text-sm font-semibold text-trang">Khắc chữ 4 bước</a>
-        <a href="/doanh-nghiep" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem hover:border-trang/50">Doanh nghiệp &amp; sỉ</a>
+        <a data-ll-id="header.mobile.qua-tang" href="/qua-tang" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem hover:border-trang/50">{chu('header.mobile.qua-tang', 'Quà tặng')}</a>
+        <a data-ll-id="header.mobile.khac-chu" href="/ca-nhan-hoa" class="flex min-h-11 items-center border border-trang/40 bg-trang/10 px-3 text-sm font-semibold text-trang">{chu('header.mobile.khac-chu', 'Khắc chữ 4 bước')}</a>
+        <a data-ll-id="header.mobile.doanh-nghiep" href="/doanh-nghiep" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem hover:border-trang/50">{chu('header.mobile.doanh-nghiep', 'Doanh nghiệp & sỉ')}</a>
         <a href="/chinh-sach/bao-hanh" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/85 hover:border-trang/50">Bảo hành 5 năm</a>
         <a href="/huong-dan-size" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/85 hover:border-trang/50">Hướng dẫn size</a>
         <a href="/bao-quan-do-da" class="flex min-h-11 items-center border border-kem/15 px-3 text-sm text-kem/85 hover:border-trang/50">Bảo quản đồ da</a>

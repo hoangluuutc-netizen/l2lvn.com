@@ -7,6 +7,8 @@ import HinhMinhHoa from '../components/HinhMinhHoa.astro';
 import { layDanhMucCoSanPham, laySanPham, giaVN } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
 import { GIAO_DIEN } from '../lib/giao-dien';
+import { thuocTinhAnh } from '../lib/anh-nhieu-co';
+import { chu, kieu } from '../lib/sua-chu-toan-trang';
 
 const sp = laySanPham();
 const conHang = sp.filter((s) => s.tonKho > 0);
@@ -26,8 +28,8 @@ const dmHienThi = layDanhMucCoSanPham();
   <section class="overflow-x-clip bg-than text-[#F5F0E6]">
     <div class="khung grid items-center gap-10 py-12 md:grid-cols-[1.16fr_0.84fr] md:py-16 lg:py-20">
       <div class="min-w-0">
-        <span class="inline-block border border-trang/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.26em] text-trang">
-          L&amp;L · Luxury And Lifestyle
+        <span data-ll-id="home.hero.nhan" class="inline-block border border-trang/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.26em] text-trang" style={kieu('home.hero.nhan')}>
+          {chu('home.hero.nhan', 'XIN KÍNH CHÀO QUÝ KHÁCH !')}
         </span>
         <h1 class="mt-5 font-serif font-bold uppercase leading-[1.04] tracking-[0.06em]" style="font-size: min(var(--ll-hero-size, 66px), max(48px, 6vw));">
           <span data-sua-chu="tieuDeHero1">{GIAO_DIEN.noiDung.tieuDeHero1}</span><br />
@@ -64,9 +66,10 @@ const dmHienThi = layDanhMucCoSanPham();
             {heroSp.anh[0] ? (
               <img
                 src={heroSp.anh[0]}
+                {...thuocTinhAnh(heroSp.anh[0], 540, 608, '(max-width: 768px) 90vw, 42vw')}
                 alt={heroSp.ten}
-                width="540"
-                height="608"
+                loading="eager"
+                fetchpriority="high"
                 class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
               />
             ) : (
@@ -94,8 +97,8 @@ const dmHienThi = layDanhMucCoSanPham();
   <section id="bo-suu-tap" class="khung py-16 md:py-20" data-hien-len>
     <div class="flex flex-wrap items-end justify-between gap-3 border-b-2 border-than pb-4">
       <div>
-        <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-dasang">Bộ sưu tập đồ da cao cấp · {sp.length} tuyệt tác</p>
-        <h2 class="tieu-de mt-1.5">Tuyển chọn mới nhất</h2>
+        <p data-ll-id="home.bo-suu-tap.gioi-thieu" class="text-[10px] font-bold uppercase tracking-[0.24em] text-dasang">Bộ sưu tập đồ da cao cấp · {sp.length} tuyệt tác</p>
+        <h2 data-ll-id="home.bo-suu-tap.tieu-de" class="tieu-de mt-1.5" style={kieu('home.bo-suu-tap.tieu-de')}>Tuyển chọn mới nhất</h2>
       </div>
       <a href="/tim-kiem" class="inline-flex min-h-11 items-center text-[11px] hoa font-bold text-than underline underline-offset-8 transition hover:text-dasang">
         Tất cả sản phẩm →
@@ -103,7 +106,7 @@ const dmHienThi = layDanhMucCoSanPham();
     </div>
 
     <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-      {noiBat.map((s, i) => <TheSanPham sp={s} uuTien={i < 4} />)}
+      {noiBat.map((s) => <TheSanPham sp={s} />)}
     </div>
   </section>
 
@@ -119,7 +122,7 @@ const dmHienThi = layDanhMucCoSanPham();
   >
     <div class="khung">
       <div class="mx-auto max-w-4xl text-center">
-        <p class="text-[10px] font-bold uppercase tracking-[0.28em] text-trang">
+        <p data-ll-id="home.bao-hanh.tieu-de-muc" class="text-[10px] font-bold uppercase tracking-[0.28em] text-trang" style={kieu('home.bao-hanh.tieu-de-muc')}>
           ✦ Tuyên ngôn chất lượng &amp; Cam kết bảo hành L&amp;L
         </p>
         <blockquote class="mt-6 font-serif text-3xl font-medium italic leading-[1.35] text-[#F5F0E6] sm:text-4xl md:text-[42px]" data-sua-chu="sloganTruongTon">
@@ -172,10 +175,10 @@ const dmHienThi = layDanhMucCoSanPham();
   <section class="khung py-16 md:py-20" data-hien-len>
     <div class="flex flex-wrap items-end justify-between gap-3 border-b border-[#D4CEC3] pb-4">
       <div>
-        <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-dasang">Danh mục đồ da cao cấp</p>
-        <h2 class="tieu-de mt-1.5">Khám phá theo dòng sản phẩm</h2>
+        <p data-ll-id="home.danh-muc.gioi-thieu" class="text-[10px] font-bold uppercase tracking-[0.24em] text-dasang" style={kieu('home.danh-muc.gioi-thieu')}>Danh mục đồ da cao cấp</p>
+        <h2 data-ll-id="home.danh-muc.tieu-de" class="tieu-de mt-1.5" style={kieu('home.danh-muc.tieu-de')}>Khám phá theo dòng sản phẩm</h2>
       </div>
-      <a href="/qua-tang" class="inline-flex min-h-11 items-center text-[11px] hoa font-bold text-dasang underline underline-offset-8 transition hover:text-than">
+      <a data-ll-id="home.danh-muc.qua-tang" href="/qua-tang" class="inline-flex min-h-11 items-center text-[11px] hoa font-bold text-dasang underline underline-offset-8 transition hover:text-than" style={kieu('home.danh-muc.qua-tang')}>
         Gợi ý quà tặng →
       </a>
     </div>
@@ -191,7 +194,7 @@ const dmHienThi = layDanhMucCoSanPham();
           >
             <div class="relative aspect-[4/3] overflow-hidden border-b border-[#D4CEC3] bg-than">
               {spDau?.anh[0] ? (
-                <img src={spDau.anh[0]} alt={d.ten} loading="lazy" class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.04]" />
+                <img src={spDau.anh[0]} {...thuocTinhAnh(spDau.anh[0], 480, 360, '(max-width: 768px) 50vw, 25vw')} alt={d.ten} loading="lazy" class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.04]" />
               ) : (
                 <span class="grid h-full place-items-center">
                   <HinhMinhHoa hinh={d.hinh} mau="#C29B49" class="h-16 w-20" nhan="" />
@@ -242,7 +245,7 @@ const dmHienThi = layDanhMucCoSanPham();
       </div>
 
       <div>
-        <p class="text-[11px] font-bold hoa text-trang">Quy trình 4 bước · Đặt cọc QR</p>
+          <p data-ll-id="home.khac-chu.quy-trinh" class="text-[11px] font-bold hoa text-trang" style={kieu('home.khac-chu.quy-trinh')}>{chu('home.khac-chu.quy-trinh', 'Quy trình 4 bước · Đặt cọc QR')}</p>
         <h2 class="mt-3 font-sans text-3xl font-bold uppercase leading-tight tracking-[0.05em] text-[#F5F0E6]">
           Khắc tên mang dấu ấn riêng
         </h2>
@@ -262,7 +265,7 @@ const dmHienThi = layDanhMucCoSanPham();
         </p>
         <div class="mt-6 flex flex-wrap gap-3">
           <a id="nut-gui-khac" href="/ca-nhan-hoa?noiDung=Minh%20Anh" class="nut-chinh">Tùy chỉnh 4 bước →</a>
-          <a href="/chinh-sach/thanh-toan" class="nut-vien-kem">Quy định đặt cọc QR</a>
+          <a data-ll-id="home.khac-chu.quy-dinh-dat-coc" href="/chinh-sach/thanh-toan" class="nut-vien-kem">{chu('home.khac-chu.quy-dinh-dat-coc', 'Quy định đặt cọc QR')}</a>
         </div>
       </div>
     </div>
@@ -276,8 +279,8 @@ const dmHienThi = layDanhMucCoSanPham();
   >
     <div class="the-sang flex flex-col justify-between border border-[#D4CEC3] bg-[#F8F6F1] p-8 text-than md:p-10">
       <div>
-        <p class="text-[10px] font-bold hoa text-dasang">Quà tặng cá nhân</p>
-        <h2 class="mt-3 font-sans text-2xl font-bold uppercase leading-tight tracking-[0.05em] md:text-3xl">Hộp quà chỉn chu &amp; thiệp cảm ơn</h2>
+        <p data-ll-id="home.qua-tang.ca-nhan-nhan" class="text-[10px] font-bold hoa text-dasang" style={kieu('home.qua-tang.ca-nhan-nhan')}>Quà tặng cá nhân</p>
+        <h2 data-ll-id="home.qua-tang.ca-nhan-tieu-de" class="mt-3 font-sans text-2xl font-bold uppercase leading-tight tracking-[0.05em] md:text-3xl" style={kieu('home.qua-tang.ca-nhan-tieu-de')}>Hộp quà chỉn chu &amp; thiệp cảm ơn</h2>
         <p class="mt-3 text-sm leading-relaxed text-than/75">
           Quà cho anh · quà cho chị · tri ân · sinh nhật · mùa Giáng Sinh. Chọn sẵn từ các dòng đồ da cao cấp, đóng hộp sang trọng kèm thiệp câu chuyện và lời cảm ơn.
         </p>
@@ -317,7 +320,7 @@ const dmHienThi = layDanhMucCoSanPham();
         <dl class="mt-5 space-y-2 border-t border-[#D4CEC3] pt-4 text-sm">
           <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
             <dt class="w-28 shrink-0 text-xs font-bold hoa text-dasang">Người bán</dt>
-            <dd class="font-semibold text-than">{SHOP.nguoiBan}</dd>
+            <dd data-ll-id="home.showroom.nguoi-ban" class="font-semibold text-than">{chu('home.showroom.nguoi-ban', SHOP.nguoiBan)}</dd>
           </div>
           <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
             <dt class="w-28 shrink-0 text-xs font-bold hoa text-dasang">Địa chỉ</dt>

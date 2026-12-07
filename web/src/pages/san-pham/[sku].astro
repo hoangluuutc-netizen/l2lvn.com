@@ -6,6 +6,8 @@ import TheSanPham from '../../components/TheSanPham.astro';
 import { laySanPham, giaVN, maMau } from '../../lib/san-pham';
 import { tachThongSoSanPham } from '../../lib/thong-so';
 import { CHINH_SACH, SHOP } from '../../lib/shop';
+import { thuocTinhAnh } from '../../lib/anh-nhieu-co';
+import { chu } from '../../lib/sua-chu-toan-trang';
 
 const ds = laySanPham();
 export function getStaticPaths() {
@@ -32,11 +34,12 @@ const laViDaNam = sp.danhMuc.slug === 'vi-da-nam';
         {sp.anh[0] ? (
           <img
             src={sp.anh[0]}
+            {...thuocTinhAnh(sp.anh[0], 640, 640, '(max-width: 768px) 100vw, 50vw')}
             alt={sp.ten}
             data-anh-chinh
+            loading="eager"
+            fetchpriority="high"
             class="h-full w-full object-cover"
-            width="640"
-            height="640"
           />
         ) : (
           <div class="grid h-full w-full place-items-center bg-kem p-8">
@@ -63,13 +66,14 @@ const laViDaNam = sp.danhMuc.slug === 'vi-da-nam';
             <button
               type="button"
               data-chon-anh={a}
+              data-chon-srcset={thuocTinhAnh(a, 640, 640, '(max-width: 768px) 100vw, 50vw').srcset ?? ''}
               aria-label={`Xem ảnh ${i + 1} của ${sp.ten}`}
               class:list={[
                 'aspect-square min-h-11 overflow-hidden border bg-white transition',
                 i === 0 ? 'border-than ring-1 ring-than' : 'border-than/15 hover:border-than/60',
               ]}
             >
-              <img src={a} alt="" class="h-full w-full object-cover" loading="lazy" />
+              <img src={a} {...thuocTinhAnh(a, 640, 640, '(max-width: 768px) 25vw, 12vw')} alt="" class="h-full w-full object-cover" loading="lazy" />
             </button>
           ))}
         </div>
@@ -90,7 +94,7 @@ const laViDaNam = sp.danhMuc.slug === 'vi-da-nam';
         )}
       </div>
 
-      <h1 class="mt-2 font-serif text-3xl font-bold leading-tight text-than md:text-5xl">{sp.ten}</h1>
+      <h1 data-ll-id={`san-pham.${sp.sku}.tieu-de`} class="mt-2 font-serif text-3xl font-bold leading-tight text-than md:text-5xl">{chu(`san-pham.${sp.sku}.tieu-de`, sp.ten)}</h1>
 
       <div class="mt-4 flex flex-wrap items-baseline gap-3">
         <p class="text-2xl font-bold text-than md:text-3xl">{giaVN(sp.giaBan)}</p>
@@ -391,7 +395,16 @@ const laViDaNam = sp.danhMuc.slug === 'vi-da-nam';
   const anhChinh = document.querySelector<HTMLImageElement>('[data-anh-chinh]');
   document.querySelectorAll<HTMLButtonElement>('[data-chon-anh]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (anhChinh && btn.dataset.chonAnh) anhChinh.src = btn.dataset.chonAnh;
+      if (anhChinh && btn.dataset.chonAnh) {
+        anhChinh.src = btn.dataset.chonAnh;
+        if (btn.dataset.chonSrcset) {
+          anhChinh.srcset = btn.dataset.chonSrcset;
+          anhChinh.sizes = '(max-width: 768px) 100vw, 50vw';
+        } else {
+          anhChinh.removeAttribute('srcset');
+          anhChinh.removeAttribute('sizes');
+        }
+      }
       document.querySelectorAll<HTMLButtonElement>('[data-chon-anh]').forEach((b) => {
         b.classList.toggle('border-than', b === btn);
         b.classList.toggle('ring-1', b === btn);

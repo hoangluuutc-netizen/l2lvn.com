@@ -1,10 +1,13 @@
 ---
 import HinhMinhHoa from './HinhMinhHoa.astro';
 import { giaVN, maMau, khoangGiaCua, nhanSize, type SanPham } from '../lib/san-pham';
+import { thuocTinhAnh } from '../lib/anh-nhieu-co';
+import { chu } from '../lib/sua-chu-toan-trang';
 interface Props { sp: SanPham; uuTien?: boolean }
 const { sp, uuTien = false } = Astro.props;
 const hetHang = sp.tonKho <= 0;
 const sizeText = nhanSize(sp);
+const anhThuocTinh = sp.anh[0] ? thuocTinhAnh(sp.anh[0], 480, 600, '(max-width: 640px) 50vw, 25vw') : {};
 ---
 <article
   class="the-sang group relative flex flex-col border border-[#D4CEC3] bg-[#F8F6F1]"
@@ -20,12 +23,12 @@ const sizeText = nhanSize(sp);
     {sp.anh[0] ? (
       <img
         src={sp.anh[0]}
+        {...anhThuocTinh}
         alt={sp.ten}
         loading={uuTien ? 'eager' : 'lazy'}
+        fetchpriority={uuTien ? 'high' : undefined}
         decoding="async"
         class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
-        width="480"
-        height="600"
       />
     ) : (
       <span class="grid h-full place-items-center transition duration-300 group-hover:-translate-y-0.5">
@@ -43,9 +46,9 @@ const sizeText = nhanSize(sp);
   </a>
 
   <div class="flex flex-1 flex-col p-3.5 sm:p-4">
-    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-dasang">{sp.danhMuc.ten}</p>
+    <p data-ll-id={`san-pham.${sp.sku}.danh-muc`} class="text-[10px] font-bold uppercase tracking-[0.18em] text-dasang">{chu(`san-pham.${sp.sku}.danh-muc`, sp.danhMuc.ten)}</p>
     <h3 class="mt-1.5 line-clamp-2 text-sm font-bold leading-snug text-than">
-      <a href={sp.url} class="after:absolute after:inset-0 after:content-[''] group-hover:text-dasang">{sp.ten}</a>
+      <a data-ll-id={`san-pham.${sp.sku}.ten`} href={sp.url} class="after:absolute after:inset-0 after:content-[''] group-hover:text-dasang">{chu(`san-pham.${sp.sku}.ten`, sp.ten)}</a>
     </h3>
 
     <div class="mt-auto space-y-1.5 pt-3">

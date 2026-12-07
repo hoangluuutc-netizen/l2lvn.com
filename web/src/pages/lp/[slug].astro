@@ -3,6 +3,8 @@ import LandingLayout from '../../layouts/LandingLayout.astro';
 import { LANDING_PAGES, tinhGiaComboLP, type CauHinhLP } from '../../lib/landing-pages';
 import { laySanPham, giaVN, maMau } from '../../lib/san-pham';
 import { SHOP } from '../../lib/shop';
+import { thuocTinhAnh } from '../../lib/anh-nhieu-co';
+import { chu } from '../../lib/sua-chu-toan-trang';
 
 export function getStaticPaths() {
   return LANDING_PAGES.map((lp) => ({ params: { slug: lp.slug }, props: { lp } }));
@@ -40,9 +42,10 @@ const lpConfig = {
             <img
               data-lp-anh-chinh
               src={sp.anh[0]}
+              {...thuocTinhAnh(sp.anh[0], 600, 690, '(max-width: 768px) 100vw, 48vw')}
               alt={sp.ten}
-              width="600"
-              height="745"
+              loading="eager"
+              fetchpriority="high"
               class="aspect-[4/4.6] w-full object-cover"
             />
             {sp.phanTramGiam && (
@@ -57,6 +60,7 @@ const lpConfig = {
                 <button
                   type="button"
                   data-lp-thumb={src}
+                  data-lp-srcset={thuocTinhAnh(src, 600, 690, '(max-width: 768px) 100vw, 48vw').srcset ?? ''}
                   aria-pressed={idx === 0 ? 'true' : 'false'}
                   aria-label={`Xem ảnh góc ${idx + 1}`}
                   class:list={[
@@ -64,7 +68,7 @@ const lpConfig = {
                     idx === 0 ? 'border-trang' : 'border-white/20 hover:border-trang/70',
                   ]}
                 >
-                  <img src={src} alt="" width="140" height="140" class="aspect-square w-full object-cover" />
+                  <img src={src} {...thuocTinhAnh(src, 140, 140, '25vw')} alt="" class="aspect-square w-full object-cover" loading="lazy" />
                 </button>
               ))}
             </div>
@@ -76,8 +80,8 @@ const lpConfig = {
           <span class="inline-block border border-trang px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-trang">
             {lp.nhanTren}
           </span>
-          <h1 class="mt-4 font-sans text-2xl font-bold uppercase leading-[1.2] tracking-[0.06em] text-[#F5F0E6] sm:text-3xl md:text-[34px]">
-            {lp.tieuDeChinh}
+          <h1 data-ll-id={`lp.${lp.slug}.tieu-de`} class="mt-4 font-sans text-2xl font-bold uppercase leading-[1.2] tracking-[0.06em] text-[#F5F0E6] sm:text-3xl md:text-[34px]">
+            {chu(`lp.${lp.slug}.tieu-de`, lp.tieuDeChinh)}
           </h1>
           <p class="mt-2.5 text-sm font-semibold uppercase tracking-[0.1em] text-trang">
             {sp.ten}
@@ -159,7 +163,7 @@ const lpConfig = {
         {lp.giaiPhauAnh.map((m, idx) => (
           <article class="flex flex-col border border-[#D4CEC3] bg-[#F8F6F1]">
             <div class="aspect-[4/4.6] overflow-hidden border-b border-[#D4CEC3] bg-kemdam">
-              <img src={sp.anh[idx] ?? sp.anh[0]} alt={m.tieuDe} loading="lazy" width="420" height="480" class="h-full w-full object-cover" />
+              <img src={sp.anh[idx] ?? sp.anh[0]} {...thuocTinhAnh(sp.anh[idx] ?? sp.anh[0], 420, 480, '(max-width: 768px) 100vw, 25vw')} alt={m.tieuDe} loading="lazy" class="h-full w-full object-cover" />
             </div>
             <div class="p-4">
               <h3 class="text-xs font-bold uppercase tracking-[0.1em] text-than">{m.tieuDe}</h3>
@@ -451,7 +455,7 @@ const lpConfig = {
     >
       <div class="flex items-center justify-between gap-2.5">
         <div class="flex min-w-0 items-center gap-2.5">
-          <img src={sp.anh[0]} alt="" width="44" height="44" class="h-11 w-11 shrink-0 border border-trang/40 object-cover" />
+          <img src={sp.anh[0]} {...thuocTinhAnh(sp.anh[0], 44, 44, '44px')} alt="" class="h-11 w-11 shrink-0 border border-trang/40 object-cover" loading="lazy" />
           <div class="min-w-0">
             <p class="truncate text-[11px] font-bold uppercase tracking-[0.06em] text-[#F5F0E6]">{sp.ten}</p>
             <p class="text-sm font-bold text-trang" data-sticky-gia>{giaVN(sp.giaBan)}</p>

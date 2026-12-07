@@ -65,7 +65,16 @@ export async function khoiTaoLandingPage() {
   dsThumb.forEach((btn) => {
     btn.addEventListener('click', () => {
       const src = btn.dataset.lpThumb;
-      if (anhChinh && src) anhChinh.src = src;
+      if (anhChinh && src) {
+        anhChinh.src = src;
+        if (btn.dataset.lpSrcset) {
+          anhChinh.srcset = btn.dataset.lpSrcset;
+          anhChinh.sizes = '(max-width: 768px) 100vw, 48vw';
+        } else {
+          anhChinh.removeAttribute('srcset');
+          anhChinh.removeAttribute('sizes');
+        }
+      }
       dsThumb.forEach((b) => {
         const active = b === btn;
         b.setAttribute('aria-pressed', String(active));

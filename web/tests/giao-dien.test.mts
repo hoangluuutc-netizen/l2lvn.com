@@ -1,6 +1,10 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { GIAO_DIEN, maMauHopLe, taoCssBienGiaoDien, chuanHoaDuongDanTrang } from '../src/lib/giao-dien.ts';
+import { apDungMotKieu, chu, kieu, taoKhoaVanBan, timPhanTuTheoKhoa } from '../src/lib/sua-chu-toan-trang.ts';
+import { thuocTinhAnh } from '../src/lib/anh-nhieu-co.ts';
 
 describe('Cấu hình giao diện trực quan mở rộng (giao-dien.json)', () => {
   test('đủ 7 màu, 7 kích thước/bo góc, hiển thị, nội dung và vanBanTuyChinh', () => {
@@ -37,5 +41,67 @@ describe('Cấu hình giao diện trực quan mở rộng (giao-dien.json)', () 
     assert.ok(css.includes(`--color-trang:${GIAO_DIEN.mau.vangDong}`));
     assert.ok(css.includes(`--ll-h2-size:${GIAO_DIEN.kichThuoc.coTieuDeMucPx}px`));
     assert.ok(css.includes(`--ll-radius:${GIAO_DIEN.kichThuoc.boGocPx}px`));
+  });
+
+  test('khóa cố định ưu tiên data-sua-chu rồi data-ll-id trước đường dẫn vị trí', () => {
+    const node = { dataset: { suaChu: 'tenCu', llId: 'home.hero.nhan' } } as unknown as HTMLElement;
+    assert.equal(taoKhoaVanBan(node, '/'), 'noiDung::tenCu');
+    delete (node as unknown as { dataset: { suaChu?: string; llId?: string } }).dataset.suaChu;
+    assert.equal(taoKhoaVanBan(node, '/'), 'id::home.hero.nhan');
+  });
+
+  test('timPhanTuTheoKhoa phân giải khóa id:: bằng data-ll-id', () => {
+    const expected = {};
+    const oldDocument = globalThis.document;
+    const oldCSS = globalThis.CSS;
+    Object.assign(globalThis, {
+      document: { querySelector: (selector: string) => selector === '[data-ll-id="home.hero.nhan"]' ? expected : null },
+      CSS: { escape: (value: string) => value },
+    });
+    try {
+      assert.equal(timPhanTuTheoKhoa('id::home.hero.nhan', '/'), expected);
+      assert.equal(timPhanTuTheoKhoa('id::khong-co', '/'), null);
+    } finally {
+      Object.assign(globalThis, { document: oldDocument, CSS: oldCSS });
+    }
+  });
+
+  test('chu và kieu đọc cấu hình id::, kiểu dùng đúng giới hạn của Inspector', () => {
+    assert.equal(chu('home.hero.nhan', 'mặc định'), 'XIN KÍNH CHÀO QUÝ KHÁCH !');
+    assert.match(kieu('home.hero.nhan'), /font-size:clamp\(20px, 2\.734vw, 28px\)/);
+    assert.match(kieu('home.hero.nhan'), /padding-left:clamp\(16px, 4\.102vw, 42px\)/);
+    const styles: Record<string, string> = {};
+    apDungMotKieu({ style: { setProperty: (name: string, value: string) => { styles[name] = value; } } } as unknown as HTMLElement, GIAO_DIEN.kieuTuyChinh['id::home.hero.nhan']);
+    assert.equal(styles['font-size'], 'clamp(20px, 2.734vw, 28px)');
+  });
+
+  test('thuocTinhAnh tạo srcset đúng kích thước thực và giữ fallback cho ảnh chưa có biến thể', () => {
+    const img = thuocTinhAnh('/anh-sp/td-d01-1.webp', 480, 600, '50vw');
+    assert.equal(img.width, 967);
+    assert.equal(img.height, 1200);
+    assert.match(img.srcset ?? '', /td-d01-1-480\.webp 480w/);
+    assert.match(img.srcset ?? '', /td-d01-1-800\.webp 800w/);
+    assert.equal(img.sizes, '50vw');
+    assert.deepEqual(thuocTinhAnh('/anh-sp/khong-co.webp', 480, 600, '50vw'), { width: 480, height: 600 });
+  });
+
+  test('mỗi id:: trong cấu hình có đúng một data-ll-id trong mẫu Astro', () => {
+    const dir = path.resolve('src');
+    const files: string[] = [];
+    const visit = (p: string) => {
+      for (const e of fs.readdirSync(p, { withFileTypes: true })) {
+        const full = path.join(p, e.name);
+        if (e.isDirectory()) visit(full);
+        else if (e.name.endsWith('.astro')) files.push(full);
+      }
+    };
+    visit(dir);
+    const source = files.map((p) => fs.readFileSync(p, 'utf8')).join('\n');
+    for (const key of [...Object.keys(GIAO_DIEN.vanBanTuyChinh), ...Object.keys(GIAO_DIEN.kieuTuyChinh)]) {
+      if (!key.startsWith('id::')) continue;
+      const id = key.slice(4).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`data-ll-id(?:="${id}"|=\\{[^}]*['"]${id}['"])`, 'g');
+      assert.equal([...source.matchAll(re)].length, 1, `data-ll-id của ${key} phải xuất hiện một lần trong Astro`);
+    }
   });
 });
