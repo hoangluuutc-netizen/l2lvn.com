@@ -21,7 +21,7 @@
 - `web/functions/api/payos/*` + `web/lib-server/payos.ts` — payOS (không sửa nếu TASK không yêu cầu).
 - `web/tests/*.test.mts` (node:test), `web/tests/e2e/giao-dien.mjs` (Playwright).
 - `logo/ll/` — logo L&L (chỉ dùng, **không vẽ lại**); `logo/xuat/`, `fanpage/` là của 2Dragon.
-- **Bảng chỉnh trực quan:** chủ shop tự chỉnh qua `MO-TRINH-CHINH-SUA.bat`, lưu vào `web/src/data/giao-dien.json`. Đây là dữ liệu của chủ shop: **không ghi đè, không đặt lại**. Khóa trong tệp tính theo thứ tự thẻ (`section[3]>div[0]…`), nên thêm/bớt/đổi chỗ thẻ trong trang là phải chuyển khóa theo.
+- **Bảng chỉnh trực quan:** chủ shop tự chỉnh qua `MO-TRINH-CHINH-SUA.bat`, lưu vào `web/src/data/giao-dien.json`. Đây là dữ liệu của chủ shop: **không ghi đè, không đặt lại**. Trang chủ và menu dùng mã cố định `data-ll-id` (khóa `id::…`): giữ nguyên mã khi đổi bố cục. Trang khác vẫn có thể lưu khóa theo thứ tự thẻ, đổi bố cục thì phải chuyển khóa theo.
 - `docs/` — tài liệu, `HIEN_TRANG.md`, `nhat-ky.md`.
 
 ## 3. Vùng cấm

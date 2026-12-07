@@ -18,7 +18,7 @@
 - Dịch vụ: khắc tên / miếng da tạo hình / in tag (đặt cọc, tính thêm), hộp quà + thiệp, thiết kế theo yêu cầu.
 
 ## Quy tắc bắt buộc
-- **Bảng chỉnh trực quan:** chủ shop tự chỉnh qua `MO-TRINH-CHINH-SUA.bat`, lưu vào `web/src/data/giao-dien.json`. Đây là dữ liệu của chủ shop: **không ghi đè, không đặt lại**. Khóa trong tệp tính theo thứ tự thẻ (`section[3]>div[0]…`), nên thêm/bớt/đổi chỗ thẻ trong trang là phải chuyển khóa theo.
+- **Bảng chỉnh trực quan:** chủ shop tự chỉnh qua `MO-TRINH-CHINH-SUA.bat`, lưu vào `web/src/data/giao-dien.json`. Đây là dữ liệu của chủ shop: **không ghi đè, không đặt lại**. Trang chủ và menu dùng mã cố định `data-ll-id` (khóa `id::…`): giữ nguyên mã khi đổi bố cục. Trang khác vẫn có thể lưu khóa theo thứ tự thẻ, đổi bố cục thì phải chuyển khóa theo.
 - Giá, size, chất liệu, tồn kho CHỈ lấy từ `products/products.csv`. Thiếu thì hỏi chủ shop, không tự điền.
 - Được ghi "da bò thật" (shop có chứng nhận). **Không** dùng: "100%", "tốt nhất", "số 1", "cao cấp nhất", "rẻ nhất", "bền vĩnh viễn"; không bịa đánh giá, số đã bán, chứng nhận, công dụng.
 - Xưng hô: gọi khách là "quý khách" hoặc "anh/chị"; tự xưng "L&L" hoặc "chúng tôi". Tiếng Việt có dấu.
