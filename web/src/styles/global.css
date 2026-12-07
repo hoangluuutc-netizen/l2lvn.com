@@ -41,8 +41,8 @@
 }
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
-  body { @apply bg-kem text-than antialiased; }
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; font-size: var(--ll-body-size, 15px); }
+  body { @apply bg-kem antialiased; color: var(--ll-chu-sang, var(--color-than)); }
   :focus-visible { @apply outline-2 outline-offset-2 outline-trang; }
   h1, h2, h3 { text-wrap: balance; }
 }
@@ -54,37 +54,51 @@
     @apply inline-flex min-h-12 items-center justify-center gap-2 bg-trang px-7 text-[11px] font-bold text-than transition duration-200 hover:-translate-y-px hover:brightness-105 active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-kemdam disabled:text-than/50;
     letter-spacing: .2em;
     text-transform: uppercase;
+    border-radius: var(--ll-radius, 0px);
   }
   .nut-phu {
     @apply inline-flex min-h-12 items-center justify-center gap-2 border border-than bg-transparent px-7 text-[11px] font-bold text-than transition duration-200 hover:-translate-y-px hover:bg-than hover:text-[#F5F0E6] active:scale-[0.985];
     letter-spacing: .2em;
     text-transform: uppercase;
+    border-radius: var(--ll-radius, 0px);
   }
   .nut-vien-kem {
     @apply inline-flex min-h-12 items-center justify-center gap-2 border border-[#F5F0E6]/35 bg-transparent px-7 text-[11px] font-semibold text-[#F5F0E6] transition duration-200 hover:-translate-y-px hover:border-trang hover:text-trang active:scale-[0.985];
     letter-spacing: .2em;
     text-transform: uppercase;
+    border-radius: var(--ll-radius, 0px);
   }
   .nut-toi {
     @apply inline-flex min-h-12 items-center justify-center gap-2 bg-than px-7 text-[11px] font-bold text-[#F5F0E6] transition duration-200 hover:-translate-y-px hover:bg-da active:scale-[0.985];
     letter-spacing: .2em;
     text-transform: uppercase;
+    border-radius: var(--ll-radius, 0px);
   }
   .nut-hong {
     @apply inline-flex min-h-12 items-center justify-center gap-2 bg-than px-7 text-[11px] font-bold text-[#F5F0E6] transition duration-200 hover:-translate-y-px hover:bg-da active:scale-[0.985];
     letter-spacing: .2em;
     text-transform: uppercase;
+    border-radius: var(--ll-radius, 0px);
   }
-  .tieu-de { @apply font-sans text-2xl font-bold uppercase tracking-[0.06em] leading-tight text-than md:text-3xl; }
-  .chip { @apply inline-flex min-h-11 items-center border border-than/25 bg-[#F8F6F1] px-4 text-sm font-semibold text-than transition duration-200 hover:border-than active:scale-[0.985]; }
+  .tieu-de {
+    @apply font-sans font-bold uppercase tracking-[0.06em] leading-tight text-than;
+    font-size: clamp(22px, 3vw, var(--ll-h2-size, 30px));
+  }
+  .chip {
+    @apply inline-flex min-h-11 items-center border border-than/25 bg-[#F8F6F1] px-4 text-sm font-semibold text-than transition duration-200 hover:border-than active:scale-[0.985];
+    border-radius: var(--ll-radius, 0px);
+  }
   .chip[aria-pressed="true"], .chip.dang-chon { @apply border-than bg-than text-[#F5F0E6]; }
-  .o-nhap { @apply min-h-12 w-full border border-than/30 bg-white px-4 text-base text-than outline-none transition focus:border-than focus:ring-2 focus:ring-trang/30; }
+  .o-nhap {
+    @apply min-h-12 w-full border border-than/30 bg-white px-4 text-base text-than outline-none transition focus:border-than focus:ring-2 focus:ring-trang/30;
+    border-radius: var(--ll-radius, 0px);
+  }
   /* Bề mặt kiến trúc tối giản + đường viền đồng mảnh */
-  .van-da { background-color: #1B1916; background-image: linear-gradient(135deg, rgba(194,155,73,0.08) 0%, transparent 62%); }
+  .van-da { background-color: var(--color-da, #211E1A); background-image: linear-gradient(135deg, rgba(194,155,73,0.08) 0%, transparent 62%); }
   .duong-khau { border: 1px solid rgba(194,155,73,0.3); }
   .duong-khau-toi { border: 1px solid rgba(21,20,18,0.18); }
   /* Thẻ nâng tinh tế theo chuẩn Taste Skill */
-  .the-sang { @apply transition duration-300 hover:-translate-y-0.5 hover:border-than; }
+  .the-sang { @apply transition duration-300 hover:-translate-y-0.5 hover:border-than; border-radius: var(--ll-radius, 0px); }
 }
 
 @keyframes troi { from { transform: translateX(0) } to { transform: translateX(-50%) } }

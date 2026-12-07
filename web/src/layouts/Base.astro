@@ -8,7 +8,7 @@ import TrinhChinhTrucQuan from '../components/TrinhChinhTrucQuan.astro';
 import MetaPixel from '../components/MetaPixel.astro';
 import { coDuLieuMau } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
-import { taoCssBienGiaoDien } from '../lib/giao-dien';
+import { GIAO_DIEN, taoCssBienGiaoDien } from '../lib/giao-dien';
 
 interface Props {
   title: string;
@@ -67,6 +67,7 @@ const toChuc = {
   <div class:list={[anNutNoiDiDong && 'hidden md:block']}><NutNoi /></div>
   {!anNutNoiDiDong && <ThiepNoel />}
   <TrinhChinhTrucQuan />
+  <script id="ll-van-ban-tuy-chinh" type="application/json" is:inline set:html={JSON.stringify({ vanBan: GIAO_DIEN.vanBanTuyChinh, kieu: GIAO_DIEN.kieuTuyChinh })} />
 
   <dialog id="chon-mau-nhanh" class="m-auto mb-0 w-full max-w-md border border-than/15 bg-kem p-0 text-than backdrop:bg-than/60 sm:mb-auto">
     <div class="p-6">
@@ -79,6 +80,14 @@ const toChuc = {
 
   <script>
     import { capNhatSoGio, ganNutThemNhanh } from '../scripts/gio-hang';
+    import { apDungTuyChinhToanTrang } from '../lib/sua-chu-toan-trang';
+    try {
+      const raw = document.getElementById('ll-van-ban-tuy-chinh')?.textContent;
+      if (raw) {
+        const d = JSON.parse(raw);
+        apDungTuyChinhToanTrang(d.vanBan, d.kieu, location.pathname);
+      }
+    } catch {}
     capNhatSoGio();
     ganNutThemNhanh();
     const q = new URLSearchParams(location.search).get('q');

@@ -1,15 +1,21 @@
 {
   "mau": {
     "nenToi": "#351717",
+    "nenPhuToi": "#211E1A",
+    "nenThanhTren": "#0D0C0B",
     "vangDong": "#d79e23",
     "vangDongDam": "#8E6D28",
-    "nenKem": "#EEEAE2"
+    "nenKem": "#EEEAE2",
+    "chuTrenNenSang": "#151412"
   },
   "kichThuoc": {
-    "coLogoPx": 34,
+    "coLogoPx": 30,
     "coPhuLogoPx": 8.5,
     "gianPhuLogoEm": 0.24,
-    "coHeroPx": 74
+    "coHeroPx": 62,
+    "coTieuDeMucPx": 35,
+    "coChuThanPx": 15,
+    "boGocPx": 0
   },
   "hienThi": {
     "bannerNoel": true,
@@ -28,5 +34,70 @@
     "noelTieuDe": "Mùa lễ hội tinh tế Quà tặng Giáng Sinh đặc biệt từ L&L",
     "noelMoTa": "Tặng món đồ da cao cấp khắc tên riêng trong hộp quà chỉn chu, đi kèm đặc quyền quà tặng mùa Noel dành riêng cho quý khách đặt hàng trong dịp lễ.",
     "noelQuaTang": "Quà tặng Noel kèm đơn & thiệp chúc Giáng Sinh thiết kế riêng (chi tiết quà tặng ưu đãi sẽ được L&L công bố và xác nhận trực tiếp khi đặt đơn)."
+  },
+  "vanBanTuyChinh": {
+    "/::main::section[3]>div[0]>div[1]>article[0]>div[1]>span[0]": "10 Năm",
+    "/::main::section[0]>div[0]>div[0]>span[0]": "XIN KÍNH CHÀO QUÝ KHÁCH !",
+    "/::main::section[7]>div[0]>div[0]>dl[0]>div[0]>dd[0]": "Nguyễn Hoàng Lưu",
+    "/::main::section[5]>div[0]>div[1]>p[0]": "Quy trình 4 bước · Đặt cọc",
+    "/::main::section[5]>div[0]>div[1]>div[0]>a[1]": "Quy định đặt cọc "
+  },
+  "kieuTuyChinh": {
+    "/::main::section[0]>div[0]>div[0]>span[0]": {
+      "fontSize": 28,
+      "letterSpacing": -0.01,
+      "fontWeight": "700",
+      "paddingX": 42,
+      "paddingY": 14,
+      "borderRadius": 32
+    },
+    "noiDung::tieuDeHero1": {
+      "paddingX": 8,
+      "paddingY": 0
+    },
+    "/::main::section[4]>div[0]>div[0]>p[0]": {
+      "fontSize": 24,
+      "paddingX": 6,
+      "paddingY": 8,
+      "borderRadius": 15,
+      "letterSpacing": 0
+    },
+    "/::main::section[6]>div[0]>div[0]>p[0]": {
+      "fontSize": 26,
+      "letterSpacing": -0.04
+    },
+    "/::main::section[6]>div[0]>div[0]>h2[0]": {
+      "letterSpacing": -0.01,
+      "textAlign": "center"
+    },
+    "/::main::section[5]>div[0]>div[1]>p[0]": {
+      "fontSize": 20
+    },
+    "/::main::section[4]>div[0]>a[0]": {
+      "fontSize": 17
+    },
+    "/::main::section[4]>div[0]>div[0]>h2[0]": {
+      "letterSpacing": -0.03
+    },
+    "noiDung::sloganTruongTon": {
+      "fontSize": 38
+    },
+    "/::main::section[3]>div[0]>div[0]>p[0]": {
+      "fontSize": 32
+    },
+    "/::main::section[2]>div[0]>div[1]>div[0]>p[0]>span[1]": {
+      "fontSize": 19,
+      "letterSpacing": 0.03
+    },
+    "/::main::section[1]>div[0]>div[0]>p[0]": {
+      "fontSize": 27,
+      "letterSpacing": 0.04
+    },
+    "/::main::section[1]>div[0]>div[0]>h2[0]": {
+      "paddingY": 8
+    },
+    "global::header::div[0]>nav[0]>details[0]>summary[0]>span[0]": {
+      "fontSize": 14
+    }
   }
 }

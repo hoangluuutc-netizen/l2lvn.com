@@ -17,7 +17,7 @@ function llVisualStudioSavePlugin() {
         let body = '';
         req.on('data', (chunk) => {
           body += chunk;
-          if (body.length > 100_000) req.destroy();
+          if (body.length > 300_000) req.destroy();
         });
         req.on('end', () => {
           try {
@@ -26,6 +26,12 @@ function llVisualStudioSavePlugin() {
               res.statusCode = 400;
               res.end(JSON.stringify({ ok: false, loi: 'Cấu trúc giao-dien.json không hợp lệ' }));
               return;
+            }
+            if (!parsed.vanBanTuyChinh || typeof parsed.vanBanTuyChinh !== 'object') {
+              parsed.vanBanTuyChinh = {};
+            }
+            if (!parsed.kieuTuyChinh || typeof parsed.kieuTuyChinh !== 'object') {
+              parsed.kieuTuyChinh = {};
             }
             const target = path.resolve(process.cwd(), 'src/data/giao-dien.json');
             fs.writeFileSync(target, JSON.stringify(parsed, null, 2) + '\n', 'utf8');

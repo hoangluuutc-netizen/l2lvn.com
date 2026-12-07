@@ -2,8 +2,19 @@
 import { GIAO_DIEN } from '../lib/giao-dien';
 const laDev = import.meta.env.DEV;
 const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim();
+
+const dsTrangNhanh = [
+  { ten: 'Trang chủ', url: '/' },
+  { ten: 'Sản phẩm', url: '/san-pham/vn.uw.n01' },
+  { ten: 'Khắc chữ', url: '/ca-nhan-hoa' },
+  { ten: 'Doanh nghiệp', url: '/doanh-nghiep' },
+  { ten: 'Giới thiệu', url: '/gioi-thieu' },
+  { ten: 'Bảo hành', url: '/chinh-sach/bao-hanh' },
+  { ten: 'Size VN', url: '/huong-dan-size' },
+  { ten: 'Landing Page', url: '/lp/vi-da-nguyen-khoi' },
+];
 ---
-<!-- Bảng Chỉnh Trực Quan (ẩn hoàn toàn với khách hàng; chỉ bật trên localhost hoặc khi có ?sua=ll-xem-2026) -->
+<!-- L&L Visual Studio Pro — Nhấn chuột vào bất kỳ phần nào để hiện khung chỉnh chi tiết -->
 <div
   id="ll-studio-root"
   class="hidden"
@@ -11,11 +22,11 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
   data-ma={maBiMat}
   data-cau-hinh={JSON.stringify(GIAO_DIEN)}
 >
-  <!-- Nút mở bảng chỉnh nổi ở góc trên bên phải dưới header -->
+  <!-- Nút mở bảng chỉnh nổi -->
   <button
     type="button"
     id="ll-studio-toggle"
-    class="fixed right-4 top-24 z-50 inline-flex items-center gap-2 border border-trang bg-than px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-trang shadow-2xl transition hover:bg-trang hover:text-than"
+    class="fixed right-4 top-24 z-50 inline-flex items-center gap-2 border border-trang bg-[#151412] px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-trang shadow-2xl transition hover:bg-trang hover:text-[#151412]"
   >
     <span aria-hidden="true">✦</span>
     <span>Chỉnh trực quan</span>
@@ -25,105 +36,282 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
   <aside
     id="ll-studio-panel"
     aria-label="Bảng chỉnh giao diện trực quan L&L"
-    class="fixed inset-y-0 right-0 z-50 hidden w-[360px] max-w-[94vw] flex-col border-l-2 border-trang bg-[#151412] text-[#F5F0E6] shadow-2xl"
+    class="fixed inset-y-0 right-0 z-50 hidden w-[395px] max-w-[95vw] flex-col border-l-2 border-trang bg-[#151412] text-[#F5F0E6] shadow-2xl"
   >
-    <div class="flex items-center justify-between border-b border-white/15 px-5 py-4">
+    <div class="flex items-center justify-between border-b border-white/15 px-5 py-3">
       <div>
-        <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-trang">L&amp;L Visual Studio</p>
-        <p class="mt-0.5 text-xs text-[#C7C0B4]">Chỉnh trực tiếp ngay trên hiển thị web</p>
+        <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-trang">L&amp;L Visual Studio Pro</p>
+        <p class="mt-0.5 text-[11px] text-[#C7C0B4]">Nhấn vào bất kỳ phần nào trên web để sửa chi tiết</p>
       </div>
       <button
         type="button"
         id="ll-studio-close"
-        aria-label="Đóng bảng chỉnh"
+        aria-label="Thu gọn bảng chỉnh"
         class="grid h-9 w-9 place-items-center border border-white/20 text-[#C7C0B4] hover:border-trang hover:text-trang"
       >
         ✕
       </button>
     </div>
 
-    <!-- Công tắc sửa chữ trực tiếp ngay trên trang -->
-    <div class="border-b border-white/15 bg-white/[0.04] px-5 py-3">
+    <!-- Chuyển nhanh trang -->
+    <div class="border-b border-white/15 bg-black/25 px-4 py-2">
+      <div class="flex flex-wrap gap-1.5">
+        {dsTrangNhanh.map((t) => (
+          <a
+            href={t.url}
+            class="border border-white/15 bg-white/[0.04] px-2 py-1 text-[10px] font-medium text-[#E6DFD3] transition hover:border-trang hover:text-trang"
+          >
+            {t.ten}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Công tắc chế độ chọn & sửa trực tiếp -->
+    <div class="border-b border-white/15 bg-white/[0.04] px-5 py-2.5">
       <label class="flex cursor-pointer items-center justify-between gap-3 text-xs">
         <span>
-          <b class="block text-[#F5F0E6]">Bấm sửa chữ trực tiếp trên trang</b>
-          <span class="text-[11px] text-[#C7C0B4]">Bật lên rồi click thẳng vào tiêu đề / slogan để gõ</span>
+          <b class="block text-[#F5F0E6]">Chế độ nhấn chọn phần tử trên trang</b>
+          <span id="ll-studio-count" class="text-[11px] text-trang">Đang sẵn sàng...</span>
+          <span class="block text-[10px] text-[#B5AEA2]">Nhấn vào chữ/nút/khung để sửa (giữ Ctrl + Click để mở link)</span>
         </span>
-        <input type="checkbox" id="ll-studio-inline" checked class="h-4 w-4 accent-[#C29B49]" />
+        <input type="checkbox" id="ll-studio-inline" checked class="h-4 w-4 shrink-0 accent-[#C29B49]" />
       </label>
     </div>
 
-    <!-- Tabs -->
-    <div class="grid grid-cols-3 border-b border-white/15 text-[10px] font-bold uppercase tracking-[0.16em]">
-      <button type="button" data-ll-tab="mau" class="border-b-2 border-trang py-3 text-trang">Màu &amp; Cỡ</button>
-      <button type="button" data-ll-tab="khoi" class="border-b-2 border-transparent py-3 text-[#C7C0B4] hover:text-white">Bật / Tắt</button>
-      <button type="button" data-ll-tab="chu" class="border-b-2 border-transparent py-3 text-[#C7C0B4] hover:text-white">Nội dung</button>
+    <!-- 5 Tabs -->
+    <div class="grid grid-cols-5 border-b border-white/15 text-[9.5px] font-bold uppercase tracking-[0.1em]">
+      <button type="button" data-ll-tab="chon" class="border-b-2 border-trang py-2.5 text-trang">Đang chọn</button>
+      <button type="button" data-ll-tab="mau" class="border-b-2 border-transparent py-2.5 text-[#C7C0B4] hover:text-white">Màu (7)</button>
+      <button type="button" data-ll-tab="co" class="border-b-2 border-transparent py-2.5 text-[#C7C0B4] hover:text-white">Cỡ chung</button>
+      <button type="button" data-ll-tab="khoi" class="border-b-2 border-transparent py-2.5 text-[#C7C0B4] hover:text-white">Bật/Tắt</button>
+      <button type="button" data-ll-tab="chu" class="border-b-2 border-transparent py-2.5 text-[#C7C0B4] hover:text-white">
+        Đã sửa <span id="ll-badge-chu" class="text-trang"></span>
+      </button>
     </div>
 
     <!-- Nội dung cuộn -->
     <div class="flex-1 space-y-5 overflow-y-auto px-5 py-4 text-xs">
-      <!-- Tab 1: Màu & Cỡ chữ -->
-      <div data-ll-pane="mau" class="space-y-5">
+      <!-- TAB 0: KHUNG CHI TIẾT PHẦN TỬ ĐANG CHỌN (INSPECTOR) -->
+      <div data-ll-pane="chon" class="space-y-4">
+        <div id="ll-ins-empty" class="border border-dashed border-trang/45 bg-white/[0.03] p-4 text-center">
+          <p class="text-xs font-semibold text-trang">👆 Hãy nhấn chuột vào bất kỳ phần nào bên trái</p>
+          <p class="mt-1.5 text-[11px] leading-relaxed text-[#C7C0B4]">
+            Nhấn vào tiêu đề, đoạn văn, nút bấm, mục menu, thẻ sản phẩm hay chân trang — khung chỉnh chi tiết cho đúng phần đó sẽ hiện ngay tại đây.
+          </p>
+        </div>
+
+        <div id="ll-ins-body" class="hidden space-y-4">
+          <!-- Thanh nhận diện phần tử đang chọn + nút nhảy lên khung cha -->
+          <div class="border border-trang/50 bg-white/[0.04] p-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[9.5px] uppercase tracking-[0.18em] text-trang">Đang chỉnh sửa</p>
+                <p id="ll-ins-name" class="mt-0.5 text-sm font-bold text-white">Tiêu đề chính (H1)</p>
+              </div>
+              <button
+                type="button"
+                id="ll-ins-parent"
+                class="border border-white/25 bg-black/30 px-2.5 py-1.5 text-[10px] font-semibold text-[#E6DFD3] transition hover:border-trang hover:text-trang"
+              >
+                ↑ Chọn khung cha
+              </button>
+            </div>
+            <p id="ll-ins-scope" class="mt-1 truncate font-mono text-[10px] text-[#A8A196]"></p>
+          </div>
+
+          <!-- 1. Sửa nội dung chữ (chỉ hiện khi phần tử là phần tử chữ) -->
+          <div id="ll-ins-text-wrap" class="space-y-1.5">
+            <label class="block">
+              <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-trang">Nội dung chữ</span>
+              <textarea
+                id="ll-ins-text"
+                rows="3"
+                class="mt-1.5 w-full border border-white/25 bg-black/35 p-2.5 text-xs leading-relaxed text-white outline-none focus:border-trang"
+              ></textarea>
+            </label>
+          </div>
+
+          <!-- 2. Phông chữ & kiểu dáng chữ -->
+          <div class="space-y-3 border-t border-white/10 pt-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-trang">Phông chữ &amp; Định dạng</p>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-ins-font="mac-dinh" class="border border-white/20 py-1.5 text-[10px] font-semibold hover:border-trang">Mặc định</button>
+              <button type="button" data-ins-font="sans" class="border border-white/20 py-1.5 font-sans text-[10px] font-semibold hover:border-trang">Không chân</button>
+              <button type="button" data-ins-font="serif" class="border border-white/20 py-1.5 font-serif text-xs font-bold hover:border-trang">Có chân</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-ins-weight="400" class="border border-white/20 py-1.5 text-[10px] hover:border-trang">Thường</button>
+              <button type="button" data-ins-weight="600" class="border border-white/20 py-1.5 text-[10px] font-semibold hover:border-trang">Vừa</button>
+              <button type="button" data-ins-weight="700" class="border border-white/20 py-1.5 text-[10px] font-bold hover:border-trang">Đậm</button>
+            </div>
+
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" id="ll-ins-italic" class="border border-white/20 py-1.5 font-serif text-xs italic hover:border-trang" title="Chữ nghiêng">I</button>
+              <button type="button" id="ll-ins-upper" class="border border-white/20 py-1.5 text-[10px] font-bold hover:border-trang" title="VIẾT HOA">AA</button>
+              <button type="button" data-ins-align="left" class="border border-white/20 py-1.5 text-[10px] hover:border-trang" title="Căn trái">Trái</button>
+              <button type="button" data-ins-align="center" class="border border-white/20 py-1.5 text-[10px] hover:border-trang" title="Căn giữa">Giữa</button>
+              <button type="button" data-ins-align="right" class="border border-white/20 py-1.5 text-[10px] hover:border-trang" title="Căn phải">Phải</button>
+            </div>
+
+            <label class="block">
+              <span class="flex justify-between"><span>Cỡ chữ riêng</span><b id="ll-ins-fs-val">16px</b></span>
+              <input type="range" id="ll-ins-fs" min="10" max="96" step="1" class="mt-1 w-full accent-[#C29B49]" />
+            </label>
+
+            <label class="block">
+              <span class="flex justify-between"><span>Giãn chữ (Letter spacing)</span><b id="ll-ins-ls-val">0em</b></span>
+              <input type="range" id="ll-ins-ls" min="-0.04" max="0.4" step="0.01" class="mt-1 w-full accent-[#C29B49]" />
+            </label>
+          </div>
+
+          <!-- 3. Màu chữ & Màu nền riêng -->
+          <div class="space-y-3 border-t border-white/10 pt-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-trang">Màu sắc riêng của phần này</p>
+
+            <div class="flex items-center justify-between gap-2">
+              <span>Màu chữ</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-ins-color-quick="#F5F0E6" class="h-6 w-6 border border-white/40 bg-[#F5F0E6]" title="Trắng kem"></button>
+                <button type="button" data-ins-color-quick="#d79e23" class="h-6 w-6 border border-white/40 bg-[#d79e23]" title="Vàng kim"></button>
+                <button type="button" data-ins-color-quick="#351717" class="h-6 w-6 border border-white/40 bg-[#351717]" title="Đỏ rượu vang"></button>
+                <button type="button" data-ins-color-quick="#151412" class="h-6 w-6 border border-white/40 bg-[#151412]" title="Đen than"></button>
+                <input type="color" id="ll-ins-color" class="h-7 w-10 cursor-pointer border border-white/25 bg-transparent" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span>Màu nền riêng</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="ll-ins-bg-clear" class="border border-white/20 px-2 py-1 text-[10px] text-[#C7C0B4] hover:border-trang hover:text-trang">Bỏ nền</button>
+                <input type="color" id="ll-ins-bg" class="h-7 w-10 cursor-pointer border border-white/25 bg-transparent" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Đệm khoảng cách & Bo góc riêng -->
+          <div class="space-y-3 border-t border-white/10 pt-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-trang">Khoảng đệm &amp; Bo góc riêng</p>
+            <label class="block">
+              <span class="flex justify-between"><span>Đệm ngang (trái / phải)</span><b id="ll-ins-px-val">0px</b></span>
+              <input type="range" id="ll-ins-px" min="0" max="64" step="2" class="mt-1 w-full accent-[#C29B49]" />
+            </label>
+            <label class="block">
+              <span class="flex justify-between"><span>Đệm dọc (trên / dưới)</span><b id="ll-ins-py-val">0px</b></span>
+              <input type="range" id="ll-ins-py" min="0" max="48" step="2" class="mt-1 w-full accent-[#C29B49]" />
+            </label>
+            <label class="block">
+              <span class="flex justify-between"><span>Bo góc riêng</span><b id="ll-ins-rad-val">0px</b></span>
+              <input type="range" id="ll-ins-rad" min="0" max="32" step="1" class="mt-1 w-full accent-[#C29B49]" />
+            </label>
+          </div>
+
+          <!-- Nút đặt lại riêng phần tử này -->
+          <div class="border-t border-white/10 pt-3">
+            <button
+              type="button"
+              id="ll-ins-reset-one"
+              class="w-full border border-red-400/50 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-red-200 transition hover:bg-red-500/20"
+            >
+              Đặt lại riêng phần này về gốc
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: 7 Màu & 4 Bộ phối màu toàn web -->
+      <div data-ll-pane="mau" class="hidden space-y-4">
         <div>
-          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-trang">Bộ màu sang trọng có sẵn</p>
-          <div class="mt-2.5 grid grid-cols-3 gap-2">
+          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-trang">4 Bộ phối màu sang trọng</p>
+          <div class="mt-2.5 grid grid-cols-2 gap-2">
+            <button type="button" data-ll-preset="burgundy" class="border border-white/20 bg-white/5 p-2 text-left hover:border-trang">
+              <span class="flex gap-1"><i class="h-3 w-3 bg-[#351717] ring-1 ring-white/30"></i><i class="h-3 w-3 bg-[#d79e23]"></i><i class="h-3 w-3 bg-[#EEEAE2]"></i></span>
+              <span class="mt-1.5 block text-[10px] font-semibold">Rượu Vang L&amp;L</span>
+            </button>
             <button type="button" data-ll-preset="travertine" class="border border-white/20 bg-white/5 p-2 text-left hover:border-trang">
               <span class="flex gap-1"><i class="h-3 w-3 bg-[#151412] ring-1 ring-white/30"></i><i class="h-3 w-3 bg-[#C29B49]"></i><i class="h-3 w-3 bg-[#EEEAE2]"></i></span>
-              <span class="mt-1.5 block text-[10px] font-semibold">Vàng Đồng</span>
+              <span class="mt-1.5 block text-[10px] font-semibold">Travertine Đen</span>
             </button>
             <button type="button" data-ll-preset="platinum" class="border border-white/20 bg-white/5 p-2 text-left hover:border-trang">
               <span class="flex gap-1"><i class="h-3 w-3 bg-[#101214] ring-1 ring-white/30"></i><i class="h-3 w-3 bg-[#C9B37E]"></i><i class="h-3 w-3 bg-[#F3F1EC]"></i></span>
               <span class="mt-1.5 block text-[10px] font-semibold">Bạch Kim</span>
             </button>
-            <button type="button" data-ll-preset="espresso" class="border border-white/20 bg-white/5 p-2 text-left hover:border-trang">
-              <span class="flex gap-1"><i class="h-3 w-3 bg-[#1E1612] ring-1 ring-white/30"></i><i class="h-3 w-3 bg-[#D4A14C]"></i><i class="h-3 w-3 bg-[#F4EFE6]"></i></span>
-              <span class="mt-1.5 block text-[10px] font-semibold">Hổ Phách</span>
+            <button type="button" data-ll-preset="forest" class="border border-white/20 bg-white/5 p-2 text-left hover:border-trang">
+              <span class="flex gap-1"><i class="h-3 w-3 bg-[#10241D] ring-1 ring-white/30"></i><i class="h-3 w-3 bg-[#C8A152]"></i><i class="h-3 w-3 bg-[#F2EFE8]"></i></span>
+              <span class="mt-1.5 block text-[10px] font-semibold">Rừng Thông Hoàng Gia</span>
             </button>
           </div>
         </div>
 
         <div class="space-y-2.5 border-t border-white/10 pt-4">
-          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-trang">Chỉnh màu thủ công</p>
-          <label class="flex items-center justify-between">
-            <span>Nền tối chủ đạo</span>
-            <input type="color" data-ll-color="nenToi" class="h-8 w-12 cursor-pointer border border-white/20 bg-transparent" />
+          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-trang">Chỉnh chi tiết 7 màu toàn web</p>
+          <label class="flex items-center justify-between gap-2">
+            <span>1. Nền tối chủ đạo (Header, Hero, Footer)</span>
+            <input type="color" data-ll-color="nenToi" class="h-8 w-12 shrink-0 cursor-pointer border border-white/20 bg-transparent" />
           </label>
-          <label class="flex items-center justify-between">
-            <span>Vàng đồng nhấn (nút, viền)</span>
-            <input type="color" data-ll-color="vangDong" class="h-8 w-12 cursor-pointer border border-white/20 bg-transparent" />
+          <label class="flex items-center justify-between gap-2">
+            <span>2. Khung phụ tối (khung ảnh, thẻ bảo hành)</span>
+            <input type="color" data-ll-color="nenPhuToi" class="h-8 w-12 shrink-0 cursor-pointer border border-white/20 bg-transparent" />
           </label>
-          <label class="flex items-center justify-between">
-            <span>Vàng đồng chữ trên nền sáng</span>
-            <input type="color" data-ll-color="vangDongDam" class="h-8 w-12 cursor-pointer border border-white/20 bg-transparent" />
+          <label class="flex items-center justify-between gap-2">
+            <span>3. Thanh thông báo đầu trang &amp; Cam kết</span>
+            <input type="color" data-ll-color="nenThanhTren" class="h-8 w-12 shrink-0 cursor-pointer border border-white/20 bg-transparent" />
           </label>
-          <label class="flex items-center justify-between">
-            <span>Nền kem giấy sáng</span>
-            <input type="color" data-ll-color="nenKem" class="h-8 w-12 cursor-pointer border border-white/20 bg-transparent" />
+          <label class="flex items-center justify-between gap-2">
+            <span>4. Vàng kim nhấn (nút chính, viền, tiêu điểm)</span>
+            <input type="color" data-ll-color="vangDong" class="h-8 w-12 shrink-0 cursor-pointer border border-white/20 bg-transparent" />
           </label>
-        </div>
-
-        <div class="space-y-3 border-t border-white/10 pt-4">
-          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-trang">Kéo chỉnh cỡ chữ &amp; Logo</p>
-          <label class="block">
-            <span class="flex justify-between"><span>Cỡ chữ logo L&amp;L</span><b data-ll-val="coLogoPx">26px</b></span>
-            <input type="range" min="18" max="38" step="1" data-ll-range="coLogoPx" class="mt-1 w-full accent-[#C29B49]" />
+          <label class="flex items-center justify-between gap-2">
+            <span>5. Vàng đồng chữ (nhãn trên nền sáng)</span>
+            <input type="color" data-ll-color="vangDongDam" class="h-8 w-12 shrink-0 cursor-pointer border border-white/20 bg-transparent" />
           </label>
-          <label class="block">
-            <span class="flex justify-between"><span>Cỡ chữ LUXURY AND LIFESTYLE</span><b data-ll-val="coPhuLogoPx">9.5px</b></span>
-            <input type="range" min="7.5" max="13" step="0.5" data-ll-range="coPhuLogoPx" class="mt-1 w-full accent-[#C29B49]" />
+          <label class="flex items-center justify-between gap-2">
+            <span>6. Nền kem giấy sáng toàn trang</span>
+            <input type="color" data-ll-color="nenKem" class="h-8 w-12 shrink-0 cursor-pointer border border-white/20 bg-transparent" />
           </label>
-          <label class="block">
-            <span class="flex justify-between"><span>Độ giãn chữ dòng phụ Logo</span><b data-ll-val="gianPhuLogoEm">0.24em</b></span>
-            <input type="range" min="0.08" max="0.36" step="0.02" data-ll-range="gianPhuLogoEm" class="mt-1 w-full accent-[#C29B49]" />
-          </label>
-          <label class="block">
-            <span class="flex justify-between"><span>Cỡ chữ Tiêu đề chính Hero</span><b data-ll-val="coHeroPx">66px</b></span>
-            <input type="range" min="42" max="80" step="2" data-ll-range="coHeroPx" class="mt-1 w-full accent-[#C29B49]" />
+          <label class="flex items-center justify-between gap-2">
+            <span>7. Màu chữ chính trên nền sáng</span>
+            <input type="color" data-ll-color="chuTrenNenSang" class="h-8 w-12 shrink-0 cursor-pointer border border-white/20 bg-transparent" />
           </label>
         </div>
       </div>
 
-      <!-- Tab 2: Bật/Tắt từng khối -->
+      <!-- TAB 2: 7 Thanh cỡ chữ & Bo góc chung -->
+      <div data-ll-pane="co" class="hidden space-y-3.5">
+        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-trang">Cỡ chữ &amp; Hình khối chung toàn web</p>
+        <label class="block">
+          <span class="flex justify-between"><span>Cỡ chữ logo L&amp;L</span><b data-ll-val="coLogoPx">34px</b></span>
+          <input type="range" min="18" max="42" step="1" data-ll-range="coLogoPx" class="mt-1 w-full accent-[#C29B49]" />
+        </label>
+        <label class="block">
+          <span class="flex justify-between"><span>Cỡ chữ LUXURY AND LIFESTYLE</span><b data-ll-val="coPhuLogoPx">8.5px</b></span>
+          <input type="range" min="7.5" max="14" step="0.5" data-ll-range="coPhuLogoPx" class="mt-1 w-full accent-[#C29B49]" />
+        </label>
+        <label class="block">
+          <span class="flex justify-between"><span>Độ giãn chữ dòng phụ Logo</span><b data-ll-val="gianPhuLogoEm">0.24em</b></span>
+          <input type="range" min="0.08" max="0.4" step="0.02" data-ll-range="gianPhuLogoEm" class="mt-1 w-full accent-[#C29B49]" />
+        </label>
+        <label class="block">
+          <span class="flex justify-between"><span>Cỡ chữ Tiêu đề chính Hero</span><b data-ll-val="coHeroPx">74px</b></span>
+          <input type="range" min="40" max="88" step="2" data-ll-range="coHeroPx" class="mt-1 w-full accent-[#C29B49]" />
+        </label>
+        <label class="block">
+          <span class="flex justify-between"><span>Cỡ chữ Tiêu đề các mục (H2)</span><b data-ll-val="coTieuDeMucPx">30px</b></span>
+          <input type="range" min="20" max="46" step="1" data-ll-range="coTieuDeMucPx" class="mt-1 w-full accent-[#C29B49]" />
+        </label>
+        <label class="block">
+          <span class="flex justify-between"><span>Cỡ chữ nội dung cơ bản</span><b data-ll-val="coChuThanPx">15px</b></span>
+          <input type="range" min="13" max="19" step="0.5" data-ll-range="coChuThanPx" class="mt-1 w-full accent-[#C29B49]" />
+        </label>
+        <label class="block border-t border-white/10 pt-3">
+          <span class="flex justify-between"><span>Độ bo góc nút &amp; khung</span><b data-ll-val="boGocPx">0px</b></span>
+          <input type="range" min="0" max="16" step="1" data-ll-range="boGocPx" class="mt-1 w-full accent-[#C29B49]" />
+        </label>
+      </div>
+
+      <!-- TAB 3: Bật/Tắt từng khối -->
       <div data-ll-pane="khoi" class="hidden space-y-3">
         <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-trang">Hiển thị các khối trên web</p>
         <label class="flex cursor-pointer items-center justify-between border border-white/15 p-3">
@@ -148,39 +336,23 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
         </label>
       </div>
 
-      <!-- Tab 3: Sửa nhanh các câu chữ chính -->
-      <div data-ll-pane="chu" class="hidden space-y-3">
-        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-trang">Nội dung chữ chính (đồng bộ trực tiếp)</p>
-        <label class="block">
-          <span class="text-[#C7C0B4]">Thông báo đầu trang (vế 1)</span>
-          <textarea rows="2" data-ll-text="thongBaoVe1" class="mt-1 w-full border border-white/20 bg-white/5 p-2 text-xs text-white outline-none focus:border-trang"></textarea>
-        </label>
-        <label class="block">
-          <span class="text-[#C7C0B4]">Thông báo đầu trang (vế 2)</span>
-          <input type="text" data-ll-text="thongBaoVe2" class="mt-1 w-full border border-white/20 bg-white/5 p-2 text-xs text-white outline-none focus:border-trang" />
-        </label>
-        <label class="block">
-          <span class="text-[#C7C0B4]">Slogan trường tồn &amp; Bảo hành</span>
-          <textarea rows="4" data-ll-text="sloganTruongTon" class="mt-1 w-full border border-white/20 bg-white/5 p-2 text-xs text-white outline-none focus:border-trang"></textarea>
-        </label>
-        <label class="block">
-          <span class="text-[#C7C0B4]">Tiêu đề Banner Noel</span>
-          <input type="text" data-ll-text="noelTieuDe" class="mt-1 w-full border border-white/20 bg-white/5 p-2 text-xs text-white outline-none focus:border-trang" />
-        </label>
-        <label class="block">
-          <span class="text-[#C7C0B4]">Chi tiết quà tặng Noel</span>
-          <textarea rows="3" data-ll-text="noelQuaTang" class="mt-1 w-full border border-white/20 bg-white/5 p-2 text-xs text-white outline-none focus:border-trang"></textarea>
-        </label>
+      <!-- TAB 4: Danh sách toàn bộ phần đã sửa tùy chỉnh -->
+      <div data-ll-pane="chu" class="hidden space-y-4">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-trang">Các phần bạn đã sửa riêng</p>
+          <p class="mt-1 text-[11px] text-[#C7C0B4]">Bấm vào bất kỳ dòng nào để nhảy tới phần đó hoặc bấm Hoàn tác.</p>
+          <div id="ll-ds-sua-tuy-chinh" class="mt-2.5 space-y-2"></div>
+        </div>
       </div>
     </div>
 
     <!-- Thanh nút lưu / xuất ở đáy -->
-    <div class="space-y-2 border-t border-white/15 bg-dasam px-5 py-4">
+    <div class="space-y-2 border-t border-white/15 bg-black/40 px-5 py-3.5">
       {laDev && (
         <button
           type="button"
           id="ll-studio-save-local"
-          class="w-full bg-trang py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-than transition hover:brightness-105"
+          class="w-full bg-trang py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#151412] transition hover:brightness-105"
         >
           Lưu trực tiếp vào mã nguồn
         </button>
@@ -189,7 +361,7 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
         <button
           type="button"
           id="ll-studio-download"
-          class="border border-trang/70 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-trang transition hover:bg-trang hover:text-than"
+          class="border border-trang/70 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-trang transition hover:bg-trang hover:text-[#151412]"
         >
           Tải giao-dien.json
         </button>
@@ -211,20 +383,41 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
 </div>
 
 <style is:global>
-  .ll-dang-sua-chu [data-sua-chu] {
-    outline: 1px dashed rgba(194, 155, 73, 0.75);
-    outline-offset: 3px;
-    cursor: text;
-    transition: background-color 150ms ease;
+  .ll-dang-sua-chu [data-ll-editable="1"]:hover {
+    outline: 1.5px dashed rgba(215, 158, 35, 0.85);
+    outline-offset: 2px;
+    cursor: pointer !important;
   }
-  .ll-dang-sua-chu [data-sua-chu]:hover,
-  .ll-dang-sua-chu [data-sua-chu]:focus {
-    outline: 2px solid #C29B49;
-    background-color: rgba(194, 155, 73, 0.14);
+  .ll-dang-sua-chu .ll-dang-chon {
+    outline: 2.5px solid #d79e23 !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 4px rgba(215, 158, 35, 0.2) !important;
   }
 </style>
 
 <script>
+  import {
+    apDungMotKieu,
+    laPhanTuSuaChuDuoc,
+    quetTatCaPhanTuChu,
+    taoKhoaVanBan,
+    tenLoaiPhanTu,
+    timPhanTuTheoKhoa,
+    xoaKieuTrenPhanTu,
+  } from '../lib/sua-chu-toan-trang';
+  import type { KieuPhanTu } from '../lib/giao-dien';
+
+  const rgbToHex = (rgb: string, fallback = '#151412') => {
+    const m = (rgb || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (!m) return fallback;
+    return (
+      '#' +
+      [m[1], m[2], m[3]]
+        .map((x) => Number(x).toString(16).padStart(2, '0'))
+        .join('')
+    );
+  };
+
   const root = document.getElementById('ll-studio-root');
   if (root) {
     const laDev = root.dataset.dev === '1';
@@ -248,6 +441,9 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
       root.classList.remove('hidden');
 
       const macDinh = JSON.parse(root.dataset.cauHinh || '{}');
+      macDinh.vanBanTuyChinh = macDinh.vanBanTuyChinh || {};
+      macDinh.kieuTuyChinh = macDinh.kieuTuyChinh || {};
+
       let state = structuredClone(macDinh);
       try {
         const nhap = localStorage.getItem(KHOA_NHAP);
@@ -258,6 +454,12 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
             kichThuoc: { ...macDinh.kichThuoc, ...(parsed.kichThuoc || {}) },
             hienThi: { ...macDinh.hienThi, ...(parsed.hienThi || {}) },
             noiDung: { ...macDinh.noiDung, ...(parsed.noiDung || {}) },
+            vanBanTuyChinh: Object.fromEntries(
+              Object.entries({ ...(macDinh.vanBanTuyChinh || {}), ...(parsed.vanBanTuyChinh || {}) }).filter(
+                ([k]) => !k.endsWith('::')
+              )
+            ),
+            kieuTuyChinh: { ...(macDinh.kieuTuyChinh || {}), ...(parsed.kieuTuyChinh || {}) },
           };
         }
       } catch {}
@@ -266,44 +468,392 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
       const btnToggle = document.getElementById('ll-studio-toggle');
       const btnClose = document.getElementById('ll-studio-close');
       const chkInline = document.getElementById('ll-studio-inline') as HTMLInputElement | null;
+      const countEl = document.getElementById('ll-studio-count');
+      const badgeChu = document.getElementById('ll-badge-chu');
+      const dsSuaEl = document.getElementById('ll-ds-sua-tuy-chinh');
       const msgEl = document.getElementById('ll-studio-msg');
+
+      // Tham chiếu Khung Inspector chi tiết
+      const insEmpty = document.getElementById('ll-ins-empty');
+      const insBody = document.getElementById('ll-ins-body');
+      const insName = document.getElementById('ll-ins-name');
+      const insScope = document.getElementById('ll-ins-scope');
+      const insParent = document.getElementById('ll-ins-parent') as HTMLButtonElement | null;
+      const insTextWrap = document.getElementById('ll-ins-text-wrap');
+      const insText = document.getElementById('ll-ins-text') as HTMLTextAreaElement | null;
+      const insFs = document.getElementById('ll-ins-fs') as HTMLInputElement | null;
+      const insFsVal = document.getElementById('ll-ins-fs-val');
+      const insLs = document.getElementById('ll-ins-ls') as HTMLInputElement | null;
+      const insLsVal = document.getElementById('ll-ins-ls-val');
+      const insColor = document.getElementById('ll-ins-color') as HTMLInputElement | null;
+      const insBg = document.getElementById('ll-ins-bg') as HTMLInputElement | null;
+      const insPx = document.getElementById('ll-ins-px') as HTMLInputElement | null;
+      const insPxVal = document.getElementById('ll-ins-px-val');
+      const insPy = document.getElementById('ll-ins-py') as HTMLInputElement | null;
+      const insPyVal = document.getElementById('ll-ins-py-val');
+      const insRad = document.getElementById('ll-ins-rad') as HTMLInputElement | null;
+      const insRadVal = document.getElementById('ll-ins-rad-val');
 
       const bao = (text: string) => {
         if (msgEl) msgEl.textContent = text;
       };
 
+      const luuNhap = () => {
+        try { localStorage.setItem(KHOA_NHAP, JSON.stringify(state)); } catch {}
+      };
+
+      // Quét toàn bộ phần tử chữ trên trang
+      const dsPhanTu = quetTatCaPhanTuChu(location.pathname);
+      const banGocTheoKhoa = new Map<string, string>();
+      for (const item of dsPhanTu) {
+        banGocTheoKhoa.set(item.khoa, (item.el.textContent || '').trim());
+        item.el.dataset.llEditable = '1';
+        item.el.dataset.llKey = item.khoa;
+        if (item.laTruongCoDinh) item.el.dataset.llFixed = item.laTruongCoDinh;
+      }
+
+      if (countEl) {
+        countEl.textContent = `Sẵn sàng nhấn chọn & sửa ${dsPhanTu.length} phần tử chữ + khung`;
+      }
+
+      // Chuyển tab helper
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-ll-tab]')];
+      const panes = [...root.querySelectorAll<HTMLElement>('[data-ll-pane]')];
+      const moTab = (id: string) => {
+        tabs.forEach((b) => {
+          const on = b.dataset.llTab === id;
+          b.classList.toggle('border-trang', on);
+          b.classList.toggle('text-trang', on);
+          b.classList.toggle('border-transparent', !on);
+          b.classList.toggle('text-[#C7C0B4]', !on);
+        });
+        panes.forEach((p) => p.classList.toggle('hidden', p.dataset.llPane !== id));
+      };
+      tabs.forEach((t) => t.addEventListener('click', () => moTab(t.dataset.llTab || 'chon')));
+
+      // Trạng thái phần tử đang chọn
+      let elDangChon: HTMLElement | null = null;
+      let khoaDangChon: string | null = null;
+      let truongCoDinhDangChon: string | null = null;
+
+      const layKieuDangChon = (): KieuPhanTu => {
+        if (!khoaDangChon) return {};
+        return state.kieuTuyChinh[khoaDangChon] || {};
+      };
+
+      const ghiKieuDangChon = (capNhat: Partial<KieuPhanTu>) => {
+        if (!elDangChon || !khoaDangChon) return;
+        const k: KieuPhanTu = { ...layKieuDangChon(), ...capNhat };
+        state.kieuTuyChinh[khoaDangChon] = k;
+        apDungMotKieu(elDangChon, k);
+        luuNhap();
+        veDanhSachDaSua();
+      };
+
+      const napInspectorChoPhanTu = (el: HTMLElement) => {
+        if (elDangChon) elDangChon.classList.remove('ll-dang-chon');
+        elDangChon = el;
+        khoaDangChon = el.dataset.llKey || taoKhoaVanBan(el, location.pathname);
+        truongCoDinhDangChon = el.dataset.llFixed || el.dataset.suaChu || null;
+        el.classList.add('ll-dang-chon');
+
+        // Mở bảng & nhảy thẳng sang tab Đang chọn
+        panel?.classList.remove('hidden');
+        panel?.classList.add('flex');
+        btnToggle?.classList.add('hidden');
+        moTab('chon');
+
+        insEmpty?.classList.add('hidden');
+        insBody?.classList.remove('hidden');
+
+        if (insName) insName.textContent = tenLoaiPhanTu(el);
+        if (insScope) {
+          insScope.textContent = khoaDangChon.startsWith('global::')
+            ? `Phạm vi: Toàn website (${khoaDangChon.split('::')[1]})`
+            : truongCoDinhDangChon
+              ? `Trường thương hiệu: ${truongCoDinhDangChon}`
+              : `Phạm vi: Trang hiện tại`;
+        }
+
+        // Khả năng chọn khung cha
+        const cha = el.parentElement;
+        if (insParent) {
+          const coTheLenCha = Boolean(cha && cha !== document.body && cha !== document.documentElement && !cha.closest('#ll-studio-root'));
+          insParent.disabled = !coTheLenCha;
+          insParent.classList.toggle('opacity-40', !coTheLenCha);
+        }
+
+        // Phần nội dung chữ
+        const coTheSuaChu = laPhanTuSuaChuDuoc(el) || Boolean(truongCoDinhDangChon);
+        insTextWrap?.classList.toggle('hidden', !coTheSuaChu);
+        if (coTheSuaChu && insText) {
+          insText.value = (el.textContent || '').replace(/\u00A0/g, ' ').trim();
+        }
+
+        // Đọc thông số thực tế đang hiển thị
+        const cs = getComputedStyle(el);
+        const k = layKieuDangChon();
+
+        const fs = Math.round(k.fontSize ?? (parseFloat(cs.fontSize) || 16));
+        if (insFs) insFs.value = String(Math.max(10, Math.min(96, fs)));
+        if (insFsVal) insFsVal.textContent = `${fs}px`;
+
+        const lsEm =
+          k.letterSpacing !== undefined
+            ? k.letterSpacing
+            : cs.letterSpacing === 'normal'
+              ? 0
+              : Number((parseFloat(cs.letterSpacing) / Math.max(10, fs)).toFixed(2));
+        if (insLs) insLs.value = String(Math.max(-0.04, Math.min(0.4, lsEm)));
+        if (insLsVal) insLsVal.textContent = `${lsEm}em`;
+
+        if (insColor) insColor.value = k.color || rgbToHex(cs.color, '#F5F0E6');
+        if (insBg) insBg.value = k.backgroundColor || rgbToHex(cs.backgroundColor, '#151412');
+
+        const px = Math.round(k.paddingX ?? (parseFloat(cs.paddingLeft) || 0));
+        if (insPx) insPx.value = String(Math.max(0, Math.min(64, px)));
+        if (insPxVal) insPxVal.textContent = `${px}px`;
+
+        const py = Math.round(k.paddingY ?? (parseFloat(cs.paddingTop) || 0));
+        if (insPy) insPy.value = String(Math.max(0, Math.min(48, py)));
+        if (insPyVal) insPyVal.textContent = `${py}px`;
+
+        const rad = Math.round(k.borderRadius ?? (parseFloat(cs.borderRadius) || 0));
+        if (insRad) insRad.value = String(Math.max(0, Math.min(32, rad)));
+        if (insRadVal) insRadVal.textContent = `${rad}px`;
+      };
+
+      // Sự kiện điều khiển trong Khung Chi Tiết (Inspector)
+      insParent?.addEventListener('click', () => {
+        if (elDangChon?.parentElement && elDangChon.parentElement !== document.body) {
+          napInspectorChoPhanTu(elDangChon.parentElement);
+        }
+      });
+
+      insText?.addEventListener('input', () => {
+        if (!elDangChon || !khoaDangChon) return;
+        // Chốt bảo vệ: không bao giờ ghi textContent lên container (header, nav, section, div...)
+        if (!truongCoDinhDangChon && !laPhanTuSuaChuDuoc(elDangChon)) return;
+        const val = insText.value;
+        elDangChon.textContent = val;
+        if (truongCoDinhDangChon) {
+          state.noiDung[truongCoDinhDangChon] = val;
+        } else {
+          state.vanBanTuyChinh[khoaDangChon] = val;
+        }
+        luuNhap();
+        veDanhSachDaSua();
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-ins-font]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.insFont as KieuPhanTu['fontFamily'];
+          if (val === 'mac-dinh' && elDangChon) elDangChon.style.fontFamily = '';
+          ghiKieuDangChon({ fontFamily: val });
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-ins-weight]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ghiKieuDangChon({ fontWeight: btn.dataset.insWeight as KieuPhanTu['fontWeight'] });
+        });
+      });
+
+      document.getElementById('ll-ins-italic')?.addEventListener('click', () => {
+        const cur = layKieuDangChon().fontStyle;
+        ghiKieuDangChon({ fontStyle: cur === 'italic' ? 'normal' : 'italic' });
+      });
+
+      document.getElementById('ll-ins-upper')?.addEventListener('click', () => {
+        const cur = layKieuDangChon().textTransform;
+        ghiKieuDangChon({ textTransform: cur === 'uppercase' ? 'none' : 'uppercase' });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-ins-align]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ghiKieuDangChon({ textAlign: btn.dataset.insAlign as KieuPhanTu['textAlign'] });
+        });
+      });
+
+      insFs?.addEventListener('input', () => {
+        const v = Number(insFs.value);
+        if (insFsVal) insFsVal.textContent = `${v}px`;
+        ghiKieuDangChon({ fontSize: v });
+      });
+
+      insLs?.addEventListener('input', () => {
+        const v = Number(insLs.value);
+        if (insLsVal) insLsVal.textContent = `${v}em`;
+        ghiKieuDangChon({ letterSpacing: v });
+      });
+
+      insColor?.addEventListener('input', () => ghiKieuDangChon({ color: insColor.value }));
+      root.querySelectorAll<HTMLButtonElement>('[data-ins-color-quick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const c = btn.dataset.insColorQuick!;
+          if (insColor) insColor.value = c;
+          ghiKieuDangChon({ color: c });
+        });
+      });
+
+      insBg?.addEventListener('input', () => ghiKieuDangChon({ backgroundColor: insBg.value }));
+      document.getElementById('ll-ins-bg-clear')?.addEventListener('click', () => {
+        if (!elDangChon || !khoaDangChon) return;
+        elDangChon.style.backgroundColor = '';
+        if (state.kieuTuyChinh[khoaDangChon]) {
+          delete state.kieuTuyChinh[khoaDangChon].backgroundColor;
+          luuNhap();
+        }
+      });
+
+      insPx?.addEventListener('input', () => {
+        const v = Number(insPx.value);
+        if (insPxVal) insPxVal.textContent = `${v}px`;
+        ghiKieuDangChon({ paddingX: v });
+      });
+
+      insPy?.addEventListener('input', () => {
+        const v = Number(insPy.value);
+        if (insPyVal) insPyVal.textContent = `${v}px`;
+        ghiKieuDangChon({ paddingY: v });
+      });
+
+      insRad?.addEventListener('input', () => {
+        const v = Number(insRad.value);
+        if (insRadVal) insRadVal.textContent = `${v}px`;
+        ghiKieuDangChon({ borderRadius: v });
+      });
+
+      document.getElementById('ll-ins-reset-one')?.addEventListener('click', () => {
+        if (!elDangChon || !khoaDangChon) return;
+        xoaKieuTrenPhanTu(elDangChon);
+        delete state.kieuTuyChinh[khoaDangChon];
+        if (truongCoDinhDangChon) {
+          state.noiDung[truongCoDinhDangChon] = macDinh.noiDung[truongCoDinhDangChon];
+          elDangChon.textContent = macDinh.noiDung[truongCoDinhDangChon];
+        } else {
+          delete state.vanBanTuyChinh[khoaDangChon];
+          const goc = banGocTheoKhoa.get(khoaDangChon);
+          if (goc !== undefined) elDangChon.textContent = goc;
+        }
+        luuNhap();
+        napInspectorChoPhanTu(elDangChon);
+        veDanhSachDaSua();
+        bao('Đã đặt lại phần tử này về nguyên bản.');
+      });
+
+      // Danh sách các phần tử đã sửa (gộp cả văn bản + kiểu riêng)
+      const veDanhSachDaSua = () => {
+        if (!dsSuaEl) return;
+        const tapKhoa = new Set<string>([
+          ...Object.keys(state.vanBanTuyChinh || {}),
+          ...Object.keys(state.kieuTuyChinh || {}),
+        ]);
+        if (badgeChu) badgeChu.textContent = tapKhoa.size ? `(${tapKhoa.size})` : '';
+        dsSuaEl.replaceChildren();
+        if (tapKhoa.size === 0) {
+          const p = document.createElement('p');
+          p.className = 'border border-dashed border-white/15 p-3 text-[11px] text-[#A8A196]';
+          p.textContent = 'Chưa có phần tử tùy chỉnh riêng nào. Nhấn chuột vào bất kỳ phần nào trên web để bắt đầu chỉnh.';
+          dsSuaEl.append(p);
+          return;
+        }
+
+        for (const khoa of tapKhoa) {
+          const hop = document.createElement('div');
+          hop.className = 'border border-white/15 bg-white/[0.03] p-2.5 space-y-1.5';
+          const dongTren = document.createElement('div');
+          dongTren.className = 'flex items-center justify-between gap-2 text-[10px]';
+
+          const nutChon = document.createElement('button');
+          nutChon.type = 'button';
+          nutChon.className = 'truncate text-left font-semibold text-trang underline hover:brightness-110';
+          const textPreview = state.vanBanTuyChinh?.[khoa];
+          nutChon.textContent = textPreview ? `"${textPreview.slice(0, 32)}"` : khoa.replace(/^.*::/, '');
+          nutChon.addEventListener('click', () => {
+            const el = timPhanTuTheoKhoa(khoa, location.pathname);
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              napInspectorChoPhanTu(el);
+            } else {
+              bao('Phần tử này nằm ở trang khác.');
+            }
+          });
+
+          const nutXoa = document.createElement('button');
+          nutXoa.type = 'button';
+          nutXoa.className = 'shrink-0 text-[10px] text-red-300 underline hover:text-red-200';
+          nutXoa.textContent = 'Hoàn tác';
+          nutXoa.addEventListener('click', () => {
+            delete state.vanBanTuyChinh[khoa];
+            delete state.kieuTuyChinh[khoa];
+            const el = timPhanTuTheoKhoa(khoa, location.pathname);
+            if (el) {
+              xoaKieuTrenPhanTu(el);
+              const goc = banGocTheoKhoa.get(khoa);
+              if (goc !== undefined) el.textContent = goc;
+            }
+            luuNhap();
+            veDanhSachDaSua();
+            bao('Đã hoàn tác phần tử về nguyên bản.');
+          });
+
+          dongTren.append(nutChon, nutXoa);
+          hop.append(dongTren);
+          dsSuaEl.append(hop);
+        }
+      };
+
       const apDungLenWeb = () => {
         const html = document.documentElement;
         html.style.setProperty('--color-than', state.mau.nenToi);
+        html.style.setProperty('--color-da', state.mau.nenPhuToi);
+        html.style.setProperty('--color-dasam', state.mau.nenThanhTren);
         html.style.setProperty('--color-trang', state.mau.vangDong);
         html.style.setProperty('--color-dasang', state.mau.vangDongDam);
         html.style.setProperty('--color-kem', state.mau.nenKem);
+        html.style.setProperty('--ll-chu-sang', state.mau.chuTrenNenSang);
+
         html.style.setProperty('--ll-logo-size', `${state.kichThuoc.coLogoPx}px`);
         html.style.setProperty('--ll-logo-sub-size', `${state.kichThuoc.coPhuLogoPx}px`);
         html.style.setProperty('--ll-logo-sub-track', `${state.kichThuoc.gianPhuLogoEm}em`);
         html.style.setProperty('--ll-hero-size', `${state.kichThuoc.coHeroPx}px`);
+        html.style.setProperty('--ll-h2-size', `${state.kichThuoc.coTieuDeMucPx}px`);
+        html.style.setProperty('--ll-body-size', `${state.kichThuoc.coChuThanPx}px`);
+        html.style.setProperty('--ll-radius', `${state.kichThuoc.boGocPx}px`);
 
-        // Bật/tắt các khối
         for (const [k, v] of Object.entries(state.hienThi)) {
           document.querySelectorAll<HTMLElement>(`[data-khoi-hien="${k}"]`).forEach((el) => {
             el.classList.toggle('hidden', !v);
           });
         }
 
-        // Cập nhật nội dung chữ (tránh ghi đè phần tử đang gõ dở)
         for (const [k, v] of Object.entries(state.noiDung)) {
           document.querySelectorAll<HTMLElement>(`[data-sua-chu="${k}"]`).forEach((el) => {
             if (document.activeElement !== el) el.textContent = String(v);
           });
         }
 
-        try { localStorage.setItem(KHOA_NHAP, JSON.stringify(state)); } catch {}
+        for (const [khoa, v] of Object.entries(state.vanBanTuyChinh || {})) {
+          if (khoa.endsWith('::')) continue;
+          const el = timPhanTuTheoKhoa(khoa, location.pathname);
+          if (el && document.activeElement !== el && (el.dataset.suaChu || laPhanTuSuaChuDuoc(el))) {
+            el.textContent = String(v);
+          }
+        }
+
+        for (const [khoa, styleObj] of Object.entries(state.kieuTuyChinh || {})) {
+          const el = timPhanTuTheoKhoa(khoa, location.pathname);
+          if (el) apDungMotKieu(el, styleObj as KieuPhanTu);
+        }
+
+        luuNhap();
       };
 
       const dongBoInput = () => {
         root.querySelectorAll<HTMLInputElement>('[data-ll-color]').forEach((i) => {
           const k = i.dataset.llColor!;
-          i.value = state.mau[k] || '#151412';
+          if (state.mau[k]) i.value = state.mau[k];
         });
         root.querySelectorAll<HTMLInputElement>('[data-ll-range]').forEach((i) => {
           const k = i.dataset.llRange!;
@@ -315,71 +865,86 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
           const k = i.dataset.llToggle!;
           i.checked = Boolean(state.hienThi[k]);
         });
-        root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-ll-text]').forEach((i) => {
-          const k = i.dataset.llText!;
-          if (document.activeElement !== i) i.value = String(state.noiDung[k] || '');
-        });
+        veDanhSachDaSua();
       };
 
-      const capNhatCheDoSuaChu = (bat: boolean) => {
+      let dangBatChon = false;
+      const capNhatCheDoChon = (bat: boolean) => {
+        dangBatChon = bat;
         document.body.classList.toggle('ll-dang-sua-chu', bat);
-        document.querySelectorAll<HTMLElement>('[data-sua-chu]').forEach((el) => {
-          el.contentEditable = bat ? 'true' : 'false';
-          el.spellcheck = false;
-        });
+        for (const item of dsPhanTu) {
+          item.el.contentEditable = bat ? 'true' : 'false';
+          item.el.spellcheck = false;
+        }
+        if (!bat && elDangChon) {
+          elDangChon.classList.remove('ll-dang-chon');
+        }
       };
 
-      // Lắng nghe gõ trực tiếp trên màn hình web
-      document.querySelectorAll<HTMLElement>('[data-sua-chu]').forEach((el) => {
-        el.addEventListener('input', () => {
-          const k = el.dataset.suaChu;
-          if (!k) return;
-          state.noiDung[k] = (el.textContent || '').trim();
-          dongBoInput();
-          try { localStorage.setItem(KHOA_NHAP, JSON.stringify(state)); } catch {}
-        });
-      });
+      // NHẤN CHUỘT VÀO BẤT KỲ PHẦN NÀO → HIỆN NGAY KHUNG CHI TIẾT CHỈNH SỬA PHẦN ĐÓ!
+      document.addEventListener(
+        'click',
+        (e) => {
+          if (!dangBatChon) return;
+          const target = e.target as HTMLElement | null;
+          if (!target || target.closest('#ll-studio-root') || target.closest('#chon-mau-nhanh')) return;
+          if (e.ctrlKey || e.metaKey) return;
 
-      // Mở/đóng bảng
+          // Ưu tiên phần tử chữ gần nhất, nếu click vào khoảng trống của thẻ/khung thì chọn chính khung đó
+          const editable = target.closest<HTMLElement>('[data-ll-editable="1"]');
+          const mucTieu = editable || target.closest<HTMLElement>('button, a, article, section, header, footer, div');
+          if (!mucTieu || mucTieu === document.body) return;
+
+          if (mucTieu.closest('a, button, summary') || mucTieu.tagName === 'A' || mucTieu.tagName === 'BUTTON') {
+            e.preventDefault();
+          }
+          e.stopPropagation();
+          napInspectorChoPhanTu(mucTieu);
+        },
+        true
+      );
+
+      // Gõ trực tiếp trên trang cũng đồng bộ ngược ngay vào ô Nội dung chữ trong khung chi tiết
+      for (const item of dsPhanTu) {
+        item.el.addEventListener('input', () => {
+          const giaTriMoi = (item.el.textContent || '').replace(/\u00A0/g, ' ').trim();
+          if (item.laTruongCoDinh) {
+            state.noiDung[item.laTruongCoDinh] = giaTriMoi;
+          } else {
+            state.vanBanTuyChinh[item.khoa] = giaTriMoi;
+          }
+          if (elDangChon === item.el && insText && document.activeElement !== insText) {
+            insText.value = giaTriMoi;
+          }
+          luuNhap();
+          veDanhSachDaSua();
+        });
+      }
+
+      // Mở / đóng bảng
       btnToggle?.addEventListener('click', () => {
         panel?.classList.remove('hidden');
         panel?.classList.add('flex');
         btnToggle.classList.add('hidden');
-        capNhatCheDoSuaChu(Boolean(chkInline?.checked));
+        capNhatCheDoChon(Boolean(chkInline?.checked));
       });
       btnClose?.addEventListener('click', () => {
         panel?.classList.add('hidden');
         panel?.classList.remove('flex');
         btnToggle?.classList.remove('hidden');
-        capNhatCheDoSuaChu(false);
+        capNhatCheDoChon(false);
       });
       chkInline?.addEventListener('change', () => {
-        capNhatCheDoSuaChu(Boolean(chkInline.checked));
+        capNhatCheDoChon(Boolean(chkInline.checked));
       });
 
-      // Chuyển tab
-      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-ll-tab]')];
-      const panes = [...root.querySelectorAll<HTMLElement>('[data-ll-pane]')];
-      tabs.forEach((t) => {
-        t.addEventListener('click', () => {
-          const id = t.dataset.llTab;
-          tabs.forEach((b) => {
-            const on = b === t;
-            b.classList.toggle('border-trang', on);
-            b.classList.toggle('text-trang', on);
-            b.classList.toggle('border-transparent', !on);
-            b.classList.toggle('text-[#C7C0B4]', !on);
-          });
-          panes.forEach((p) => p.classList.toggle('hidden', p.dataset.llPane !== id));
-        });
-      });
-
-      // Preset màu nhanh
       const PRESETS: Record<string, typeof macDinh.mau> = {
-        travertine: { nenToi: '#151412', vangDong: '#C29B49', vangDongDam: '#8E6D28', nenKem: '#EEEAE2' },
-        platinum: { nenToi: '#101214', vangDong: '#C9B37E', vangDongDam: '#7C6A42', nenKem: '#F3F1EC' },
-        espresso: { nenToi: '#1E1612', vangDong: '#D4A14C', vangDongDam: '#966826', nenKem: '#F4EFE6' },
+        burgundy: { nenToi: '#351717', nenPhuToi: '#241010', nenThanhTren: '#1D0C0C', vangDong: '#d79e23', vangDongDam: '#8E6D28', nenKem: '#EEEAE2', chuTrenNenSang: '#151412' },
+        travertine: { nenToi: '#151412', nenPhuToi: '#211E1A', nenThanhTren: '#0D0C0B', vangDong: '#C29B49', vangDongDam: '#8E6D28', nenKem: '#EEEAE2', chuTrenNenSang: '#151412' },
+        platinum: { nenToi: '#101214', nenPhuToi: '#1A1D21', nenThanhTren: '#090A0C', vangDong: '#C9B37E', vangDongDam: '#7C6A42', nenKem: '#F3F1EC', chuTrenNenSang: '#15171A' },
+        forest: { nenToi: '#10241D', nenPhuToi: '#183329', nenThanhTren: '#091712', vangDong: '#C8A152', vangDongDam: '#7B6027', nenKem: '#F2EFE8', chuTrenNenSang: '#12211B' },
       };
+
       root.querySelectorAll<HTMLButtonElement>('[data-ll-preset]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const p = PRESETS[btn.dataset.llPreset || ''];
@@ -387,11 +952,10 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
           state.mau = { ...p };
           dongBoInput();
           apDungLenWeb();
-          bao('Đã áp dụng bộ màu mới.');
+          bao('Đã áp dụng bộ phối màu mới.');
         });
       });
 
-      // Các ô màu, thanh trượt, công tắc, chữ
       root.querySelectorAll<HTMLInputElement>('[data-ll-color]').forEach((i) => {
         i.addEventListener('input', () => {
           state.mau[i.dataset.llColor!] = i.value;
@@ -412,16 +976,9 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
           apDungLenWeb();
         });
       });
-      root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-ll-text]').forEach((i) => {
-        i.addEventListener('input', () => {
-          state.noiDung[i.dataset.llText!] = i.value;
-          apDungLenWeb();
-        });
-      });
 
-      // Lưu thẳng về file nguồn (chỉ có trên máy cục bộ dev server)
       document.getElementById('ll-studio-save-local')?.addEventListener('click', async () => {
-        bao('Đang lưu vào src/data/giao-dien.json...');
+        bao('Đang lưu toàn bộ thay đổi vào mã nguồn...');
         try {
           const r = await fetch('/__ll-save-theme', {
             method: 'POST',
@@ -436,7 +993,6 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
         }
       });
 
-      // Tải file JSON cấu hình
       document.getElementById('ll-studio-download')?.addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
@@ -447,36 +1003,40 @@ const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim(
         bao('✓ Đã tải tệp giao-dien.json.');
       });
 
-      // Sao chép JSON
       document.getElementById('ll-studio-copy')?.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(JSON.stringify(state, null, 2));
-          bao('✓ Đã sao chép cấu hình JSON — gửi cho Antigravity để cập nhật ngay.');
+          bao('✓ Đã sao chép cấu hình JSON.');
         } catch {
           bao('Trình duyệt chặn sao chép — hãy dùng nút Tải giao-dien.json.');
         }
       });
 
-      // Khôi phục mặc định
       document.getElementById('ll-studio-reset')?.addEventListener('click', () => {
+        for (const khoa of Object.keys(state.kieuTuyChinh || {})) {
+          const el = timPhanTuTheoKhoa(khoa, location.pathname);
+          if (el) xoaKieuTrenPhanTu(el);
+        }
         state = structuredClone(macDinh);
         try { localStorage.removeItem(KHOA_NHAP); } catch {}
+        for (const [khoa, goc] of banGocTheoKhoa.entries()) {
+          const el = timPhanTuTheoKhoa(khoa, location.pathname);
+          if (el) el.textContent = goc;
+        }
         dongBoInput();
         apDungLenWeb();
-        bao('Đã khôi phục về giao diện gốc.');
+        bao('Đã khôi phục toàn bộ về bản đã lưu gần nhất.');
       });
 
-      // Thoát chế độ chỉnh
       document.getElementById('ll-studio-exit')?.addEventListener('click', () => {
         try { sessionStorage.removeItem(KHOA_BAT); } catch {}
-        capNhatCheDoSuaChu(false);
+        capNhatCheDoChon(false);
         panel?.classList.add('hidden');
         root.classList.add('hidden');
       });
 
       dongBoInput();
       apDungLenWeb();
-      // Nếu mở thẳng kèm ?sua=... thì mở bảng luôn cho tiện
       if (paramSua && paramSua !== '0') {
         btnToggle?.click();
       }
