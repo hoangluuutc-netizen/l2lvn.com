@@ -1,10 +1,10 @@
-# AGENTS.md — 2Dragon Leather (website bán đồ da)
+# AGENTS.md — L&L LUXURY AND LIFESTYLE (l2lvn.com)
 
 > Quy tắc chung cho MỌI agent (Claude Code, Codex, Antigravity). Nguồn duy nhất — đổi quy tắc thì sửa ở đây.
 > Luật nội dung/thương hiệu chi tiết: `CLAUDE.md` (mục "Quy tắc bắt buộc"). Bộ nhận diện: `brand/ho-so-thuong-hieu.md`.
 
 ## 1. Dự án là gì
-- Mục tiêu: website bán đồ da bò thật 2Dragon Leather (ví, thắt lưng, giày, dép, túi tài liệu, cặp) — sang trọng, tinh tế, độc lạ (giao diện **Mẫu C · Rồng & Trăng**: `docs/mau-giao-dien/mau-c-rong-trang.html`).
+- Mục tiêu: website bán đồ da L&L (ví da nam, ví da nữ, túi đựng tài liệu), giao diện Luxury Editorial tối giản. Tách từ bản nền 2Dragon; không đưa tên, logo, màu 2Dragon vào nội dung cho khách.
 - Người dùng: khách mua trên điện thoại (nam 23–50, nữ 20–45), mua dùng + quà tặng; doanh nghiệp đặt quà.
 - Công nghệ: Astro 7 + Tailwind 4 (thư mục `web/`), dữ liệu `products/products.csv`, Cloudflare Pages + Pages Functions (payOS), đơn → Google Sheets (Apps Script `docs/apps-script/Code.gs`).
 - Lệnh (chạy trong `web/`):
@@ -20,7 +20,9 @@
 - `web/src/components/*`, `web/src/layouts/Base.astro`, `web/src/pages/*` — giao diện.
 - `web/functions/api/payos/*` + `web/lib-server/payos.ts` — payOS (không sửa nếu TASK không yêu cầu).
 - `web/tests/*.test.mts` (node:test), `web/tests/e2e/giao-dien.mjs` (Playwright).
-- `logo/xuat/` — logo GỐC (chỉ dùng, **không vẽ lại**). `docs/` — tài liệu, `HIEN_TRANG.md`, `nhat-ky.md`.
+- `logo/ll/` — logo L&L (chỉ dùng, **không vẽ lại**); `logo/xuat/`, `fanpage/` là của 2Dragon.
+- **Bảng chỉnh trực quan:** chủ shop tự chỉnh qua `MO-TRINH-CHINH-SUA.bat`, lưu vào `web/src/data/giao-dien.json`. Đây là dữ liệu của chủ shop: **không ghi đè, không đặt lại**. Khóa trong tệp tính theo thứ tự thẻ (`section[3]>div[0]…`), nên thêm/bớt/đổi chỗ thẻ trong trang là phải chuyển khóa theo.
+- `docs/` — tài liệu, `HIEN_TRANG.md`, `nhat-ky.md`.
 
 ## 3. Vùng cấm
 - Không đọc/ghi/in: `.env`, `.env.*`, `.dev.vars`, khóa API, số tài khoản, dữ liệu khách.
@@ -30,7 +32,7 @@
 ## 4. Quy tắc bắt buộc
 1. Đọc file này, `HANDOVER.md` và TASK trước khi làm. Kế hoạch trong TASK **đã được Claude duyệt** — làm luôn, không cần chờ.
 2. Chỉ sửa tệp trong "Được phép sửa" của TASK. Không tự mở rộng phạm vi.
-3. Nội dung cho khách: tiếng Việt có dấu; xưng "anh/chị" xen kẽ "2Dragon kính chào quý khách"; giá `1.290.000đ`, ngày `dd/mm/yyyy`, SĐT `0353 458 838`.
+3. Nội dung cho khách: tiếng Việt có dấu; gọi "quý khách" hoặc "anh/chị", tự xưng "L&L"; giá `1.290.000đ`, ngày `dd/mm/yyyy`, SĐT `0353 458 838`.
 4. **Cấm** chữ: "100%", "tốt nhất", "số 1", "cao cấp nhất", "rẻ nhất", "bền vĩnh viễn"; không bịa đánh giá, số đã bán, chứng nhận, số liệu (phí, size, thời gian giao) — thiếu thì ghi "đang cập nhật".
 5. Giao diện mobile-first 390px, kiểm cả 1280px; nút ≥ 44px; không tràn ngang.
 6. Chỉ một agent ghi tại một thời điểm, trên nhánh `task/<mã>`. Commit trên nhánh task (TASK cho phép), **không push/merge**.

@@ -1,24 +1,27 @@
-# 2Dragon Leather — Website bán hàng & Fanpage
+# L&L LUXURY AND LIFESTYLE — Website l2lvn.com
+
+> Tách từ bản nền 2Dragon Leather (04/12/2026), nay là thương hiệu riêng. Không đưa tên, logo, màu 2Dragon vào nội dung cho khách.
 
 ## Thẻ dự án
-- Mục tiêu: website bán đồ da bò thật (ví, thắt lưng, giày, dép, túi tài liệu, cặp) + Fanpage, phong cách sang trọng – tinh tế – độc lạ. Mô tả: `docs/DU_AN.md`.
-- Stack: Astro 7 + Tailwind 4 (`web/`, khung sao từ TomcaShop38), dữ liệu `products/products.csv`, Cloudflare Pages (`2dragon.pages.dev`), đơn/yêu cầu → Google Sheets (Apps Script), payOS bật sau.
+- Mục tiêu: website bán đồ da L&L (ví da nam, ví da nữ, túi đựng tài liệu), phong cách Luxury Editorial tối giản. `docs/DU_AN.md` là bản mô tả cũ của 2Dragon, chỉ tham khảo tính năng.
+- Stack: Astro 7 + Tailwind 4 (`web/`, khung sao từ TomcaShop38), dữ liệu `products/products.csv`, Cloudflare Pages dự án `l2lvn` (https://l2lvn.com, đang khóa `BAO_TRI=1`), đơn/yêu cầu → Google Sheets (Apps Script), payOS bật sau.
 - Lệnh (trong `web/`): `npm install` → `npm run sua-loi-windows` (máy Windows này) · `npm run dev` · `npm run build` · `npm test` · `npm run test:e2e` (390/1280px).
 - Đầu phiên đọc: `docs/HIEN_TRANG.md`, phần cuối `docs/nhat-ky.md`; `brand/` khi làm nội dung/giao diện.
-- Không đọc/không đụng: `.env`, `web/dist/`, `web/.astro/`, `node_modules`, dữ liệu khách; logo gốc `logo/` (chỉ dùng bản xuất trong `logo/xuat/`, không vẽ lại logo trừ khi được hỏi).
-- Điểm dừng riêng: đăng bài/chạy quảng cáo thật; bật payOS; `git push`/deploy production; đổi giá hoặc thông tin sản phẩm ngoài `products.csv`.
+- Không đọc/không đụng: `.env`, `web/dist/`, `web/.astro/`, `node_modules`, dữ liệu khách; logo L&L ở `logo/ll/` (chỉ dùng, không vẽ lại trừ khi được hỏi); `logo/xuat/` và `fanpage/` là của 2Dragon, không dùng cho L&L.
+- Điểm dừng riêng: đăng bài/chạy quảng cáo thật; bật payOS; `git push`/deploy production (đẩy `main` là Cloudflare tự build); tắt `BAO_TRI`; đổi giá hoặc thông tin sản phẩm ngoài `products.csv`.
 - MCP/công cụ: Playwright (kiểm giao diện), trình duyệt trong app (khảo sát web), skill `kiem-duyet-quang-cao-vn` / agent `kiem-duyet-qc`.
 
 ## Về shop
-- Thương hiệu **2Dragon Leather** — slogan "Đồ Da Chất Thật". Logo gốc: hai rồng xanh – nâu + trăng (`logo/xuat/`).
-- Bán: ví da nam, ví da nữ, thắt lưng, giày, dép, túi đựng tài liệu, cặp da + bộ quà tặng. Da bò thật, có chứng nhận.
+- Thương hiệu **L&L LUXURY AND LIFESTYLE**. Slogan, thông báo, màu: `web/src/lib/shop.ts` và `web/src/data/giao-dien.json`.
+- Bán: 4 sản phẩm thật trong `products/products.csv` (1 ví nam nguyên khối, 2 ví nữ, 1 túi tài liệu).
 - Khách: nam 23–50, nữ 20–45; mua dùng và làm quà; bán sỉ + quà tặng doanh nghiệp; cửa hàng tại Hà Nội + giao toàn quốc.
 - Dịch vụ: khắc tên / miếng da tạo hình / in tag (đặt cọc, tính thêm), hộp quà + thiệp, thiết kế theo yêu cầu.
 
 ## Quy tắc bắt buộc
+- **Bảng chỉnh trực quan:** chủ shop tự chỉnh qua `MO-TRINH-CHINH-SUA.bat`, lưu vào `web/src/data/giao-dien.json`. Đây là dữ liệu của chủ shop: **không ghi đè, không đặt lại**. Khóa trong tệp tính theo thứ tự thẻ (`section[3]>div[0]…`), nên thêm/bớt/đổi chỗ thẻ trong trang là phải chuyển khóa theo.
 - Giá, size, chất liệu, tồn kho CHỈ lấy từ `products/products.csv`. Thiếu thì hỏi chủ shop, không tự điền.
 - Được ghi "da bò thật" (shop có chứng nhận). **Không** dùng: "100%", "tốt nhất", "số 1", "cao cấp nhất", "rẻ nhất", "bền vĩnh viễn"; không bịa đánh giá, số đã bán, chứng nhận, công dụng.
-- Xưng hô: xen kẽ theo khối nội dung giữa "anh/chị" và "2Dragon kính chào quý khách"; 2Dragon tự xưng "2Dragon" hoặc "shop". Tiếng Việt có dấu.
+- Xưng hô: gọi khách là "quý khách" hoặc "anh/chị"; tự xưng "L&L" hoặc "chúng tôi". Tiếng Việt có dấu.
 - Giá: 1.290.000đ. Ngày: dd/mm/yyyy. Điện thoại: 0353 458 838.
 - Không đưa lên Git: `.env`, khóa API, số tài khoản, dữ liệu khách hàng.
 

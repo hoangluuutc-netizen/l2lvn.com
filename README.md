@@ -1,8 +1,8 @@
-# 2Dragon Leather — "Đồ Da Chất Thật"
+# L&L LUXURY AND LIFESTYLE — l2lvn.com
 
-Website bán hàng + Fanpage cho shop đồ da bò thật 2Dragon Leather.
+Website bán đồ da L&L, tách từ bản nền 2Dragon Leather.
 
-- Mô tả dự án: `docs/DU_AN.md` · Hiện trạng: `docs/HIEN_TRANG.md` · Quy tắc làm việc: `CLAUDE.md`
-- Website: `web/` (Astro 7 + Tailwind 4) — xem `web/README.md`
-- Dữ liệu sản phẩm: `products/products.csv`, ảnh `products/anh/`
-- Logo gốc + bản xuất: `logo/`, `logo/xuat/`
+- Hiện trạng: `docs/HIEN_TRANG.md` · Quy tắc làm việc: `CLAUDE.md`, `AGENTS.md`
+- Website: `web/` (Astro 7 + Tailwind 4)
+- Tự chỉnh giao diện: bấm đúp `MO-TRINH-CHINH-SUA.bat`
+- Sản phẩm: `products/products.csv`, ảnh `products/anh/` · Logo: `logo/ll/`
