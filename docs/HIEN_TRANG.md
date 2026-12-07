@@ -8,7 +8,7 @@
 - Bảng chỉnh trực quan (Antigravity, 07/12): chủ shop đã chỉnh màu, chữ, cỡ chữ; lưu ở `web/src/data/giao-dien.json`.
 - **LL-M1 (Codex) đã đẩy GitHub 08/12**: nháp không còn đè bản đã lưu, bảng chỉnh chỉ có ở `npm run dev`, chặn trang lạ ghi tệp, tắt Noel không lệch khối, hero 48px trên điện thoại. Test 62/62, build 31 trang, xem thật 375/1280px đạt; chưa chạy e2e.
 
-- **LL-M2 (Codex) + LL-M3 (Antigravity), nhánh `task/LL-M3`, CHỜ DUYỆT, chưa gộp/đẩy:** mã chữ cố định, ảnh nhiều cỡ, thang chữ mới, vàng đồng `#B8935A`, ánh nắng trên da, chuyển trang. Ảnh so sánh: `docs/kiem-thu/2026-12-08/`.
+- **LL-M2 (Codex) + LL-M3 (Antigravity), chủ shop duyệt, đã đẩy GitHub 08/12:** mã chữ cố định, ảnh nhiều cỡ, thang chữ mới, vàng đồng `#B8935A`, ánh nắng trên da, chuyển trang. Ảnh so sánh: `docs/kiem-thu/2026-12-08/`.
 
 ## Việc tiếp theo
 0. Trước khi mở bán: thay 9 ảnh có dấu ✦ Gemini; chốt kích thước túi tài liệu (25×14 cm không vừa A4/laptop 14 inch); ví không đường may không nên ghi bảo hành đường may; quyết giá gạch/-44%.

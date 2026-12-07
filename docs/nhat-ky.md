@@ -19,4 +19,4 @@
 | 07/12/2026 | LL-M1 (Codex): sửa 6 lỗi bảng chỉnh trực quan; Claude chuyển tài liệu sang L&L, nghiệm thu 62/62, 375/1280px; gộp main trên máy | Chưa đẩy GitHub; chờ chốt bảo hành 10 năm/trọn đời |
 | 08/12/2026 | Chủ shop chốt bảo hành đường may trọn đời (bỏ chữ "10 Năm"); cỡ chữ tự chỉnh thu nhỏ trên điện thoại; test 63/63, xem thật 390/1280px | Chưa đẩy GitHub |
 | 08/12/2026 | Điền chủ sở hữu, cọc khắc chữ 200.000đ/sản phẩm, hỏa tốc khách tự thanh toán; tạm ẩn banner + thiệp Noel | Nhắc chốt quà Noel 15/12 |
-| 08/12/2026 | LL-M2 (Codex) mã chữ cố định + ảnh nhiều cỡ; LL-M3 (Antigravity) thang chữ, vàng đồng, ánh nắng trên da, chuyển trang; test 68/68, 8 trang × 3 cỡ không tràn | Chờ chủ shop duyệt trên nhánh task/LL-M3 |
+| 08/12/2026 | LL-M2 (Codex) mã chữ cố định + ảnh nhiều cỡ; LL-M3 (Antigravity) thang chữ, vàng đồng, ánh nắng trên da, chuyển trang; test 68/68, 8 trang × 3 cỡ không tràn | Chủ shop duyệt, đã đẩy GitHub |
