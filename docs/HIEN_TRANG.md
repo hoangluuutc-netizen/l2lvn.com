@@ -9,11 +9,11 @@
 - **LL-M1 (Codex) đã gộp `main` trên máy, CHƯA đẩy GitHub**: nháp không còn đè bản đã lưu, bảng chỉnh chỉ có ở `npm run dev`, chặn trang lạ ghi tệp, tắt Noel không lệch khối, hero 48px trên điện thoại. Test 62/62, build 31 trang, xem thật 375/1280px đạt; chưa chạy e2e.
 
 ## Việc tiếp theo
-1. Chủ shop chốt thời hạn bảo hành (trang chủ ghi "10 Năm" ở ô đường may, phần còn lại ghi "trọn đời").
+1. Đẩy `main` lên GitHub khi chủ shop duyệt (08/12 đã chốt: đường may bảo hành **trọn đời**, đồ da 5 năm).
 2. Sửa e2e `web/tests/e2e/giao-dien.mjs`: còn viết cho 2Dragon (có danh mục giày). Chạy e2e khi có `PUBLIC_ORDER_ENDPOINT` sẽ ghi đơn thử vào Sheet thật.
 3. Kiểm Google Sheet nhận đơn theo `docs/huong-dan-sheet-ll.md`.
 
-4. Cỡ chữ chủ shop chỉnh trên máy tính (24–38px) quá to ở điện thoại: cần tự thu nhỏ dưới 768px (chờ duyệt).
+4. (Xong 08/12) Cỡ chữ chủ shop chỉnh tự thu nhỏ dưới 1024px: `coTheoManHinh`.
 
 ## Còn thiếu từ chủ shop
 Thông tin pháp lý cuối trang (chủ sở hữu, mã số thuế, email) · quà Noel cụ thể là gì · link Shopee/TikTok/Fanpage · ngân hàng · phí hỏa tốc · mức cọc khắc chữ.

@@ -140,6 +140,11 @@ export function tenLoaiPhanTu(el: HTMLElement): string {
   return map[el.tagName] ?? `Phần tử (${el.tagName.toLowerCase()})`;
 }
 
+/** Giữ đúng cỡ chủ shop chọn từ màn hình 1024px trở lên, thu nhỏ dần tới `nhoNhat` trên điện thoại. */
+export function coTheoManHinh(px: number, nhoNhat: number): string {
+  return px <= nhoNhat ? `${px}px` : `clamp(${nhoNhat}px, ${(px / 10.24).toFixed(3)}vw, ${px}px)`;
+}
+
 /** Áp dụng 1 bộ KieuPhanTu lên đúng 1 phần tử DOM (đã kiểm tra giới hạn & mã màu an toàn). */
 export function apDungMotKieu(el: HTMLElement, k: KieuPhanTu | undefined): void {
   if (!k) return;
@@ -148,7 +153,8 @@ export function apDungMotKieu(el: HTMLElement, k: KieuPhanTu | undefined): void 
   if (k.fontFamily === 'sans') el.style.fontFamily = 'var(--font-sans)';
   else if (k.fontFamily === 'serif') el.style.fontFamily = 'var(--font-serif)';
   if (typeof k.fontSize === 'number' && Number.isFinite(k.fontSize)) {
-    el.style.fontSize = `${Math.max(9, Math.min(110, k.fontSize))}px`;
+    const co = Math.max(9, Math.min(110, k.fontSize));
+    el.style.fontSize = coTheoManHinh(co, co <= 16 ? co : Math.round(16 + (co - 16) * 0.35));
   }
   if (k.fontWeight === '400' || k.fontWeight === '600' || k.fontWeight === '700') {
     el.style.fontWeight = k.fontWeight;
@@ -166,7 +172,7 @@ export function apDungMotKieu(el: HTMLElement, k: KieuPhanTu | undefined): void 
     el.style.letterSpacing = `${Math.max(-0.08, Math.min(0.5, k.letterSpacing))}em`;
   }
   if (typeof k.paddingX === 'number' && Number.isFinite(k.paddingX)) {
-    const px = `${Math.max(0, Math.min(96, k.paddingX))}px`;
+    const px = coTheoManHinh(Math.max(0, Math.min(96, k.paddingX)), 16);
     el.style.paddingLeft = px;
     el.style.paddingRight = px;
   }
