@@ -19,7 +19,7 @@ export const SHOP = {
   gioLamViec: '8h00 – 18h00 hằng ngày',
   // Khung thông tin pháp lý riêng ở cuối Footer — điền đầy đủ khi nộp Bộ Công Thương (online.gov.vn)
   phapLy: {
-    chuSoHuu: null as string | null,
+    chuSoHuu: 'Nguyễn Hoàng Lưu' as string | null,
     maSoThue: null as string | null,
     ngayCapNoiCap: null as string | null,
     email: null as string | null,
@@ -29,7 +29,7 @@ export const SHOP = {
 
 export const CHINH_SACH = {
   giaoHang: 'Miễn phí giao hàng toàn quốc',
-  hoaToc: 'Giao hỏa tốc nội thành Hà Nội — phí báo khi xác nhận đơn',
+  hoaToc: 'Giao hỏa tốc nội thành Hà Nội — phí hỏa tốc do khách hàng tự thanh toán',
   kiemTra: 'Được kiểm tra hàng khi nhận — quý khách nên quay video lúc mở hàng',
   doiSize: 'Đổi size giày, dép, thắt lưng — khách chịu thêm phí ship',
   doiTra: 'Đổi trả trong 3 ngày nếu lỗi nhà sản xuất',
@@ -39,7 +39,7 @@ export const CHINH_SACH = {
   baoHanhDoDa: 'Bảo hành 5 năm đồng nhất cho tất cả các sản phẩm đồ da (nhấn mạnh ví da nam nguyên khối)',
   thanhToan: 'Chuyển khoản ngân hàng, tiền mặt khi nhận hàng (COD), hoặc thanh toán cọc trả trước qua mã QR',
   hopQua: 'Hộp quà + thiệp kể câu chuyện và lời cảm ơn',
-  caNhanHoa: 'Khắc chữ 4 bước theo yêu cầu — bắt buộc đặt cọc trước một phần giá trị qua mã QR',
+  caNhanHoa: 'Khắc chữ 4 bước theo yêu cầu — bắt buộc đặt cọc trước 200.000đ/sản phẩm qua mã QR',
 } as const;
 
 export const MIEN_SHIP_TU = 1;

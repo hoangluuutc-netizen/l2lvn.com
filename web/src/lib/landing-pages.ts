@@ -157,7 +157,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Tôi muốn khắc tên lên ví hoặc đặt hộp quà tặng thì làm thế nào?',
-        dap: 'Anh/chị chỉ cần nhập tên muốn khắc (tối đa 20 ký tự) và tích chọn "Hộp quà + thiệp" ngay trong form đặt hàng phía trên. Dịch vụ khắc tên có tính thêm phí và đặt cọc trước — L&L sẽ nhắn Zalo xác nhận mẫu chữ và báo giá cụ thể trước khi làm.',
+        dap: 'Anh/chị chỉ cần nhập tên muốn khắc (tối đa 20 ký tự) và tích chọn "Hộp quà + thiệp" ngay trong form đặt hàng phía trên. Dịch vụ khắc tên có tính thêm phí và đặt cọc trước 200.000đ/sản phẩm — L&L sẽ nhắn Zalo xác nhận mẫu chữ và báo giá cụ thể trước khi làm.',
       },
       {
         hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',

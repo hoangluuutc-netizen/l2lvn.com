@@ -18,7 +18,7 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
         tieuDe: 'Giao hàng',
         y: [
           'L&L LUXURY AND LIFESTYLE miễn phí giao hàng toàn quốc cho mọi đơn hàng.',
-          'Giao hàng hỏa tốc nội thành Hà Nội: phí vận chuyển được báo rõ trước khi xác nhận đơn.',
+          'Giao hàng hỏa tốc nội thành Hà Nội: phí hỏa tốc do khách hàng tự thanh toán.',
           'Thời gian giao hàng dự kiến và đơn vị vận chuyển sẽ được L&L xác nhận qua Zalo ngay khi lên đơn.',
         ],
       },
@@ -92,7 +92,7 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
       {
         tieuDe: 'Quy định đặt cọc đối với yêu cầu khắc chữ',
         y: [
-          'Đối với sản phẩm có khắc tên, ký tự hoặc tùy chỉnh theo yêu cầu riêng, quý khách bắt buộc đặt cọc trước một phần giá trị sản phẩm qua mã QR trước khi L&L tiến hành chế tác.',
+          'Đối với sản phẩm có khắc tên, ký tự hoặc tùy chỉnh theo yêu cầu riêng, quý khách bắt buộc đặt cọc trước 200.000đ/sản phẩm qua mã QR trước khi L&L tiến hành chế tác.',
           `L&L gửi hình mô phỏng vị trí và kiểu chữ qua Zalo ${SHOP.dienThoai} để quý khách duyệt trước khi thực hiện.`,
         ],
       },

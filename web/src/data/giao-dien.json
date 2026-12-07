@@ -18,8 +18,8 @@
     "boGocPx": 0
   },
   "hienThi": {
-    "bannerNoel": true,
-    "thiepNoel": true,
+    "bannerNoel": false,
+    "thiepNoel": false,
     "khoiBaoHanh": true,
     "khoiKhacChu": true,
     "khoiQuaTangDoanhNghiep": true
