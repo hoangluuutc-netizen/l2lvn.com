@@ -42,7 +42,8 @@ describe('Định dạng & thương hiệu L&L', () => {
   test('SĐT chuẩn 035.345.8838 và thông tin cửa hàng mới', () => {
     assert.equal(SHOP.dienThoai, '035.345.8838');
     assert.equal(SHOP.dienThoai.replace(/[.\s]/g, ''), SHOP.dienThoaiSo);
-    assert.equal(SHOP.nguoiBan, 'Sự kết hợp hoàn hảo của Iron Dragon');
+    assert.equal(SHOP.nguoiBan, 'Nguyễn Hoàng Lưu');
+    assert.equal(SHOP.khauHieuPhu, 'Sự kết hợp hoàn hảo của Iron Dragon');
     assert.equal(SHOP.diaChi, 'B1.1 Khu đô thị Thanh Hà B Cienco5');
   });
 });
