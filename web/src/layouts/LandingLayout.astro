@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
-import TrinhChinhTrucQuan from '../components/TrinhChinhTrucQuan.astro';
 import MetaPixel from '../components/MetaPixel.astro';
 import { SHOP } from '../lib/shop';
 import { GIAO_DIEN, taoCssBienGiaoDien } from '../lib/giao-dien';
@@ -17,6 +16,10 @@ const canonical = new URL(duongDanChuan, Astro.site);
 const anhOg = new URL(anhChiaSe, Astro.site);
 const nam = new Date().getFullYear();
 const tiktokId = (import.meta.env.PUBLIC_TIKTOK_PIXEL_ID ?? '').trim();
+const jsonAnToan = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+const TrinhChinhTrucQuan = import.meta.env.DEV
+  ? (await import('../components/TrinhChinhTrucQuan.astro')).default
+  : null;
 ---
 <!doctype html>
 <html lang="vi" style={taoCssBienGiaoDien()}>
@@ -112,8 +115,8 @@ const tiktokId = (import.meta.env.PUBLIC_TIKTOK_PIXEL_ID ?? '').trim();
       © {nam} {SHOP.ten} · {SHOP.nguoiBan} · Chuyển khoản, COD hoặc thanh toán cọc trả trước qua mã QR
     </div>
   </footer>
-  <TrinhChinhTrucQuan />
-  <script id="ll-van-ban-tuy-chinh" type="application/json" is:inline set:html={JSON.stringify({ vanBan: GIAO_DIEN.vanBanTuyChinh, kieu: GIAO_DIEN.kieuTuyChinh })} />
+  {TrinhChinhTrucQuan && <TrinhChinhTrucQuan />}
+  <script id="ll-van-ban-tuy-chinh" type="application/json" is:inline set:html={jsonAnToan({ vanBan: GIAO_DIEN.vanBanTuyChinh, kieu: GIAO_DIEN.kieuTuyChinh })} />
   <script>
     import { apDungTuyChinhToanTrang } from '../lib/sua-chu-toan-trang';
     try {

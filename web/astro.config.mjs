@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import fs from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { cauHinhGiaoDienHopLe, kiemTraNguonLuuGiaoDien } from './src/lib/kiem-tra-luu-giao-dien.mjs';
 
 const SITE_URL = process.env.SITE_URL || 'https://l2lvn.com';
 
@@ -14,27 +16,42 @@ function llVisualStudioSavePlugin() {
     configureServer(server) {
       server.middlewares.use('/__ll-save-theme', (req, res, next) => {
         if (req.method !== 'POST') return next();
+        const kiemTraNguon = kiemTraNguonLuuGiaoDien({
+          host: req.headers.host,
+          origin: req.headers.origin,
+          contentType: req.headers['content-type'],
+        });
+        if (!kiemTraNguon.ok) {
+          res.statusCode = kiemTraNguon.status;
+          res.end(JSON.stringify({ ok: false, loi: kiemTraNguon.status === 415 ? 'Content-Type phải là application/json' : 'Nguồn yêu cầu không hợp lệ' }));
+          return;
+        }
         let body = '';
         req.on('data', (chunk) => {
           body += chunk;
-          if (body.length > 300_000) req.destroy();
+          if (body.length > 300_000) {
+            res.statusCode = 413;
+            res.end(JSON.stringify({ ok: false, loi: 'Dữ liệu quá lớn' }));
+            req.destroy();
+          }
         });
         req.on('end', () => {
           try {
             const parsed = JSON.parse(body);
-            if (!parsed || typeof parsed !== 'object' || !parsed.mau || !parsed.kichThuoc || !parsed.hienThi || !parsed.noiDung) {
+            if (!cauHinhGiaoDienHopLe(parsed)) {
               res.statusCode = 400;
               res.end(JSON.stringify({ ok: false, loi: 'Cấu trúc giao-dien.json không hợp lệ' }));
               return;
             }
-            if (!parsed.vanBanTuyChinh || typeof parsed.vanBanTuyChinh !== 'object') {
-              parsed.vanBanTuyChinh = {};
-            }
-            if (!parsed.kieuTuyChinh || typeof parsed.kieuTuyChinh !== 'object') {
-              parsed.kieuTuyChinh = {};
-            }
             const target = path.resolve(process.cwd(), 'src/data/giao-dien.json');
-            fs.writeFileSync(target, JSON.stringify(parsed, null, 2) + '\n', 'utf8');
+            const tam = `${target}.${process.pid}.${randomUUID()}.tmp`;
+            try {
+              fs.writeFileSync(tam, JSON.stringify(parsed, null, 2) + '\n', { encoding: 'utf8', flag: 'wx' });
+              fs.renameSync(tam, target);
+            } catch (error) {
+              try { fs.rmSync(tam, { force: true }); } catch {}
+              throw error;
+            }
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({ ok: true }));
           } catch {

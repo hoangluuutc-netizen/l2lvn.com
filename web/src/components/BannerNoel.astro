@@ -3,7 +3,9 @@ import { CHIEN_DICH_NOEL, dangBatChienDichNoel } from '../lib/chien-dich';
 import { GIAO_DIEN } from '../lib/giao-dien';
 const hien = dangBatChienDichNoel() && GIAO_DIEN.hienThi.bannerNoel;
 ---
-{dangBatChienDichNoel() && (
+{!dangBatChienDichNoel() ? (
+  <section hidden aria-hidden="true"></section>
+) : (
   <section
     class:list={['khung py-4 md:py-6', !hien && 'hidden']}
     aria-label="Chiến dịch Quà tặng Giáng Sinh L&L"

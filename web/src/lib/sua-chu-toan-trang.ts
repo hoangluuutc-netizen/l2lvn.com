@@ -10,7 +10,7 @@ const THE_CHO_PHEP = new Set([
 ]);
 
 const BO_QUA_SELECTOR = [
-  '#ll-studio-root',
+  '[data-no-sua-chu]',
   '#chon-mau-nhanh',
   'script', 'style', 'svg', 'noscript', 'input', 'textarea', 'select', 'option',
   '[data-so-gio]', '[data-tam-tinh]', '[data-phi-ship]', '[data-tong-tien]',

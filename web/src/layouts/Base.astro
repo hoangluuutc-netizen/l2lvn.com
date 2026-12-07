@@ -4,7 +4,6 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import NutNoi from '../components/NutNoi.astro';
 import ThiepNoel from '../components/ThiepNoel.astro';
-import TrinhChinhTrucQuan from '../components/TrinhChinhTrucQuan.astro';
 import MetaPixel from '../components/MetaPixel.astro';
 import { coDuLieuMau } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
@@ -33,6 +32,10 @@ const toChuc = {
   address: { '@type': 'PostalAddress', streetAddress: SHOP.diaChi, addressCountry: 'VN' },
   openingHours: 'Mo-Su 08:00-18:00',
 };
+const jsonAnToan = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+const TrinhChinhTrucQuan = import.meta.env.DEV
+  ? (await import('../components/TrinhChinhTrucQuan.astro')).default
+  : null;
 ---
 <!doctype html>
 <html lang="vi" style={taoCssBienGiaoDien()}>
@@ -55,7 +58,7 @@ const toChuc = {
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={anhOg} />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="application/ld+json" is:inline set:html={JSON.stringify(toChuc)} />
+  <script type="application/ld+json" is:inline set:html={jsonAnToan(toChuc)} />
   <MetaPixel />
   <slot name="head" />
 </head>
@@ -66,8 +69,8 @@ const toChuc = {
   <Footer />
   <div class:list={[anNutNoiDiDong && 'hidden md:block']}><NutNoi /></div>
   {!anNutNoiDiDong && <ThiepNoel />}
-  <TrinhChinhTrucQuan />
-  <script id="ll-van-ban-tuy-chinh" type="application/json" is:inline set:html={JSON.stringify({ vanBan: GIAO_DIEN.vanBanTuyChinh, kieu: GIAO_DIEN.kieuTuyChinh })} />
+  {TrinhChinhTrucQuan && <TrinhChinhTrucQuan />}
+  <script id="ll-van-ban-tuy-chinh" type="application/json" is:inline set:html={jsonAnToan({ vanBan: GIAO_DIEN.vanBanTuyChinh, kieu: GIAO_DIEN.kieuTuyChinh })} />
 
   <dialog id="chon-mau-nhanh" class="m-auto mb-0 w-full max-w-md border border-than/15 bg-kem p-0 text-than backdrop:bg-than/60 sm:mb-auto">
     <div class="p-6">

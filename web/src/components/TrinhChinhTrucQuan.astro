@@ -1,7 +1,6 @@
 ---
 import { GIAO_DIEN } from '../lib/giao-dien';
 const laDev = import.meta.env.DEV;
-const maBiMat = (import.meta.env.PUBLIC_MA_SUA_GIAO_DIEN ?? 'll-xem-2026').trim();
 
 const dsTrangNhanh = [
   { ten: 'Trang chủ', url: '/' },
@@ -17,9 +16,9 @@ const dsTrangNhanh = [
 <!-- L&L Visual Studio Pro — Nhấn chuột vào bất kỳ phần nào để hiện khung chỉnh chi tiết -->
 <div
   id="ll-studio-root"
+  data-no-sua-chu
   class="hidden"
   data-dev={laDev ? '1' : '0'}
-  data-ma={maBiMat}
   data-cau-hinh={JSON.stringify(GIAO_DIEN)}
 >
   <!-- Nút mở bảng chỉnh nổi -->
@@ -378,6 +377,11 @@ const dsTrangNhanh = [
         <button type="button" id="ll-studio-exit" class="text-[#C7C0B4] underline hover:text-red-300">Thoát chế độ chỉnh</button>
       </div>
       <p id="ll-studio-msg" class="min-h-4 text-[11px] text-trang" role="status"></p>
+      <div id="ll-studio-draft-choice" class="hidden items-center gap-2 text-xs text-amber-200" role="group" aria-label="Chọn cách xử lý nháp">
+        <span>Bản gốc đã thay đổi. Nháp được giữ lại:</span>
+        <button type="button" id="ll-studio-use-draft" class="min-h-11 underline">Dùng nháp</button>
+        <button type="button" id="ll-studio-drop-draft" class="min-h-11 underline">Bỏ nháp</button>
+      </div>
     </div>
   </aside>
 </div>
@@ -406,6 +410,7 @@ const dsTrangNhanh = [
     xoaKieuTrenPhanTu,
   } from '../lib/sua-chu-toan-trang';
   import type { KieuPhanTu } from '../lib/giao-dien';
+  import { danhGiaNhapGiaoDien, taoNhapGiaoDien } from '../lib/nhap-giao-dien.mjs';
 
   const rgbToHex = (rgb: string, fallback = '#151412') => {
     const m = (rgb || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
@@ -421,7 +426,6 @@ const dsTrangNhanh = [
   const root = document.getElementById('ll-studio-root');
   if (root) {
     const laDev = root.dataset.dev === '1';
-    const maHopLe = root.dataset.ma || 'll-xem-2026';
     const KHOA_BAT = 'll-visual-studio-on';
     const KHOA_NHAP = 'll-visual-studio-draft';
 
@@ -429,7 +433,7 @@ const dsTrangNhanh = [
     const paramSua = params.get('sua');
     if (paramSua === '0') {
       try { sessionStorage.removeItem(KHOA_BAT); } catch {}
-    } else if (paramSua && (paramSua === maHopLe || (laDev && paramSua === '1'))) {
+    } else if (laDev && paramSua === '1') {
       try { sessionStorage.setItem(KHOA_BAT, '1'); } catch {}
     }
 
@@ -445,22 +449,28 @@ const dsTrangNhanh = [
       macDinh.kieuTuyChinh = macDinh.kieuTuyChinh || {};
 
       let state = structuredClone(macDinh);
+      let nhapChoChon: Record<string, any> | null = null;
+      const dauVetBanGoc = JSON.stringify(macDinh);
       try {
         const nhap = localStorage.getItem(KHOA_NHAP);
         if (nhap) {
           const parsed = JSON.parse(nhap);
-          state = {
-            mau: { ...macDinh.mau, ...(parsed.mau || {}) },
-            kichThuoc: { ...macDinh.kichThuoc, ...(parsed.kichThuoc || {}) },
-            hienThi: { ...macDinh.hienThi, ...(parsed.hienThi || {}) },
-            noiDung: { ...macDinh.noiDung, ...(parsed.noiDung || {}) },
+          const danhGia = danhGiaNhapGiaoDien(parsed, dauVetBanGoc);
+          const duLieuNhap = danhGia.state;
+          const hopNhat = {
+            mau: { ...macDinh.mau, ...(duLieuNhap.mau || {}) },
+            kichThuoc: { ...macDinh.kichThuoc, ...(duLieuNhap.kichThuoc || {}) },
+            hienThi: { ...macDinh.hienThi, ...(duLieuNhap.hienThi || {}) },
+            noiDung: { ...macDinh.noiDung, ...(duLieuNhap.noiDung || {}) },
             vanBanTuyChinh: Object.fromEntries(
-              Object.entries({ ...(macDinh.vanBanTuyChinh || {}), ...(parsed.vanBanTuyChinh || {}) }).filter(
+              Object.entries({ ...(macDinh.vanBanTuyChinh || {}), ...(duLieuNhap.vanBanTuyChinh || {}) }).filter(
                 ([k]) => !k.endsWith('::')
               )
             ),
-            kieuTuyChinh: { ...(macDinh.kieuTuyChinh || {}), ...(parsed.kieuTuyChinh || {}) },
+            kieuTuyChinh: { ...(macDinh.kieuTuyChinh || {}), ...(duLieuNhap.kieuTuyChinh || {}) },
           };
+          if (danhGia.trangThai === 'trung-khop') state = hopNhat;
+          else nhapChoChon = hopNhat;
         }
       } catch {}
 
@@ -472,6 +482,39 @@ const dsTrangNhanh = [
       const badgeChu = document.getElementById('ll-badge-chu');
       const dsSuaEl = document.getElementById('ll-ds-sua-tuy-chinh');
       const msgEl = document.getElementById('ll-studio-msg');
+      const luaChonNhap = document.getElementById('ll-studio-draft-choice');
+
+      const apDungNhap = (luu = false) => {
+        if (luu && !nhapChoChon) {
+          try { localStorage.setItem(KHOA_NHAP, JSON.stringify(taoNhapGiaoDien(state, dauVetBanGoc))); } catch {}
+        }
+      };
+
+      if (nhapChoChon) {
+        luaChonNhap?.classList.remove('hidden');
+        luaChonNhap?.classList.add('flex');
+        if (msgEl) msgEl.textContent = 'Bản giao diện trên đĩa đã thay đổi. Hãy chọn cách xử lý nháp trước khi chỉnh tiếp.';
+        document.getElementById('ll-studio-use-draft')?.addEventListener('click', () => {
+          state = nhapChoChon!;
+          nhapChoChon = null;
+          apDungNhap(true);
+          luaChonNhap?.classList.add('hidden');
+          luaChonNhap?.classList.remove('flex');
+          dongBoInput();
+          apDungLenWeb(false);
+          bao('Đã dùng nháp cũ.');
+        });
+        document.getElementById('ll-studio-drop-draft')?.addEventListener('click', () => {
+          try { localStorage.removeItem(KHOA_NHAP); } catch {}
+          nhapChoChon = null;
+          luaChonNhap?.classList.add('hidden');
+          luaChonNhap?.classList.remove('flex');
+          state = structuredClone(macDinh);
+          dongBoInput();
+          apDungLenWeb(false);
+          bao('Đã bỏ nháp và dùng bản gốc mới nhất.');
+        });
+      }
 
       // Tham chiếu Khung Inspector chi tiết
       const insEmpty = document.getElementById('ll-ins-empty');
@@ -499,7 +542,7 @@ const dsTrangNhanh = [
       };
 
       const luuNhap = () => {
-        try { localStorage.setItem(KHOA_NHAP, JSON.stringify(state)); } catch {}
+        apDungNhap(true);
       };
 
       // Quét toàn bộ phần tử chữ trên trang
@@ -804,7 +847,7 @@ const dsTrangNhanh = [
         }
       };
 
-      const apDungLenWeb = () => {
+      const apDungLenWeb = (ghiNhap = false) => {
         const html = document.documentElement;
         html.style.setProperty('--color-than', state.mau.nenToi);
         html.style.setProperty('--color-da', state.mau.nenPhuToi);
@@ -847,7 +890,7 @@ const dsTrangNhanh = [
           if (el) apDungMotKieu(el, styleObj as KieuPhanTu);
         }
 
-        luuNhap();
+        if (ghiNhap) luuNhap();
       };
 
       const dongBoInput = () => {
@@ -951,7 +994,7 @@ const dsTrangNhanh = [
           if (!p) return;
           state.mau = { ...p };
           dongBoInput();
-          apDungLenWeb();
+          apDungLenWeb(true);
           bao('Đã áp dụng bộ phối màu mới.');
         });
       });
@@ -959,7 +1002,7 @@ const dsTrangNhanh = [
       root.querySelectorAll<HTMLInputElement>('[data-ll-color]').forEach((i) => {
         i.addEventListener('input', () => {
           state.mau[i.dataset.llColor!] = i.value;
-          apDungLenWeb();
+          apDungLenWeb(true);
         });
       });
       root.querySelectorAll<HTMLInputElement>('[data-ll-range]').forEach((i) => {
@@ -967,13 +1010,13 @@ const dsTrangNhanh = [
           const k = i.dataset.llRange!;
           state.kichThuoc[k] = Number(i.value);
           dongBoInput();
-          apDungLenWeb();
+          apDungLenWeb(true);
         });
       });
       root.querySelectorAll<HTMLInputElement>('[data-ll-toggle]').forEach((i) => {
         i.addEventListener('change', () => {
           state.hienThi[i.dataset.llToggle!] = i.checked;
-          apDungLenWeb();
+          apDungLenWeb(true);
         });
       });
 
@@ -1024,7 +1067,7 @@ const dsTrangNhanh = [
           if (el) el.textContent = goc;
         }
         dongBoInput();
-        apDungLenWeb();
+        apDungLenWeb(false);
         bao('Đã khôi phục toàn bộ về bản đã lưu gần nhất.');
       });
 
@@ -1036,7 +1079,7 @@ const dsTrangNhanh = [
       });
 
       dongBoInput();
-      apDungLenWeb();
+      apDungLenWeb(false);
       if (paramSua && paramSua !== '0') {
         btnToggle?.click();
       }
