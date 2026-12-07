@@ -1,6 +1,6 @@
 # Hiện trạng — L&L (l2lvn.com)
 
-> Cập nhật: 07/12/2026. Giữ ≤ 40 dòng, viết đè phần cũ.
+> Cập nhật: 08/12/2026. Giữ ≤ 40 dòng, viết đè phần cũ.
 
 ## Đang ở đâu
 - Web L&L đã đẩy GitHub `l2lvn.com` (`main` = 59baa24 trở đi), đang giữ khóa "Sắp ra mắt" `BAO_TRI=1` cho tới khi nộp Bộ Công Thương.
@@ -11,7 +11,7 @@
 - **LL-M2 (Codex) + LL-M3 (Antigravity), chủ shop duyệt, đã đẩy GitHub 08/12:** mã chữ cố định, ảnh nhiều cỡ, thang chữ mới, vàng đồng `#B8935A`, ánh nắng trên da, chuyển trang. Ảnh so sánh: `docs/kiem-thu/2026-12-08/`.
 
 ## Việc tiếp theo
-0. Trước khi mở bán: thay 9 ảnh có dấu ✦ Gemini; chốt kích thước túi tài liệu (25×14 cm không vừa A4/laptop 14 inch); ví không đường may không nên ghi bảo hành đường may; quyết giá gạch/-44%.
+0. Trước khi mở bán: thay 9 ảnh có dấu ✦ Gemini; chủ shop đo túi thật để xác nhận 33,5×24 cm (suy ra từ laptop 14 inch ~32×22,5 cm + 1,5 cm mỗi chiều); ví không đường may không nên ghi bảo hành đường may.
 1. **15/12: hỏi chủ shop quà Noel cụ thể**, điền `noelQuaTang`, bật lại `bannerNoel` + `thiepNoel` trong `giao-dien.json` (đang tắt từ 08/12; đã đặt lịch nhắc).
 2. Sửa e2e `web/tests/e2e/giao-dien.mjs`: còn viết cho 2Dragon (có danh mục giày). Chạy e2e khi có `PUBLIC_ORDER_ENDPOINT` sẽ ghi đơn thử vào Sheet thật.
 3. Kiểm Google Sheet nhận đơn theo `docs/huong-dan-sheet-ll.md`.
@@ -22,4 +22,4 @@
 Mã số thuế, email cuối trang · ngân hàng (chủ shop cập nhật sau) · link Shopee/TikTok/Fanpage.
 
 ## Đã chốt 08/12/2026
-Bảo hành: đường may trọn đời, đồ da 5 năm · chủ sở hữu Nguyễn Hoàng Lưu · phí hỏa tốc Hà Nội khách tự thanh toán · cọc khắc chữ 200.000đ/sản phẩm.
+Bảo hành: đường may trọn đời, đồ da 5 năm · chủ sở hữu Nguyễn Hoàng Lưu · phí hỏa tốc Hà Nội khách tự thanh toán · cọc khắc chữ 200.000đ/sản phẩm · giữ giá gạch và nhãn giảm giá.

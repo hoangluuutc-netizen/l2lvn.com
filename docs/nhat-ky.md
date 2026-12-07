@@ -20,3 +20,4 @@
 | 08/12/2026 | Chủ shop chốt bảo hành đường may trọn đời (bỏ chữ "10 Năm"); cỡ chữ tự chỉnh thu nhỏ trên điện thoại; test 63/63, xem thật 390/1280px | Chưa đẩy GitHub |
 | 08/12/2026 | Điền chủ sở hữu, cọc khắc chữ 200.000đ/sản phẩm, hỏa tốc khách tự thanh toán; tạm ẩn banner + thiệp Noel | Nhắc chốt quà Noel 15/12 |
 | 08/12/2026 | LL-M2 (Codex) mã chữ cố định + ảnh nhiều cỡ; LL-M3 (Antigravity) thang chữ, vàng đồng, ánh nắng trên da, chuyển trang; test 68/68, 8 trang × 3 cỡ không tràn | Chủ shop duyệt, đã đẩy GitHub |
+| 08/12/2026 | Túi tài liệu TD.D01 đổi 25×14 → 33,5×24 cm (laptop 14 inch + 1,5 cm mỗi chiều); giữ giá gạch | Chờ chủ shop đo túi thật; chưa đẩy GitHub |
