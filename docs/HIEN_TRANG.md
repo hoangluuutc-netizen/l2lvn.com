@@ -9,7 +9,7 @@
 - **LL-M1 (Codex) đã đẩy GitHub 08/12**: nháp không còn đè bản đã lưu, bảng chỉnh chỉ có ở `npm run dev`, chặn trang lạ ghi tệp, tắt Noel không lệch khối, hero 48px trên điện thoại. Test 62/62, build 31 trang, xem thật 375/1280px đạt; chưa chạy e2e.
 
 - **LL-M2 (Codex) + LL-M3 (Antigravity), chủ shop duyệt, đã đẩy GitHub 08/12:** mã chữ cố định, ảnh nhiều cỡ, thang chữ mới, vàng đồng `#B8935A`, ánh nắng trên da, chuyển trang. Ảnh so sánh: `docs/kiem-thu/2026-12-08/`.
-- **LL-M4 (Codex) + LL-M5 (Antigravity), nhánh `task/LL-M5`, CHỜ NGHIỆM THU, chưa gộp/đẩy:** chỉ hiện danh mục có trong CSV, JSON-LD sản phẩm, thanh mua đáy + túi trượt + vuốt ảnh trên điện thoại. Test 77/77, e2e 80/80 ba lượt. Bán lại giày/dép/thắt lưng/cặp thì gỡ dòng tương ứng trong `web/public/_redirects`.
+- **LL-M4 (Codex) + LL-M5 (Antigravity), chủ shop duyệt, đã đẩy GitHub 08/12:** chỉ hiện danh mục có trong CSV, JSON-LD sản phẩm, thanh mua đáy + túi trượt + vuốt ảnh trên điện thoại. Test 77/77, e2e 80/80 ba lượt. Bán lại giày/dép/thắt lưng/cặp thì gỡ dòng tương ứng trong `web/public/_redirects`.
 
 ## Việc tiếp theo
 0. Trước khi mở bán: thay 9 ảnh có dấu ✦ Gemini; chủ shop đo túi thật để xác nhận 33,5×24 cm (suy ra từ laptop 14 inch ~32×22,5 cm + 1,5 cm mỗi chiều); ví không đường may không nên ghi bảo hành đường may.
