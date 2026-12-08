@@ -73,10 +73,16 @@ try {
         width: document.documentElement.scrollWidth,
         viewport: innerWidth,
         text: document.body.innerText,
+        coTuiTruot: Boolean(document.querySelector('#tui-hang-truot')),
+        nutDatHang: document.querySelectorAll('a[href="/dat-hang"]').length,
       }));
-      const good = Boolean(response?.ok()) && result.width <= result.viewport && !/(?:giày|dép|2dragon)/i.test(result.text);
+      const dungTrangTui = url.startsWith('/san-pham/') ? result.coTuiTruot : !result.coTuiTruot;
+      const dungLienKetDatHang = url === '/gio-hang' ? result.nutDatHang === 1 : true;
+      const good = Boolean(response?.ok()) && result.width <= result.viewport &&
+        !/(?:giày|dép|2dragon)/i.test(result.text) && dungTrangTui && dungLienKetDatHang;
       routesOk &&= good;
-      kt(`${width}px ${url}: không tràn, không lộ nội dung nền`, good, `HTTP ${response?.status()}, rộng ${result.width}/${result.viewport}`);
+      kt(`${width}px ${url}: không tràn, drawer và CTA đúng trang`, good,
+        `HTTP ${response?.status()}, rộng ${result.width}/${result.viewport}, drawer=${result.coTuiTruot}, /dat-hang=${result.nutDatHang}`);
     }
 
     const response404 = await fetch(new URL('/e2e-khong-ton-tai-ll-m4', base));

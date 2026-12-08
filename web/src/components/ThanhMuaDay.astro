@@ -1,0 +1,68 @@
+---
+import { giaVN } from '../lib/san-pham';
+import { SHOP } from '../lib/shop';
+
+interface Props {
+  giaBan: number;
+  hetHang: boolean;
+  tenSanPham: string;
+}
+
+const { giaBan, hetHang, tenSanPham } = Astro.props;
+---
+<div
+  data-thanh-mua
+  data-an="0"
+  role="region"
+  aria-label={`Mua nhanh ${tenSanPham}`}
+  class="thanh-mua-day fixed inset-x-0 bottom-0 z-40 border-t border-than/15 bg-kem md:hidden"
+>
+  <div class="flex min-h-16 items-center gap-2 px-3 py-2">
+    <p class="shrink-0 whitespace-nowrap text-base font-bold text-than">
+      {giaVN(giaBan)}
+    </p>
+
+    <button
+      type="button"
+      data-them-day
+      disabled={hetHang}
+      class="nut-chinh min-h-11 min-w-0 flex-1 whitespace-nowrap px-3 text-xs"
+    >
+      {hetHang ? 'Tạm hết hàng' : 'Thêm vào túi'}
+    </button>
+
+    <div class="flex shrink-0 items-center gap-1.5">
+      <a
+        href={SHOP.zalo}
+        target="_blank"
+        rel="noopener"
+        aria-label="Nhắn Zalo cho L&L LUXURY AND LIFESTYLE"
+        class="grid h-11 w-11 shrink-0 place-items-center border border-than/25 bg-white text-xs font-semibold text-than transition hover:border-than"
+      >
+        Zalo
+      </a>
+      {SHOP.messenger && (
+        <a
+          href={SHOP.messenger}
+          target="_blank"
+          rel="noopener"
+          aria-label="Nhắn Messenger cho L&L LUXURY AND LIFESTYLE"
+          class="grid h-11 w-11 shrink-0 place-items-center border border-than/25 bg-white text-than transition hover:border-than"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.5 2 2 6.1 2 11.3c0 2.9 1.4 5.5 3.7 7.2V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm1 12.4-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.5 5.8z" />
+          </svg>
+        </a>
+      )}
+      <a
+        href={`tel:${SHOP.dienThoaiSo}`}
+        aria-label={`Gọi L&L LUXURY AND LIFESTYLE ${SHOP.dienThoai}`}
+        class="grid h-11 w-11 shrink-0 place-items-center border border-than/25 bg-white text-than transition hover:border-than"
+      >
+        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</div>

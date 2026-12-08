@@ -58,6 +58,12 @@
   h1, h2, h3 { text-wrap: balance; }
 }
 
+@media (max-width: 767px) {
+  header[data-dau-trang]:not([data-thu="1"]) .header-hang-tren {
+    border-bottom-color: transparent;
+  }
+}
+
 @layer components {
   .khung { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
   .hoa { letter-spacing: 0.14em; text-transform: uppercase; }
@@ -165,6 +171,68 @@
   .anh-nang-da[data-nang-active="1"]::after {
     opacity: 0.95;
   }
+
+  /* Ngăn túi hàng trượt từ bên phải (<dialog> showModal) */
+  html.khoa-cuon {
+    overflow: hidden;
+  }
+  .tui-truot {
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    width: min(92vw, 420px);
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    background: transparent;
+    color: var(--color-than, #151412);
+    overflow: visible;
+  }
+  .tui-truot::backdrop {
+    background: rgba(21, 20, 18, 0.56);
+    opacity: 0;
+    transition: opacity 350ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .tui-truot-hop {
+    transform: translateX(100%);
+    opacity: 0;
+    transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1), opacity 350ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+  }
+  .tui-truot[data-mo="1"]::backdrop {
+    opacity: 1;
+  }
+  .tui-truot[data-mo="1"] .tui-truot-hop {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  /* Thanh mua cố định đáy trang sản phẩm trên điện thoại (< 768px) */
+  .thanh-mua-day {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateY(0);
+    opacity: 1;
+    transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+    will-change: transform, opacity;
+  }
+  .thanh-mua-day[data-an="1"] {
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Ô tìm kiếm trên điện thoại thu gọn không giật bố cục */
+  .header-tim-di-dong {
+    transform: translateY(0);
+    opacity: 1;
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
+    will-change: transform, opacity;
+  }
+  .header-tim-di-dong[data-thu="1"] {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 @keyframes troi { from { transform: translateX(0) } to { transform: translateX(-50%) } }
@@ -206,5 +274,11 @@
   .anh-nang-da::after { display: none; animation: none; transition: none; }
   .menu-link::after { transition: none; }
   .chu-chay { animation: none; }
+  .tui-truot::backdrop,
+  .tui-truot-hop,
+  .thanh-mua-day,
+  .header-tim-di-dong { transition: none; }
+  .tui-truot[open]::backdrop { opacity: 1; }
+  .tui-truot[open] .tui-truot-hop { transform: none; opacity: 1; }
   html { scroll-behavior: auto; }
 }

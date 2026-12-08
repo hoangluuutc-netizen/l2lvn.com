@@ -161,3 +161,83 @@
 - `npm.cmd run build` với `ASTRO_TELEMETRY_DISABLED=1`: đạt, 27 trang.
 - `npm.cmd test`: đạt, 73/73.
 - Chưa commit; không push/merge.
+
+## LL-M5 — Trang sản phẩm và luồng mua trên điện thoại
+
+- **Ngày:** 08/12/2026
+- **Agent:** Antigravity
+- **TASK:** `.dieuphoi/TASK_LL-M5.md`
+- **Nhánh:** `task/LL-M5`
+- **Trạng thái:** hoàn tất trên nhánh task, chưa push/merge.
+
+### Đã làm
+
+- **Thanh mua ở đáy trang sản phẩm (`< 768px`, `web/src/components/ThanhMuaDay.astro`):**
+  - Cố định đáy (`~64px + env(safe-area-inset-bottom)`), nền kem đặc `#EEEAE2`, viền trên 1px, góc vuông tinh giản: giá bán · nút chính “Thêm vào túi” (hết hàng hiển thị nút mờ “Tạm hết hàng”) · hai ô biểu tượng 44px Zalo và Gọi đủ `aria-label` (tự hiện thêm Messenger khi `SHOP.messenger` có giá trị).
+  - Ẩn hai nút tròn nổi trên điện thoại ở trang sản phẩm (`anNutNoiDiDong`), giữ nguyên máy tính và trang khác; bỏ quy tắc đệm phải `3.5rem` cũ ở `Base.astro`.
+  - Dùng `IntersectionObserver` ẩn thanh mua đáy khi nút mua chính `[data-them]` đang trong màn hình; cạnh nút mua đặt link chữ gọn “Nhắn Zalo” · “Gọi 035.345.8838” (`min-h-11`).
+  - Dùng chung một hàm `xuLyThemVaoGio` cho cả hai nút thêm túi; bổ sung đệm đáy `Footer.astro` theo `env(safe-area-inset-bottom)` để không che chân trang.
+- **Ngăn túi hàng trượt (`web/src/components/TuiHangTruot.astro`, `Base.astro`, `global.css`, `gio-hang.ts`):**
+  - Bấm thêm túi ở trang sản phẩm: đổi nhãn nút thành “Đã thêm” trong `1,8 giây`, mở ngăn túi trượt từ phải (`min(92vw, 420px)`), chuyển động `350ms` chỉ dùng `transform`/`opacity` (tắt hoàn toàn khi `prefers-reduced-motion: reduce`).
+  - Dùng `<dialog>` + `showModal()`: hỗ trợ đóng bằng Esc, nút đóng và bấm vùng nền; trả focus về nút kích hoạt; khóa cuộn nền (`html.khoa-cuon`).
+  - Dựng DOM hoàn toàn bằng `document.createElement` và `textContent` (không dùng `innerHTML` với dữ liệu). Hiển thị ảnh nhỏ, tên, màu/size, bộ tăng/giảm số lượng, nút xóa, giá từng dòng, tạm tính, nút “Đặt hàng” (`/dat-hang`) và link “Xem túi” (`/gio-hang`); đủ 3 trạng thái đang tải, lỗi (có nút thử lại) và trống.
+  - Dữ liệu chỉ đi qua `gio-hang.ts` (`docGio`, `luuGio`, `layDuLieuSp`, cùng các hàm mới `taiLaiDuLieuSp`, `capNhatSoLuongDong`, `xoaDong`, `tinhTomTatGio`, `moTuiTruot`); giá luôn lấy từ `layDuLieuSp()`. Biểu tượng túi ở đầu trang vẫn dẫn tới `/gio-hang`.
+  - Cập nhật `thongBao` trong `gio-hang.ts`: bỏ bo tròn lớn (`rounded-2xl`, `rounded-full`) và màu cũ, theo màu L&L (`bg-than`, viền mảnh `border-trang/45`, nút `bg-trang text-than`).
+- **Gọn màn hình đầu trên điện thoại (`Breadcrumb.astro`, `Header.astro`, `san-pham/[sku].astro`):**
+  - Breadcrumb một dòng trên điện thoại (tên cuối cắt `…`), giữ nguyên xuống dòng trên máy tính.
+  - Ảnh sản phẩm vuốt ngang bằng CSS `scroll-snap` đồng bộ với dải ảnh nhỏ và phím mũi tên; tỷ lệ `11:10` trên điện thoại (`object-cover object-[50%_54%]` cho ảnh chữ nhật và `object-contain bg-white` cho ảnh vuông) không cắt sản phẩm giúp tên và giá thấy sớm hơn, máy tính giữ `4:5`.
+  - Đầu trang di động khi cuộn xuống thu gọn ô tìm kiếm bằng `transform`/`opacity` (giữ chỗ tĩnh `h-14` bên dưới nên không giật bố cục, `scrollHeight` không đổi); cuộn lên hiện lại; không thu khi đang gõ tìm kiếm hoặc mở menu.
+  - Hai nút “Thêm vào túi mua sắm” và “Khắc chữ cho món này” xếp dọc trên điện thoại (`< 640px`), mỗi nút một dòng chữ.
+  - Mô tả cạnh giá lấy từ `thongSo.cauTao` + `thongSo.moTaChiTiet`, bỏ phần kích thước bị lặp với bảng thông số ngay dưới mà không mất thông tin.
+- **Kiểm tra bổ sung:** mở rộng `web/tests/gio-hang.test.mts` và thêm `web/tests/e2e/san-pham-di-dong.mjs` (không gửi đơn thử).
+
+### Kiểm tra
+
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build`: đạt, **27/27 trang**.
+- `Set-Location web; npm.cmd test`: đạt, **77/77** (18 suites, 0 lỗi).
+- `node web/tests/e2e/san-pham-di-dong.mjs` (Playwright trên bản dựng `web/dist/` ở `375px`, `390px`, `1280px` với đủ 4 trang sản phẩm `VN.UW.N01`, `TD.D01`, `VNU.D01`, `VNU.D02`, **không gửi đơn thử**): đạt **54/54** kiểm tra — thêm túi từ cả nút chính và thanh đáy, tăng/giảm/xóa, đóng bằng Esc (trả focus) và bấm nền, sang `/dat-hang` thấy đúng hàng; `prefers-reduced-motion: reduce` tắt chuyển động và đóng tức thì; không tràn ngang, không lỗi console/HTTP, không che chân trang, `scrollHeight` không đổi khi thu ô tìm kiếm.
+- Xem trực quan ảnh chụp trình duyệt ở `375px`, `390px`, `1280px`: tên/giá rõ ràng, không cắt sản phẩm, nút 1 dòng, ngăn túi cân đối.
+- `git diff --check`: đạt.
+
+### Còn lại / rủi ro
+
+- Chưa kiểm thử cảm giác vuốt chạm thật trên màn hình cảm ứng iOS/Android thật (đặc biệt vùng `env(safe-area-inset-bottom)` trên máy tai thỏ); nên rà soát nhanh trên điện thoại thật khi nghiệm thu.
+- Hiện `SHOP.messenger` là `null`, nhánh hiển thị biểu tượng Messenger trên thanh mua đáy và link cạnh nút mua chỉ kiểm tra tĩnh ở mã nguồn; khi điền `SHOP.messenger` nên xem lại độ thoáng thanh mua đáy ở `375px`.
+- Chưa chạy `npm run test:e2e` gốc (chỉ chạy kịch bản không gửi đơn theo yêu cầu TASK).
+- Không commit được do môi trường chặn ghi `.git/index.lock` (`Permission denied`) như các phiên bàn giao trước; toàn bộ thay đổi đã nằm sạch trên đĩa ở nhánh `task/LL-M5` để Claude hoặc chủ dự án commit (`feat(LL-M5): thanh mua day, ngan tui truot va gon trang san pham di dong`). Không push, không merge.
+
+### LL-M5 — Vòng 1 (Codex, 08/12/2026)
+
+- Chuyển `TuiHangTruot` khỏi `Base.astro` vào trang sản phẩm; kiểm tra các trang khác không có drawer và giỏ hàng chỉ có một link `/dat-hang`.
+- Giá dòng trong drawer được phép xuống dòng; E2E xác nhận `14.990.000đ` nằm trong mép trong danh sách tại 375/390/1280px.
+- Header bỏ viền giữa hàng logo và ô tìm kiếm khi ô đang mở; viền hiện lại khi thu gọn. Dấu phân cách trước “Nhận khắc chữ” được ẩn trên điện thoại.
+- Lỗi `ViewTransition` được tái hiện khi test điều hướng sản phẩm sau 200ms trong lúc chuyển trang CSS kéo dài 400ms. E2E nay chờ 450ms trước điều hướng kế tiếp; giữ nguyên kiểm tra lỗi console, không bỏ qua thông báo. Ba lượt liên tiếp đều không gặp lại.
+- `web/package.json` chạy cả `giao-dien.mjs` và `san-pham-di-dong.mjs` qua `npm run test:e2e`.
+
+### Kiểm tra Vòng 1
+
+- `npm.cmd test`: đạt **77/77**.
+- `$env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build`: đạt **27 trang**.
+- `npm.cmd run test:e2e`: đạt **3 lượt liên tiếp**, mỗi lượt **20/20** giao diện + **57/57** trang sản phẩm; không gửi đơn thử.
+- `git diff --check`: đạt (chỉ cảnh báo chuẩn hóa LF/CRLF của Git).
+- Thay đổi giữ trên nhánh `task/LL-M5`, chưa commit; không push/merge.
+
+### LL-M5 — Vòng 2 (Codex, 08/12/2026)
+
+- Giá mỗi dòng trong ngăn túi dùng `whitespace-nowrap`; hàng điều khiển cho phép xuống dòng, giá tự chuyển nguyên cụm xuống hàng dưới khi thiếu chỗ. Nút tăng/giảm rộng 40px, cao 44px.
+- Dấu `·` giữa danh mục và mã sản phẩm hiện trên điện thoại; dấu trước “Nhận khắc chữ” vẫn ẩn dưới 768px.
+- Hàng logo chỉ có viền đáy trên điện thoại khi ô tìm đã thu gọn; từ 768px vẫn có viền. E2E kiểm tra `border-bottom-width` ở hai trạng thái.
+- E2E đo số dòng bằng `Range.getClientRects()` với giá 1.499.000đ và 14.990.000đ tại 375/390/1280px. Kiểm tra header cho phép sai số 1px của `scrollHeight`; chờ phần tóm tắt đơn hiện đúng sản phẩm trước khi xác nhận điều hướng.
+- Chụp và xem ảnh trình duyệt 390px của trang sản phẩm và ngăn túi; giá hiển thị nguyên vẹn một dòng, dấu phân cách đúng vị trí.
+
+### Kiểm tra Vòng 2
+
+- `npm.cmd test`: đạt **77/77**.
+- `$env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build`: đạt **27 trang**.
+- `npm.cmd run test:e2e`: đạt **20/20** giao diện + **60/60** trang sản phẩm ở 375/390/1280px; không gửi đơn thử.
+- Thay đổi tiếp tục nằm chưa commit trên nhánh `task/LL-M5`; không push/merge.
+
+### Claude nghiệm thu 08/12/2026
+
+- Kết luận trước về lỗi `ViewTransition` (do test điều hướng nhanh) là sai: vào `/lp/...` luôn bị hủy chuyển cảnh vì Chrome xét `@view-transition` trước khi áp CSS ngoài. Đã khai báo nội tuyến trong `<head>` của hai layout; thử 7 cặp trang × 4 lần đều chạy.
+- Viền hàng logo trong suốt ngay khi mở trang; e2e 80/80 ba lượt liên tiếp.

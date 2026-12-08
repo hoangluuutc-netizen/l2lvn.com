@@ -1,0 +1,348 @@
+---
+---
+<dialog
+  id="tui-hang-truot"
+  data-tui-truot
+  aria-labelledby="tui-truot-tieu-de"
+  class="tui-truot"
+>
+  <div
+    data-tui-hop
+    class="tui-truot-hop flex h-full w-full flex-col border-l border-than/15 bg-kem text-than shadow-2xl"
+  >
+    <div class="flex items-center justify-between gap-3 border-b border-than/15 bg-kem px-5 py-4">
+      <div class="flex items-baseline gap-2">
+        <h2 id="tui-truot-tieu-de" class="font-serif text-2xl font-semibold text-than">Túi mua sắm</h2>
+        <span data-tui-dem class="text-xs font-semibold text-dasang"></span>
+      </div>
+      <button
+        type="button"
+        data-tui-dong
+        aria-label="Đóng túi mua sắm"
+        class="grid h-11 w-11 shrink-0 place-items-center border border-than/20 bg-white text-than transition hover:border-than"
+      >
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+      <p data-tui-tai class="py-12 text-center text-sm text-than/75" role="status">
+        Đang tải túi mua sắm…
+      </p>
+
+      <div data-tui-loi class="hidden border border-than/15 bg-white p-6 text-center" role="alert">
+        <p class="text-sm font-medium text-than">Không thể tải thông tin sản phẩm lúc này.</p>
+        <p class="mt-1.5 text-xs text-than/70">Quý khách vui lòng thử tải lại túi mua sắm.</p>
+        <button type="button" data-tui-thu-lai class="nut-phu mt-4 min-h-11 px-5">Thử lại</button>
+      </div>
+
+      <div data-tui-trong class="hidden border border-than/15 bg-white p-6 text-center">
+        <p class="font-serif text-2xl font-semibold text-than">Túi mua sắm đang trống</p>
+        <p class="mt-2 text-sm text-than/75">Mời quý khách chọn thêm sản phẩm đồ da từ bộ sưu tập L&amp;L.</p>
+        <a href="/tim-kiem" class="nut-phu mt-5 w-full">Xem sản phẩm</a>
+      </div>
+
+      <ul data-tui-ds class="hidden divide-y divide-than/15 border-y border-than/15 bg-white px-4" aria-live="polite"></ul>
+    </div>
+
+    <div
+      data-tui-chan
+      class="hidden border-t border-than/15 bg-kem px-5 pt-4"
+      style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));"
+    >
+      <div class="flex items-baseline justify-between gap-4">
+        <span class="text-xs font-semibold hoa text-than/80">Tạm tính</span>
+        <span data-tui-tam-tinh class="font-sans text-xl font-bold tabular-nums text-than"></span>
+      </div>
+      <a href="/dat-hang" class="nut-chinh mt-4 w-full">Đặt hàng</a>
+      <a
+        href="/gio-hang"
+        class="mt-1.5 inline-flex min-h-11 w-full items-center justify-center text-xs font-semibold uppercase tracking-[0.12em] text-than underline underline-offset-4 transition hover:text-dasang"
+      >
+        Xem túi
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import {
+    docGio,
+    luuGio,
+    layDuLieuSp,
+    taiLaiDuLieuSp,
+    giaVN,
+    capNhatSoLuongDong,
+    xoaDong,
+    tinhTomTatGio,
+    type DongGio,
+    type SpRutGon,
+  } from '../scripts/gio-hang';
+
+  const hopThoai = document.querySelector<HTMLDialogElement>('[data-tui-truot]');
+  if (hopThoai) {
+    const hopNoiDung = hopThoai.querySelector<HTMLElement>('[data-tui-hop]')!;
+    const nutDong = hopThoai.querySelector<HTMLButtonElement>('[data-tui-dong]')!;
+    const nutThuLai = hopThoai.querySelector<HTMLButtonElement>('[data-tui-thu-lai]')!;
+    const vungDem = hopThoai.querySelector<HTMLElement>('[data-tui-dem]')!;
+    const vungTai = hopThoai.querySelector<HTMLElement>('[data-tui-tai]')!;
+    const vungLoi = hopThoai.querySelector<HTMLElement>('[data-tui-loi]')!;
+    const vungTrong = hopThoai.querySelector<HTMLElement>('[data-tui-trong]')!;
+    const vungDs = hopThoai.querySelector<HTMLUListElement>('[data-tui-ds]')!;
+    const vungChan = hopThoai.querySelector<HTMLElement>('[data-tui-chan]')!;
+    const vungTamTinh = hopThoai.querySelector<HTMLElement>('[data-tui-tam-tinh]')!;
+
+    let truocKhiMo: HTMLElement | null = null;
+    let dangDong = false;
+    let henDong: ReturnType<typeof setTimeout> | null = null;
+    let phienVe = 0;
+
+    const giamChuyenDong = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const datTrangThai = (loai: 'tai' | 'loi' | 'trong' | 'co-hang') => {
+      vungTai.classList.toggle('hidden', loai !== 'tai');
+      vungLoi.classList.toggle('hidden', loai !== 'loi');
+      vungTrong.classList.toggle('hidden', loai !== 'trong');
+      vungDs.classList.toggle('hidden', loai !== 'co-hang');
+      vungChan.classList.toggle('hidden', loai !== 'co-hang');
+    };
+
+    const taoDongPhanTu = (
+      dong: DongGio,
+      sp: SpRutGon,
+      thanhTien: number,
+      chiSo: number,
+      gioHienTai: DongGio[],
+      bang: Map<string, SpRutGon>
+    ) => {
+      const li = document.createElement('li');
+      li.className = 'flex gap-3 py-4';
+
+      const linkAnh = document.createElement('a');
+      linkAnh.href = sp.url;
+      linkAnh.className = 'grid h-20 w-16 shrink-0 place-items-center overflow-hidden border border-than/15 bg-white';
+      if (sp.anh) {
+        const img = document.createElement('img');
+        img.src = sp.anh;
+        img.alt = sp.ten;
+        img.loading = 'lazy';
+        img.className = 'h-full w-full object-cover';
+        linkAnh.append(img);
+      } else {
+        const thayThe = document.createElement('span');
+        thayThe.className = 'text-xs font-semibold text-than/60';
+        thayThe.textContent = 'L&L';
+        linkAnh.append(thayThe);
+      }
+
+      const than = document.createElement('div');
+      than.className = 'min-w-0 flex-1';
+
+      const hangTren = document.createElement('div');
+      hangTren.className = 'flex items-start justify-between gap-2';
+
+      const linkTen = document.createElement('a');
+      linkTen.href = sp.url;
+      linkTen.className = 'line-clamp-2 text-sm font-semibold leading-snug text-than transition hover:text-dasang';
+      linkTen.textContent = sp.ten;
+
+      const nutXoa = document.createElement('button');
+      nutXoa.type = 'button';
+      nutXoa.className = '-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center text-than/70 transition hover:text-than';
+      nutXoa.setAttribute('aria-label', `Xóa ${sp.ten} khỏi túi`);
+      nutXoa.setAttribute('data-tui-xoa', '');
+      nutXoa.textContent = '×';
+      nutXoa.addEventListener('click', () => {
+        const moi = xoaDong(gioHienTai, chiSo);
+        luuGio(moi);
+        veDanhSachTuBang(bang);
+      });
+
+      hangTren.append(linkTen, nutXoa);
+
+      const thongTinPhu = document.createElement('p');
+      thongTinPhu.className = 'mt-0.5 text-xs text-than/70';
+      thongTinPhu.textContent = [
+        dong.mau ? `Màu: ${dong.mau}` : '',
+        dong.size ? `Size ${dong.size}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
+      const hangDuoi = document.createElement('div');
+      hangDuoi.className = 'mt-3 flex flex-wrap items-center gap-2';
+
+      const cumSl = document.createElement('div');
+      cumSl.className = 'inline-flex items-center border border-than/25 bg-kem/40';
+
+      const nutGiam = document.createElement('button');
+      nutGiam.type = 'button';
+      nutGiam.className = 'grid h-11 w-10 place-items-center text-base text-than transition hover:bg-kem disabled:opacity-40';
+      nutGiam.setAttribute('aria-label', `Giảm số lượng ${sp.ten}`);
+      nutGiam.setAttribute('data-tui-giam', '');
+      nutGiam.textContent = '−';
+      nutGiam.disabled = dong.sl <= 1;
+      nutGiam.addEventListener('click', () => {
+        const moi = capNhatSoLuongDong(gioHienTai, chiSo, -1, sp.tonKho);
+        luuGio(moi);
+        veDanhSachTuBang(bang);
+      });
+
+      const soLuong = document.createElement('span');
+      soLuong.className = 'min-w-8 text-center text-sm font-semibold text-than';
+      soLuong.setAttribute('data-tui-sl', '');
+      soLuong.textContent = String(dong.sl);
+
+      const nutTang = document.createElement('button');
+      nutTang.type = 'button';
+      nutTang.className = 'grid h-11 w-10 place-items-center text-base text-than transition hover:bg-kem disabled:opacity-40';
+      nutTang.setAttribute('aria-label', `Tăng số lượng ${sp.ten}`);
+      nutTang.setAttribute('data-tui-tang', '');
+      nutTang.textContent = '+';
+      nutTang.disabled = dong.sl >= Math.min(sp.tonKho, 99);
+      nutTang.addEventListener('click', () => {
+        const moi = capNhatSoLuongDong(gioHienTai, chiSo, 1, sp.tonKho);
+        luuGio(moi);
+        veDanhSachTuBang(bang);
+      });
+
+      cumSl.append(nutGiam, soLuong, nutTang);
+
+      const giaDong = document.createElement('b');
+      giaDong.className = 'ml-auto shrink-0 whitespace-nowrap text-right text-sm font-bold text-than';
+      giaDong.setAttribute('data-tui-gia', '');
+      giaDong.textContent = giaVN(thanhTien);
+
+      hangDuoi.append(cumSl, giaDong);
+      than.append(hangTren);
+      if (thongTinPhu.textContent) than.append(thongTinPhu);
+      than.append(hangDuoi);
+
+      li.append(linkAnh, than);
+      return li;
+    };
+
+    const veDanhSachTuBang = (bang: Map<string, SpRutGon>) => {
+      const gioGoc = docGio();
+      const { dongHopLe, danhSach, soSp, tamTinh } = tinhTomTatGio(gioGoc, bang);
+      if (dongHopLe.length !== gioGoc.length || dongHopLe.some((d, i) => d.sl !== gioGoc[i]?.sl)) {
+        luuGio(dongHopLe);
+      }
+
+      vungDem.textContent = soSp > 0 ? `(${soSp})` : '';
+      vungDs.replaceChildren();
+
+      if (!danhSach.length) {
+        datTrangThai('trong');
+        return;
+      }
+
+      danhSach.forEach((muc, chiSo) => {
+        vungDs.append(taoDongPhanTu(muc.dong, muc.sp, muc.thanhTien, chiSo, dongHopLe, bang));
+      });
+      vungTamTinh.textContent = giaVN(tamTinh);
+      datTrangThai('co-hang');
+    };
+
+    const taiVaVe = async (epTaiLai = false) => {
+      const ma = ++phienVe;
+      datTrangThai('tai');
+      try {
+        const bang = await (epTaiLai ? taiLaiDuLieuSp() : layDuLieuSp());
+        if (ma !== phienVe) return;
+        if (!(bang instanceof Map)) throw new Error('Dữ liệu sản phẩm không hợp lệ');
+        veDanhSachTuBang(bang);
+      } catch {
+        if (ma !== phienVe) return;
+        vungDem.textContent = '';
+        datTrangThai('loi');
+      }
+    };
+
+    const ketThucDong = () => {
+      if (henDong) {
+        clearTimeout(henDong);
+        henDong = null;
+      }
+      dangDong = false;
+      hopThoai.dataset.mo = '0';
+      if (hopThoai.open) hopThoai.close();
+    };
+
+    const dongTui = () => {
+      if (!hopThoai.open || dangDong) return;
+      if (giamChuyenDong()) {
+        ketThucDong();
+        return;
+      }
+      dangDong = true;
+      hopThoai.dataset.mo = '0';
+      const xuLyXong = (e: TransitionEvent) => {
+        if (e.target !== hopNoiDung || e.propertyName !== 'transform') return;
+        hopNoiDung.removeEventListener('transitionend', xuLyXong);
+        ketThucDong();
+      };
+      hopNoiDung.addEventListener('transitionend', xuLyXong);
+      henDong = setTimeout(() => {
+        hopNoiDung.removeEventListener('transitionend', xuLyXong);
+        ketThucDong();
+      }, 400);
+    };
+
+    const moTui = (kichHoat?: HTMLElement | null) => {
+      if (henDong) {
+        clearTimeout(henDong);
+        henDong = null;
+      }
+      dangDong = false;
+      truocKhiMo = kichHoat ?? (document.activeElement as HTMLElement | null);
+      document.documentElement.classList.add('khoa-cuon');
+      if (!hopThoai.open) {
+        hopThoai.dataset.mo = '0';
+        hopThoai.showModal();
+      }
+      if (giamChuyenDong()) {
+        hopThoai.dataset.mo = '1';
+      } else {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (hopThoai.open && !dangDong) hopThoai.dataset.mo = '1';
+          });
+        });
+      }
+      void taiVaVe(false);
+    };
+
+    nutDong.addEventListener('click', dongTui);
+    nutThuLai.addEventListener('click', () => void taiVaVe(true));
+
+    hopThoai.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      dongTui();
+    });
+
+    hopThoai.addEventListener('click', (e) => {
+      if (e.target !== hopThoai) return;
+      const r = hopNoiDung.getBoundingClientRect();
+      const ngoai = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      if (ngoai) dongTui();
+    });
+
+    hopThoai.addEventListener('close', () => {
+      document.documentElement.classList.remove('khoa-cuon');
+      hopThoai.dataset.mo = '0';
+      dangDong = false;
+      if (truocKhiMo && truocKhiMo.isConnected && typeof truocKhiMo.focus === 'function') {
+        truocKhiMo.focus({ preventScroll: true });
+      }
+      truocKhiMo = null;
+    });
+
+    window.addEventListener('ll:mo-tui-truot', (e) => {
+      const chiTiet = (e as CustomEvent<{ nutKichHoat?: HTMLElement | null }>).detail;
+      moTui(chiTiet?.nutKichHoat ?? null);
+    });
+  }
+</script>

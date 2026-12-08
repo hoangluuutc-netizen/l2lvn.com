@@ -33,11 +33,61 @@ export function ghiVuaXem(sku: string) { const ds = doc<string[]>(KHOA_XEM, []).
 export const docVuaXem = () => doc<string[]>(KHOA_XEM, []);
 export function thongBao(noiDung: string, link?: { ten: string; url: string }) {
   let hop = document.getElementById('thong-bao');
-  if (!hop) { hop = document.createElement('div'); hop.id = 'thong-bao'; hop.setAttribute('role', 'status'); hop.className = 'fixed left-1/2 top-20 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 transition'; document.body.append(hop); }
-  hop.innerHTML = ''; const the = document.createElement('div'); the.className = 'flex items-center justify-between gap-3 rounded-2xl bg-xanh-800 px-4 py-3 text-sm text-white shadow-xl';
-  const chu = document.createElement('span'); chu.textContent = noiDung; the.append(chu);
-  if (link) { const a = document.createElement('a'); a.href = link.url; a.textContent = link.ten; a.className = 'shrink-0 rounded-full bg-white px-3 py-1.5 font-semibold text-xanh-800'; the.append(a); }
-  hop.append(the); clearTimeout((hop as any)._t); (hop as any)._t = setTimeout(() => hop!.innerHTML = '', 3500);
+  if (!hop) {
+    hop = document.createElement('div');
+    hop.id = 'thong-bao';
+    hop.setAttribute('role', 'status');
+    hop.className = 'fixed left-1/2 top-20 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 transition';
+    document.body.append(hop);
+  }
+  hop.replaceChildren();
+  const the = document.createElement('div');
+  the.className = 'flex items-center justify-between gap-3 border border-trang/45 bg-than px-4 py-3 text-sm text-[#F5F0E6] shadow-xl';
+  const chu = document.createElement('span');
+  chu.textContent = noiDung;
+  the.append(chu);
+  if (link) {
+    const a = document.createElement('a');
+    a.href = link.url;
+    a.textContent = link.ten;
+    a.className = 'inline-flex min-h-9 shrink-0 items-center bg-trang px-3 text-xs font-semibold uppercase tracking-[0.08em] text-than transition hover:brightness-105';
+    the.append(a);
+  }
+  hop.append(the);
+  clearTimeout((hop as { _t?: ReturnType<typeof setTimeout> })._t);
+  (hop as { _t?: ReturnType<typeof setTimeout> })._t = setTimeout(() => hop?.replaceChildren(), 3500);
+}
+export function taiLaiDuLieuSp() {
+  boNhoSp = null;
+  return layDuLieuSp();
+}
+export function capNhatSoLuongDong(gio: DongGio[], chiSo: number, chenhLech: number, tonKho: number): DongGio[] {
+  return gio.map((d, i) => (i === chiSo ? { ...d, sl: Math.max(1, Math.min(tonKho, d.sl + chenhLech, 99)) } : { ...d }));
+}
+export function xoaDong(gio: DongGio[], chiSo: number): DongGio[] {
+  return gio.filter((_, i) => i !== chiSo).map((d) => ({ ...d }));
+}
+export interface DongGioDayDu { dong: DongGio; sp: SpRutGon; thanhTien: number }
+export function tinhTomTatGio(gio: DongGio[], bang: Map<string, SpRutGon>): { dongHopLe: DongGio[]; danhSach: DongGioDayDu[]; soSp: number; tamTinh: number } {
+  const dongHopLe: DongGio[] = [];
+  const danhSach: DongGioDayDu[] = [];
+  let soSp = 0;
+  let tamTinh = 0;
+  for (const d of gio) {
+    const sp = bang.get(d.sku);
+    if (!sp || sp.tonKho <= 0) continue;
+    const sl = Math.max(1, Math.min(d.sl, sp.tonKho, 99));
+    const dong = { ...d, sl };
+    const thanhTien = sp.gia * sl;
+    dongHopLe.push(dong);
+    danhSach.push({ dong, sp, thanhTien });
+    soSp += sl;
+    tamTinh += thanhTien;
+  }
+  return { dongHopLe, danhSach, soSp, tamTinh };
+}
+export function moTuiTruot(nutKichHoat?: HTMLElement | null) {
+  window.dispatchEvent(new CustomEvent('ll:mo-tui-truot', { detail: { nutKichHoat: nutKichHoat ?? null } }));
 }
 /** Nút thêm nhanh chỉ chuyển trang để chọn màu/size rõ ràng. */
 export function ganNutThemNhanh() { document.addEventListener('click', (e) => { const nut = (e.target as HTMLElement).closest<HTMLElement>('[data-them-gio]'); if (!nut) return; e.preventDefault(); const d = JSON.parse(nut.dataset.themGio!) as { url: string }; location.href = d.url; }); }

@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import HinhMinhHoa from '../../components/HinhMinhHoa.astro';
 import TheSanPham from '../../components/TheSanPham.astro';
+import ThanhMuaDay from '../../components/ThanhMuaDay.astro';
+import TuiHangTruot from '../../components/TuiHangTruot.astro';
 import { laySanPham, giaVN, maMau } from '../../lib/san-pham';
 import { tachThongSoSanPham } from '../../lib/thong-so';
 import { CHINH_SACH, SHOP } from '../../lib/shop';
@@ -26,7 +28,11 @@ const laAnhVuong = (duongDan?: string) => {
   const m = thuocTinhAnh(duongDan, 640, 800, '100vw');
   return Boolean(m.width && m.height && m.width === m.height);
 };
-const anhDauVuong = laAnhVuong(sp.anh[0]);
+const cauTaoGon = thongSo.cauTao?.replace(/\.+$/, '') ?? '';
+const moTaCanhGia =
+  cauTaoGon && !thongSo.moTaChiTiet.includes(cauTaoGon)
+    ? `${cauTaoGon}. ${thongSo.moTaChiTiet}`
+    : thongSo.moTaChiTiet;
 const moTaSanPham = moTaSeoNgon(`${sp.ten}${thongSo.kichThuoc ? ` — kích thước ${thongSo.kichThuoc};` : ''} Giá ${giaVN(sp.giaBan)}, miễn phí giao hàng toàn quốc.`);
 const anhSanPhamSeo = new URL(sp.anh[0] ?? '/og-mac-dinh.png', Astro.site).toString();
 const urlSanPhamSeo = new URL(sp.url, Astro.site).toString();
@@ -53,30 +59,48 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
   description={moTaSanPham}
   anhChiaSe={sp.anh[0] ?? '/og-mac-dinh.png'}
   loaiOg="product"
+  anNutNoiDiDong
 >
   <script slot="head" type="application/ld+json" is:inline set:html={jsonSanPhamAnToan} />
   <Breadcrumb muc={[{ ten: sp.danhMuc.ten, url: `/danh-muc/${sp.danhMuc.slug}` }, { ten: sp.ten }]} />
 
-  <section class="khung mt-6 grid gap-8 md:grid-cols-2 lg:gap-12">
+  <section class="khung mt-2.5 grid gap-3.5 md:mt-6 md:grid-cols-2 md:gap-8 lg:gap-12">
     <!-- Ảnh sản phẩm -->
-    <div>
-      <div class="relative aspect-[4/5] overflow-hidden border border-[#D4CEC3] bg-white">
-        {sp.anh[0] ? (
-          <img
-            src={sp.anh[0]}
-            {...thuocTinhAnh(sp.anh[0], 640, 800, '(max-width: 768px) 100vw, 50vw')}
-            alt={sp.ten}
-            data-anh-chinh
-            loading="eager"
-            fetchpriority="high"
-            style={`view-transition-name:${tenChuyenTrang}`}
-            class:list={[
-              'absolute inset-0 h-full w-full',
-              anhDauVuong ? 'bg-white object-contain' : 'object-cover',
-            ]}
-          />
+    <div class="min-w-0">
+      <div data-khung-anh class="relative overflow-hidden border border-[#D4CEC3] bg-white">
+        {sp.anh.length > 0 ? (
+          <div
+            data-ray-anh
+            tabindex="0"
+            aria-label={`Thư viện ảnh ${sp.ten}`}
+            class="flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth motion-reduce:scroll-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {sp.anh.map((a, i) => {
+              const vuong = laAnhVuong(a);
+              return (
+                <div
+                  data-slide-anh={i}
+                  class="relative aspect-[11/10] w-full shrink-0 snap-start snap-always bg-white md:aspect-[4/5]"
+                >
+                  <img
+                    src={a}
+                    {...thuocTinhAnh(a, 640, 800, '(max-width: 768px) 100vw, 50vw')}
+                    alt={i === 0 ? sp.ten : `${sp.ten} — ảnh ${i + 1}`}
+                    data-anh-chinh={i === 0 ? '' : undefined}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : undefined}
+                    style={i === 0 ? `view-transition-name:${tenChuyenTrang}` : undefined}
+                    class:list={[
+                      'absolute inset-0 h-full w-full',
+                      vuong ? 'bg-white object-contain' : 'object-cover object-[50%_54%]',
+                    ]}
+                  />
+                </div>
+              );
+            })}
+          </div>
         ) : (
-          <div class="grid h-full w-full place-items-center bg-kem p-8">
+          <div class="grid aspect-[11/10] w-full place-items-center bg-kem p-8 md:aspect-[4/5]">
             <HinhMinhHoa
               hinh={sp.danhMuc.hinh}
               mau={sp.mau[0] ? maMau(sp.mau[0]) : undefined}
@@ -87,26 +111,28 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
           </div>
         )}
         {sp.phanTramGiam && (
-          <span class="absolute right-3 top-3 bg-than px-2.5 py-1 text-xs font-semibold tracking-[0.1em] text-trang">-{sp.phanTramGiam}%</span>
+          <span class="pointer-events-none absolute right-3 top-3 z-10 bg-than px-2.5 py-1 text-xs font-semibold tracking-[0.1em] text-trang">-{sp.phanTramGiam}%</span>
         )}
         {hetHang && (
-          <span class="absolute inset-x-0 bottom-0 bg-than/85 py-2 text-center text-xs hoa font-semibold text-kem">Tạm hết hàng</span>
+          <span class="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-than/85 py-2 text-center text-xs hoa font-semibold text-kem">Tạm hết hàng</span>
         )}
       </div>
 
       {sp.anh.length > 1 && (
-        <div class="mt-3 grid grid-cols-4 gap-2.5" data-thu-vien>
+        <div class="mt-2 grid grid-cols-4 gap-2 md:mt-3 md:gap-2.5" data-thu-vien>
           {sp.anh.map((a, i) => {
             const vuong = laAnhVuong(a);
             return (
               <button
                 type="button"
                 data-chon-anh={a}
+                data-chi-so-anh={i}
                 data-chon-srcset={thuocTinhAnh(a, 640, 800, '(max-width: 768px) 100vw, 50vw').srcset ?? ''}
                 data-anh-vuong={vuong ? '1' : '0'}
                 aria-label={`Xem ảnh ${i + 1} của ${sp.ten}`}
+                aria-pressed={i === 0 ? 'true' : 'false'}
                 class:list={[
-                  'aspect-square min-h-11 overflow-hidden border bg-white transition',
+                  'h-14 min-h-11 overflow-hidden border bg-white transition md:aspect-square md:h-auto',
                   i === 0 ? 'border-than ring-1 ring-than' : 'border-than/15 hover:border-than/60',
                 ]}
               >
@@ -125,14 +151,14 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
     </div>
 
     <!-- Thông tin đặt hàng & chọn biến thể -->
-    <div>
+    <div class="min-w-0">
       <div class="flex flex-wrap items-center gap-3 text-xs font-semibold hoa text-dasang">
         <span>{sp.danhMuc.ten}</span>
         <span class="text-than/35">·</span>
         <span>Mã {sp.sku}</span>
         {sp.khacTen && (
           <>
-            <span class="text-than/35">·</span>
+            <span class="hidden text-than/35 md:inline">·</span>
             <span class="font-semibold text-than">✦ Nhận khắc chữ 4 bước</span>
           </>
         )}
@@ -140,12 +166,12 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
 
       <h1 data-ll-id={`san-pham.${sp.sku}.tieu-de`} class="tieu-de mt-2">{chu(`san-pham.${sp.sku}.tieu-de`, sp.ten)}</h1>
 
-      <div class="mt-4 flex flex-wrap items-baseline gap-3">
+      <div class="mt-3 flex flex-wrap items-baseline gap-3 md:mt-4">
         <p class="text-2xl font-bold text-than md:text-3xl">{giaVN(sp.giaBan)}</p>
         {sp.giaGoc && <s class="text-base text-than/65">{giaVN(sp.giaGoc)}</s>}
       </div>
 
-      <p class="mt-4 text-sm leading-relaxed text-than/80 md:text-base">{sp.moTaNgan}</p>
+      <p data-mo-ta-canh-gia class="mt-3 text-sm leading-relaxed text-than/80 md:mt-4 md:text-base">{moTaCanhGia}</p>
 
       <!-- Tóm tắt thông số nhanh ngay trên nút mua -->
       <div class="mt-5 grid grid-cols-2 gap-2.5 border-y border-than/15 py-4 text-xs sm:grid-cols-3">
@@ -246,17 +272,47 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
       )}
 
       <!-- Nút hành động -->
-      <div class="mt-7 flex flex-wrap gap-3">
-        <button type="button" data-them disabled={hetHang} class="nut-chinh flex-1 sm:flex-none">
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-7">
+        <button type="button" data-them disabled={hetHang} class="nut-chinh w-full whitespace-nowrap sm:w-auto">
           {hetHang ? 'Tạm hết hàng' : 'Thêm vào túi mua sắm'}
         </button>
         {sp.khacTen && (
-          <a href={`/ca-nhan-hoa?sku=${encodeURIComponent(sp.sku)}`} class="nut-phu flex-1 sm:flex-none">
+          <a href={`/ca-nhan-hoa?sku=${encodeURIComponent(sp.sku)}`} class="nut-phu w-full whitespace-nowrap sm:w-auto">
             Khắc chữ cho món này
           </a>
         )}
       </div>
-      <p data-thong-bao class="mt-2 text-sm text-dasang font-semibold" role="status"></p>
+      <div data-lien-he-nhanh class="mt-1.5 flex flex-wrap items-center gap-x-2.5 text-xs text-than/75 md:hidden">
+        <a
+          href={SHOP.zalo}
+          target="_blank"
+          rel="noopener"
+          class="inline-flex min-h-11 items-center font-medium text-than underline underline-offset-4 transition hover:text-dasang"
+        >
+          Nhắn Zalo
+        </a>
+        {SHOP.messenger && (
+          <>
+            <span class="text-than/35" aria-hidden="true">·</span>
+            <a
+              href={SHOP.messenger}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex min-h-11 items-center font-medium text-than underline underline-offset-4 transition hover:text-dasang"
+            >
+              Nhắn Messenger
+            </a>
+          </>
+        )}
+        <span class="text-than/35" aria-hidden="true">·</span>
+        <a
+          href={`tel:${SHOP.dienThoaiSo}`}
+          class="inline-flex min-h-11 items-center font-medium text-than underline underline-offset-4 transition hover:text-dasang"
+        >
+          Gọi {SHOP.dienThoai}
+        </a>
+      </div>
+      <p data-thong-bao class="mt-1 text-sm font-semibold text-dasang empty:hidden" role="status"></p>
 
       <!-- Khối cam kết ngắn gọn -->
       <div class="mt-7 border border-than/15 bg-white p-5">
@@ -412,23 +468,70 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
       </div>
     </section>
   )}
+  <ThanhMuaDay giaBan={sp.giaBan} hetHang={hetHang} tenSanPham={sp.ten} />
+  <TuiHangTruot />
 </Base>
 
 <script>
-  import { themVaoGio, thongBao } from '../../scripts/gio-hang';
+  import { themVaoGio, moTuiTruot } from '../../scripts/gio-hang';
   import { chuyenSangMm, dinhDangCm, goiYSize, tinhSizeTheoCongThucVN } from '../../lib/goi-y-size';
+
   const sku = decodeURIComponent(location.pathname.split('/').pop() ?? '').toUpperCase();
-  document.querySelector('[data-them]')?.addEventListener('click', () => {
+  const nutThemChinh = document.querySelector<HTMLButtonElement>('[data-them]');
+  const nutThemDay = document.querySelector<HTMLButtonElement>('[data-them-day]');
+  const cacNutThem = [nutThemChinh, nutThemDay].filter((el): el is HTMLButtonElement => Boolean(el));
+  const nhanGoc = new Map<HTMLButtonElement, string>(cacNutThem.map((b) => [b, b.textContent?.trim() ?? '']));
+  let henKhoiPhucNut: ReturnType<typeof setTimeout> | null = null;
+
+  const xuLyThemVaoGio = (nutKichHoat: HTMLButtonElement) => {
+    if (nutKichHoat.disabled) return;
     const size = document.querySelector<HTMLInputElement>('input[name=size]:checked')?.value ?? '';
     if (document.querySelector('input[name=size]') && !size) {
-      document.querySelector('[data-loi-size]')?.classList.remove('hidden');
+      const loiSize = document.querySelector<HTMLElement>('[data-loi-size]');
+      loiSize?.classList.remove('hidden');
+      loiSize?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
       return;
     }
     document.querySelector('[data-loi-size]')?.classList.add('hidden');
     const mau = document.querySelector<HTMLInputElement>('input[name=mau]:checked')?.value ?? '';
     themVaoGio(sku, mau, size, 1);
-    thongBao('Đã thêm sản phẩm vào túi mua sắm', { ten: 'Xem túi', url: '/gio-hang' });
+
+    if (henKhoiPhucNut) clearTimeout(henKhoiPhucNut);
+    cacNutThem.forEach((b) => {
+      if (!b.disabled) b.textContent = 'Đã thêm';
+    });
+    henKhoiPhucNut = setTimeout(() => {
+      cacNutThem.forEach((b) => {
+        const goc = nhanGoc.get(b);
+        if (goc) b.textContent = goc;
+      });
+      henKhoiPhucNut = null;
+    }, 1800);
+
+    moTuiTruot(nutKichHoat);
+  };
+
+  cacNutThem.forEach((nut) => {
+    nut.addEventListener('click', () => xuLyThemVaoGio(nut));
   });
+
+  // Ẩn thanh mua ở đáy khi nút mua chính đang nằm trong khung nhìn
+  const thanhMua = document.querySelector<HTMLElement>('[data-thanh-mua]');
+  if (nutThemChinh && thanhMua && 'IntersectionObserver' in window) {
+    const capNhatThanhMua = (nutChinhHien: boolean) => {
+      thanhMua.dataset.an = nutChinhHien ? '1' : '0';
+      thanhMua.setAttribute('aria-hidden', nutChinhHien ? 'true' : 'false');
+      thanhMua.inert = nutChinhHien;
+    };
+    const obsThanhMua = new IntersectionObserver(
+      (entries) => {
+        const cuoi = entries[entries.length - 1];
+        if (cuoi) capNhatThanhMua(cuoi.isIntersecting);
+      },
+      { threshold: 0.1 }
+    );
+    obsThanhMua.observe(nutThemChinh);
+  }
 
   const hinh = document.querySelector<HTMLElement>('[data-hinh-minh-hoa]');
   document.querySelectorAll<HTMLInputElement>('input[name=mau]').forEach((el) => {
@@ -437,31 +540,73 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
     });
   });
 
-  const anhChinh = document.querySelector<HTMLImageElement>('[data-anh-chinh]');
-  document.querySelectorAll<HTMLButtonElement>('[data-chon-anh]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (anhChinh && btn.dataset.chonAnh) {
-        anhChinh.src = btn.dataset.chonAnh;
-        if (btn.dataset.chonSrcset) {
-          anhChinh.srcset = btn.dataset.chonSrcset;
-          anhChinh.sizes = '(max-width: 768px) 100vw, 50vw';
-        } else {
-          anhChinh.removeAttribute('srcset');
-          anhChinh.removeAttribute('sizes');
-        }
-        const vuong = btn.dataset.anhVuong === '1';
-        anhChinh.classList.toggle('object-contain', vuong);
-        anhChinh.classList.toggle('bg-white', vuong);
-        anhChinh.classList.toggle('object-cover', !vuong);
-      }
-      document.querySelectorAll<HTMLButtonElement>('[data-chon-anh]').forEach((b) => {
-        b.classList.toggle('border-than', b === btn);
-        b.classList.toggle('ring-1', b === btn);
-        b.classList.toggle('ring-than', b === btn);
-        b.classList.toggle('border-than/15', b !== btn);
+  // Thư viện ảnh vuốt ngang (scroll-snap) đồng bộ với ảnh nhỏ
+  const rayAnh = document.querySelector<HTMLElement>('[data-ray-anh]');
+  const dsAnhNho = [...document.querySelectorAll<HTMLButtonElement>('[data-chon-anh]')];
+  if (rayAnh && dsAnhNho.length) {
+    let chiSoHienTai = 0;
+    const giamChuyenDong = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const datAnhNho = (idx: number) => {
+      chiSoHienTai = Math.max(0, Math.min(idx, dsAnhNho.length - 1));
+      dsAnhNho.forEach((b, i) => {
+        const chon = i === chiSoHienTai;
+        b.classList.toggle('border-than', chon);
+        b.classList.toggle('ring-1', chon);
+        b.classList.toggle('ring-than', chon);
+        b.classList.toggle('border-than/15', !chon);
+        b.setAttribute('aria-pressed', chon ? 'true' : 'false');
       });
+    };
+
+    const denSlide = (idx: number, tucThi = false) => {
+      const mucTieu = Math.max(0, Math.min(idx, dsAnhNho.length - 1));
+      datAnhNho(mucTieu);
+      const rong = rayAnh.clientWidth;
+      if (rong > 0) {
+        rayAnh.scrollTo({
+          left: mucTieu * rong,
+          behavior: tucThi || giamChuyenDong() ? 'auto' : 'smooth',
+        });
+      }
+    };
+
+    dsAnhNho.forEach((btn, i) => {
+      btn.addEventListener('click', () => denSlide(i));
     });
-  });
+
+    let choCuon = false;
+    rayAnh.addEventListener(
+      'scroll',
+      () => {
+        if (choCuon) return;
+        choCuon = true;
+        requestAnimationFrame(() => {
+          choCuon = false;
+          const rong = rayAnh.clientWidth;
+          if (rong <= 0) return;
+          const idx = Math.round(rayAnh.scrollLeft / rong);
+          if (idx !== chiSoHienTai) datAnhNho(idx);
+        });
+      },
+      { passive: true }
+    );
+
+    rayAnh.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        denSlide(chiSoHienTai + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        denSlide(chiSoHienTai - 1);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      const rong = rayAnh.clientWidth;
+      if (rong > 0) rayAnh.scrollTo({ left: chiSoHienTai * rong, behavior: 'auto' });
+    });
+  }
 
   // Gợi ý size theo chiều dài bàn chân & tỷ lệ người Việt (chỉ có trên giày/dép)
   const hopGoiY = document.querySelector<HTMLElement>('[data-goi-y-size-hop]');

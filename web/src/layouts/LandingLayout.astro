@@ -28,6 +28,8 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Khai báo ngay trong trang: Chrome xét chuyển cảnh trước khi đọc xong CSS ngoài -->
+  <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
   <title>{title}</title>
   <meta name="description" content={moTaTimKiem} />
   <link rel="canonical" href={canonical} />

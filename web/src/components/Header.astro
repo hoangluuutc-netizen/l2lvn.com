@@ -58,7 +58,8 @@ if (mucTuiCap.length > 1) {
   </div>
 </div>
 
-<header class="sticky top-0 z-30 border-b border-trang/35 bg-than/98 text-[#F5F0E6] backdrop-blur-md">
+<header data-dau-trang class="sticky top-0 z-30 text-[#F5F0E6]">
+  <div class="header-hang-tren relative z-20 border-b border-trang/35 bg-than/98 backdrop-blur-md">
   <div class="khung flex h-[74px] items-center gap-3 sm:h-20">
     <Logo />
 
@@ -193,24 +194,34 @@ if (mucTuiCap.length > 1) {
       </button>
     </div>
   </div>
+  </div>
 
-  <!-- Ô tìm kiếm trên điện thoại -->
-  <form action="/tim-kiem" method="get" role="search" class="khung pb-3 md:hidden">
-    <label class="relative block">
-      <span class="sr-only">Tìm sản phẩm đồ da cao cấp</span>
-      <input
-        name="q"
-        type="search"
-        placeholder="Tìm ví da nguyên khối, ví nữ, túi tài liệu…"
-        class="h-11 w-full border border-kem/20 bg-white/10 pl-10 pr-3 text-sm text-kem placeholder:text-kem/55 outline-none transition focus:border-trang"
-        data-o-tim
-      />
-      <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-trang" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-    </label>
+  <!-- Ô tìm kiếm trên điện thoại (thu gọn khi cuộn xuống, không giật bố cục) -->
+  <form
+    action="/tim-kiem"
+    method="get"
+    role="search"
+    data-tim-di-dong
+    data-thu="0"
+    class="header-tim-di-dong absolute inset-x-0 top-full z-10 flex h-14 items-center border-b border-trang/35 bg-than/98 backdrop-blur-md md:hidden"
+  >
+    <div class="khung">
+      <label class="relative block">
+        <span class="sr-only">Tìm sản phẩm đồ da cao cấp</span>
+        <input
+          name="q"
+          type="search"
+          placeholder="Tìm ví da nguyên khối, ví nữ, túi tài liệu…"
+          class="h-11 w-full border border-kem/20 bg-white/10 pl-10 pr-3 text-sm text-kem placeholder:text-kem/55 outline-none transition focus:border-trang"
+          data-o-tim
+        />
+        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-trang" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      </label>
+    </div>
   </form>
 
   <!-- Menu mở rộng trên điện thoại / máy tính bảng -->
-  <div id="menu-di-dong" data-menu-di-dong class="hidden border-t border-kem/15 bg-than lg:hidden">
+  <div id="menu-di-dong" data-menu-di-dong class="absolute inset-x-0 top-[calc(100%+3.5rem)] z-30 hidden max-h-[calc(100dvh-130px)] overflow-y-auto border-b border-trang/35 bg-than shadow-2xl md:top-full lg:hidden">
     <div class="khung py-4">
       <p data-ll-id="header.mobile.bo-suu-tap" class="text-xs font-semibold hoa text-trang">{chu('header.mobile.bo-suu-tap', 'Bộ sưu tập đồ da cao cấp')}</p>
       <div class="mt-2 grid grid-cols-2 gap-1.5">
@@ -245,14 +256,72 @@ if (mucTuiCap.length > 1) {
     </div>
   </div>
 </header>
+<div class="h-14 md:hidden" aria-hidden="true"></div>
 
 <script>
   const nut = document.querySelector<HTMLButtonElement>('[data-mo-menu]');
   const hop = document.querySelector<HTMLElement>('[data-menu-di-dong]');
+  const timHop = document.querySelector<HTMLFormElement>('[data-tim-di-dong]');
+  const dauTrang = document.querySelector<HTMLElement>('[data-dau-trang]');
+
+  let dangThu = false;
+  const datThu = (thu: boolean) => {
+    if (!timHop || dangThu === thu) return;
+    dangThu = thu;
+    if (dauTrang) dauTrang.dataset.thu = thu ? '1' : '0';
+    timHop.dataset.thu = thu ? '1' : '0';
+    timHop.inert = thu;
+    timHop.setAttribute('aria-hidden', thu ? 'true' : 'false');
+  };
+
+  const dangChanThu = () => {
+    const menuMo = Boolean(hop && !hop.classList.contains('hidden'));
+    const dangGo = Boolean(timHop && document.activeElement && timHop.contains(document.activeElement));
+    return menuMo || dangGo;
+  };
+
   nut?.addEventListener('click', () => {
     const mo = hop?.classList.toggle('hidden') === false;
     nut.setAttribute('aria-expanded', String(mo));
+    if (mo) datThu(false);
   });
+
+  timHop?.addEventListener('focusin', () => datThu(false));
+
+  if (timHop) {
+    let lastY = Math.max(0, window.scrollY);
+    let choKhung = false;
+    const xuLyCuon = () => {
+      choKhung = false;
+      const y = Math.max(0, window.scrollY);
+      if (window.innerWidth >= 768 || dangChanThu() || y <= 24) {
+        datThu(false);
+        lastY = y;
+        return;
+      }
+      const delta = y - lastY;
+      if (delta > 10 && y > 72) {
+        datThu(true);
+        lastY = y;
+      } else if (delta < -10) {
+        datThu(false);
+        lastY = y;
+      }
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (choKhung) return;
+        choKhung = true;
+        requestAnimationFrame(xuLyCuon);
+      },
+      { passive: true }
+    );
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768) datThu(false);
+    });
+  }
+
   const nhom = [...document.querySelectorAll<HTMLDetailsElement>('[data-menu-nhom]')];
   nhom.forEach((d) => {
     d.addEventListener('toggle', () => {

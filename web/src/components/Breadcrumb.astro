@@ -9,18 +9,21 @@ const schema = {
   itemListElement: ds.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.ten, ...(m.url ? { item: site + m.url } : {}) })),
 };
 ---
-<nav aria-label="Đường dẫn" class="khung pt-5 text-xs text-than/70">
-  <ol class="flex flex-wrap items-center gap-1.5">
-    {ds.map((m, i) => (
-      <li class="flex items-center gap-1.5">
-        {i > 0 && <span class="text-than/35" aria-hidden="true">/</span>}
-        {m.url && i < ds.length - 1 ? (
-          <a href={m.url} class="transition hover:text-ngoc hover:underline">{m.ten}</a>
-        ) : (
-          <span aria-current="page" class="font-medium text-than">{m.ten}</span>
-        )}
-      </li>
-    ))}
+<nav aria-label="Đường dẫn" class="khung pt-2.5 text-xs text-than/70 md:pt-5">
+  <ol class="flex flex-nowrap items-center gap-1.5 overflow-hidden md:flex-wrap md:overflow-visible">
+    {ds.map((m, i) => {
+      const laCuoi = i === ds.length - 1;
+      return (
+        <li class:list={['flex items-center gap-1.5', laCuoi ? 'min-w-0' : 'shrink-0 whitespace-nowrap']}>
+          {i > 0 && <span class="shrink-0 text-than/35" aria-hidden="true">/</span>}
+          {m.url && !laCuoi ? (
+            <a href={m.url} class="transition hover:text-ngoc hover:underline">{m.ten}</a>
+          ) : (
+            <span aria-current="page" class="truncate font-medium text-than md:overflow-visible md:whitespace-normal md:text-clip">{m.ten}</span>
+          )}
+        </li>
+      );
+    })}
   </ol>
 </nav>
-<script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
