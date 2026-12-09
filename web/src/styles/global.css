@@ -236,6 +236,98 @@
 }
 
 @keyframes troi { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+
+/* Lưới sản phẩm thích ứng theo số lượng (unlayered để thắng utility flex/hidden/aspect khi chuyển sang thẻ ngang) */
+.luoi-sp {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+}
+.luoi-sp > [data-the-sp][hidden] {
+  display: none !important;
+}
+.luoi-sp[data-so-luong="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.luoi-sp[data-so-luong="1"] > [data-the-sp] .the-sp-anh {
+  aspect-ratio: 11 / 10;
+}
+@media (max-width: 767px) {
+  .luoi-sp[data-vuot-di-dong="1"]:not([data-so-luong="1"]) {
+    display: flex;
+    gap: 0.875rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+  .luoi-sp[data-vuot-di-dong="1"]:not([data-so-luong="1"])::-webkit-scrollbar {
+    display: none;
+  }
+  .luoi-sp[data-vuot-di-dong="1"]:not([data-so-luong="1"]) > [data-the-sp] {
+    flex: 0 0 72vw;
+    max-width: 18rem;
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 768px) {
+  .luoi-sp {
+    gap: 1.25rem;
+  }
+  .luoi-sp[data-so-luong="nhieu"][data-cot-mt="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .luoi-sp[data-so-luong="nhieu"][data-cot-mt="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .luoi-sp[data-so-luong="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .luoi-sp[data-so-luong="2"] > [data-the-sp] .the-sp-anh {
+    aspect-ratio: 4 / 3.8;
+  }
+  .luoi-sp[data-so-luong="1"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .luoi-sp[data-so-luong="1"] > [data-the-sp]:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  }
+  .luoi-sp[data-so-luong="1"] > [data-the-sp] .the-sp-anh {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    aspect-ratio: auto;
+    border-bottom: 0;
+    border-right: 1px solid #D4CEC3;
+  }
+  .luoi-sp[data-so-luong="1"] > [data-the-sp] .the-sp-than {
+    padding: 1.5rem 2rem;
+    justify-content: center;
+  }
+  .luoi-sp[data-so-luong="1"] > [data-the-sp] .the-sp-tieu-de {
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 2.2vw, 30px);
+    line-height: 1.2;
+    -webkit-line-clamp: unset;
+    display: block;
+  }
+  .luoi-sp[data-so-luong="1"] > [data-the-sp] .the-sp-mo-ta-ngang {
+    display: -webkit-box;
+  }
+  .luoi-sp[data-so-luong="1"] > [data-the-sp] .the-sp-chan {
+    margin-top: 1.25rem;
+    padding-top: 0;
+  }
+  .luoi-sp[data-so-luong="1"] > [data-the-sp] .the-sp-gia {
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+  .luoi-sp[data-so-luong="1"] > [data-the-sp] .the-sp-nut-ngang {
+    display: block;
+  }
+}
 .chu-chay { animation: troi 34s linear infinite; }
 
 @keyframes luot-nang {

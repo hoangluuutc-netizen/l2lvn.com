@@ -241,3 +241,48 @@
 
 - Kết luận trước về lỗi `ViewTransition` (do test điều hướng nhanh) là sai: vào `/lp/...` luôn bị hủy chuyển cảnh vì Chrome xét `@view-transition` trước khi áp CSS ngoài. Đã khai báo nội tuyến trong `<head>` của hai layout; thử 7 cặp trang × 4 lần đều chạy.
 - Viền hàng logo trong suốt ngay khi mở trang; e2e 80/80 ba lượt liên tiếp.
+
+## LL-M6 — Đợt 1 giảm khoảng trống: trang chủ, Quà tặng, danh mục, chân trang
+
+- **Ngày:** 09/12/2026
+- **Agent:** Antigravity
+- **TASK:** `.dieuphoi/TASK_LL-M6.md`
+- **Nhánh:** `task/LL-M6`
+- **Trạng thái:** hoàn tất trên nhánh task, chưa push/merge.
+
+### Đã làm
+
+- **Trang chủ (`web/src/pages/index.astro`):**
+  - Bỏ khối lặp "Khám phá theo dòng sản phẩm" (3 thẻ danh mục lặp ảnh + thẻ "Khắc chữ & tạo dấu ấn riêng").
+  - Khối "Tuyển chọn mới nhất" (`#bo-suu-tap`): giữ lưới 4 sản phẩm và thêm hàng nút chọn nhanh danh mục đang có (`layDanhMucCoSanPham`, kiểu `.chip`, cao `44px`, điện thoại cuộn ngang được), chuyển link "Gợi ý quà tặng →" vào hàng này (giữ nguyên `data-ll-id="home.danh-muc.qua-tang"`).
+  - Đầu trang chủ (điện thoại): gộp 3 ô `01 · Chất liệu / 02 · Bảo hành / 03 · Giao nhận` thành dải gọn 3 cột không mất chữ; nút CTA giữ 1 dòng chữ gọn; ảnh ví hiện trọn (`aspect-[4/3.2] object-[50%_58%]` di động, `4/4.5` máy tính). Chiều cao khối đầu ở `390px`: **1234px → 791px** (mục tiêu ≤ 950px).
+  - Khối Bảo hành (`#bao-hanh-tron-doi`, giữ nguyên `data-khoi-hien="khoiBaoHanh"` và `data-sua-chu="sloganTruongTon"`): thay 2 thẻ chữ dài bằng dải 3 ô ngắn ("Đường may trọn đời", "Đồ da 5 năm", "Miễn phí giao hàng toàn quốc", tiêu đề Cormorant + 1 dòng phụ lấy từ chữ đang có), 3 cột máy tính / 1 cột gọn điện thoại (mỗi ô `60–61px` ≤ 72px); giữ 2 nút. Chiều cao khối ở `390px`: **1253px → 662px** (mục tiêu ≤ 700px).
+  - Khối Showroom: bỏ tiêu đề lặp "L&L LUXURY AND LIFESTYLE kính chào quý khách", dùng tiêu đề `Showroom tại Hà Nội`; máy tính 2 cột thông tin và "Hỗ trợ nhanh" cùng hàng và cao bằng nhau (`251px = 251px`); giữ `data-ll-id="home.showroom.nguoi-ban"`.
+- **Đệm giữa khối:** chuẩn hóa gọn 40–48px điện thoại / 64–80px máy tính (hai khối cùng nền liền nhau giảm đệm trên còn một nửa, áp cho trang chủ, `/qua-tang`, `/ca-nhan-hoa`, `/doanh-nghiep`, `/gioi-thieu`, `/lien-he` và đệm section dưới của `san-pham/[sku].astro`).
+- **Lưới ít sản phẩm dùng chung (`web/src/components/LuoiSanPham.astro`, `TheSanPham.astro`, `DanhSachLoc.astro`, `qua-tang.astro`, `global.css`):**
+  - Một thành phần dùng chung `LuoiSanPham.astro` cho `/qua-tang`, `/danh-muc/*` và `/tim-kiem` (tự cập nhật `data-so-luong` cả lúc build tĩnh lẫn khi lọc/tìm kiếm động).
+  - 1 sản phẩm trên máy tính: thẻ ngang tỷ lệ đúng 40%/60% (ảnh trái, chữ + mô tả + giá + nút "Xem chi tiết →" phải); điện thoại: rộng toàn khung.
+  - 2 sản phẩm: 2 cột rộng trên máy tính; ≥ 3 sản phẩm: lưới như cũ trên máy tính, hàng vuốt ngang ~72vw (`scroll-snap`) trên điện thoại ở `/qua-tang`.
+- **Chân trang (`web/src/components/Footer.astro`):**
+  - Hai nhóm link "Bộ sưu tập & dịch vụ" và "Hỗ trợ & chính sách" chuyển thành `<details data-footer-nhom>` mặc định đóng trên điện thoại (`< 768px`) và tự mở giữ nguyên bố cục trên máy tính (`≥ 768px`). Logo, mô tả ngắn, điện thoại, Zalo, Google Maps, bản quyền và thông tin chủ sở hữu luôn hiện. Chiều cao chân trang ở `390px`: **687px** (mục tiêu ≤ 700px), không bị thanh mua đáy trang sản phẩm che.
+- **Test khóa bố cục:** thêm `web/tests/bo-cuc-ll-m6.test.mts`. Không sửa `web/src/data/giao-dien.json`, `products/`, `logo/`, `package.json` hay `.env*`.
+
+### Chiều cao trang chủ trước / sau
+
+- **390px:** `8554px` → **`5644px`** (giảm `2910px`, đạt mục tiêu `≤ 6000px`).
+- **1280px:** `5657px` → **`4017px`** (giảm `1640px`, đạt mục tiêu `≤ 4200px`).
+
+### Kiểm tra
+
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build`: đạt **27/27 trang**.
+- `Set-Location web; npm.cmd test`: đạt **80/80** (19 suites, 0 lỗi — gồm 3 test mới `bo-cuc-ll-m6.test.mts`).
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run test:e2e`: đạt **20/20** (`giao-dien.mjs`) + **60/60** (`san-pham-di-dong.mjs`) = **80/80** (không gửi đơn thật).
+- Kiểm tra trực quan & đo Playwright ở `375px`, `390px`, `1024px`, `1280px` trên 10 tuyến (`/`, `/qua-tang`, `/ca-nhan-hoa`, `/doanh-nghiep`, `/gioi-thieu`, `/lien-he`, `/san-pham/vn.uw.n01`, `/danh-muc/vi-da-nam`, `/danh-muc/vi-da-nu`, `/tim-kiem` + `/tim-kiem?q=túi`):
+  - Không tràn ngang (`overflow = 0`), không chữ đè, không lỗi console/HTTP, mọi nút `.nut-*` và `.chip` cao `≥ 44px`.
+  - Xem ảnh chụp full-page `390px` và `1280px` cho trang chủ, `/qua-tang`, `/danh-muc/vi-da-nam`, `/danh-muc/vi-da-nu`: bố cục gọn, thẻ ngang 40%/60% sắc nét, không cắt ảnh ví.
+- `git diff --check`: đạt.
+
+### Chưa xong / rủi ro
+
+- Trong khung mô phỏng chữ khắc trên da (trang chủ) và giữa các khung thẻ có đệm lớn bên trong (`/gioi-thieu`), khoảng trống giữa hai dòng chữ liên tiếp có thể lớn hơn đệm giữa section do khoảng nền bên trong khung trang trí (bản thân đệm giữa hai khối đều đạt `40–48px` di động / `64–80px` máy tính).
+- Chưa kiểm thử cảm giác vuốt hàng Quà tặng 72vw và mở/đóng `<details>` chân trang trên điện thoại iOS/Android thật; nên kiểm nhanh khi nghiệm thu.

@@ -1,5 +1,5 @@
 ---
-import TheSanPham from './TheSanPham.astro';
+import LuoiSanPham from './LuoiSanPham.astro';
 import { layDanhMucCoSanPham, KHOANG_GIA, maMau, type SanPham } from '../lib/san-pham';
 interface Props { ds: SanPham[]; hienLoai?: boolean }
 const { ds, hienLoai = false } = Astro.props;
@@ -90,9 +90,7 @@ const nhom = [
 
     <div class="min-w-0">
       <p class="mb-3 text-xs hoa text-than/70 md:hidden" aria-live="polite"><span data-dem-kq>{ds.length}</span> sản phẩm</p>
-      <div data-luoi class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5">
-        {ds.map((s, i) => <TheSanPham sp={s} uuTien={i < 2} />)}
-      </div>
+      <LuoiSanPham ds={ds} uuTienDau={2} soCotMayTinh={3} laLuoiLoc />
       <div data-trong class="hidden border border-than/15 bg-white p-10 text-center">
         <p class="font-serif text-2xl font-semibold text-than">Chưa có sản phẩm phù hợp</p>
         <p class="mt-2 text-sm text-than/70">Anh/chị thử bỏ bớt điều kiện lọc để xem thêm các dòng đồ da cao cấp của L&L.</p>
@@ -163,6 +161,7 @@ if (goc) {
     if (sap.value === 'gia-tang') ds.sort((a, b) => +a.dataset.giaSo! - +b.dataset.giaSo!);
     if (sap.value === 'gia-giam') ds.sort((a, b) => +b.dataset.giaSo! - +a.dataset.giaSo!);
     luoi.append(...ds);
+    luoi.dataset.soLuong = n <= 1 ? '1' : n === 2 ? '2' : 'nhieu';
     goc.querySelectorAll('[data-dem-kq]').forEach((e) => (e.textContent = String(n)));
     goc.querySelector('[data-trong]')?.classList.toggle('hidden', n > 0);
     const count = Object.values(chon).flat().length;

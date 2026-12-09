@@ -8,42 +8,47 @@ const dmCoHang = layDanhMucCoSanPham();
 const coHuongDanSize = coDanhMucCanHuongDanSize();
 const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue || SHOP.phapLy.email);
 ---
-<footer class="mt-16 border-t border-trang/35 bg-than pb-[calc(7rem+env(safe-area-inset-bottom,0px))] text-[#D4CEC3] md:mt-28 md:pb-12">
-  <div class="khung grid gap-10 py-14 text-sm sm:grid-cols-2 lg:grid-cols-4">
+<footer class="mt-10 border-t border-trang/35 bg-than pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] text-[#D4CEC3] md:mt-16 md:pb-10">
+  <div class="khung grid gap-3.5 py-6 text-sm md:grid-cols-2 md:gap-10 md:py-12 lg:grid-cols-4">
     <div>
       <div class="flex items-center gap-3">
-        <img src="/logo-vang.webp" alt="L&L LUXURY AND LIFESTYLE" width="60" height="52" class="h-12 w-auto shrink-0 object-contain" loading="lazy" />
+        <img src="/logo-vang.webp" alt="L&L LUXURY AND LIFESTYLE" width="60" height="52" class="h-11 w-auto shrink-0 object-contain md:h-12" loading="lazy" />
         <div class="leading-none">
           <p class="font-serif text-xl font-semibold uppercase tracking-[0.22em] text-[#F5F0E6]">L&amp;L</p>
           <p class="mt-1 whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.2em] text-trang">LUXURY AND LIFESTYLE</p>
         </div>
       </div>
-      <p class="mt-4 leading-relaxed text-kem/80">{SHOP.moTa}</p>
-      <p class="mt-4 text-xs font-semibold hoa text-trang">Phương thức thanh toán</p>
-      <p class="mt-1.5 text-xs leading-relaxed text-kem/80">
+      <p class="mt-3 text-xs leading-relaxed text-kem/80 md:mt-4 md:text-sm">{SHOP.moTa}</p>
+      <p class="mt-3 text-xs font-semibold hoa text-trang md:mt-4">Phương thức thanh toán</p>
+      <p class="mt-1 text-xs leading-relaxed text-kem/80 md:mt-1.5">
         Chuyển khoản ngân hàng · Tiền mặt khi nhận hàng (COD) · Thanh toán cọc trả trước qua mã QR
       </p>
     </div>
 
     <div>
       <p class="text-xs font-semibold hoa text-trang">Cửa hàng &amp; người bán</p>
-      <p class="mt-3 leading-relaxed">
+      <p class="mt-2 text-xs leading-relaxed md:mt-3 md:text-sm">
         <span class="text-kem/70">Người bán:</span> <span class="font-semibold text-kem">{SHOP.nguoiBan}</span>
       </p>
-      <p class="mt-2 leading-relaxed">{SHOP.diaChi}</p>
-      <p class="mt-2 text-kem/85">Giờ mở cửa: {SHOP.gioLamViec}</p>
-      <p class="mt-3">
-        <a href={`tel:${SHOP.dienThoaiSo}`} class="font-serif text-2xl font-semibold tracking-wide text-kem transition hover:text-trang">{SHOP.dienThoai}</a>
-      </p>
-      <div class="mt-3 flex flex-wrap gap-4 text-xs">
-        <a href={SHOP.zalo} target="_blank" rel="noopener" class="underline underline-offset-4 transition hover:text-trang">Nhắn Zalo</a>
-        <a href={banDo} target="_blank" rel="noopener" class="underline underline-offset-4 transition hover:text-trang">Google Maps</a>
+      <p class="mt-1.5 text-xs leading-relaxed md:mt-2 md:text-sm">{SHOP.diaChi}</p>
+      <p class="mt-1.5 text-xs text-kem/85 md:mt-2 md:text-sm">Giờ mở cửa: {SHOP.gioLamViec}</p>
+      <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 md:mt-3 md:block">
+        <p>
+          <a href={`tel:${SHOP.dienThoaiSo}`} class="inline-flex min-h-11 items-center font-serif text-2xl font-semibold tracking-wide text-kem transition hover:text-trang md:min-h-0">{SHOP.dienThoai}</a>
+        </p>
+        <div class="flex flex-wrap gap-4 text-xs md:mt-3">
+          <a href={SHOP.zalo} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center underline underline-offset-4 transition hover:text-trang md:min-h-0">Nhắn Zalo</a>
+          <a href={banDo} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center underline underline-offset-4 transition hover:text-trang md:min-h-0">Google Maps</a>
+        </div>
       </div>
     </div>
 
-    <div>
-      <p class="text-xs font-semibold hoa text-trang">Bộ sưu tập &amp; dịch vụ</p>
-      <ul class="mt-3 space-y-2">
+    <details data-footer-nhom class="group border-t border-kem/15 md:border-t-0">
+      <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold hoa text-trang md:min-h-0 md:cursor-default [&::-webkit-details-marker]:hidden">
+        <span>Bộ sưu tập &amp; dịch vụ</span>
+        <span class="font-mono text-base leading-none text-trang transition group-open:rotate-45 md:hidden" aria-hidden="true">+</span>
+      </summary>
+      <ul class="mt-2 space-y-2 pb-3 md:mt-3 md:pb-0">
         {dmCoHang.map((d) => (
           <li><a class="transition hover:text-trang" href={`/danh-muc/${d.slug}`}>{d.ten}</a></li>
         ))}
@@ -51,11 +56,14 @@ const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue ||
         <li><a class="text-[#F5F0E6] transition hover:text-trang" href="/ca-nhan-hoa">Khắc chữ 4 bước theo ý</a></li>
         <li><a class="transition hover:text-trang" href="/doanh-nghiep">Quà tặng doanh nghiệp &amp; sỉ</a></li>
       </ul>
-    </div>
+    </details>
 
-    <div>
-      <p class="text-xs font-semibold hoa text-trang">Hỗ trợ &amp; chính sách</p>
-      <ul class="mt-3 space-y-2">
+    <details data-footer-nhom class="group border-t border-kem/15 md:border-t-0">
+      <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold hoa text-trang md:min-h-0 md:cursor-default [&::-webkit-details-marker]:hidden">
+        <span>Hỗ trợ &amp; chính sách</span>
+        <span class="font-mono text-base leading-none text-trang transition group-open:rotate-45 md:hidden" aria-hidden="true">+</span>
+      </summary>
+      <ul class="mt-2 space-y-2 pb-3 md:mt-3 md:pb-0">
         {coHuongDanSize && <li><a class="transition hover:text-trang" href="/huong-dan-size">Hướng dẫn chọn size (chuẩn VN)</a></li>}
         <li><a class="transition hover:text-trang" href="/bao-quan-do-da">Bảo quản đồ da cao cấp</a></li>
         <li><a class="transition hover:text-trang" href="/tra-cuu-don">Tra cứu đơn hàng</a></li>
@@ -75,10 +83,10 @@ const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue ||
           <a class="transition hover:text-trang" href="/lien-he">Liên hệ</a>
         </li>
       </ul>
-    </div>
+    </details>
   </div>
 
-  <div class="khung border-t border-kem/15 pt-5 text-xs text-kem/70">
+  <div class="khung border-t border-kem/15 pt-3.5 text-xs text-kem/70 md:pt-5">
     <p>© {nam} {SHOP.ten} · {SHOP.slogan} · {SHOP.khauHieuPhu}</p>
     {coThongTinPhapLy && (
       <p class="mt-1.5 text-xs text-kem/65">
@@ -90,3 +98,18 @@ const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue ||
     )}
   </div>
 </footer>
+<script is:inline>
+  (() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const ds = document.querySelectorAll('footer details[data-footer-nhom]');
+    const dongBo = (mt) => ds.forEach((d) => { d.open = mt; });
+    dongBo(mq.matches);
+    mq.addEventListener('change', (e) => dongBo(e.matches));
+    ds.forEach((d) => {
+      const s = d.querySelector('summary');
+      s?.addEventListener('click', (e) => {
+        if (mq.matches) e.preventDefault();
+      });
+    });
+  })();
+</script>

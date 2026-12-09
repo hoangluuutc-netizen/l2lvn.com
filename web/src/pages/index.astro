@@ -16,8 +16,6 @@ const noiBat = conHang.length ? conHang.slice(0, 8) : sp.slice(0, 8);
 const heroSp = noiBat[0];
 const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.phapLy.diaChiDayDu)}`;
 
-const demTheoDm = new Map<string, number>();
-for (const s of sp) demTheoDm.set(s.danhMuc.slug, (demTheoDm.get(s.danhMuc.slug) ?? 0) + 1);
 const dmHienThi = layDanhMucCoSanPham();
 const coHuongDanSize = coDanhMucCanHuongDanSize();
 ---
@@ -27,43 +25,43 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
 >
   <!-- Hero · Travertine & Brushed Brass -->
   <section class="overflow-x-clip bg-than text-[#F5F0E6]">
-    <div class="khung grid items-center gap-10 py-14 md:grid-cols-[1.16fr_0.84fr] md:py-24 lg:py-28">
+    <div class="khung grid items-center gap-5 py-6 md:grid-cols-[1.16fr_0.84fr] md:gap-10 md:py-12 lg:py-14">
       <div class="min-w-0">
-        <span data-ll-id="home.hero.nhan" class="inline-block border-b border-trang/45 pb-1.5 text-[13px] font-semibold uppercase tracking-[0.14em] text-trang" style={kieu('home.hero.nhan')}>
+        <span data-ll-id="home.hero.nhan" class="inline-block border-b border-trang/45 pb-1 text-[13px] font-semibold uppercase tracking-[0.14em] text-trang" style={kieu('home.hero.nhan')}>
           {chu('home.hero.nhan', 'XIN KÍNH CHÀO QUÝ KHÁCH !')}
         </span>
-        <h1 class="mt-5 font-serif font-semibold leading-[1.1] tracking-[0.01em]" style="font-size: min(var(--ll-hero-size, 62px), max(48px, 6vw));">
+        <h1 class="mt-3 font-serif font-semibold leading-[1.08] tracking-[0.01em] md:mt-5" style="font-size: min(var(--ll-hero-size, 62px), max(48px, 6vw));">
           <span data-sua-chu="tieuDeHero1">{GIAO_DIEN.noiDung.tieuDeHero1}</span><br />
-          <span class="mt-1 block font-sans text-xl font-semibold uppercase tracking-[0.14em] text-trang sm:text-2xl md:text-[26px]" data-sua-chu="tieuDeHero2">{GIAO_DIEN.noiDung.tieuDeHero2}</span>
+          <span class="mt-0.5 block font-sans text-lg font-semibold uppercase tracking-[0.14em] text-trang sm:text-2xl md:mt-1 md:text-[26px]" data-sua-chu="tieuDeHero2">{GIAO_DIEN.noiDung.tieuDeHero2}</span>
         </h1>
-        <p class="mt-5 max-w-xl text-sm leading-relaxed text-[#CFC8BC] sm:text-base" data-sua-chu="moTaHero">
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-[#CFC8BC] md:mt-5 md:text-base" data-sua-chu="moTaHero">
           {GIAO_DIEN.noiDung.moTaHero}
         </p>
 
-        <div class="mt-8 grid border border-white/15 bg-white/[0.03] sm:grid-cols-3">
-          <div class="border-b border-white/15 px-4 py-4 sm:border-b-0 sm:border-r">
-            <span class="block text-xs font-semibold uppercase tracking-[0.14em] text-trang">01 · Chất liệu</span>
-            <strong class="mt-1 block text-xs font-semibold text-[#F5F0E6]">Đồ da cao cấp tuyển chọn</strong>
+        <div class="mt-4 grid grid-cols-3 divide-x divide-white/15 border border-white/15 bg-white/[0.03] md:mt-7">
+          <div class="px-2 py-2.5 sm:px-4 sm:py-3.5">
+            <span class="block text-xs font-semibold uppercase tracking-[0.04em] text-trang sm:tracking-[0.12em]">01 · Chất liệu</span>
+            <strong class="mt-0.5 block text-xs font-semibold leading-snug text-[#F5F0E6] sm:mt-1">Đồ da cao cấp tuyển chọn</strong>
           </div>
-          <div class="border-b border-white/15 px-4 py-4 sm:border-b-0 sm:border-r">
-            <span class="block text-xs font-semibold uppercase tracking-[0.14em] text-trang">02 · Bảo hành</span>
-            <strong class="mt-1 block text-xs font-semibold text-[#F5F0E6]">5 năm đồ da · Chỉ may trọn đời</strong>
+          <div class="px-2 py-2.5 sm:px-4 sm:py-3.5">
+            <span class="block text-xs font-semibold uppercase tracking-[0.04em] text-trang sm:tracking-[0.12em]">02 · Bảo hành</span>
+            <strong class="mt-0.5 block text-xs font-semibold leading-snug text-[#F5F0E6] sm:mt-1">5 năm đồ da · Chỉ may trọn đời</strong>
           </div>
-          <div class="px-4 py-4">
-            <span class="block text-xs font-semibold uppercase tracking-[0.14em] text-trang">03 · Giao nhận</span>
-            <strong class="mt-1 block text-xs font-semibold text-[#F5F0E6]">Hỏa tốc HN · Free ship TQ</strong>
+          <div class="px-2 py-2.5 sm:px-4 sm:py-3.5">
+            <span class="block text-xs font-semibold uppercase tracking-[0.04em] text-trang sm:tracking-[0.12em]">03 · Giao nhận</span>
+            <strong class="mt-0.5 block text-xs font-semibold leading-snug text-[#F5F0E6] sm:mt-1">Hỏa tốc HN · Free ship TQ</strong>
           </div>
         </div>
 
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="#bo-suu-tap" class="nut-chinh">Xem bộ sưu tập →</a>
-          <a href="#bao-hanh-tron-doi" class="nut-vien-kem">Cam kết bảo hành</a>
+        <div class="mt-5 flex flex-wrap gap-2.5 md:mt-7 md:gap-3">
+          <a href="#bo-suu-tap" class="nut-chinh whitespace-nowrap px-4 text-xs sm:px-7 sm:text-[13px]">Xem bộ sưu tập →</a>
+          <a href="#bao-hanh-tron-doi" class="nut-vien-kem whitespace-nowrap px-4 text-xs sm:px-7 sm:text-[13px]">Cam kết bảo hành</a>
         </div>
       </div>
 
       {heroSp && (
-        <a href={heroSp.url} class="group block min-w-0 max-w-full border border-trang/35 bg-da p-3 transition duration-300 hover:border-trang">
-          <div class="anh-nang-da aspect-[4/4.5] overflow-hidden bg-than" data-anh-nang>
+        <a href={heroSp.url} class="group block min-w-0 max-w-full border border-trang/35 bg-da p-2.5 transition duration-300 hover:border-trang md:p-3">
+          <div class="anh-nang-da aspect-[4/3.2] overflow-hidden bg-than md:aspect-[4/4.5]" data-anh-nang>
             {heroSp.anh[0] ? (
               <img
                 src={heroSp.anh[0]}
@@ -71,7 +69,7 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
                 alt={heroSp.ten}
                 loading="eager"
                 fetchpriority="high"
-                class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+                class="h-full w-full object-cover object-[50%_58%] transition duration-500 ease-out group-hover:scale-[1.03] md:object-center"
               />
             ) : (
               <span class="grid h-full place-items-center">
@@ -79,7 +77,7 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
               </span>
             )}
           </div>
-          <div class="flex items-center justify-between gap-3 px-1.5 pb-1 pt-3.5">
+          <div class="flex items-center justify-between gap-3 px-1.5 pb-0.5 pt-2.5 md:pb-1 md:pt-3.5">
             <div class="min-w-0">
               <p class="text-xs font-semibold uppercase tracking-[0.12em] text-trang">{heroSp.danhMuc.ten} · {heroSp.sku}</p>
               <p class="mt-0.5 truncate text-sm font-semibold text-[#F5F0E6]">{heroSp.ten}</p>
@@ -94,8 +92,8 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
   <!-- Dải cam kết -->
   <CamKet />
 
-  <!-- Bộ sưu tập chọn lọc -->
-  <section id="bo-suu-tap" class="khung py-16 md:py-28" data-hien-len>
+  <!-- Bộ sưu tập chọn lọc & chọn nhanh danh mục -->
+  <section id="bo-suu-tap" class="khung py-10 md:py-16" data-hien-len>
     <div class="flex flex-wrap items-end justify-between gap-3 border-b border-than/25 pb-4">
       <div>
         <p data-ll-id="home.bo-suu-tap.gioi-thieu" class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Bộ sưu tập đồ da cao cấp · {sp.length} tuyệt tác</p>
@@ -106,7 +104,23 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
       </a>
     </div>
 
-    <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+    <nav aria-label="Chọn nhanh danh mục" class="mt-5 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible">
+      {dmHienThi.map((d) => (
+        <a href={`/danh-muc/${d.slug}`} class="chip shrink-0 whitespace-nowrap">
+          {d.ten}
+        </a>
+      ))}
+      <a
+        data-ll-id="home.danh-muc.qua-tang"
+        href="/qua-tang"
+        class="chip shrink-0 whitespace-nowrap border-trang/60 text-dasang hover:border-than hover:text-than"
+        style={kieu('home.danh-muc.qua-tang')}
+      >
+        Gợi ý quà tặng →
+      </a>
+    </nav>
+
+    <div class="mt-6 grid grid-cols-2 gap-4 md:mt-7 md:grid-cols-4 md:gap-6">
       {noiBat.map((s) => <TheSanPham sp={s} />)}
     </div>
   </section>
@@ -118,112 +132,42 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
   <section
     id="bao-hanh-tron-doi"
     data-khoi-hien="khoiBaoHanh"
-    class:list={['border-y border-trang/30 bg-than py-16 text-[#F5F0E6] md:py-28', !GIAO_DIEN.hienThi.khoiBaoHanh && 'hidden']}
+    class:list={['border-t border-trang/30 bg-than py-10 text-[#F5F0E6] md:py-16', !GIAO_DIEN.hienThi.khoiBaoHanh && 'hidden']}
     data-hien-len
   >
     <div class="khung">
       <div class="mx-auto max-w-4xl text-center">
-        <p data-ll-id="home.bao-hanh.tieu-de-muc" class="text-[13px] font-semibold uppercase tracking-[0.14em] text-trang" style={kieu('home.bao-hanh.tieu-de-muc')}>
+        <p data-ll-id="home.bao-hanh.tieu-de-muc" class="text-xs font-semibold uppercase tracking-[0.12em] text-trang md:text-[13px] md:tracking-[0.14em]" style={kieu('home.bao-hanh.tieu-de-muc')}>
           ✦ Tuyên ngôn chất lượng &amp; Cam kết bảo hành L&amp;L
         </p>
-        <blockquote class="mt-6 font-serif text-3xl font-medium italic leading-[1.35] text-[#F5F0E6] sm:text-4xl md:text-[38px]" data-sua-chu="sloganTruongTon">
+        <blockquote class="mt-3 font-serif text-2xl font-medium italic leading-[1.28] text-[#F5F0E6] sm:text-3xl md:mt-5 md:text-[38px] md:leading-[1.35]" data-sua-chu="sloganTruongTon">
           {GIAO_DIEN.noiDung.sloganTruongTon}
         </blockquote>
-        <div class="mx-auto mt-6 h-px w-20 bg-trang/60" aria-hidden="true"></div>
-        <p class="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#C7C0B4]">
+        <div class="mx-auto mt-3.5 h-px w-16 bg-trang/60 md:mt-5 md:w-20" aria-hidden="true"></div>
+        <p class="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#C7C0B4] md:mt-3 md:tracking-[0.14em]">
           {SHOP.ten} · {SHOP.khauHieuPhu}
         </p>
       </div>
 
-      <div class="mt-12 grid gap-6 md:grid-cols-2">
-        <article class="border border-trang/30 bg-da p-7 md:p-9">
-          <div>
-            <span class="font-serif text-4xl font-semibold text-[#F5F0E6] md:text-5xl">Trọn đời</span>
-            <p class="mt-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-trang">Đường may &amp; chỉ may</p>
-            <h3 class="mt-4 font-sans text-[19px] font-semibold leading-snug text-[#F5F0E6]">
-              Bảo hành đường may chỉ may trọn đời sản phẩm
-            </h3>
-            <p class="mt-3 text-sm leading-relaxed text-[#CFC8BC]">
-              Từng đường kim mũi chỉ trên các sản phẩm đồ da cao cấp của L&amp;L đều được bảo hành chăm sóc trọn đời. Dù sau nhiều năm đồng hành, trách nhiệm của chúng tôi vẫn luôn đi cùng sản phẩm của quý khách.
-            </p>
-          </div>
-        </article>
-
-        <article class="border border-trang/30 bg-da p-7 md:p-9">
-          <div>
-            <span class="font-serif text-4xl font-semibold text-[#F5F0E6] md:text-5xl">05 Năm</span>
-            <p class="mt-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-trang">Đồng nhất toàn bộ dòng đồ da</p>
-            <h3 class="mt-4 font-sans text-[19px] font-semibold leading-snug text-[#F5F0E6]">
-              Bảo hành 5 năm cho các sản phẩm đồ da
-            </h3>
-            <p class="mt-3 text-sm leading-relaxed text-[#CFC8BC]">
-              Áp dụng đồng nhất cho toàn bộ dòng đồ da cao cấp, đặc biệt nhấn mạnh dòng <b class="text-[#F5F0E6]">Ví da nam nguyên khối</b> — giữ phom cứng cáp, bền bỉ nguyên bản theo năm tháng.
-            </p>
-          </div>
-        </article>
+      <div class="mt-5 grid divide-y divide-trang/25 border border-trang/30 bg-da md:mt-8 md:grid-cols-3 md:divide-x md:divide-y-0">
+        <div class="px-4 py-2 md:px-6 md:py-4">
+          <h3 class="font-serif text-[20px] font-semibold leading-tight text-[#F5F0E6] md:text-[24px]">Đường may trọn đời</h3>
+          <p class="mt-0.5 text-xs leading-snug text-trang md:mt-1">Đường may &amp; chỉ may</p>
+        </div>
+        <div class="px-4 py-2 md:px-6 md:py-4">
+          <h3 class="font-serif text-[20px] font-semibold leading-tight text-[#F5F0E6] md:text-[24px]">Đồ da 5 năm</h3>
+          <p class="mt-0.5 text-xs leading-snug text-trang md:mt-1">Đồng nhất toàn bộ dòng đồ da</p>
+        </div>
+        <div class="px-4 py-2 md:px-6 md:py-4">
+          <h3 class="font-serif text-[20px] font-semibold leading-tight text-[#F5F0E6] md:text-[24px]">Miễn phí giao hàng toàn quốc</h3>
+          <p class="mt-0.5 text-xs leading-snug text-trang md:mt-1">Giao hàng hỏa tốc Hà Nội</p>
+        </div>
       </div>
 
-      <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5 md:mt-7 md:gap-3">
         <a href="/chinh-sach/bao-hanh" class="nut-chinh">Xem chi tiết bảo hành →</a>
         <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-vien-kem">Hỗ trợ qua Zalo · {SHOP.dienThoai}</a>
       </div>
-    </div>
-  </section>
-
-  <!-- Danh mục sản phẩm đồ da cao cấp -->
-  <section class="khung py-16 md:py-28" data-hien-len>
-    <div class="flex flex-wrap items-end justify-between gap-3 border-b border-[#D4CEC3] pb-4">
-      <div>
-        <p data-ll-id="home.danh-muc.gioi-thieu" class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang" style={kieu('home.danh-muc.gioi-thieu')}>Danh mục đồ da cao cấp</p>
-        <h2 data-ll-id="home.danh-muc.tieu-de" class="tieu-de mt-2" style={kieu('home.danh-muc.tieu-de')}>Khám phá theo dòng sản phẩm</h2>
-      </div>
-      <a data-ll-id="home.danh-muc.qua-tang" href="/qua-tang" class="inline-flex min-h-11 items-center text-[13px] hoa font-semibold text-dasang underline underline-offset-8 transition hover:text-than" style={kieu('home.danh-muc.qua-tang')}>
-        Gợi ý quà tặng →
-      </a>
-    </div>
-
-    <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-      {dmHienThi.map((d, idx) => {
-        const spDau = sp.find((s) => s.danhMuc.slug === d.slug);
-        const soLuong = demTheoDm.get(d.slug) ?? 0;
-        return (
-          <a
-            href={`/danh-muc/${d.slug}`}
-            class="the-sang group flex flex-col border border-[#D4CEC3] bg-[#F8F6F1]"
-          >
-            <div class="relative aspect-[4/3] overflow-hidden border-b border-[#D4CEC3] bg-than">
-              {spDau?.anh[0] ? (
-                <img src={spDau.anh[0]} {...thuocTinhAnh(spDau.anh[0], 480, 360, '(max-width: 768px) 50vw, 25vw')} alt={d.ten} loading="lazy" class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.04]" />
-              ) : (
-                <span class="grid h-full place-items-center">
-                  <HinhMinhHoa hinh={d.hinh} mau="#B8935A" class="h-16 w-20" nhan="" />
-                </span>
-              )}
-              <span class="absolute left-2.5 top-2.5 bg-than px-2 py-0.5 text-xs font-semibold tracking-[0.12em] text-trang">
-                0{idx + 1}
-              </span>
-            </div>
-            <div class="flex items-center justify-between gap-2 p-4">
-              <div>
-                <p class="text-[17px] font-semibold leading-snug text-than group-hover:text-dasang">{d.ten}</p>
-                <p class="mt-0.5 text-xs text-than/70">{soLuong} mẫu sẵn có</p>
-              </div>
-              <span class="text-sm font-bold text-than transition group-hover:translate-x-1" aria-hidden="true">→</span>
-            </div>
-          </a>
-        );
-      })}
-      <a
-        href="/ca-nhan-hoa"
-        class="the-sang group flex flex-col justify-between border border-trang/30 bg-than p-5 text-[#F5F0E6] hover:border-trang"
-      >
-        <span class="text-xs font-semibold uppercase tracking-[0.14em] text-trang">Cá nhân hóa · 4 bước</span>
-        <div class="my-auto py-4">
-          <p class="font-sans text-[19px] font-semibold leading-snug">Khắc chữ &amp; tạo dấu ấn riêng</p>
-          <p class="mt-2 text-xs leading-relaxed text-[#CFC8BC]">Chọn sản phẩm, chọn chữ, kiểu chữ và vị trí khắc trực tiếp trên đồ da cao cấp.</p>
-        </div>
-        <span class="text-xs font-semibold uppercase tracking-[0.12em] text-trang underline underline-offset-8">Thử khắc ngay →</span>
-      </a>
     </div>
   </section>
 
@@ -233,8 +177,8 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
     class:list={['border-y border-trang/30 bg-than text-[#F5F0E6]', !GIAO_DIEN.hienThi.khoiKhacChu && 'hidden']}
     data-hien-len
   >
-    <div class="khung grid items-center gap-10 py-16 md:grid-cols-2 md:py-28">
-      <div class="relative grid aspect-[4/3] place-items-center overflow-hidden border border-trang/35 bg-da p-6">
+    <div class="khung grid items-center gap-6 pb-10 pt-5 md:grid-cols-2 md:gap-10 md:pb-16 md:pt-8">
+      <div class="relative grid aspect-[16/10] place-items-center overflow-hidden border border-trang/35 bg-da p-6">
         <div class="duong-khau pointer-events-none absolute inset-4"></div>
         <span class="pointer-events-none absolute left-7 top-6 text-xs font-semibold hoa text-[#C2BBB0]">Mô phỏng chữ khắc trên da cao cấp</span>
         <p id="xem-truoc-khac" class="relative px-4 text-center font-serif text-4xl font-semibold tracking-wide text-trang drop-shadow md:text-5xl">
@@ -248,7 +192,7 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
         <h2 class="tieu-de mt-3 text-[#F5F0E6]">
           Khắc tên mang dấu ấn riêng
         </h2>
-        <label class="mt-6 block text-sm text-[#CFC8BC]">
+        <label class="mt-5 block text-sm text-[#CFC8BC]">
           <span>Nhập tên hoặc ký tự muốn khắc (tối đa 20 ký tự)</span>
           <input
             id="o-thu-khac"
@@ -262,7 +206,7 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
         <p class="mt-4 text-sm leading-relaxed text-[#CFC8BC]">
           <b class="text-[#F5F0E6]">1.</b> Chọn sản phẩm → <b class="text-[#F5F0E6]">2.</b> Chọn chữ → <b class="text-[#F5F0E6]">3.</b> Chọn kiểu chữ → <b class="text-[#F5F0E6]">4.</b> Chọn vị trí. Đơn khắc chữ áp dụng đặt cọc trước 200.000đ/sản phẩm qua mã QR.
         </p>
-        <div class="mt-6 flex flex-wrap gap-3">
+        <div class="mt-5 flex flex-wrap gap-3 md:mt-6">
           <a id="nut-gui-khac" href="/ca-nhan-hoa?noiDung=Minh%20Anh" class="nut-chinh">Tùy chỉnh 4 bước →</a>
           <a data-ll-id="home.khac-chu.quy-dinh-dat-coc" href="/chinh-sach/thanh-toan" class="nut-vien-kem">{chu('home.khac-chu.quy-dinh-dat-coc', 'Quy định đặt cọc QR')}</a>
         </div>
@@ -273,9 +217,9 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
   <!-- Quà tặng cá nhân + Quà tặng Doanh nghiệp & Sỉ -->
   <section
     data-khoi-hien="khoiQuaTangDoanhNghiep"
-    class:list={['khung grid gap-6 py-16 md:grid-cols-2 md:py-28', !GIAO_DIEN.hienThi.khoiQuaTangDoanhNghiep && 'hidden']}
+    class:list={['khung grid gap-5 pt-10 md:grid-cols-2 md:gap-6 md:pt-16', !GIAO_DIEN.hienThi.khoiQuaTangDoanhNghiep && 'hidden']}
   >
-    <div class="the-sang flex flex-col justify-between border border-[#D4CEC3] bg-[#F8F6F1] p-8 text-than md:p-10" data-hien-len>
+    <div class="the-sang flex flex-col justify-between border border-[#D4CEC3] bg-[#F8F6F1] p-6 text-than md:p-8" data-hien-len>
       <div>
         <p data-ll-id="home.qua-tang.ca-nhan-nhan" class="text-xs font-semibold hoa text-dasang" style={kieu('home.qua-tang.ca-nhan-nhan')}>Quà tặng cá nhân</p>
         <h2 data-ll-id="home.qua-tang.ca-nhan-tieu-de" class="tieu-de mt-3" style={kieu('home.qua-tang.ca-nhan-tieu-de')}>Hộp quà chỉn chu &amp; thiệp cảm ơn</h2>
@@ -283,12 +227,12 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
           Quà cho anh · quà cho chị · tri ân · sinh nhật · mùa Giáng Sinh. Chọn sẵn từ các dòng đồ da cao cấp, đóng hộp sang trọng kèm thiệp câu chuyện và lời cảm ơn.
         </p>
       </div>
-      <div class="mt-7">
+      <div class="mt-6">
         <a href="/qua-tang" class="nut-toi">Chọn bộ quà →</a>
       </div>
     </div>
 
-    <div class="the-sang flex flex-col justify-between border border-trang/30 bg-than p-8 text-[#F5F0E6] md:p-10" data-hien-len>
+    <div class="the-sang flex flex-col justify-between border border-trang/30 bg-than p-6 text-[#F5F0E6] md:p-8" data-hien-len>
       <div>
         <p class="text-xs font-semibold hoa text-trang">Doanh nghiệp &amp; khách sỉ</p>
         <h2 class="tieu-de mt-3 text-[#F5F0E6]">Dập logo doanh nghiệp lên đồ da cao cấp</h2>
@@ -296,24 +240,25 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
           Quy trình tinh gọn cho đơn số lượng lớn: anh/chị chỉ cần để lại thông tin liên lạc, L&amp;L chủ động kết nối qua Zalo {SHOP.dienThoai} để tư vấn chi tiết, làm mẫu thử và báo giá tốt.
         </p>
       </div>
-      <div class="mt-7">
+      <div class="mt-6">
         <a href="/doanh-nghiep" class="nut-chinh">Để lại thông tin liên lạc →</a>
       </div>
     </div>
   </section>
 
   <!-- Ghé cửa hàng Hà Nội -->
-  <section class="khung pb-4" data-hien-len>
-    <div class="grid items-center gap-8 border border-[#D4CEC3] bg-[#F8F6F1] p-6 md:grid-cols-[1.2fr_1fr] md:p-10">
-      <div>
-        <div class="flex items-center gap-3">
-          <img src="/logo-den.webp" alt="" width="44" height="38" class="h-9 w-auto opacity-85" loading="lazy" />
-          <p class="text-xs font-semibold hoa text-dasang">Showroom tại Hà Nội</p>
+  <section class="khung pt-10 md:pt-16" data-hien-len>
+    <div class="grid gap-6 border border-[#D4CEC3] bg-[#F8F6F1] p-5 md:grid-cols-[1.2fr_1fr] md:items-stretch md:gap-8 md:p-8">
+      <div class="flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-3">
+            <img src="/logo-den.webp" alt="" width="44" height="38" class="h-9 w-auto shrink-0 opacity-85" loading="lazy" />
+            <h2 class="tieu-de">Showroom tại Hà Nội</h2>
+          </div>
+          <p class="mt-3 text-sm leading-relaxed text-than/80">
+            Quý khách có thể ghé trực tiếp cửa hàng để cảm nhận chất đồ da cao cấp, kiểm tra phom ví, túi tài liệu và chọn hộp quà tại chỗ.
+          </p>
         </div>
-        <h2 class="tieu-de mt-2">L&amp;L LUXURY AND LIFESTYLE kính chào quý khách</h2>
-        <p class="mt-3 text-sm leading-relaxed text-than/80">
-          Quý khách có thể ghé trực tiếp cửa hàng để cảm nhận chất đồ da cao cấp, kiểm tra phom ví, túi tài liệu và chọn hộp quà tại chỗ.
-        </p>
         <dl class="mt-5 space-y-2 border-t border-[#D4CEC3] pt-4 text-sm">
           <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
             <dt class="w-28 shrink-0 text-xs font-semibold hoa text-dasang">Người bán</dt>
@@ -334,17 +279,21 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
         </dl>
       </div>
 
-      <div class="flex flex-col gap-3 border border-[#D4CEC3] bg-kem p-6">
-        <p class="text-xs font-semibold hoa text-dasang">Hỗ trợ nhanh trước khi ghé</p>
-        <p class="font-sans text-[19px] font-semibold leading-snug text-than">Giữ mẫu sẵn cho quý khách</p>
-        <p class="text-sm text-than/80">Nhắn trước mẫu cần xem qua Zalo {SHOP.dienThoai} để L&amp;L chuẩn bị sẵn tại cửa hàng.</p>
-        <div class="mt-2 flex flex-wrap gap-3">
-          <a href={banDo} target="_blank" rel="noopener" class="nut-toi flex-1">Xem bản đồ</a>
-          <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-phu flex-1">Nhắn Zalo</a>
+      <div class="flex h-full flex-col justify-between gap-4 border border-[#D4CEC3] bg-kem p-5 md:p-6">
+        <div class="space-y-2.5">
+          <p class="text-xs font-semibold hoa text-dasang">Hỗ trợ nhanh trước khi ghé</p>
+          <p class="font-sans text-[19px] font-semibold leading-snug text-than">Giữ mẫu sẵn cho quý khách</p>
+          <p class="text-sm leading-relaxed text-than/80">Nhắn trước mẫu cần xem qua Zalo {SHOP.dienThoai} để L&amp;L chuẩn bị sẵn tại cửa hàng.</p>
         </div>
-        {coHuongDanSize && <a href="/huong-dan-size" class="mt-1 inline-flex min-h-11 items-center text-xs font-semibold text-than underline underline-offset-4 hover:text-dasang">
-          Công thức tính size giày chuẩn người Việt →
-        </a>}
+        <div>
+          <div class="flex flex-wrap gap-2.5 sm:gap-3">
+            <a href={banDo} target="_blank" rel="noopener" class="nut-toi flex-1 whitespace-nowrap px-4">Xem bản đồ</a>
+            <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-phu flex-1 whitespace-nowrap px-4">Nhắn Zalo</a>
+          </div>
+          {coHuongDanSize && <a href="/huong-dan-size" class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-than underline underline-offset-4 hover:text-dasang">
+            Công thức tính size giày chuẩn người Việt →
+          </a>}
+        </div>
       </div>
     </div>
   </section>

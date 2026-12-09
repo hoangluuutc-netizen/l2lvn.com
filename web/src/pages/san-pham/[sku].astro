@@ -336,7 +336,7 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
   </section>
 
   <!-- Gộp Mô tả chi tiết & Thông số kỹ thuật thành bố cục biên tập 2 cột liền mạch (không dùng tab ẩn) -->
-  <section class="khung mt-16 border-t border-than/25 pt-12 md:mt-28 md:pt-16" data-hien-len>
+  <section class="khung mt-8 border-t border-than/25 pt-8 md:mt-14 md:pt-12" data-hien-len>
     <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
       <!-- Cột trái: Mô tả sản phẩm & Câu chuyện chế tác -->
       <div>
@@ -458,7 +458,7 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
   </section>
 
   {lienQuan.length > 0 && (
-    <section class="khung mt-16 md:mt-28" data-hien-len>
+    <section class="khung mt-12 md:mt-20" data-hien-len>
       <div class="flex items-end justify-between gap-2">
         <h2 class="tieu-de">Sản phẩm cùng danh mục</h2>
         <a href={`/danh-muc/${sp.danhMuc.slug}`} class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[13px] hoa font-semibold text-dasang underline underline-offset-8">Xem thêm →</a>

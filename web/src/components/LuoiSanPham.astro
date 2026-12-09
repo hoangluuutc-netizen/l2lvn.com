@@ -1,0 +1,38 @@
+---
+import TheSanPham from './TheSanPham.astro';
+import type { SanPham } from '../lib/san-pham';
+
+interface Props {
+  ds: SanPham[];
+  chuyenTrang?: boolean;
+  uuTienDau?: number;
+  vuotDiDong?: boolean;
+  soCotMayTinh?: 3 | 4;
+  laLuoiLoc?: boolean;
+  class?: string;
+}
+
+const {
+  ds,
+  chuyenTrang = true,
+  uuTienDau = 0,
+  vuotDiDong = false,
+  soCotMayTinh = 4,
+  laLuoiLoc = false,
+  class: lopThem = '',
+} = Astro.props;
+
+const mucSoLuong = ds.length <= 1 ? '1' : ds.length === 2 ? '2' : 'nhieu';
+---
+<div
+  data-luoi-sp
+  data-luoi={laLuoiLoc ? '' : undefined}
+  data-so-luong={mucSoLuong}
+  data-cot-mt={String(soCotMayTinh)}
+  data-vuot-di-dong={vuotDiDong ? '1' : undefined}
+  class:list={['luoi-sp', lopThem]}
+>
+  {ds.map((sp, i) => (
+    <TheSanPham sp={sp} uuTien={i < uuTienDau} chuyenTrang={chuyenTrang} />
+  ))}
+</div>
