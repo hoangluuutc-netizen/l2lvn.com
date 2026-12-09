@@ -1,6 +1,6 @@
 # Hiện trạng — L&L (l2lvn.com)
 
-> Cập nhật: 08/12/2026. Giữ ≤ 40 dòng, viết đè phần cũ.
+> Cập nhật: 09/12/2026. Giữ ≤ 40 dòng, viết đè phần cũ.
 
 ## Đang ở đâu
 - Web L&L đã đẩy GitHub `l2lvn.com` (`main` = 59baa24 trở đi), đang giữ khóa "Sắp ra mắt" `BAO_TRI=1` cho tới khi nộp Bộ Công Thương.
@@ -10,6 +10,8 @@
 
 - **LL-M2 (Codex) + LL-M3 (Antigravity), chủ shop duyệt, đã đẩy GitHub 08/12:** mã chữ cố định, ảnh nhiều cỡ, thang chữ mới, vàng đồng `#B8935A`, ánh nắng trên da, chuyển trang. Ảnh so sánh: `docs/kiem-thu/2026-12-08/`.
 - **LL-M4 (Codex) + LL-M5 (Antigravity), chủ shop duyệt, đã đẩy GitHub 08/12:** chỉ hiện danh mục có trong CSV, JSON-LD sản phẩm, thanh mua đáy + túi trượt + vuốt ảnh trên điện thoại. Test 77/77, e2e 80/80 ba lượt. Bán lại giày/dép/thắt lưng/cặp thì gỡ dòng tương ứng trong `web/public/_redirects`.
+- **LL-M6 (Antigravity) Đợt 1 giảm khoảng trống, nhánh `task/LL-M6`, chờ chủ shop duyệt:** trang chủ 390px 8554→5644px, 1280px 5657→4017px; gộp khối danh mục vào "Tuyển chọn", bảo hành thành dải 3 ô, lưới ít sản phẩm dùng chung `LuoiSanPham`, chân trang thu gọn trên điện thoại. Test 80/80, e2e 80/80. Đợt 2 (chưa duyệt): khắc chữ trên ảnh thật, dải ảnh, thẻ mở túi trượt.
+- Pháp lý (tra 09/12): web có nút đặt hàng phải thông báo website TMĐT (Luật 122/2025 + NĐ 248/2026) trước khi mở bán; cần MST (hộ KD hoặc cá nhân); nên thêm ô tích đồng ý ở `/dat-hang`, kiểm xuất xứ trên trang sản phẩm.
 
 ## Việc tiếp theo
 0. Trước khi mở bán: thay 9 ảnh có dấu ✦ Gemini; chủ shop đo túi thật để xác nhận 33,5×24 cm (suy ra từ laptop 14 inch ~32×22,5 cm + 1,5 cm mỗi chiều); ví không đường may không nên ghi bảo hành đường may.

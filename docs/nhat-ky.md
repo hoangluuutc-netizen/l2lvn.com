@@ -22,3 +22,4 @@
 | 08/12/2026 | LL-M2 (Codex) mã chữ cố định + ảnh nhiều cỡ; LL-M3 (Antigravity) thang chữ, vàng đồng, ánh nắng trên da, chuyển trang; test 68/68, 8 trang × 3 cỡ không tràn | Chủ shop duyệt, đã đẩy GitHub |
 | 08/12/2026 | Túi tài liệu TD.D01 đổi 25×14 → 33,5×24 cm (laptop 14 inch + 1,5 cm mỗi chiều); giữ giá gạch | Chờ chủ shop đo túi thật; chưa đẩy GitHub |
 | 08/12/2026 | LL-M4 (Codex) dọn phần giày dép thừa, dữ liệu sản phẩm cho Google, e2e L&L; LL-M5 (Antigravity) thanh mua đáy, túi trượt, vuốt ảnh; Claude sửa chuyển trang vào landing page; test 77/77, e2e 80/80 | Chủ shop duyệt, đã đẩy GitHub |
+| 09/12/2026 | LL-M6 (Antigravity) Đợt 1 giảm khoảng trống: trang chủ 8554→5644px (390) / 5657→4017px (1280), lưới ít sản phẩm, chân trang thu gọn; test 80/80, e2e 80/80 | Chờ chủ shop duyệt; chưa đẩy GitHub |
