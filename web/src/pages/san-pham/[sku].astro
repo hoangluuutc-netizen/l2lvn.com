@@ -274,20 +274,31 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
       )}
 
       <!-- Nút hành động -->
-      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-7">
+      <div class="mt-6 space-y-2.5 md:mt-7">
         {CO_DAT_HANG ? (
-          <button type="button" data-them disabled={hetHang} class="nut-chinh w-full whitespace-nowrap sm:w-auto">
-            {hetHang ? 'Tạm hết hàng' : 'Thêm vào túi mua sắm'}
-          </button>
+          hetHang ? (
+            <button type="button" data-them disabled class="nut-chinh w-full whitespace-nowrap">
+              Tạm hết hàng
+            </button>
+          ) : (
+            <div class="grid gap-2.5 sm:grid-cols-2">
+              <button type="button" data-dat-ngay class="nut-chinh w-full whitespace-nowrap px-5">
+                Đặt hàng ngay
+              </button>
+              <button type="button" data-them class="nut-toi w-full whitespace-nowrap px-5">
+                Thêm vào giỏ hàng
+              </button>
+            </div>
+          )
         ) : (
-          <>
-            <a data-dat-zalo href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh w-full whitespace-nowrap sm:w-auto">Đặt hàng qua Zalo</a>
-            <a href={`tel:${SHOP.dienThoaiSo}`} class="nut-phu w-full whitespace-nowrap sm:w-auto">Gọi {SHOP.dienThoai}</a>
-          </>
+          <div class="grid gap-2.5 sm:grid-cols-2">
+            <a data-dat-zalo href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh w-full whitespace-nowrap px-5">Đặt hàng qua Zalo</a>
+            <a href={`tel:${SHOP.dienThoaiSo}`} class="nut-phu w-full whitespace-nowrap px-5">Gọi {SHOP.dienThoai}</a>
+          </div>
         )}
         {sp.khacTen && (
-          <a href={`/ca-nhan-hoa?sku=${encodeURIComponent(sp.sku)}`} class="nut-phu w-full whitespace-nowrap sm:w-auto">
-            Khắc chữ cho món này
+          <a href={`/ca-nhan-hoa?sku=${encodeURIComponent(sp.sku)}`} class="nut-phu w-full whitespace-nowrap">
+            Khắc chữ cho sản phẩm này
           </a>
         )}
       </div>
@@ -491,21 +502,31 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
   const nutThemChinh = document.querySelector<HTMLButtonElement>('[data-them]');
   const nutThemDay = document.querySelector<HTMLButtonElement>('[data-them-day]');
   const cacNutThem = [nutThemChinh, nutThemDay].filter((el): el is HTMLButtonElement => Boolean(el));
+  const cacNutDatNgay = [
+    document.querySelector<HTMLButtonElement>('[data-dat-ngay]'),
+    document.querySelector<HTMLButtonElement>('[data-dat-ngay-day]'),
+  ].filter((el): el is HTMLButtonElement => Boolean(el));
   const nhanGoc = new Map<HTMLButtonElement, string>(cacNutThem.map((b) => [b, b.textContent?.trim() ?? '']));
   let henKhoiPhucNut: ReturnType<typeof setTimeout> | null = null;
 
-  const xuLyThemVaoGio = (nutKichHoat: HTMLButtonElement) => {
-    if (nutKichHoat.disabled) return;
+  const docBienTheHopLe = () => {
     const size = document.querySelector<HTMLInputElement>('input[name=size]:checked')?.value ?? '';
     if (document.querySelector('input[name=size]') && !size) {
       const loiSize = document.querySelector<HTMLElement>('[data-loi-size]');
       loiSize?.classList.remove('hidden');
       loiSize?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-      return;
+      return null;
     }
     document.querySelector('[data-loi-size]')?.classList.add('hidden');
     const mau = document.querySelector<HTMLInputElement>('input[name=mau]:checked')?.value ?? '';
-    themVaoGio(sku, mau, size, 1);
+    return { mau, size };
+  };
+
+  const xuLyThemVaoGio = (nutKichHoat: HTMLButtonElement) => {
+    if (nutKichHoat.disabled) return;
+    const bienThe = docBienTheHopLe();
+    if (!bienThe) return;
+    themVaoGio(sku, bienThe.mau, bienThe.size, 1);
 
     if (henKhoiPhucNut) clearTimeout(henKhoiPhucNut);
     cacNutThem.forEach((b) => {
@@ -522,8 +543,19 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
     moTuiTruot(nutKichHoat);
   };
 
+  const xuLyDatHangNgay = (nutKichHoat: HTMLButtonElement) => {
+    if (nutKichHoat.disabled) return;
+    const bienThe = docBienTheHopLe();
+    if (!bienThe) return;
+    themVaoGio(sku, bienThe.mau, bienThe.size, 1);
+    location.href = '/dat-hang';
+  };
+
   cacNutThem.forEach((nut) => {
     nut.addEventListener('click', () => xuLyThemVaoGio(nut));
+  });
+  cacNutDatNgay.forEach((nut) => {
+    nut.addEventListener('click', () => xuLyDatHangNgay(nut));
   });
 
   // Ẩn thanh mua ở đáy khi nút mua chính đang nằm trong khung nhìn

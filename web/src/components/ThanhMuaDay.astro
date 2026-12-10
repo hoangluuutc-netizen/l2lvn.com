@@ -17,18 +17,32 @@ const { giaBan, hetHang, tenSanPham } = Astro.props;
   aria-label={`Mua nhanh ${tenSanPham}`}
   class="thanh-mua-day fixed inset-x-0 bottom-0 z-40 border-t border-than/15 bg-kem md:hidden"
 >
-  <div class="flex min-h-16 items-center gap-2 px-3 py-2">
-    <p class="shrink-0 whitespace-nowrap text-base font-bold text-than">
+  <div class="flex min-h-16 items-center gap-1.5 px-2.5 py-2">
+    <p class="shrink-0 whitespace-nowrap text-sm font-bold text-than">
       {giaVN(giaBan)}
     </p>
+
+    {!hetHang && (
+      <button
+        type="button"
+        data-dat-ngay-day
+        class="nut-chinh min-h-11 min-w-0 flex-1 whitespace-nowrap px-2.5 text-xs"
+      >
+        Đặt ngay
+      </button>
+    )}
 
     <button
       type="button"
       data-them-day
       disabled={hetHang}
-      class="nut-chinh min-h-11 min-w-0 flex-1 whitespace-nowrap px-3 text-xs"
+      aria-label={hetHang ? 'Tạm hết hàng' : 'Thêm vào giỏ hàng'}
+      class:list={[
+        'min-h-11 whitespace-nowrap text-xs',
+        hetHang ? 'nut-chinh min-w-0 flex-1 px-3' : 'nut-toi shrink-0 px-2.5',
+      ]}
     >
-      {hetHang ? 'Tạm hết hàng' : 'Thêm vào túi'}
+      {hetHang ? 'Tạm hết hàng' : '+ Giỏ hàng'}
     </button>
 
     <div class="flex shrink-0 items-center gap-1.5">

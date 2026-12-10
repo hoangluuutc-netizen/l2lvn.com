@@ -12,13 +12,13 @@
   >
     <div class="flex items-center justify-between gap-3 border-b border-than/15 bg-kem px-5 py-4">
       <div class="flex items-baseline gap-2">
-        <h2 id="tui-truot-tieu-de" class="font-serif text-2xl font-semibold text-than">Túi mua sắm</h2>
+        <h2 id="tui-truot-tieu-de" class="font-serif text-2xl font-semibold text-than">Giỏ hàng</h2>
         <span data-tui-dem class="text-xs font-semibold text-dasang"></span>
       </div>
       <button
         type="button"
         data-tui-dong
-        aria-label="Đóng túi mua sắm"
+        aria-label="Đóng giỏ hàng"
         class="grid h-11 w-11 shrink-0 place-items-center border border-than/20 bg-white text-than transition hover:border-than"
       >
         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
@@ -29,17 +29,17 @@
 
     <div class="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
       <p data-tui-tai class="py-12 text-center text-sm text-than/75" role="status">
-        Đang tải túi mua sắm…
+        Đang tải giỏ hàng…
       </p>
 
       <div data-tui-loi class="hidden border border-than/15 bg-white p-6 text-center" role="alert">
         <p class="text-sm font-medium text-than">Không thể tải thông tin sản phẩm lúc này.</p>
-        <p class="mt-1.5 text-xs text-than/70">Quý khách vui lòng thử tải lại túi mua sắm.</p>
+        <p class="mt-1.5 text-xs text-than/70">Quý khách vui lòng thử tải lại giỏ hàng.</p>
         <button type="button" data-tui-thu-lai class="nut-phu mt-4 min-h-11 px-5">Thử lại</button>
       </div>
 
       <div data-tui-trong class="hidden border border-than/15 bg-white p-6 text-center">
-        <p class="font-serif text-2xl font-semibold text-than">Túi mua sắm đang trống</p>
+        <p class="font-serif text-2xl font-semibold text-than">Giỏ hàng đang trống</p>
         <p class="mt-2 text-sm text-than/75">Mời quý khách chọn thêm sản phẩm đồ da từ bộ sưu tập L&amp;L.</p>
         <a href="/tim-kiem" class="nut-phu mt-5 w-full">Xem sản phẩm</a>
       </div>
@@ -61,7 +61,7 @@
         href="/gio-hang"
         class="mt-1.5 inline-flex min-h-11 w-full items-center justify-center text-xs font-semibold uppercase tracking-[0.12em] text-than underline underline-offset-4 transition hover:text-dasang"
       >
-        Xem túi
+        Xem giỏ hàng
       </a>
     </div>
   </div>
@@ -151,7 +151,7 @@
       const nutXoa = document.createElement('button');
       nutXoa.type = 'button';
       nutXoa.className = '-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center text-than/70 transition hover:text-than';
-      nutXoa.setAttribute('aria-label', `Xóa ${sp.ten} khỏi túi`);
+      nutXoa.setAttribute('aria-label', `Xóa ${sp.ten} khỏi giỏ hàng`);
       nutXoa.setAttribute('data-tui-xoa', '');
       nutXoa.textContent = '×';
       nutXoa.addEventListener('click', () => {

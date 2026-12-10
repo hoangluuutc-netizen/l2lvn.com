@@ -1,147 +1,152 @@
 ---
 import Base from '../layouts/Base.astro';
-import Breadcrumb from '../components/Breadcrumb.astro';
-import { CHINH_SACH } from '../lib/shop';
-import { SHOP } from '../lib/shop';
+import { CHINH_SACH, SHOP } from '../lib/shop';
 import { CO_DAT_HANG } from '../lib/che-do-ban';
 const cheDoThu = !import.meta.env.PUBLIC_ORDER_ENDPOINT;
 ---
 <Base title="Đặt hàng" description="Đặt hàng đồ da cao cấp tại L&L LUXURY AND LIFESTYLE — giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc, chuyển khoản, COD hoặc đặt cọc qua mã QR." noindex anNutNoiDiDong>
   {!CO_DAT_HANG ? <div class="khung py-16 text-center"><h1 class="tieu-de">L&L đang nhận đơn qua Zalo/điện thoại</h1><p class="mt-3 text-sm text-than/75">Quý khách vui lòng liên hệ để được tư vấn và lên đơn.</p><div class="mt-6 flex flex-wrap justify-center gap-3"><a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh">Nhắn Zalo</a>{SHOP.messenger && <a href={SHOP.messenger} target="_blank" rel="noopener" class="nut-phu">Messenger</a>}<a href={`tel:${SHOP.dienThoaiSo}`} class="nut-phu">Gọi {SHOP.dienThoai}</a></div></div> : <>
-  <Breadcrumb muc={[{ ten: 'Giỏ hàng', url: '/gio-hang' }, { ten: 'Đặt hàng' }]} />
-  <div class="khung mt-4">
-    <p class="text-xs font-semibold hoa text-dasang">Hoàn tất đơn hàng</p>
-    <h1 class="tieu-de mt-2">Đặt hàng</h1>
+  <div class="khung flex flex-wrap items-center justify-between gap-2 pb-3 pt-4">
+    <div class="flex items-baseline gap-2.5">
+      <a href="/gio-hang" class="inline-flex items-center gap-1 text-xs font-semibold hoa text-than/65 transition hover:text-than">← Giỏ hàng</a>
+      <span class="text-than/30" aria-hidden="true">/</span>
+      <h1 class="font-serif text-2xl font-semibold leading-none text-than sm:text-[30px]">Đặt hàng</h1>
+    </div>
     {cheDoThu && (
-      <p class="mt-3 border border-da/30 bg-trang/35 px-4 py-2.5 text-sm text-than">
-        Chế độ thử: chưa kết nối Google Sheets, đơn đặt ở đây <b>không được gửi tới shop</b>.
+      <p class="border border-trang/50 bg-trang/15 px-3 py-1 text-xs text-than">
+        Chế độ thử: chưa nối Google Sheet, đơn <b>chưa gửi tới shop</b>.
       </p>
     )}
   </div>
 
-  <form data-form-dat class="khung mt-6 grid gap-8 md:grid-cols-[1fr_360px]" novalidate>
-    <div class="space-y-6">
-      <!-- Bước 1 -->
-      <fieldset class="border border-than/15 bg-white p-5 sm:p-6">
-        <legend class="flex items-center gap-2.5 px-2 text-xs hoa font-bold text-than">
-          <span class="inline-grid h-7 w-7 place-items-center bg-than text-xs text-trang">1</span>
-          <span>Thông tin người nhận</span>
-        </legend>
-        <div class="mt-3 grid gap-4 sm:grid-cols-2">
-          <label class="block">
-            <span class="text-sm font-semibold text-than">Họ và tên *</span>
-            <input name="hoTen" required autocomplete="name" class="o-nhap mt-1.5" placeholder="Nguyễn Minh Anh" />
-            <span data-loi="hoTen" class="mt-1 hidden text-sm text-red-700"></span>
-          </label>
-          <label class="block">
-            <span class="text-sm font-semibold text-than">Số điện thoại *</span>
-            <input name="sdt" required type="tel" inputmode="tel" autocomplete="tel" class="o-nhap mt-1.5" placeholder="035.345.8838" />
-            <span data-loi="sdt" class="mt-1 hidden text-sm text-red-700"></span>
-          </label>
+  <form data-form-dat class="khung grid gap-5 pb-8 lg:grid-cols-[1fr_360px] lg:items-start" novalidate>
+    <!-- Cột trái: gộp gọn thành 1 khối thống nhất, chỉ 2 bước rõ ràng -->
+    <div class="divide-y divide-than/10 border border-than/15 bg-white">
+      <!-- Phần 1: Người nhận & Địa chỉ -->
+      <fieldset class="p-4 sm:p-5">
+        <legend class="sr-only">Thông tin nhận hàng</legend>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="flex items-center gap-2 text-xs hoa font-bold text-than">
+            <span class="inline-grid h-5 w-5 place-items-center bg-than text-[11px] font-semibold text-trang">1</span>
+            <span>Thông tin nhận hàng</span>
+          </p>
+          <span class="text-[11px] text-than/55">Địa chỉ theo 34 tỉnh/thành hiện hành</span>
         </div>
-      </fieldset>
 
-      <!-- Tùy chọn giao hàng & hộp quà -->
-      <fieldset class="border border-than/15 bg-white p-5 sm:p-6">
-        <legend class="px-2 text-xs hoa font-bold text-than">Tùy chọn giao hàng &amp; quà tặng</legend>
-        <div class="mt-2 space-y-2">
-          <label class="flex min-h-11 cursor-pointer items-start gap-3 border border-than/15 p-3.5 transition has-[:checked]:border-ngoc has-[:checked]:bg-kem/70">
-            <input type="checkbox" name="hoaToc" class="mt-0.5 h-5 w-5 accent-ngoc" />
-            <span>
-              <b class="text-sm text-than">Giao hỏa tốc nội thành Hà Nội</b>
-              <span class="block text-xs text-than/65">Phí hỏa tốc do khách hàng tự thanh toán.</span>
-            </span>
-          </label>
-          <label class="flex min-h-11 cursor-pointer items-start gap-3 border border-than/15 p-3.5 transition has-[:checked]:border-ngoc has-[:checked]:bg-kem/70">
-            <input type="checkbox" name="hopQua" class="mt-0.5 h-5 w-5 accent-ngoc" />
-            <span>
-              <b class="text-sm text-than">Hộp quà + thiệp kể chuyện chất da</b>
-              <span class="block text-xs text-than/65">Đóng gói quà tặng chỉn chu — L&amp;L xác nhận chi phí (nếu có) khi chốt đơn.</span>
-            </span>
-          </label>
-        </div>
-      </fieldset>
-
-      <!-- Bước 2 -->
-      <fieldset class="border border-than/15 bg-white p-5 sm:p-6">
-        <legend class="flex items-center gap-2.5 px-2 text-xs hoa font-bold text-than">
-          <span class="inline-grid h-7 w-7 place-items-center bg-than text-xs text-trang">2</span>
-          <span>Địa chỉ giao hàng</span>
-        </legend>
-        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+        <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
           <label class="block">
-            <span class="text-sm font-semibold text-than">Tỉnh / Thành phố *</span>
-            <select name="tinh" required class="o-nhap mt-1.5" disabled><option value="">Đang tải…</option></select>
-            <span data-loi="tinh" class="mt-1 hidden text-sm text-red-700"></span>
+            <span class="text-xs font-semibold text-than">Họ và tên *</span>
+            <input name="hoTen" required autocomplete="name" class="mt-1 min-h-11 w-full border border-than/25 bg-white px-3 text-base text-than outline-none transition focus:border-than focus:ring-2 focus:ring-trang/30 sm:min-h-10 sm:text-sm" placeholder="Nguyễn Minh Anh" />
+            <span data-loi="hoTen" class="mt-0.5 hidden text-xs text-red-700"></span>
+          </label>
+          <label class="block">
+            <span class="text-xs font-semibold text-than">Số điện thoại *</span>
+            <input name="sdt" required type="tel" inputmode="tel" autocomplete="tel" class="mt-1 min-h-11 w-full border border-than/25 bg-white px-3 text-base text-than outline-none transition focus:border-than focus:ring-2 focus:ring-trang/30 sm:min-h-10 sm:text-sm" placeholder="035.345.8838" />
+            <span data-loi="sdt" class="mt-0.5 hidden text-xs text-red-700"></span>
+          </label>
+          <label class="block">
+            <span class="text-xs font-semibold text-than">Tỉnh / Thành phố *</span>
+            <select name="tinh" required class="mt-1 min-h-11 w-full border border-than/25 bg-white px-3 text-base text-than outline-none transition focus:border-than focus:ring-2 focus:ring-trang/30 sm:min-h-10 sm:text-sm" disabled><option value="">Đang tải…</option></select>
+            <span data-loi="tinh" class="mt-0.5 hidden text-xs text-red-700"></span>
           </label>
           <div>
             <label class="block">
-              <span class="text-sm font-semibold text-than">Phường / Xã *</span>
-              <input data-loc-xa type="search" class="o-nhap mt-1.5 hidden" placeholder="Gõ để tìm phường/xã…" aria-label="Tìm phường/xã" />
-              <select name="xa" required class="o-nhap mt-1.5" disabled><option value="">Chọn tỉnh/thành trước</option></select>
+              <span class="text-xs font-semibold text-than">Phường / Xã *</span>
+              <input data-loc-xa type="search" class="mt-1 hidden min-h-10 w-full border border-than/25 bg-kem/40 px-3 text-base text-than outline-none transition focus:border-than sm:min-h-9 sm:text-xs" placeholder="Gõ lọc nhanh phường/xã…" aria-label="Tìm phường/xã" />
+              <select name="xa" required class="mt-1 min-h-11 w-full border border-than/25 bg-white px-3 text-base text-than outline-none transition focus:border-than focus:ring-2 focus:ring-trang/30 sm:min-h-10 sm:text-sm" disabled><option value="">Chọn tỉnh/thành trước</option></select>
             </label>
-            <span data-loi="xa" class="mt-1 hidden text-sm text-red-700"></span>
+            <span data-loi="xa" class="mt-0.5 hidden text-xs text-red-700"></span>
           </div>
           <label class="block sm:col-span-2">
-            <span class="text-sm font-semibold text-than">Số nhà, tên đường / thôn, xóm *</span>
-            <input name="diaChi" required autocomplete="street-address" class="o-nhap mt-1.5" placeholder="Ví dụ: Số 12, ngõ 34 đường Nguyễn Trãi" />
-            <span data-loi="diaChi" class="mt-1 hidden text-sm text-red-700"></span>
+            <span class="text-xs font-semibold text-than">Số nhà, tên đường / thôn, xóm *</span>
+            <input name="diaChi" required autocomplete="street-address" class="mt-1 min-h-11 w-full border border-than/25 bg-white px-3 text-base text-than outline-none transition focus:border-than focus:ring-2 focus:ring-trang/30 sm:min-h-10 sm:text-sm" placeholder="Ví dụ: Số 12, ngõ 34 đường Nguyễn Trãi" />
+            <span data-loi="diaChi" class="mt-0.5 hidden text-xs text-red-700"></span>
           </label>
         </div>
-        <p class="mt-3 text-xs text-than/70">Danh mục tỉnh/thành – phường/xã theo đơn vị hành chính hiện hành (34 tỉnh/thành).</p>
       </fieldset>
 
-      <!-- Bước 3 -->
-      <fieldset class="border border-than/15 bg-white p-5 sm:p-6">
-        <legend class="flex items-center gap-2.5 px-2 text-xs hoa font-bold text-than">
-          <span class="inline-grid h-7 w-7 place-items-center bg-than text-xs text-trang">3</span>
-          <span>Phương thức thanh toán</span>
-        </legend>
-        <p class="mt-2 text-xs leading-relaxed text-than/70">
-          L&amp;L chấp nhận: <b>chuyển khoản ngân hàng</b>, <b>tiền mặt khi nhận hàng (COD)</b>, hoặc <b>thanh toán cọc trả trước qua mã QR</b> cho sản phẩm khắc chữ / đặt riêng.
+      <!-- Phần 2: Giao nhận, Thanh toán & Ghi chú -->
+      <fieldset class="p-4 sm:p-5">
+        <legend class="sr-only">Giao nhận và thanh toán</legend>
+        <p class="flex items-center gap-2 text-xs hoa font-bold text-than">
+          <span class="inline-grid h-5 w-5 place-items-center bg-than text-[11px] font-semibold text-trang">2</span>
+          <span>Giao nhận &amp; thanh toán</span>
         </p>
-        <div class="mt-3 grid gap-3">
-          <label class="flex cursor-pointer items-start gap-3 border border-than/20 p-4 transition has-[:checked]:border-than has-[:checked]:bg-kem/70">
-            <input type="radio" name="thanhToan" value="COD" checked class="mt-0.5 h-5 w-5 accent-ngoc" />
-            <span>
-              <b class="text-sm text-than">Tiền mặt khi nhận hàng (COD)</b>
-              <span class="block text-xs text-than/70">{CHINH_SACH.kiemTra}.</span>
+
+        <!-- Tùy chọn giao nhanh & hộp quà (2 cột ngang) -->
+        <div class="mt-3 grid gap-2 sm:grid-cols-2">
+          <label class="flex min-h-11 cursor-pointer items-start gap-2.5 border border-than/15 px-3 py-2 transition hover:border-than/40 has-[:checked]:border-than has-[:checked]:bg-kem/60">
+            <input type="checkbox" name="hoaToc" class="mt-0.5 h-4 w-4 shrink-0 accent-ngoc" />
+            <span class="leading-snug">
+              <b class="block text-xs font-semibold text-than">Giao hỏa tốc nội thành HN</b>
+              <span class="block text-[11px] text-than/60">Phí hỏa tốc khách tự thanh toán</span>
             </span>
           </label>
-          <label class="flex cursor-pointer items-start gap-3 border border-than/20 p-4 transition has-[:checked]:border-than has-[:checked]:bg-kem/70">
-            <input type="radio" name="thanhToan" value="CK" class="mt-0.5 h-5 w-5 accent-ngoc" />
-            <span>
-              <b class="text-sm text-than">Chuyển khoản hoặc thanh toán cọc trả trước qua mã QR</b>
-              <span class="block text-xs text-than/70">Mã QR kèm số tiền hiện ngay ở bước xác nhận. Áp dụng cho chuyển khoản toàn bộ hoặc đặt cọc sản phẩm khắc chữ.</span>
+          <label class="flex min-h-11 cursor-pointer items-start gap-2.5 border border-than/15 px-3 py-2 transition hover:border-than/40 has-[:checked]:border-than has-[:checked]:bg-kem/60">
+            <input type="checkbox" name="hopQua" class="mt-0.5 h-4 w-4 shrink-0 accent-ngoc" />
+            <span class="leading-snug">
+              <b class="block text-xs font-semibold text-than">Hộp quà + thiệp L&amp;L</b>
+              <span class="block text-[11px] text-than/60">Đóng gói quà tặng chỉn chu</span>
             </span>
           </label>
         </div>
-        <label class="mt-4 block">
-          <span class="text-sm font-semibold text-than">Ghi chú cho L&amp;L</span>
-          <textarea name="ghiChu" rows="2" class="o-nhap mt-1.5 py-3" placeholder="Ví dụ: giao giờ hành chính, lời chúc viết thiệp Noel…"></textarea>
+
+        <!-- Phương thức thanh toán (2 cột ngang) -->
+        <div class="mt-2 grid gap-2 sm:grid-cols-2">
+          <label class="flex min-h-11 cursor-pointer items-start gap-2.5 border border-than/20 px-3 py-2.5 transition hover:border-than/50 has-[:checked]:border-than has-[:checked]:bg-kem/75">
+            <input type="radio" name="thanhToan" value="COD" checked class="mt-0.5 h-4 w-4 shrink-0 accent-ngoc" />
+            <span class="leading-snug">
+              <b class="block text-xs font-semibold text-than">Tiền mặt khi nhận (COD)</b>
+              <span class="block text-[11px] text-than/65">Được kiểm tra hàng khi nhận</span>
+            </span>
+          </label>
+          <label class="flex min-h-11 cursor-pointer items-start gap-2.5 border border-than/20 px-3 py-2.5 transition hover:border-than/50 has-[:checked]:border-than has-[:checked]:bg-kem/75">
+            <input type="radio" name="thanhToan" value="CK" class="mt-0.5 h-4 w-4 shrink-0 accent-ngoc" />
+            <span class="leading-snug">
+              <b class="block text-xs font-semibold text-than">Chuyển khoản / Cọc QR</b>
+              <span class="block text-[11px] text-than/65">Hiện mã QR ngay bước xác nhận</span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Ghi chú gọn 1 dòng -->
+        <label class="mt-2.5 block">
+          <span class="sr-only">Ghi chú cho L&amp;L</span>
+          <textarea name="ghiChu" rows="1" class="min-h-11 w-full resize-none border border-than/20 bg-kem/25 px-3 py-2.5 text-base leading-snug text-than outline-none transition focus:border-than focus:bg-white focus:ring-2 focus:ring-trang/30 sm:min-h-10 sm:py-2 sm:text-sm" placeholder="Ghi chú: giờ giao, lời chúc thiệp…"></textarea>
         </label>
       </fieldset>
     </div>
 
-    <aside class="h-fit border border-than/15 bg-white p-6 md:sticky md:top-24">
-      <h2 class="font-serif text-2xl font-semibold text-than">Đơn hàng</h2>
-      <ul data-tom-tat class="mt-4 space-y-3 text-sm text-than/85"><li class="text-than/70">Đang tải…</li></ul>
-      <dl class="mt-4 space-y-2 border-t border-than/15 pt-4 text-sm">
+    <!-- Cột phải: Tóm tắt đơn hàng & nút xác nhận -->
+    <aside class="h-fit border border-than/15 bg-white p-4 sm:p-5 lg:sticky lg:top-24">
+      <div class="flex items-baseline justify-between gap-2 border-b border-than/10 pb-2.5">
+        <h2 class="font-serif text-xl font-semibold leading-none text-than sm:text-2xl">Đơn hàng</h2>
+        <a href="/gio-hang" class="text-xs font-medium text-dasang underline underline-offset-4 hover:text-than">Sửa giỏ hàng</a>
+      </div>
+
+      <ul data-tom-tat class="mt-3 max-h-40 space-y-2 overflow-y-auto text-xs text-than/85 sm:text-sm"><li class="text-than/70">Đang tải…</li></ul>
+
+      <dl class="mt-3 space-y-1.5 border-t border-than/10 pt-3 text-sm">
         <div class="flex justify-between"><dt class="text-than/70">Tạm tính</dt><dd data-tam-tinh class="font-semibold"></dd></div>
         <div class="flex justify-between gap-4"><dt class="text-than/70">Phí ship</dt><dd data-phi-ship class="text-right font-semibold text-ngoc">Miễn phí</dd></div>
       </dl>
-      <div class="mt-4 flex items-baseline justify-between border-t border-than/15 pt-4">
-        <span class="text-xs hoa font-bold text-than">Tổng</span>
-        <span data-tong-tien class="font-serif text-2xl font-semibold text-ngoc"></span>
+
+      <div class="mt-3 flex items-baseline justify-between border-t border-than/15 pt-3">
+        <span class="text-xs hoa font-bold text-than">Tổng cộng</span>
+        <span data-tong-tien class="font-serif text-2xl font-semibold leading-none text-ngoc"></span>
       </div>
-      <label class="mt-4 flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-than/80">
-        <input type="checkbox" name="dongY" class="mt-0.5 h-5 w-5 shrink-0 accent-ngoc" />
+
+      <label class="mt-3 flex cursor-pointer items-start gap-2.5 text-[11px] leading-snug text-than/80">
+        <input type="checkbox" name="dongY" class="mt-0.5 h-4 w-4 shrink-0 accent-ngoc" />
         <span>Tôi đồng ý để L&amp;L LUXURY AND LIFESTYLE dùng họ tên, số điện thoại, địa chỉ để giao hàng và liên hệ về đơn hàng theo <a href="/chinh-sach/bao-mat" target="_blank" rel="noopener" class="font-semibold underline hover:text-ngoc">Chính sách bảo mật thông tin</a>.</span>
       </label>
-      <span data-loi="dongY" class="mt-1 hidden text-sm text-red-700"></span>
-      <button type="submit" class="nut-chinh mt-5 w-full" data-nut-dat>Đặt hàng</button>
-      <p data-loi-chung class="mt-3 hidden border border-red-300 bg-red-50 p-3 text-sm text-red-700" role="alert"></p>
-      <p class="mt-2 text-xs leading-relaxed text-than/70">Quý khách xem thêm <a href="/chinh-sach/bao-hanh" class="underline hover:text-ngoc">chính sách bảo hành</a> của L&amp;L.</p>
+      <span data-loi="dongY" class="mt-1 hidden text-xs text-red-700"></span>
+
+      <button type="submit" class="nut-chinh mt-3.5 w-full" data-nut-dat>Đặt hàng</button>
+      <p data-loi-chung class="mt-2.5 hidden border border-red-300 bg-red-50 p-2.5 text-xs text-red-700" role="alert"></p>
+      <p class="mt-2.5 text-[11px] leading-relaxed text-than/65">
+        {CHINH_SACH.baoHanhNgan} · <a href="/chinh-sach/bao-hanh" class="underline hover:text-than">Xem chính sách</a>
+      </p>
     </aside>
   </form>
   </>}

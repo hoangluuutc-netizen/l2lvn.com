@@ -99,6 +99,18 @@ describe('Hàm mới cho ngăn túi trượt và giao diện trang sản phẩm 
       assert.match(html, /id="tui-hang-truot"[^>]*data-tui-truot/);
       assert.match(html, /data-thanh-mua/);
       assert.match(html, /data-them-day/);
+      if (sp.tonKho > 0) {
+        assert.match(html, /data-dat-ngay/);
+        assert.match(html, /data-dat-ngay-day/);
+        assert.ok(html.indexOf('data-dat-ngay') < html.indexOf('data-them'), `${sp.sku}: Đặt hàng ngay phải đứng trước Thêm vào giỏ hàng`);
+        assert.match(html, /Thêm vào giỏ hàng/);
+      }
+      assert.match(html, /Xem giỏ hàng/);
+      assert.doesNotMatch(html, /Túi mua sắm|Xem túi/);
+      if (sp.khacTen) {
+        assert.match(html, /Khắc chữ cho sản phẩm này/);
+        assert.doesNotMatch(html, /Khắc chữ cho món này/);
+      }
       assert.match(html, /data-ray-anh/);
       assert.match(html, /Nhắn Zalo/);
       assert.match(html, /Gọi 035\.345\.8838/);
