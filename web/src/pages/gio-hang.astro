@@ -80,7 +80,7 @@ import { CO_DAT_HANG } from '../lib/che-do-ban';
 </Base>
 
 <script>
-  import { docGio, luuGio, layDuLieuSp, giaVN, MIEN_SHIP_TU, type SpRutGon } from '../scripts/gio-hang';
+  import { docGio, luuGio, layDuLieuSp, giaVN, MIEN_SHIP_TU, anhCuaBienThe, tonKhoCuaBienThe, urlCuaBienThe, type SpRutGon } from '../scripts/gio-hang';
   import { veSanPhamBoSung } from '../scripts/sp-bo-sung';
   import { PHI_DICH_VU, tinhGiamTheoSoLuong } from '../lib/phi-dich-vu';
   import { CO_DAT_HANG } from '../lib/che-do-ban';
@@ -89,8 +89,14 @@ import { CO_DAT_HANG } from '../lib/che-do-ban';
 
   async function veGio() {
     const bang = await layDuLieuSp();
-    const gio = docGio().filter((d) => bang.get(d.sku)?.tonKho);
-    gio.forEach((d) => (d.sl = Math.min(d.sl, bang.get(d.sku)!.tonKho)));
+    const gio = docGio().filter((d) => {
+      const p = bang.get(d.sku);
+      return Boolean(p && tonKhoCuaBienThe(p, d.mau) > 0);
+    });
+    gio.forEach((d) => {
+      const p = bang.get(d.sku)!;
+      d.sl = Math.min(d.sl, tonKhoCuaBienThe(p, d.mau));
+    });
     luuGio(gio);
     document.querySelector('[data-dang-tai]')?.remove();
     const ds = $('[data-ds]');
@@ -127,17 +133,20 @@ import { CO_DAT_HANG } from '../lib/che-do-ban';
           </div>
         </div>
         <button type="button" class="grid h-11 w-11 shrink-0 place-items-center text-than/70 transition hover:bg-kem hover:text-than" data-xoa>✕</button>`;
+      const anhMau = anhCuaBienThe(p, d.mau);
+      const tonMau = tonKhoCuaBienThe(p, d.mau);
+      const urlMau = urlCuaBienThe(p, d.mau);
       const anh = li.querySelector<HTMLAnchorElement>('[data-anh]')!;
-      anh.href = p.url;
-      if (p.anh) { const im = document.createElement('img'); im.src = p.anh; im.alt = p.ten; im.className = 'h-full w-full object-cover'; anh.append(im); }
-      else anh.innerHTML = '<span class="text-xs hoa text-da/70">2D</span>';
-      const t = li.querySelector<HTMLAnchorElement>('[data-ten]')!; t.href = p.url; t.textContent = p.ten;
+      anh.href = urlMau;
+      if (anhMau) { const im = document.createElement('img'); im.src = anhMau; im.alt = d.mau ? `${p.ten} — ${d.mau}` : p.ten; im.className = 'h-full w-full object-cover'; anh.append(im); }
+      else anh.innerHTML = '<span class="text-xs hoa text-da/70">L&amp;L</span>';
+      const t = li.querySelector<HTMLAnchorElement>('[data-ten]')!; t.href = urlMau; t.textContent = p.ten;
       li.querySelector('[data-phu]')!.textContent = [d.mau && `Màu: ${d.mau}`, d.size && `Size ${d.size}`, `${giaVN(p.gia)}/món`].filter(Boolean).join(' · ');
       li.querySelector('[data-sl]')!.textContent = String(d.sl);
       li.querySelector('[data-tien]')!.textContent = giaVN(p.gia * d.sl);
       li.querySelector('[data-xoa]')!.setAttribute('aria-label', `Xóa ${p.ten} khỏi giỏ`);
       li.querySelector('[data-giam]')!.addEventListener('click', () => { gio[i].sl = Math.max(1, d.sl - 1); luuGio(gio); veGio(); });
-      li.querySelector('[data-tang]')!.addEventListener('click', () => { gio[i].sl = Math.min(p.tonKho, d.sl + 1, 99); luuGio(gio); veGio(); });
+      li.querySelector('[data-tang]')!.addEventListener('click', () => { gio[i].sl = Math.min(tonMau, d.sl + 1, 99); luuGio(gio); veGio(); });
       li.querySelector('[data-xoa]')!.addEventListener('click', () => { gio.splice(i, 1); luuGio(gio); veGio(); });
       ds.append(li);
     });

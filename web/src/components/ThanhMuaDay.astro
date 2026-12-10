@@ -5,10 +5,12 @@ import { SHOP } from '../lib/shop';
 interface Props {
   giaBan: number;
   hetHang: boolean;
+  hetMau?: boolean;
   tenSanPham: string;
 }
 
-const { giaBan, hetHang, tenSanPham } = Astro.props;
+const { giaBan, hetHang, hetMau = false, tenSanPham } = Astro.props;
+const khoaMua = hetHang || hetMau;
 ---
 <div
   data-thanh-mua
@@ -26,6 +28,7 @@ const { giaBan, hetHang, tenSanPham } = Astro.props;
       <button
         type="button"
         data-dat-ngay-day
+        disabled={khoaMua}
         class="nut-chinh min-h-11 min-w-0 flex-1 whitespace-nowrap px-2.5 text-xs"
       >
         Đặt ngay
@@ -35,14 +38,14 @@ const { giaBan, hetHang, tenSanPham } = Astro.props;
     <button
       type="button"
       data-them-day
-      disabled={hetHang}
-      aria-label={hetHang ? 'Tạm hết hàng' : 'Thêm vào giỏ hàng'}
+      disabled={khoaMua}
+      aria-label={hetHang ? 'Tạm hết hàng' : hetMau ? 'Hết màu này' : 'Thêm vào giỏ hàng'}
       class:list={[
-        'min-h-11 whitespace-nowrap text-xs',
+        'min-h-11 whitespace-nowrap text-xs disabled:cursor-not-allowed disabled:opacity-50',
         hetHang ? 'nut-chinh min-w-0 flex-1 px-3' : 'nut-toi shrink-0 px-2.5',
       ]}
     >
-      {hetHang ? 'Tạm hết hàng' : '+ Giỏ hàng'}
+      {hetHang ? 'Tạm hết hàng' : hetMau ? 'Hết màu này' : '+ Giỏ hàng'}
     </button>
 
     <div class="flex shrink-0 items-center gap-1.5">

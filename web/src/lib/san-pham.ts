@@ -2,6 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'csv-parse/sync';
+import { slugMau, timBienTheTheoMau, taoUrlTheoMau, tongHopAnhJsonLd } from '../scripts/bien-the-mau.ts';
+
+export { slugMau, timBienTheTheoMau, taoUrlTheoMau, tongHopAnhJsonLd };
 
 export type MaDanhMuc = 'vi-da-nam' | 'vi-da-nu' | 'that-lung' | 'giay' | 'dep' | 'tui-dung-tai-lieu' | 'cap-da';
 export type Hinh = 'vi' | 'vinu' | 'thatlung' | 'giay' | 'dep' | 'tui' | 'cap';
@@ -46,6 +49,8 @@ const MA_MAU: Record<string, string> = {
 };
 export const maMau = (ten: string) => MA_MAU[ten.trim().toLowerCase()] ?? '#B8A88E';
 
+export type BienTheMau = { mau: string; maMau: string; tonKho: number; anh: string[] };
+
 export interface SanPham {
   sku: string;
   ten: string;
@@ -54,7 +59,7 @@ export interface SanPham {
   giaGoc: number | null;
   phanTramGiam: number | null;
   mau: string[];
-  bienThe: { mau: string; maMau: string; tonKho: number; anh: string[] }[];
+  bienThe: BienTheMau[];
   size: string[];
   chatLieu: string;
   xuatXu: string;
@@ -88,31 +93,42 @@ function docSo(s: string, cot: string, sku: string): number | null {
   return n;
 }
 
-let boNho: SanPham[] | null = null;
+const boNhoTheoThuMuc = new Map<string, SanPham[]>();
 
-export function laySanPham(): SanPham[] {
-  if (boNho) return boNho;
-  const file = path.resolve(process.cwd(), '../products/products.csv');
+export function laySanPham(thuMucTuyChon?: string): SanPham[] {
+  const thuMucProducts = thuMucTuyChon
+    ? path.resolve(thuMucTuyChon)
+    : process.env.LL_PRODUCTS_DIR
+      ? path.resolve(process.env.LL_PRODUCTS_DIR)
+      : path.resolve(process.cwd(), '../products');
+  const daCo = boNhoTheoThuMuc.get(thuMucProducts);
+  if (daCo) return daCo;
+  const file = path.join(thuMucProducts, 'products.csv');
   const dong: Record<string, string>[] = parse(fs.readFileSync(file, 'utf8'), {
     columns: true, skip_empty_lines: true, trim: true, bom: true,
   });
-  const fileMauAnh = path.resolve(process.cwd(), '../products/mau-anh.csv');
+  const fileMauAnh = path.join(thuMucProducts, 'mau-anh.csv');
   const dongMauAnh: Record<string, string>[] = fs.existsSync(fileMauAnh)
     ? parse(fs.readFileSync(fileMauAnh, 'utf8'), { columns: true, skip_empty_lines: true, trim: true, bom: true })
     : [];
-  const bienTheTheoSku = new Map<string, SanPham['bienThe']>();
-  for (const mau of dongMauAnh) {
+  const bienTheTheoSku = new Map<string, { thuTu: number; chiSo: number; muc: BienTheMau }[]>();
+  dongMauAnh.forEach((mau, chiSo) => {
     const sku = (mau.sku ?? '').trim();
     const danhSach = bienTheTheoSku.get(sku) ?? [];
+    const thuTuSo = Number(mau.thu_tu);
     danhSach.push({
-      mau: (mau.mau ?? '').trim(),
-      maMau: maMau((mau.mau ?? '').trim()),
-      tonKho: docSo(mau.ton_kho ?? '', 'ton_kho', sku) ?? 0,
-      anh: tachDanh(mau.anh ?? '').map((a) => (a.startsWith('http') ? a : `/anh-sp/${a}`)),
+      thuTu: Number.isFinite(thuTuSo) && mau.thu_tu !== '' ? thuTuSo : chiSo + 1,
+      chiSo,
+      muc: {
+        mau: (mau.mau ?? '').trim(),
+        maMau: maMau((mau.mau ?? '').trim()),
+        tonKho: docSo(mau.ton_kho ?? '', 'ton_kho', sku) ?? 0,
+        anh: tachDanh(mau.anh ?? '').map((a) => (a.startsWith('http') ? a : `/anh-sp/${a}`)),
+      },
     });
     bienTheTheoSku.set(sku, danhSach);
-  }
-  boNho = dong.map((d) => {
+  });
+  const ketQua = dong.map((d) => {
     const sku = d.sku;
     const giaBan = docSo(d.gia_ban, 'gia_ban', sku);
     if (giaBan === null) throw new Error(`products.csv: ${sku} thiếu gia_ban`);
@@ -123,10 +139,13 @@ export function laySanPham(): SanPham[] {
     if (danhMuc.coSize && !size.length) throw new Error(`products.csv: ${sku} (${danhMuc.ten}) cần cột size, ví dụ 38|39|40`);
     const video = (d.video ?? '').trim();
     const mau = tachDanh(d.mau ?? '');
-    const bienThe = bienTheTheoSku.get(sku) ?? (mau.length ? [{
-      mau: mau[0], maMau: maMau(mau[0]), tonKho: docSo(d.ton_kho, 'ton_kho', sku) ?? 0,
-      anh: tachDanh(d.anh ?? '').map((a) => (a.startsWith('http') ? a : `/anh-sp/${a}`)),
-    }] : []);
+    const dsRaw = bienTheTheoSku.get(sku);
+    const bienThe: BienTheMau[] = dsRaw
+      ? [...dsRaw].sort((a, b) => a.thuTu - b.thuTu || a.chiSo - b.chiSo).map((x) => x.muc)
+      : (mau.length ? [{
+        mau: mau[0], maMau: maMau(mau[0]), tonKho: docSo(d.ton_kho, 'ton_kho', sku) ?? 0,
+        anh: tachDanh(d.anh ?? '').map((a) => (a.startsWith('http') ? a : `/anh-sp/${a}`)),
+      }] : []);
     return {
       sku,
       ten: d.ten,
@@ -148,7 +167,8 @@ export function laySanPham(): SanPham[] {
       url: `/san-pham/${sku.toLowerCase()}`,
     } satisfies SanPham;
   });
-  return boNho;
+  boNhoTheoThuMuc.set(thuMucProducts, ketQua);
+  return ketQua;
 }
 
 export const coDuLieuMau = () => laySanPham().some((s) => s.laMau);

@@ -1,14 +1,19 @@
 ---
 import HinhMinhHoa from './HinhMinhHoa.astro';
-import { giaVN, maMau, khoangGiaCua, nhanSize, type SanPham } from '../lib/san-pham';
+import { giaVN, maMau, khoangGiaCua, nhanSize, taoUrlTheoMau, type SanPham } from '../lib/san-pham';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
 import { chu } from '../lib/sua-chu-toan-trang';
 interface Props { sp: SanPham; uuTien?: boolean; chuyenTrang?: boolean }
 const { sp, uuTien = false, chuyenTrang = true } = Astro.props;
 const hetHang = sp.tonKho <= 0;
 const sizeText = nhanSize(sp);
-const anhThuocTinh = sp.anh[0] ? thuocTinhAnh(sp.anh[0], 480, 600, '(max-width: 640px) 50vw, 25vw') : {};
+const bienThe = sp.bienThe.length ? sp.bienThe : [];
+const coNhieuMau = bienThe.length > 1;
+const anhDau = bienThe[0]?.anh[0] ?? sp.anh[0];
+const anhThuocTinh = anhDau ? thuocTinhAnh(anhDau, 480, 600, '(max-width: 640px) 50vw, 25vw') : {};
 const tenChuyenTrang = chuyenTrang ? `sp-anh-${sp.sku.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : undefined;
+const mauHienThi = bienThe.slice(0, 4);
+const soMauThem = Math.max(0, bienThe.length - 4);
 ---
 <article
   class="the-sang group relative flex flex-col border border-[#D4CEC3] bg-[#F8F6F1]"
@@ -21,9 +26,12 @@ const tenChuyenTrang = chuyenTrang ? `sp-anh-${sp.sku.toLowerCase().replace(/[^a
   data-size={sp.size.join('|')}
 >
   <a href={sp.url} class="the-sp-anh relative block aspect-[4/5] overflow-hidden border-b border-[#D4CEC3] bg-kemdam">
-    {sp.anh[0] ? (
+    {anhDau ? (
       <img
-        src={sp.anh[0]}
+        data-anh-the
+        data-anh-goc={anhDau}
+        data-srcset-goc={anhThuocTinh.srcset ?? ''}
+        src={anhDau}
         {...anhThuocTinh}
         alt={sp.ten}
         loading={uuTien ? 'eager' : 'lazy'}
@@ -52,6 +60,38 @@ const tenChuyenTrang = chuyenTrang ? `sp-anh-${sp.sku.toLowerCase().replace(/[^a
     <h3 class="the-sp-tieu-de mt-1.5 line-clamp-2 font-sans text-[17px] font-semibold leading-snug text-than">
       <a data-ll-id={`san-pham.${sp.sku}.ten`} href={sp.url} class="after:absolute after:inset-0 after:content-[''] group-hover:text-dasang">{chu(`san-pham.${sp.sku}.ten`, sp.ten)}</a>
     </h3>
+    {coNhieuMau && (
+      <div
+        data-ds-cham-mau
+        class="relative z-10 mt-1.5 flex flex-wrap items-center gap-1.5"
+        aria-label={`Màu: ${bienThe.map((b) => b.mau).join(', ')}`}
+      >
+        {mauHienThi.map((b, i) => {
+          const anhMau = b.anh[0] ?? anhDau ?? '';
+          const metaMau = anhMau ? thuocTinhAnh(anhMau, 480, 600, '(max-width: 640px) 50vw, 25vw') : {};
+          return (
+            <a
+              href={taoUrlTheoMau(sp.url, b.mau, true)}
+              data-cham-mau={b.mau}
+              data-anh-mau={anhMau}
+              data-srcset-mau={metaMau.srcset ?? ''}
+              title={b.tonKho <= 0 ? `${b.mau} — Hết màu này` : b.mau}
+              aria-label={`${sp.ten} — Màu ${b.mau}`}
+              class:list={[
+                'inline-flex h-5 w-5 items-center justify-center rounded-full border border-transparent transition hover:border-than focus-visible:border-than',
+                i === 0 && 'border-than/60',
+                b.tonKho <= 0 && 'opacity-50',
+              ]}
+            >
+              <span class="block h-3.5 w-3.5 rounded-full border border-than/30" style={`background:${b.maMau}`}></span>
+            </a>
+          );
+        })}
+        {soMauThem > 0 && (
+          <span class="text-xs font-semibold text-than/75" aria-label={`Còn ${soMauThem} màu khác`}>+{soMauThem}</span>
+        )}
+      </div>
+    )}
     {sp.moTaNgan && (
       <p class="the-sp-mo-ta-ngang mt-3 hidden line-clamp-3 text-sm leading-relaxed text-than/80">{sp.moTaNgan}</p>
     )}
@@ -64,7 +104,7 @@ const tenChuyenTrang = chuyenTrang ? `sp-anh-${sp.sku.toLowerCase().replace(/[^a
           <b class="the-sp-gia text-sm font-bold text-than sm:text-base">{giaVN(sp.giaBan)}</b>
           {sp.giaGoc && <s class="text-xs text-than/65">{giaVN(sp.giaGoc)}</s>}
         </div>
-        {sp.mau.length > 0 && (
+        {!coNhieuMau && sp.mau.length > 0 && (
           <div class="flex items-center gap-1" aria-label={`Màu: ${sp.mau.join(', ')}`}>
             {sp.mau.slice(0, 4).map((m) => (
               <i class="h-3 w-3 border border-than/30" style={`background:${maMau(m)}`} title={m}></i>
@@ -78,3 +118,43 @@ const tenChuyenTrang = chuyenTrang ? `sp-anh-${sp.sku.toLowerCase().replace(/[^a
     </div>
   </div>
 </article>
+
+<script>
+  const w = window as Window & { __llChamMauDaGan?: boolean };
+  if (!w.__llChamMauDaGan) {
+    w.__llChamMauDaGan = true;
+    const doiAnhThe = (the: Element | null, src: string, srcset: string) => {
+      const img = the?.querySelector<HTMLImageElement>('[data-anh-the]');
+      if (!img || !src) return;
+      if (img.getAttribute('src') !== src) img.src = src;
+      if (srcset) img.srcset = srcset;
+      else img.removeAttribute('srcset');
+    };
+    const khoiPhucAnhThe = (the: Element | null) => {
+      const img = the?.querySelector<HTMLImageElement>('[data-anh-the]');
+      if (!img) return;
+      const goc = img.dataset.anhGoc;
+      if (goc) doiAnhThe(the, goc, img.dataset.srcsetGoc ?? '');
+    };
+    document.addEventListener('pointerover', (e) => {
+      if ((e as PointerEvent).pointerType === 'touch') return;
+      const cham = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('[data-cham-mau]');
+      if (!cham) return;
+      const the = cham.closest('[data-the-sp]');
+      doiAnhThe(the, cham.dataset.anhMau ?? '', cham.dataset.srcsetMau ?? '');
+    });
+    document.addEventListener('focusin', (e) => {
+      const cham = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('[data-cham-mau]');
+      if (!cham) return;
+      const the = cham.closest('[data-the-sp]');
+      doiAnhThe(the, cham.dataset.anhMau ?? '', cham.dataset.srcsetMau ?? '');
+    });
+    document.addEventListener('pointerout', (e) => {
+      const ds = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-ds-cham-mau]');
+      if (!ds) return;
+      const sang = (e as PointerEvent).relatedTarget as Node | null;
+      if (sang && ds.contains(sang)) return;
+      khoiPhucAnhThe(ds.closest('[data-the-sp]'));
+    });
+  }
+</script>

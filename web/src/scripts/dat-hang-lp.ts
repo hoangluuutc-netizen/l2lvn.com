@@ -1,6 +1,7 @@
 // Logic tương tác cho Landing Page 1 sản phẩm: đổi ảnh, thử khắc tên, tính combo tự động, bắt UTM, gửi đơn 1 bước & Meta Pixel.
 import { KHOA_DON, chuanHoaSdt, sdtHopLe, type Don } from './dat-hang';
 import { giaVN } from './gio-hang';
+import { timBienTheTheoMau } from './bien-the-mau';
 import { tinhGiaComboLP, type QuyTacComboLP } from '../lib/landing-pages';
 import { tinhPhiDichVu } from '../lib/phi-dich-vu';
 
@@ -9,6 +10,14 @@ const KHOA_UTM = 'l2l-utm-v1';
 
 type DuLieuDvhc = { tinh: [number, string, [number, string][]][] };
 
+interface BienTheLP {
+  mau: string;
+  slug: string;
+  maMau: string;
+  tonKho: number;
+  anh: { src: string; srcset: string; thumbSrcset: string; vuong: boolean }[];
+}
+
 interface CauHinhFormLP {
   sku: string;
   ten: string;
@@ -16,6 +25,7 @@ interface CauHinhFormLP {
   mauMacDinh: string;
   slug: string;
   combo: QuyTacComboLP;
+  bienThe?: BienTheLP[];
 }
 
 const hai = (n: number) => String(n).padStart(2, '0');
@@ -60,30 +70,45 @@ export async function khoiTaoLandingPage() {
     currency: 'VND',
   });
 
-  // --- 1. Gallery 4 góc ảnh thật ---
+  // --- 1. Gallery ảnh thật & đổi ảnh theo màu biến thể ---
   const anhChinh = root.querySelector<HTMLImageElement>('[data-lp-anh-chinh]');
-  const dsThumb = [...root.querySelectorAll<HTMLButtonElement>('[data-lp-thumb]')];
-  dsThumb.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const src = btn.dataset.lpThumb;
-      if (anhChinh && src) {
-        anhChinh.src = src;
-        if (btn.dataset.lpSrcset) {
-          anhChinh.srcset = btn.dataset.lpSrcset;
-          anhChinh.sizes = '(max-width: 768px) 100vw, 48vw';
-        } else {
-          anhChinh.removeAttribute('srcset');
-          anhChinh.removeAttribute('sizes');
-        }
-      }
-      dsThumb.forEach((b) => {
-        const active = b === btn;
-        b.setAttribute('aria-pressed', String(active));
-        b.classList.toggle('border-trang', active);
-        b.classList.toggle('border-white/20', !active);
+  const thuVienLp = root.querySelector<HTMLElement>('[data-lp-thu-vien]');
+  const anhSticky = root.querySelector<HTMLImageElement>('[data-lp-sticky-anh]');
+  const elTenMauLp = root.querySelector<HTMLElement>('[data-lp-ten-mau]');
+  const elHetMauLp = root.querySelector<HTMLElement>('[data-lp-het-mau]');
+  const dsNutMauHero = [...root.querySelectorAll<HTMLButtonElement>('[data-lp-mau]')];
+
+  const datAnhChinhLp = (src: string, srcset: string, vuong: boolean) => {
+    if (!anhChinh || !src) return;
+    anhChinh.src = src;
+    if (srcset) {
+      anhChinh.srcset = srcset;
+      anhChinh.sizes = '(max-width: 768px) 100vw, 48vw';
+    } else {
+      anhChinh.removeAttribute('srcset');
+      anhChinh.removeAttribute('sizes');
+    }
+    anhChinh.classList.toggle('object-contain', vuong);
+    anhChinh.classList.toggle('bg-white', vuong);
+    anhChinh.classList.toggle('object-cover', !vuong);
+  };
+
+  const ganSuKienThumbLp = () => {
+    const dsThumb = [...root.querySelectorAll<HTMLButtonElement>('[data-lp-thumb]')];
+    dsThumb.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const src = btn.dataset.lpThumb ?? '';
+        datAnhChinhLp(src, btn.dataset.lpSrcset ?? '', btn.dataset.lpVuong === '1');
+        dsThumb.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('border-trang', active);
+          b.classList.toggle('border-white/20', !active);
+        });
       });
     });
-  });
+  };
+  ganSuKienThumbLp();
 
   // --- 2. Mô phỏng khắc tên tương tác & gắn thẳng vào Form ---
   const oThuKhac = root.querySelector<HTMLInputElement>('[data-lp-thu-khac]');
@@ -117,6 +142,7 @@ export async function khoiTaoLandingPage() {
 
   // --- 3. Chọn gói số lượng & tự tính tiền combo ---
   const $ = <T extends Element = HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  let bienTheDangChon: BienTheLP | null = cfg.bienThe?.[0] ?? null;
   const oSl = $<HTMLInputElement>('input[name="soLuong"]');
   const nutGiam = $<HTMLButtonElement>('[data-sl-giam]');
   const nutTang = $<HTMLButtonElement>('[data-sl-tang]');
@@ -170,7 +196,13 @@ export async function khoiTaoLandingPage() {
     elDongCoc.classList.toggle('hidden', phi.tienCoc <= 0);
     elCoc.textContent = giaVN(phi.tienCoc);
     elCodConLai.textContent = giaVN(phi.codConLai);
-    elNutDat.textContent = `Đặt hàng · ${giaVN(phi.tong)}`;
+    if (bienTheDangChon && bienTheDangChon.tonKho <= 0) {
+      elNutDat.disabled = true;
+      elNutDat.textContent = 'Hết màu này';
+    } else {
+      elNutDat.disabled = false;
+      elNutDat.textContent = `Đặt hàng · ${giaVN(phi.tong)}`;
+    }
     if (stickyGia) stickyGia.textContent = giaVN(phi.tong);
 
     dsGoi.forEach((b) => {
@@ -195,8 +227,92 @@ export async function khoiTaoLandingPage() {
   nutTang.addEventListener('click', () => { capNhatGia(Number(oSl.value) + 1); banInitiate(); });
   oSl.addEventListener('change', () => { capNhatGia(Number(oSl.value)); banInitiate(); });
   form.addEventListener('input', (e) => { if ((e.target as HTMLInputElement).name === 'khacTen') capNhatGia(); });
-  form.addEventListener('change', (e) => { if (['hopQua', 'thanhToan'].includes((e.target as HTMLInputElement).name)) capNhatGia(); });
+  form.addEventListener('change', (e) => {
+    const ten = (e.target as HTMLInputElement).name;
+    if (['hopQua', 'thanhToan'].includes(ten)) capNhatGia();
+    if (ten === 'mau') apDungMauLp((e.target as HTMLInputElement).value);
+  });
+
+  // Đồng bộ đổi màu giữa Hero LP và form đặt hàng (đổi toàn bộ dải ảnh và trạng thái còn/hết màu)
+  function apDungMauLp(tenMau: string) {
+    if (!cfg.bienThe?.length) return;
+    const { bienThe: bt } = timBienTheTheoMau(cfg.bienThe, tenMau);
+    if (!bt) return;
+    bienTheDangChon = bt;
+    if (elTenMauLp) elTenMauLp.textContent = bt.mau;
+    if (elHetMauLp) elHetMauLp.classList.toggle('hidden', bt.tonKho > 0);
+    dsNutMauHero.forEach((b) => {
+      const chon = b.dataset.lpMau === bt.mau;
+      b.setAttribute('aria-pressed', String(chon));
+      b.classList.toggle('border-trang', chon);
+      b.classList.toggle('bg-trang', chon);
+      b.classList.toggle('text-than', chon);
+      b.classList.toggle('border-white/25', !chon);
+      b.classList.toggle('bg-white/5', !chon);
+      b.classList.toggle('text-[#F5F0E6]', !chon);
+    });
+    const radioForm = form.querySelector<HTMLInputElement>(`input[name="mau"][value="${CSS.escape(bt.mau)}"]`);
+    if (radioForm && !radioForm.checked) radioForm.checked = true;
+    const anhDau = bt.anh[0];
+    if (anhDau) {
+      datAnhChinhLp(anhDau.src, anhDau.srcset, anhDau.vuong);
+      if (anhSticky) {
+        anhSticky.src = anhDau.src;
+        anhSticky.removeAttribute('srcset');
+      }
+    }
+    if (thuVienLp && bt.anh.length > 1) {
+      const nhieuAnh = bt.anh.length >= 5;
+      thuVienLp.className = nhieuAnh
+        ? 'mt-3 flex gap-2.5 overflow-x-auto scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+        : 'mt-3 grid grid-cols-4 gap-2.5';
+      thuVienLp.replaceChildren();
+      bt.anh.forEach((a, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.lpThumb = a.src;
+        btn.dataset.lpSrcset = a.srcset;
+        btn.dataset.lpVuong = a.vuong ? '1' : '0';
+        btn.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+        btn.setAttribute('aria-label', `Xem ảnh góc ${idx + 1}`);
+        btn.className = [
+          'overflow-hidden border-2 bg-white transition',
+          nhieuAnh ? 'w-[calc((100%-1.875rem)/4)] shrink-0 snap-start' : '',
+          idx === 0 ? 'border-trang' : 'border-white/20 hover:border-trang/70',
+        ].filter(Boolean).join(' ');
+        const img = document.createElement('img');
+        img.src = a.src;
+        if (a.thumbSrcset) {
+          img.srcset = a.thumbSrcset;
+          img.sizes = '25vw';
+        }
+        img.alt = '';
+        img.loading = 'lazy';
+        img.className = `aspect-square w-full ${a.vuong ? 'bg-white object-contain' : 'object-cover'}`;
+        btn.append(img);
+        thuVienLp.append(btn);
+      });
+      ganSuKienThumbLp();
+    }
+    if (bt.tonKho <= 0) {
+      elNutDat.disabled = true;
+      elNutDat.textContent = 'Hết màu này';
+    } else {
+      elNutDat.disabled = false;
+      capNhatGia();
+    }
+  }
+  dsNutMauHero.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.lpMau) apDungMauLp(btn.dataset.lpMau);
+    });
+  });
+
   capNhatGia(1);
+  if (bienTheDangChon && bienTheDangChon.tonKho <= 0) {
+    elNutDat.disabled = true;
+    elNutDat.textContent = 'Hết màu này';
+  }
 
   form.addEventListener('focusin', banInitiate, { once: true });
 
