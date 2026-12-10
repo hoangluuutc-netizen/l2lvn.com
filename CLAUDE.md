@@ -19,7 +19,8 @@
 
 ## Quy tắc bắt buộc
 - **Bảng chỉnh trực quan:** chủ shop tự chỉnh qua `MO-TRINH-CHINH-SUA.bat`, lưu vào `web/src/data/giao-dien.json`. Đây là dữ liệu của chủ shop: **không ghi đè, không đặt lại**. Trang chủ và menu dùng mã cố định `data-ll-id` (khóa `id::…`): giữ nguyên mã khi đổi bố cục. Trang khác vẫn có thể lưu khóa theo thứ tự thẻ, đổi bố cục thì phải chuyển khóa theo.
-- Giá, size, chất liệu, tồn kho CHỈ lấy từ `products/products.csv`. Thiếu thì hỏi chủ shop, không tự điền.
+- Giá, size, chất liệu, tồn tổng CHỈ lấy từ `products/products.csv`; màu, ảnh và tồn theo màu lấy từ `products/mau-anh.csv`. Thiếu thì hỏi chủ shop, không tự điền.
+- Cập nhật dữ liệu sản phẩm qua bảng V2 và `CAP-NHAT-SAN-PHAM.bat`.
 - Được ghi "da bò thật" (shop có chứng nhận). **Không** dùng: "100%", "tốt nhất", "số 1", "cao cấp nhất", "rẻ nhất", "bền vĩnh viễn"; không bịa đánh giá, số đã bán, chứng nhận, công dụng.
 - Xưng hô: gọi khách là "quý khách" hoặc "anh/chị"; tự xưng "L&L" hoặc "chúng tôi". Tiếng Việt có dấu.
 - Giá: 1.290.000đ. Ngày: dd/mm/yyyy. Điện thoại: 0353 458 838.

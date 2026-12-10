@@ -493,3 +493,38 @@
 
 - Cả 4 SKU trong `products/products.csv` hiện để trống cột `video`, nên luồng phát video mp4 và YouTube mới được kiểm tra bằng kịch bản giả lập trong `web/tests/e2e/gioi-thieu-sp.mjs`; khi chủ shop thêm link YouTube hoặc tệp mp4 thật lần đầu nên kiểm tra nhanh một lượt trên điện thoại iOS/Android thật (chính sách autoplay có tiếng của Safari/Chrome di động).
 - 3 SKU `TD.D01`, `VNU.D01`, `VNU.D02` chưa có nội dung diễn giải trong `web/src/lib/gioi-thieu-sp.ts` nên khối tự ẩn theo đúng yêu cầu; khi chủ shop cung cấp nội dung có thể thêm theo hướng dẫn ở đầu tệp.
+
+## LL-M8 — Bảng cập nhật sản phẩm V2
+
+- **Ngày:** 11/12/2026
+- **Agent:** Codex
+- **TASK:** `D:\AI\_DIEU_PHOI\TASK_LL-M8.md`
+- **Nhánh:** `task/LL-M8`
+- **Trạng thái:** hoàn tất trên nhánh task; chưa commit theo yêu cầu của Claude.
+
+### Đã làm
+
+- `web/src/lib/san-pham.ts`: thêm `bienThe` đọc từ `products/mau-anh.csv`; khi tệp không có biến thể thì lùi về màu và ảnh cũ. `mau`, `anh` vẫn giữ cách đọc tương thích; tồn của sản phẩm vẫn là tổng.
+- Tạo `web/tools/san-pham/chuan.mjs`, `ten-mau.mjs`, `tao-bang-mau.mjs`, `nhap-bang.mjs`. Mẫu Excel có 3 trang, 4 sản phẩm hiện tại, danh sách màu/danh mục/thao tác, công thức thư mục ảnh, hướng dẫn và vùng nhập trạng thái. Bảng V2 và ảnh gốc được tạo vật lý nhưng bị `.gitignore` loại khỏi Git theo quy định.
+- Tạo `products/mau-anh.csv` cho 4 biến thể màu hiện tại; chép đủ 16 ảnh gốc thành `products/anh-goc/<SKU>/<màu>/1.webp…4.webp`.
+- Công cụ nhập kiểm tra sản phẩm/màu/ảnh, sắp số ảnh theo thứ tự số, chuyển WebP cạnh dài tối đa 1600px, chất lượng 82, bỏ ảnh trùng pixel trong cùng màu; giữ nguyên sản phẩm cũ nếu dữ liệu mới chưa đạt. CSV chỉ được thay qua tệp tạm/đổi tên; có sao lưu tối đa 10 lần khi có sản phẩm được thêm/sửa/xóa. `--thu` không ghi báo cáo, Excel, CSV, ảnh hay sao lưu.
+- Thêm `CAP-NHAT-SAN-PHAM.bat`, hai lệnh npm, test dùng thư mục tạm, hướng dẫn cho chủ shop; cập nhật `.gitignore` và quy tắc trong `CLAUDE.md`.
+
+### Lệnh đã chạy và kết quả
+
+- `node tools/san-pham/tao-bang-mau.mjs` (trong `web/`): đạt, tạo `products/BANG-CAP-NHAT-SAN-PHAM-V2.xlsx`.
+- `node --test tests/nhap-san-pham.test.mts`: đạt **7/7** (3 màu × 4 ảnh; 7 ảnh và thứ tự ảnh 10 sau 9; thiếu màu/ảnh; giữ dữ liệu cũ; SKU trùng; giá sai; `--thu`; đọc biến thể và fallback).
+- `npm.cmd --prefix web run nhap-san-pham -- --thu`: đạt; báo cả 4 SKU chưa đủ 3 màu và giữ nguyên dữ liệu.
+- `npm.cmd --prefix web run nhap-san-pham`: đạt; đúng 4 SKU chưa đủ 3 màu, ghi trạng thái/báo cáo; không cập nhật sản phẩm.
+- `git diff -- products/products.csv`: rỗng. Giá, tên, mô tả và toàn bộ nội dung CSV hiện tại không thay đổi.
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd test`: đạt **111/111**.
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build`: đạt **29 trang**.
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run test:e2e`: đạt **21/21** giao diện chung + **60/60** kiểm tra sản phẩm di động (375/390/1280px).
+- `git diff --check`: đạt; Git chỉ in cảnh báo chuẩn hóa LF/CRLF cho `.gitignore` và `CLAUDE.md`.
+
+### Rủi ro / việc còn lại
+
+- Bảng điền sẵn mỗi SKU một màu như dữ liệu hiện tại; cần chủ shop bổ sung tối thiểu hai màu nữa cho từng sản phẩm và 4–12 ảnh/màu trước khi các sản phẩm được cập nhật. Lượt nhập thật vừa chạy đã giữ nguyên cả bốn sản phẩm đúng yêu cầu.
+- HEIC phụ thuộc khả năng giải mã của `sharp`; nếu không đọc được, công cụ báo tệp ảnh cụ thể và không đưa sản phẩm đó lên web. Đóng Excel trước khi chạy để công cụ ghi trạng thái vào workbook.
+- Chưa commit: theo yêu cầu của Claude để nguyên thay đổi trong working tree; không push/merge.
+- Diff `products/products.csv`: **không có**. Workbook V2, ảnh trong `products/anh-goc/`, sao lưu và báo cáo được ignore theo đúng phiếu; `products/mau-anh.csv` được giữ trong phạm vi theo dõi.
