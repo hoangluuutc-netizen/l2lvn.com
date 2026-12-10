@@ -308,3 +308,47 @@
 - `npm.cmd run test:e2e`: đạt **21/21** giao diện và **60/60** trang sản phẩm; không gửi đơn thật.
 - `PUBLIC_DAT_HANG=0 ASTRO_TELEMETRY_DISABLED=1 npm.cmd run build`: đạt, 28 trang. HTML `/san-pham/vn.uw.n01` có CTA Zalo và gọi, không có `[data-them]`, hộp thoại chọn màu hay link `/dat-hang`.
 - Chưa commit; không push/merge.
+
+## LL-M8 — Landing page chạy quảng cáo Facebook `/mua/vi-da-nguyen-khoi`
+
+- **Ngày:** 10/12/2026
+- **Agent:** Antigravity
+- **TASK:** `.dieuphoi/TASK_LL-M8.md`
+- **Nhánh:** `task/LL-M8`
+- **Trạng thái:** hoàn tất trên nhánh task, chưa push/merge.
+
+### Đã làm
+
+- **Trang mới `web/src/pages/mua/[slug].astro`** (tuyến `/mua/vi-da-nguyen-khoi` dùng chung `LANDING_PAGES` + `LandingLayout`, gắn `noindex, nofollow`, giữ nguyên `/lp/vi-da-nguyen-khoi` để so sánh A/B, không có menu điều hướng đi trang khác ngoài logo và nút gọi `035.345.8838`):
+  - **a. Dải cam kết 1 dòng** trên cùng: `Miễn phí giao toàn quốc · Kiểm hàng trước khi trả tiền · Bảo hành 5 năm · Sản xuất tại Việt Nam`; chạy chữ ngang trên điện thoại và tự dừng/ngắt dòng gọn khi `prefers-reduced-motion: reduce`.
+  - **b. Màn 1 (`390×700` thấy trọn không cần cuộn):** thư viện 4 ảnh thật `vn-uw-n01-1..4` vuốt ngang (`scroll-snap`, ảnh đầu `loading="eager"` + `fetchpriority="high"`, ảnh 3 vuông `object-contain bg-white`, có chấm + số `1 / 4`), H1 rõ ràng `"Ví da bò nguyên khối, không đường may"`, giá `390.000đ` cạnh giá gạch `699.000đ` + `Tiết kiệm 309.000đ` (tính từ CSV), 3 nhãn ngắn (`12 × 10 cm · 1 ngăn tiền + 2 khe thẻ · Nhận khắc tên`), nút chính `Đặt hàng ngay` (`48px`) và **ngày nhận dự kiến** tính theo hôm nay.
+  - **c. Chọn gói & Khắc tên / Hộp quà:** dùng `goiChonNhanh` + `combo` sẵn có, xem trước chữ khắc trực tiếp, ô nhập khắc tên và ô chọn hộp quà — đồng bộ 2 chiều với form `#dat-hang-ngay` và thanh mua dính đáy.
+  - **d. 4 khối lợi ích:** 4 ảnh riêng biệt `vn-uw-n01-1..4` (không lặp ảnh), kèm bảng thông số gọn; hiển thị dạng thẻ ngang gọn trên điện thoại và lưới 4 cột trên máy tính.
+  - **e. Bảng so sánh (`soSanh`):** bảng 2 cột gọn không cuộn ngang trên điện thoại, 3 cột trên máy tính.
+  - **f. Cam kết & Showroom Hà Nội (dải tối duy nhất trong `<main>`):** bảo hành 5 năm đồ da (không ghi bảo hành đường may cho ví nguyên khối), đổi trả 3 ngày (kèm link `/chinh-sach/doi-tra`, `/chinh-sach/bao-hanh`, `/chinh-sach/van-chuyen`), kiểm hàng COD, showroom thật (`SHOP.phapLy.diaChiDayDu` + bản đồ + Zalo). Khối đánh giá khách (`danhGia`) ẩn hoàn toàn vì chưa có dữ liệu thật.
+  - **g. Tách form dùng chung `web/src/components/FormDatHangLP.astro`** từ `/lp/[slug].astro` và dùng cho cả hai trang, giữ nguyên hành vi trang cũ (`dongY`, `CO_DAT_HANG`, chế độ chỉ liên hệ, Pixel, UTM); hỗ trợ ẩn nút gói lặp trên `/mua/` nhưng vẫn giữ đồng bộ hoàn toàn qua `dat-hang-lp.ts`.
+  - **h. FAQ** dạng `<details>` dùng `faqMua` (không nhắc bảo hành đường may cho ví không đường may; giữ nguyên chữ gốc của `lp.faq` cho `/lp/`).
+  - **i. Thanh mua dính đáy điện thoại (`data-mua-sticky`):** hiện sau khi lướt qua nút ở màn 1, ẩn ở đầu trang, khi tới `#dat-hang-ngay` và khi tới `footer` (không che chân trang pháp lý); ẩn hoàn toàn khi `PUBLIC_DAT_HANG=0`.
+- **Hàm thuần tính ngày giao `web/src/lib/ngay-giao.ts`:** `tinhNgayGiaoDuKien`, `congNgay`, `dinhDangNgayVN` (Hà Nội 1–2 ngày, tỉnh khác 2–5 ngày theo `chinh-sach.ts`), SSR lúc build và tự tính lại theo ngày hiện tại trên trình duyệt khách.
+- **Mở rộng tối thiểu:** `web/src/lib/landing-pages.ts` (chỉ thêm trường mới `tieuDeMua`, `nhanTinhNangMua`, `faqMua`, `danhGia`, không đổi chữ cũ), `web/src/layouts/LandingLayout.astro` (chỉ thêm tùy chọn `noindex`, `anThongBaoDauTrang`, `anNutHeader` và slot `truocHeader`), `web/src/styles/global.css` (chỉ thêm CSS cho dải cam kết).
+- **Kiểm thử bổ sung:** thêm `web/tests/ngay-giao.test.mts`, mở rộng `web/tests/landing-page.test.mts` và tạo kịch bản E2E riêng `web/tests/e2e/mua-lp.mjs` (không gửi đơn thật ra ngoài).
+
+### Số đo giao diện `/mua/vi-da-nguyen-khoi`
+
+- **Chiều cao trang:** `390px` = **`6464px`** (mục tiêu `≤ 6500px`) · `1280px` = **`5519px`**.
+- **Màn 1 ở `390×700`:** ảnh chính `306px` (`top 109px` → `bottom 415px`) · H1 `top 428px` → `bottom 486px` · giá đến `518px` · nút chính `Đặt hàng ngay` `top 562px` → `bottom 610px` (cao `48px`) · ngày nhận dự kiến hiện đầy đủ ngay dưới nút.
+- **Ảnh chụp nghiệm thu:** `docs/kiem-thu/2026-12-10/LL-M8/` (`mua-390-man1.png`, `mua-390-full.png`, `mua-1280-man1.png`, `mua-1280-full.png`).
+
+### Lệnh đã chạy & kết quả
+
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build`: đạt, **29 trang** (`16/16` ảnh có biến thể WebP).
+- `Set-Location web; npm.cmd test`: đạt **87/87** (20 suites, 0 lỗi — gồm 4 test mới cho `ngay-giao.ts` và kiểm tra HTML `/mua/` + `/lp/`).
+- `node web/tests/e2e/mua-lp.mjs --chup`: đạt **15/15** ở `375×700`, `390×700`, `1280×800` (0 tràn ngang, 0 lỗi console/HTTP, màn 1 đạt, đồng bộ chọn gói/khắc tên/hộp quà đạt, thanh dính đáy hiện/ẩn đúng, Pixel bắn đủ `ViewContent`/`AddToCart`/`InitiateCheckout`, thiếu `dongY` bị chặn, gửi đơn thử sang `/cam-on` đúng dữ liệu, `/lp/vi-da-nguyen-khoi` giữ nguyên; 0 POST ngoại miền).
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; $env:PUBLIC_DAT_HANG='0'; npm.cmd run build; node tests/e2e/mua-lp.mjs`: đạt **11/11** — xác nhận chế độ tắt đặt hàng không còn nút đặt hàng, không còn form đặt và không có thanh mua đáy.
+
+### Chưa xong / rủi ro
+
+- Trong `dat-hang-lp.ts` (nằm ngoài phạm vi sửa của TASK), trường `nguon` mặc định khi không có UTM đang gắn tiền tố `/lp/${slug}`; đơn từ `/mua/vi-da-nguyen-khoi` khi chạy quảng cáo Facebook nên gắn `utm_source`/`utm_content` rõ (ví dụ `utm_content=mua-lp`) để phân biệt trong Google Sheets khi chạy A/B với `/lp/vi-da-nguyen-khoi`.
+- Đường dẫn `/mua/vi-da-nguyen-khoi` đã có `<meta name="robots" content="noindex, nofollow">` nhưng vẫn xuất hiện trong `sitemap-0.xml` do `web/astro.config.mjs` nằm ngoài phạm vi sửa của TASK; nếu cần loại khỏi sitemap nên bổ sung bộ lọc `/mua/` ở `astro.config.mjs` ở bước nghiệm thu.
+- Chưa thử cảm giác vuốt ảnh 4 góc và thanh mua đáy trên điện thoại iOS/Android thật (vùng `env(safe-area-inset-bottom)`).
+- Chưa chạy toàn bộ `npm run test:e2e` gốc (chỉ chạy phần E2E liên quan theo yêu cầu TASK).

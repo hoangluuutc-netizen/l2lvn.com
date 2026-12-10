@@ -35,6 +35,13 @@ export function tinhGiaComboLP(giaDonVi: number, soLuongRaw: number, quyTac: Quy
   };
 }
 
+export interface DanhGiaKhachLP {
+  ten: string;
+  noiDung: string;
+  ngay?: string;
+  diaDiem?: string;
+}
+
 export interface CauHinhLP {
   slug: string;
   sku: string;
@@ -42,6 +49,8 @@ export interface CauHinhLP {
   moTaSeo: string;
   nhanTren: string;
   tieuDeChinh: string;
+  tieuDeMua?: string;
+  nhanTinhNangMua?: string[];
   cauChuyen: string;
   diemNoiBatHero: string[];
   combo: QuyTacComboLP;
@@ -50,6 +59,8 @@ export interface CauHinhLP {
   sucChua: { nhan: string; giaTri: string }[];
   soSanh: { tieuChi: string; ll: string; thongThuong: string }[];
   faq: { hoi: string; dap: string }[];
+  faqMua?: { hoi: string; dap: string }[];
+  danhGia?: DanhGiaKhachLP[];
 }
 
 export const LANDING_PAGES: CauHinhLP[] = [
@@ -61,6 +72,8 @@ export const LANDING_PAGES: CauHinhLP[] = [
       'Ví da bò thật nguyên khối VN.UW.N01, kích thước 12 × 10 cm, giá 390.000đ. Miễn phí giao hàng toàn quốc.',
     nhanTren: 'VÍ DA NGUYÊN KHỐI · MÃ VN.UW.N01',
     tieuDeChinh: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
+    tieuDeMua: 'Ví da bò nguyên khối, không đường may',
+    nhanTinhNangMua: ['12 × 10 cm', '1 ngăn tiền + 2 khe thẻ', 'Nhận khắc tên'],
     cauChuyen:
       'Chế tác từ một tấm da bò thật, cắt liền mạch, gấp nếp nguyên khối vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
     diemNoiBatHero: [
@@ -164,6 +177,29 @@ export const LANDING_PAGES: CauHinhLP[] = [
         dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất, bảo hành 5 năm đồng nhất cho dòng ví da nguyên khối và bảo hành đường may chỉ may trọn đời cho các sản phẩm đồ da cao cấp. Quý khách có thể ghé cửa hàng tại B1.1 Khu đô thị Thanh Hà B Cienco5 (8h00 – 18h00 hằng ngày).',
       },
     ],
+    faqMua: [
+      {
+        hoi: 'Tôi có được kiểm tra ví trước khi thanh toán không?',
+        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Da Nguyên Khối VN.UW.N01, đúng màu nâu sẫm và chất da bò thật rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
+      },
+      {
+        hoi: 'Ưu đãi tặng túi lì xì da và giảm 50.000đ áp dụng thế nào?',
+        dap: 'Mọi đơn đặt ngay trên trang này đều được tặng kèm 01 túi đựng phong bao lì xì cho bé bằng da chất lượng cao và miễn phí giao hàng toàn quốc. Khi đặt từ 2 sản phẩm trở lên, hệ thống tự động giảm thêm 50.000đ trực tiếp vào tổng hóa đơn.',
+      },
+      {
+        hoi: 'Ví không có đường may thì có bị bung khi đựng nhiều tiền và thẻ không?',
+        dap: 'Không. Ví được cắt liền mạch từ một tấm da bò thật nguyên tấm và khóa nếp gấp theo kết cấu nguyên khối (Unibody), giữ phom chắc chắn khi sử dụng hằng ngày.',
+      },
+      {
+        hoi: 'Tôi muốn khắc tên lên ví hoặc đặt hộp quà tặng thì làm thế nào?',
+        dap: 'Anh/chị chỉ cần nhập tên muốn khắc (tối đa 20 ký tự) và tích chọn "Thêm hộp quà + thiệp" ở phần chọn gói hoặc ngay trong form đặt hàng. Dịch vụ khắc tên có tính thêm phí và đặt cọc trước 200.000đ/sản phẩm — L&L nhắn Zalo xác nhận mẫu chữ và báo giá cụ thể trước khi làm.',
+      },
+      {
+        hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',
+        dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất hoặc giao nhầm mẫu, hoàn tiền chuyển khoản trong 3 ngày làm việc và bảo hành 5 năm đồ da cho dòng ví da nguyên khối. Quý khách có thể ghé showroom tại B1.1-BT03-03 Khu đô thị Thanh Hà B Cienco5, Phường Phú Lương, Thành phố Hà Nội (8h00 – 18h00 hằng ngày).',
+      },
+    ],
+    danhGia: [],
   },
 ];
 

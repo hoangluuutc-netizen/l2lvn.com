@@ -11,8 +11,18 @@ interface Props {
   title: string;
   description: string;
   anhChiaSe?: string;
+  noindex?: boolean;
+  anThongBaoDauTrang?: boolean;
+  anNutHeader?: boolean;
 }
-const { title, description, anhChiaSe = '/og-mac-dinh.png' } = Astro.props;
+const {
+  title,
+  description,
+  anhChiaSe = '/og-mac-dinh.png',
+  noindex = false,
+  anThongBaoDauTrang = false,
+  anNutHeader = false,
+} = Astro.props;
 const moTaTimKiem = moTaSeoNgon(description);
 const duongDanChuan = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 const canonical = new URL(duongDanChuan, Astro.site);
@@ -34,6 +44,7 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
   <title>{title}</title>
   <meta name="description" content={moTaTimKiem} />
   <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex, nofollow" />}
   <meta name="theme-color" content="#151412" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -54,30 +65,42 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
   <slot name="head" />
 </head>
 <body class="flex min-h-dvh flex-col bg-kem text-than">
+  <slot name="truocHeader" />
   <!-- Thanh thông báo đầu trang chuẩn L&L -->
-  <div class="border-b border-trang/20 bg-dasam px-3 py-2 text-center text-xs leading-snug text-[#DDD6C8]">
-    <div class="khung flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 tracking-[0.04em]">
-      <span class="font-medium text-[#F5F0E6]">Uy tín và chất lượng của chúng tôi. Sản phẩm và phong cách là của bạn.</span>
-      <span class="hidden text-trang md:inline" aria-hidden="true">✦</span>
-      <span class="font-semibold text-trang">Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc</span>
+  {!anThongBaoDauTrang && (
+    <div class="border-b border-trang/20 bg-dasam px-3 py-2 text-center text-xs leading-snug text-[#DDD6C8]">
+      <div class="khung flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 tracking-[0.04em]">
+        <span class="font-medium text-[#F5F0E6]">Uy tín và chất lượng của chúng tôi. Sản phẩm và phong cách là của bạn.</span>
+        <span class="hidden text-trang md:inline" aria-hidden="true">✦</span>
+        <span class="font-semibold text-trang">Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc</span>
+      </div>
     </div>
-  </div>
+  )}
 
   <!-- Header tối giản tập trung chuyển đổi -->
   <header class="sticky top-0 z-30 border-b border-trang/35 bg-than text-[#F5F0E6]">
-    <div class="khung flex h-[74px] items-center justify-between gap-3 sm:h-20">
+    <div class:list={['khung flex items-center justify-between gap-3', anNutHeader ? 'h-14 sm:h-16' : 'h-[74px] sm:h-20']}>
       <Logo />
-      <div class="flex items-center gap-2 sm:gap-3">
+      {anNutHeader ? (
         <a
           href={`tel:${SHOP.dienThoaiSo}`}
-          class="hidden min-h-12 items-center gap-1.5 border border-white/20 px-4 text-[13px] font-semibold tracking-[0.1em] text-[#F5F0E6] transition hover:border-trang hover:text-trang sm:inline-flex"
+          class="inline-flex min-h-11 items-center gap-1.5 border border-white/20 px-3 text-xs font-semibold tracking-[0.06em] text-[#F5F0E6] transition hover:border-trang hover:text-trang sm:px-4 sm:text-[13px]"
         >
-          <span>Hotline: {SHOP.dienThoai}</span>
+          <span>{SHOP.dienThoai}</span>
         </a>
-        <a href="#dat-hang-ngay" class="inline-flex min-h-12 items-center bg-trang px-5 text-[13px] font-semibold uppercase tracking-[0.1em] text-than transition hover:brightness-105">
-          {CO_DAT_HANG ? 'Đặt ngay' : 'Liên hệ'}
-        </a>
-      </div>
+      ) : (
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a
+            href={`tel:${SHOP.dienThoaiSo}`}
+            class="hidden min-h-12 items-center gap-1.5 border border-white/20 px-4 text-[13px] font-semibold tracking-[0.1em] text-[#F5F0E6] transition hover:border-trang hover:text-trang sm:inline-flex"
+          >
+            <span>Hotline: {SHOP.dienThoai}</span>
+          </a>
+          <a href="#dat-hang-ngay" class="inline-flex min-h-12 items-center bg-trang px-5 text-[13px] font-semibold uppercase tracking-[0.1em] text-than transition hover:brightness-105">
+            {CO_DAT_HANG ? 'Đặt ngay' : 'Liên hệ'}
+          </a>
+        </div>
+      )}
     </div>
   </header>
 

@@ -329,6 +329,10 @@
   }
 }
 .chu-chay { animation: troi 34s linear infinite; }
+.mua-dai-chay { animation: troi 28s linear infinite; }
+@media (min-width: 768px) {
+  .mua-dai-chay { animation: none; transform: none; }
+}
 
 @keyframes luot-nang {
   0% { opacity: 0; transform: translate3d(-34%, -30%, 0); }
@@ -365,7 +369,10 @@
   ::view-transition-new(*) { animation: none; }
   .anh-nang-da::after { display: none; animation: none; transition: none; }
   .menu-link::after { transition: none; }
-  .chu-chay { animation: none; }
+  .chu-chay,
+  .mua-dai-chay { animation: none; transform: none; width: 100%; justify-content: center; }
+  .mua-dai-ban-sao { display: none; }
+  .mua-dai-chu-chinh { white-space: normal !important; flex-shrink: 1 !important; text-align: center; }
   .tui-truot::backdrop,
   .tui-truot-hop,
   .thanh-mua-day,

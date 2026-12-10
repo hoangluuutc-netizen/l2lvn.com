@@ -1,7 +1,10 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { LANDING_PAGES, tinhGiaComboLP } from '../src/lib/landing-pages.ts';
 import { laySanPham } from '../src/lib/san-pham.ts';
+import { SHOP } from '../src/lib/shop.ts';
 
 describe('Landing Page Hướng C (VN.UW.N01)', () => {
   const lp = LANDING_PAGES.find((x) => x.slug === 'vi-da-nguyen-khoi')!;
@@ -33,5 +36,37 @@ describe('Landing Page Hướng C (VN.UW.N01)', () => {
 
   test('nội dung Landing Page không có từ cấm quảng cáo', () => {
     assert.doesNotMatch(JSON.stringify(lp), /100%|tốt nhất|số 1|cao cấp nhất|rẻ nhất|bền vĩnh viễn/i);
+  });
+
+  test('HTML build /mua/vi-da-nguyen-khoi và /lp/vi-da-nguyen-khoi đạt cấu trúc và luật nội dung', (t) => {
+    const dist = path.join(process.cwd(), 'dist');
+    const muaFile = path.join(dist, 'mua', 'vi-da-nguyen-khoi.html');
+    const lpFile = path.join(dist, 'lp', 'vi-da-nguyen-khoi.html');
+    if (!fs.existsSync(muaFile) || !fs.existsSync(lpFile)) {
+      t.skip('Chạy npm run build để kiểm tra HTML Landing Page.');
+      return;
+    }
+
+    const muaHtml = fs.readFileSync(muaFile, 'utf8');
+    const muaMain = muaHtml.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
+    assert.match(muaHtml, /<meta name="robots" content="noindex, nofollow"/);
+    assert.match(muaMain, /<h1[^>]*>[\s\S]*?Ví da bò nguyên khối, không đường may[\s\S]*?<\/h1>/);
+    assert.match(muaMain, /390\.000đ/);
+    assert.match(muaMain, /699\.000đ/);
+    assert.match(muaMain, /Tiết kiệm 309\.000đ/);
+    assert.match(muaMain, /href="\/chinh-sach\/doi-tra"/);
+    assert.ok(muaMain.includes(SHOP.phapLy.diaChiDayDu), 'thiếu địa chỉ showroom đầy đủ');
+    assert.doesNotMatch(muaMain, /data-mua-danh-gia/, 'khối đánh giá phải ẩn khi danhGia rỗng');
+    assert.doesNotMatch(muaMain, /bảo hành đường may/i, 'không ghi bảo hành đường may cho ví không đường may');
+    assert.doesNotMatch(muaMain, /100%|tốt nhất|số 1|cao cấp nhất|rẻ nhất|bền vĩnh viễn|bán chạy|chỉ còn\s+\d/i);
+    assert.match(muaMain, /loading="eager"[^>]*fetchpriority="high"|fetchpriority="high"[^>]*loading="eager"/);
+    for (const n of [1, 2, 3, 4]) {
+      assert.ok(muaMain.includes(`vn-uw-n01-${n}.webp`), `thiếu ảnh vn-uw-n01-${n}.webp`);
+    }
+
+    const lpHtml = fs.readFileSync(lpFile, 'utf8');
+    assert.doesNotMatch(lpHtml, /name="robots" content="noindex/);
+    assert.match(lpHtml, /data-lp-form/);
+    assert.match(lpHtml, /name="dongY"/);
   });
 });
