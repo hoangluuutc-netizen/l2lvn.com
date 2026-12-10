@@ -5,6 +5,7 @@
  * Website gửi POST (Content-Type: text/plain) với nội dung JSON:
  * { maDon, thoiGian, hoTen, sdt, tinh, xa, diaChi, ghiChu, thanhToan: "COD"|"CK",
  *   dong: [{ sku, ten, mau, sl, gia, thanhTien }], soSp, tamTinh, phiShip, tong,
+ *   phiKhac, phiHopQua, tienCoc, codConLai,
  *   maPancake, dayPos (hai trường này tùy chọn, tương thích đơn cũ) }
  */
 
@@ -17,7 +18,7 @@ var MA_SHEET = '';                          // mã Google Sheet (đoạn giữa 
 // Bí mật dùng chung với website (APPS_SCRIPT_SECRET) — KHÔNG ghi ở đây.
 // Đặt trong: Cài đặt dự án (⚙) → Thuộc tính tập lệnh → thêm  BI_MAT = <chuỗi ngẫu nhiên>.
 
-var COT = ['M\u00e3 \u0111\u01a1n','Th\u1eddi gian','H\u1ecd t\u00ean','S\u0110T','T\u1ec9nh/Th\u00e0nh','Ph\u01b0\u1eddng/X\u00e3','\u0110\u1ecba ch\u1ec9','S\u1ea3n ph\u1ea9m','H\u1ecfa t\u1ed1c','H\u1ed9p qu\u00e0','S\u1ed1 SP','Ti\u1ec1n h\u00e0ng','Ph\u00ed ship','Thanh to\u00e1n','Ghi ch\u00fa','Tr\u1ea1ng th\u00e1i','M\u00e3 payOS','\u0110\u00e3 nh\u1eadn ti\u1ec1n','M\u00e3 giao d\u1ecbch','M\u00e3 Pancake','\u0110\u1ea9y POS','Ngu\u1ed3n / UTM','\u01afu \u0111\u00e3i / Qu\u00e0 t\u1eb7ng'];
+var COT = ['M\u00e3 \u0111\u01a1n','Th\u1eddi gian','H\u1ecd t\u00ean','S\u0110T','T\u1ec9nh/Th\u00e0nh','Ph\u01b0\u1eddng/X\u00e3','\u0110\u1ecba ch\u1ec9','S\u1ea3n ph\u1ea9m','H\u1ecfa t\u1ed1c','H\u1ed9p qu\u00e0','S\u1ed1 SP','Ti\u1ec1n h\u00e0ng','Ph\u00ed ship','Thanh to\u00e1n','Ghi ch\u00fa','Tr\u1ea1ng th\u00e1i','M\u00e3 payOS','\u0110\u00e3 nh\u1eadn ti\u1ec1n','M\u00e3 giao d\u1ecbch','M\u00e3 Pancake','\u0110\u1ea9y POS','Ngu\u1ed3n / UTM','\u01afu \u0111\u00e3i / Qu\u00e0 t\u1eb7ng','Ph\u00ed kh\u1eafc t\u00ean','Ph\u00ed h\u1ed9p qu\u00e0','Ti\u1ec1n c\u1ecdc','COD c\u00f2n l\u1ea1i'];
 var COT_TRANG_THAI = 16, COT_MA_PAYOS = 17, COT_DA_NHAN = 18, COT_MA_GD = 19;
 
 function doPost(e) {
@@ -49,6 +50,7 @@ function doPost(e) {
       don.maDon, don.thoiGian, don.hoTen, "'" + don.sdt, don.tinh, don.xa, don.diaChi, sanPham, don.hoaToc ? 'Có' : 'Không', don.hopQua ? 'Có' : 'Không',
       don.soSp, don.tamTinh, don.phiShip, don.thanhToan === 'CK' ? 'Chuyển khoản' : 'COD', don.ghiChu || '',
       don.thanhToan === 'CK' ? 'Chờ chuyển khoản' : 'Mới', don.maPayos ? String(don.maPayos) : '', '', '', don.maPancake || '', don.dayPos || '', don.nguon || '', don.uuDai || '',
+      Number(don.phiKhac) || 0, Number(don.phiHopQua) || 0, Number(don.tienCoc) || 0, Number(don.codConLai) || 0,
     ]);
 
     if (EMAIL_BAO_DON) {
@@ -56,7 +58,8 @@ function doPost(e) {
         'Khách: ' + don.hoTen + ' — ' + don.sdt + '\n' +
         'Địa chỉ: ' + don.diaChi + ', ' + don.xa + ', ' + don.tinh + '\n' +
         'Thanh toán: ' + (don.thanhToan === 'CK' ? 'Chuyển khoản' : 'COD') + '\n\n' + sanPham + '\n\n' +
-        'Tiền hàng: ' + dinhDangGia(don.tamTinh) + ' · Phí ship: ' + don.phiShip + '\n' +
+        'Tiền hàng: ' + dinhDangGia(don.tamTinh) + ' · Phí khắc: ' + dinhDangGia(Number(don.phiKhac) || 0) + ' · Hộp quà: ' + dinhDangGia(Number(don.phiHopQua) || 0) + '\n' +
+        'Tổng đơn: ' + dinhDangGia(Number(don.tong) || Number(don.tamTinh) || 0) + ' · Cọc: ' + dinhDangGia(Number(don.tienCoc) || 0) + ' · COD còn lại: ' + dinhDangGia(Number(don.codConLai) || 0) + '\n' +
         'Ghi chú: ' + (don.ghiChu || '—'));
     }
     return traVe({ ok: true, maDon: don.maDon });
@@ -116,7 +119,7 @@ function traCuuDon(d) {
   var n = trang.getLastRow();
   if (n < 2) return traVe({ ok: false, loi: 'Không tìm thấy đơn hàng khớp với thông tin vừa nhập.' });
 
-  var rows = trang.getRange(2, 1, n - 1, COT_TRANG_THAI).getDisplayValues();
+  var rows = trang.getRange(2, 1, n - 1, COT.length).getDisplayValues();
   for (var i = rows.length - 1; i >= 0; i--) {
     var ma = String(rows[i][0] || '').trim().toUpperCase();
     var sdtDong = String(rows[i][3] || '').replace(/^'/, '').replace(/\s+/g, '');
@@ -131,6 +134,10 @@ function traCuuDon(d) {
           tamTinh: Number(rows[i][11]) || 0,
           phiShip: rows[i][12],
           thanhToan: rows[i][13],
+          phiKhac: Number(rows[i][23]) || 0,
+          phiHopQua: Number(rows[i][24]) || 0,
+          tienCoc: Number(rows[i][25]) || 0,
+          codConLai: Number(rows[i][26]) || 0,
           trangThai: rows[i][15] || 'Mới',
         },
       });
@@ -166,6 +173,7 @@ function kiemTra(d) {
 function layTrang() {
   var ss = moBang();
   var t = ss.getSheetByName(TEN_TRANG) || ss.insertSheet(TEN_TRANG);
+  if (t.getMaxColumns() < COT.length) t.insertColumnsAfter(t.getMaxColumns(), COT.length - t.getMaxColumns());
   if (t.getLastRow() === 0) {
     t.appendRow(COT);
     t.getRange(1, 1, 1, COT.length).setFontWeight('bold').setBackground('#D6ECFA');

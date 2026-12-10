@@ -59,6 +59,8 @@ const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
         <div class="flex justify-between gap-3"><dt class="text-than/70">Thanh toán</dt><dd data-kq-tt class="text-right"></dd></div>
         <div class="flex justify-between gap-3"><dt class="text-than/70">Tiền hàng</dt><dd data-kq-tien class="text-right font-bold text-ngoc"></dd></div>
         <div class="flex justify-between gap-3"><dt class="text-than/70">Phí ship</dt><dd data-kq-ship class="text-right"></dd></div>
+        <div data-kq-dong-coc class="hidden justify-between gap-3"><dt class="text-than/70">Tiền cọc</dt><dd data-kq-coc class="text-right"></dd></div>
+        <div data-kq-dong-cod class="hidden justify-between gap-3"><dt class="text-than/70">COD còn lại</dt><dd data-kq-cod class="text-right font-semibold"></dd></div>
       </dl>
       <div class="mt-4 border-t border-than/10 pt-4">
         <p class="text-xs font-semibold hoa text-dasang">Sản phẩm</p>
@@ -163,6 +165,12 @@ const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
       $('[data-kq-tt]').textContent = d.thanhToan || '—';
       $('[data-kq-tien]').textContent = typeof d.tamTinh === 'number' ? giaVN(d.tamTinh) : String(d.tamTinh || '—');
       $('[data-kq-ship]').textContent = d.phiShip || '—';
+      if (Number(d.tienCoc) > 0) {
+        $('[data-kq-dong-coc]').classList.remove('hidden'); $('[data-kq-dong-coc]').classList.add('flex');
+        $('[data-kq-coc]').textContent = giaVN(Number(d.tienCoc));
+        $('[data-kq-dong-cod]').classList.remove('hidden'); $('[data-kq-dong-cod]').classList.add('flex');
+        $('[data-kq-cod]').textContent = giaVN(Number(d.codConLai) || 0);
+      }
       $('[data-kq-sp]').textContent = d.sanPham || '—';
       kqEl.classList.remove('hidden');
     } catch {

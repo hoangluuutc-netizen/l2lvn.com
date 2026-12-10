@@ -63,6 +63,8 @@ const nganHang = {
           <div class="flex justify-between gap-3"><dt class="text-than/65">Giao hàng</dt><dd data-phi class="text-right font-medium"></dd></div>
           <div class="hidden justify-between gap-3" data-dong-uu-dai><dt class="text-than/65">Ưu đãi &amp; quà tặng</dt><dd data-uu-dai class="text-right font-semibold text-dasang"></dd></div>
           <div class="hidden justify-between gap-3" data-dong-tuy-chon><dt class="text-than/65">Tùy chọn thêm</dt><dd data-tuy-chon class="text-right font-medium text-dasang"></dd></div>
+          <div class="hidden justify-between gap-3" data-dong-coc><dt class="text-than/65">Cọc khắc tên</dt><dd data-coc class="text-right font-medium"></dd></div>
+          <div class="hidden justify-between gap-3" data-dong-cod><dt class="text-than/65">Thu khi nhận (COD)</dt><dd data-cod class="text-right font-semibold"></dd></div>
           <div class="flex justify-between gap-3 border-t border-than/10 pt-2 font-bold"><dt>Tổng tiền hàng</dt><dd data-tong class="font-serif text-xl text-ngoc"></dd></div>
           <div class="flex justify-between gap-3"><dt class="text-than/65">Thanh toán</dt><dd data-tt class="text-right"></dd></div>
           <div class="flex justify-between gap-3"><dt class="text-than/65">Giao tới</dt><dd data-dc class="text-right"></dd></div>
@@ -122,16 +124,25 @@ const nganHang = {
       $('[data-tuy-chon]').textContent = tuyChon.join(' · ');
     }
     $('[data-tong]').textContent = don.phiShip === 'Miễn phí' ? giaVN(don.tong) : `${giaVN(don.tong)} + ship`;
+    if ((don.tienCoc ?? 0) > 0) {
+      $('[data-dong-coc]').classList.remove('hidden'); $('[data-dong-coc]').classList.add('flex');
+      $('[data-coc]').textContent = giaVN(don.tienCoc!);
+      $('[data-dong-cod]').classList.remove('hidden'); $('[data-dong-cod]').classList.add('flex');
+      $('[data-cod]').textContent = giaVN(don.codConLai ?? 0);
+    }
     $('[data-tt]').textContent = don.thanhToan === 'CK' ? 'Chuyển khoản QR' : 'Thanh toán khi nhận hàng (COD)';
     $('[data-dc]').textContent = `${don.diaChi}, ${don.xa}, ${don.tinh}`;
 
-    if (don.thanhToan === 'CK') {
+    if (don.thanhToan === 'CK' || (don.tienCoc ?? 0) > 0) {
       $('[data-ck]').classList.remove('hidden');
+      const laCoc = don.thanhToan === 'COD' && (don.tienCoc ?? 0) > 0;
+      $('[data-ck] .hoa')!.textContent = laCoc ? 'Đặt cọc khắc tên' : 'Thanh toán chuyển khoản';
+      $('[data-ck] h2')!.textContent = laCoc ? 'Đặt cọc qua mã QR' : 'Chuyển khoản qua mã QR';
       const tinh = JSON.parse(goc.dataset.nganHang!) as { id: string; stk: string; ten: string };
       const p = don.payos;
       const nh = p
         ? { id: p.bin, stk: p.accountNumber, ten: p.accountName, tien: p.amount, nd: p.description }
-        : { id: tinh.id, stk: tinh.stk, ten: tinh.ten, tien: don.tong, nd: don.maDon };
+        : { id: tinh.id, stk: tinh.stk, ten: tinh.ten, tien: laCoc ? don.tienCoc! : don.tong, nd: don.maDon };
       if (nh.id && nh.stk) {
         const url = new URL(`https://img.vietqr.io/image/${encodeURIComponent(nh.id)}-${encodeURIComponent(nh.stk)}-compact2.png`);
         url.searchParams.set('amount', String(nh.tien));
@@ -158,7 +169,7 @@ const nganHang = {
         $('[data-co-qr]').classList.remove('hidden');
         const tt = new URLSearchParams(location.search).get('thanhtoan');
         if (tt === 'ok') $('[data-tt-ok]').classList.remove('hidden');
-        if (tt === 'huy') $('[data-tt-huy]').classList.remove('hidden');
+        if (tt === 'huy' && !laCoc) $('[data-tt-huy]').classList.remove('hidden');
       } else {
         $('[data-chua-qr]').classList.remove('hidden');
       }

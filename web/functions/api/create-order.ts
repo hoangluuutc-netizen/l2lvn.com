@@ -1,9 +1,11 @@
 import { json } from '../../lib-server/payos.ts';
 import { taoDonPancake, type DonPancake } from '../../lib-server/pancake.ts';
+import { tinhPhiDichVu } from '../../src/lib/phi-dich-vu.ts';
+import { LANDING_PAGES, tinhGiaComboLP } from '../../src/lib/landing-pages.ts';
 
 interface KV { get<T = unknown>(key: string, type?: 'json'): Promise<T | null>; put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void> }
 interface Env { DON_KV?: KV; PANCAKE_API_KEY?: string; PANCAKE_SHOP_ID?: string; PUBLIC_ORDER_ENDPOINT?: string; APPS_SCRIPT_SECRET?: string; DAT_HANG?: string }
-interface YeuCau { orderId?: string; dongY?: boolean; hoTen?: string; sdt?: string; tinh?: string; xa?: string; diaChi?: string; ghiChu?: string; thanhToan?: string; hoaToc?: boolean; hopQua?: boolean; dong?: { sku?: string; mau?: string; size?: string; sl?: number }[] }
+interface YeuCau { orderId?: string; lp?: string; dongY?: boolean; hoTen?: string; sdt?: string; tinh?: string; xa?: string; diaChi?: string; ghiChu?: string; khacTen?: string; thanhToan?: string; hoaToc?: boolean; hopQua?: boolean; dong?: { sku?: string; mau?: string; size?: string; sl?: number }[] }
 const SDT = /^0(3|5|7|8|9)\d{8}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const hai = (n: number) => String(n).padStart(2, '0');
@@ -37,6 +39,8 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (!SDT.test(sdt)) return fail('Số điện thoại chưa đúng (10 số, bắt đầu bằng 0).', 'sdt');
   if (diaChi.length < 3 || diaChi.length > 250) return fail('Địa chỉ cần từ 3 đến 250 ký tự.', 'diaChi');
   if (String(yc.ghiChu ?? '').length > 1000) return fail('Ghi chú quá dài.', 'ghiChu');
+  const khacTen = String(yc.khacTen ?? '').trim();
+  if (khacTen.length > 20) return fail('Nội dung khắc tên tối đa 20 ký tự.', 'khacTen');
   if (!['COD', 'CK'].includes(String(yc.thanhToan))) return fail('Phương thức thanh toán chưa hợp lệ.', 'thanhToan');
   if (!Array.isArray(yc.dong) || yc.dong.length < 1 || yc.dong.length > 20) return fail('Giỏ hàng cần từ 1 đến 20 dòng sản phẩm.', 'dong');
   const dvhc = await fetch(new URL('/dvhc.json', new URL(request.url).origin)).then((r) => r.ok ? r.json() : null).catch(() => null) as any;
@@ -53,6 +57,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     const d = yc.dong[i];
     const p = map.get(String(d?.sku ?? ''));
     if (!p) return fail('Sản phẩm trong giỏ không còn hợp lệ.', `dong.${i}.sku`);
+    if (khacTen && p.khacTen !== true) return fail('Sản phẩm này không hỗ trợ khắc tên.', 'khacTen');
     const mau = String(d.mau ?? '').trim(), size = String(d.size ?? '').trim();
     if (p.mau.length ? !p.mau.some((x: string) => norm(x) === norm(mau)) : !!mau) return fail('Màu sản phẩm không hợp lệ.', `dong.${i}.mau`);
     if (p.size.length ? !p.size.some((x: string) => norm(x) === norm(size)) : !!size) return fail('Size sản phẩm không hợp lệ.', `dong.${i}.size`);
@@ -70,11 +75,20 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   }
 
   const now = new Date();
+  const soSp = items.reduce((n, d) => n + d.sl, 0);
+  const thanhToan = yc.thanhToan as 'COD' | 'CK';
+  const lp = typeof yc.lp === 'string' ? LANDING_PAGES.find((x) => x.slug === yc.lp) : undefined;
+  const soSpLanding = lp ? items.filter((d) => d.sku === lp.sku).reduce((n, d) => n + d.sl, 0) : 0;
+  const giamCombo = lp && soSpLanding > 0
+    ? tinhGiaComboLP(items.find((d) => d.sku === lp.sku)!.gia, soSpLanding, lp.combo).giamCombo
+    : 0;
+  const phi = tinhPhiDichVu({ tamTinh, soSp, khacTen, hopQua: yc.hopQua === true, thanhToan, giamCombo });
+  const ghiChu = [String(yc.ghiChu ?? '').trim(), khacTen ? `Khắc tên: "${khacTen}"` : ''].filter(Boolean).join(' | ');
   const don: DonPancake & Record<string, any> = retryDon ?? {
     orderId: yc.orderId, maDon: taoMaDon(now), thoiGian: `${hai(now.getDate())}/${hai(now.getMonth() + 1)}/${now.getFullYear()} ${hai(now.getHours())}:${hai(now.getMinutes())}`,
-    hoTen, sdt, tinh, xa, diaChi, ghiChu: String(yc.ghiChu ?? '').trim(), thanhToan: yc.thanhToan as 'COD' | 'CK',
+    hoTen, sdt, tinh, xa, diaChi, ghiChu, khacTen, thanhToan,
     hoaToc: yc.hoaToc === true, hopQua: yc.hopQua === true, dong: items.map((d) => ({ ...d, thanhTien: d.gia * d.sl })),
-    soSp: items.reduce((n, d) => n + d.sl, 0), tamTinh, phiShip: 'Miễn phí', tong: tamTinh, cheDoThu: !env.PUBLIC_ORDER_ENDPOINT, daGui: false,
+    soSp, tamTinh, giamCombo, phiShip: 'Miễn phí', tong: phi.tong, phiKhac: phi.phiKhac, phiHopQua: phi.phiHopQua, tienCoc: phi.tienCoc, codConLai: phi.codConLai, cheDoThu: !env.PUBLIC_ORDER_ENDPOINT, daGui: false,
     dongYLuc: now.toISOString(),
   };
   if (!retryDon) {

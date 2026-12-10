@@ -343,7 +343,7 @@ const lpConfig = {
                   </label>
                 )}
                 <p class="mt-1.5 text-xs leading-snug text-than/80">
-                  Khắc tên có tính thêm phí &amp; đặt cọc 200.000đ/sản phẩm — L&amp;L gửi mẫu duyệt qua Zalo trước khi làm.
+                  Khắc tên +50.000đ/sản phẩm · Cọc COD 200.000đ/sản phẩm khắc, trừ vào tổng đơn.
                 </p>
               </div>
             )}
@@ -351,11 +351,11 @@ const lpConfig = {
             {CO_DAT_HANG ? (
               <label class="mt-2 flex min-h-11 cursor-pointer items-center gap-2.5 border border-[#D4CEC3] bg-white px-3 py-1.5 text-[15px] font-medium text-than">
                 <input type="checkbox" data-mua-hop-qua class="h-5 w-5 shrink-0 accent-than" />
-                <span>Thêm hộp quà + thiệp L&amp;L</span>
+                <span>Hộp quà + thiệp L&amp;L +30.000đ/hộp</span>
               </label>
             ) : (
               <p class="mt-2 border border-[#D4CEC3] bg-white px-3 py-2 text-[15px] text-than/85">
-                Có hỗ trợ hộp quà + thiệp kể câu chuyện khi liên hệ Zalo.
+                Có thể chọn hộp quà + thiệp với phí 30.000đ/hộp.
               </p>
             )}
 
@@ -716,7 +716,6 @@ const lpConfig = {
     const oSlForm = form.querySelector<HTMLInputElement>('input[name="soLuong"]');
     const oKhacForm = form.querySelector<HTMLInputElement>('input[name="khacTen"]');
     const hopQuaForm = form.querySelector<HTMLInputElement>('input[name="hopQua"]');
-    const chiTietTuyChon = form.querySelector<HTMLDetailsElement>('[data-lp-tuy-chon]');
 
     dsGoiNgoai.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -744,8 +743,10 @@ const lpConfig = {
     oKhacNgoai?.addEventListener('input', () => {
       const v = oKhacNgoai.value.trim();
       if (xemKhacNgoai) xemKhacNgoai.textContent = v || 'Minh Anh';
-      if (oKhacForm) oKhacForm.value = oKhacNgoai.value;
-      if (chiTietTuyChon && v) chiTietTuyChon.open = true;
+      if (oKhacForm) {
+        oKhacForm.value = oKhacNgoai.value;
+        oKhacForm.dispatchEvent(new Event('input', { bubbles: true }));
+      }
     });
     oKhacForm?.addEventListener('input', () => {
       if (oKhacNgoai) oKhacNgoai.value = oKhacForm.value;
@@ -754,8 +755,10 @@ const lpConfig = {
     });
 
     hopQuaNgoai?.addEventListener('change', () => {
-      if (hopQuaForm) hopQuaForm.checked = hopQuaNgoai.checked;
-      if (chiTietTuyChon && hopQuaNgoai.checked) chiTietTuyChon.open = true;
+      if (hopQuaForm) {
+        hopQuaForm.checked = hopQuaNgoai.checked;
+        hopQuaForm.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     });
     hopQuaForm?.addEventListener('change', () => {
       if (hopQuaNgoai) hopQuaNgoai.checked = hopQuaForm.checked;

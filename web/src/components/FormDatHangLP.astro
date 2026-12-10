@@ -163,7 +163,7 @@ const nhanTuyChon = sp.khacTen
             {sp.khacTen && (
               <div>
                 <label for={`lp-khac-ten-${lp.slug}`} class="block text-xs font-semibold text-than">
-                  Khắc tên lên ví (tùy chọn — L&amp;L báo phí qua Zalo)
+                  Khắc tên +50.000đ/sản phẩm
                 </label>
                 <input
                   id={`lp-khac-ten-${lp.slug}`}
@@ -179,7 +179,7 @@ const nhanTuyChon = sp.khacTen
             <div class="flex flex-wrap gap-x-4 gap-y-0.5 text-xs sm:text-sm">
               <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 font-medium text-than">
                 <input type="checkbox" name="hopQua" class="h-4 w-4 shrink-0 accent-than" />
-                <span>Thêm hộp quà + thiệp</span>
+                <span>Hộp quà + thiệp +30.000đ/hộp</span>
               </label>
               <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 font-medium text-than">
                 <input type="checkbox" name="hoaToc" class="h-4 w-4 shrink-0 accent-than" />
@@ -262,8 +262,10 @@ const nhanTuyChon = sp.khacTen
           </label>
         </div>
 
-        <!-- Tóm tắt tiền gọn 1–2 dòng sát trên nút -->
+        <!-- Tóm tắt tiền -->
         <div class="border border-[#D4CEC3] bg-[#FAF6EC] px-2.5 py-1.5 lg:bg-white lg:p-3">
+          <div data-lp-dong-khac class="hidden flex justify-between gap-2 text-xs"><span>Phí khắc tên</span><b data-lp-phi-khac>0đ</b></div>
+          <div data-lp-dong-hop-qua class="hidden flex justify-between gap-2 text-xs"><span>Hộp quà</span><b data-lp-phi-hop-qua>0đ</b></div>
           <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
             <span class="text-xs font-semibold text-than/85">
               Tổng thanh toán
@@ -280,6 +282,7 @@ const nhanTuyChon = sp.khacTen
             <span>Tặng <strong class="font-semibold text-dasang">01 túi lì xì da</strong></span>
             <span class="font-semibold text-than">Miễn phí giao hàng</span>
           </p>
+          <p data-lp-dong-coc class="hidden mt-1 text-xs font-semibold leading-snug text-than">Cọc trước qua QR: <span data-lp-coc>0đ</span> · Thu khi nhận (COD): <span data-lp-cod-con-lai>0đ</span></p>
           {ngayGiaoTomTat && (
             <p class="mt-1.5 hidden border-t border-[#D4CEC3]/70 pt-1.5 text-xs text-than/80 lg:block">
               Dự kiến nhận: <strong class="font-semibold text-than" data-mua-ngay-giao-text>{ngayGiaoTomTat}</strong>
@@ -304,8 +307,8 @@ const nhanTuyChon = sp.khacTen
           Đặt hàng · {giaVN(sp.giaBan)}
         </button>
 
-        <p class="text-center text-xs leading-snug text-than/70">
-          L&amp;L gọi/nhắn Zalo xác nhận đơn ({SHOP.gioLamViec}). COD không cần trả trước.
+        <p data-lp-thanh-toan-copy class="text-center text-xs leading-snug text-than/70">
+          L&amp;L gọi/nhắn Zalo xác nhận đơn ({SHOP.gioLamViec}). COD có khắc tên cần thanh toán cọc qua QR.
         </p>
       </div>
     </div>

@@ -1,11 +1,14 @@
 // Form đặt hàng: kiểm tra dữ liệu, tính tiền từ dữ liệu chuẩn, gửi đơn về Google Apps Script.
 import { docGio, luuGio, layDuLieuSp, giaVN, MIEN_SHIP_TU } from './gio-hang';
+import { tinhPhiDichVu } from '../lib/phi-dich-vu';
 
 export interface DongDon { sku: string; ten: string; mau: string; size: string; sl: number; gia: number; thanhTien: number }
 export interface Don {
   maDon: string; thoiGian: string; hoTen: string; sdt: string; tinh: string; xa: string; diaChi: string;
   ghiChu: string; thanhToan: 'COD' | 'CK'; hoaToc: boolean; hopQua: boolean; dong: DongDon[]; soSp: number; tamTinh: number; phiShip: string;
   tong: number; cheDoThu: boolean; daGui: boolean;
+  phiKhac?: number; phiHopQua?: number; tienCoc?: number; codConLai?: number;
+  khacTen?: string;
   dongY?: boolean;
   /** Mã đơn payOS (orderCode) — có khi đơn chuyển khoản tạo link payOS thành công */
   maPayos?: number;
@@ -61,7 +64,18 @@ export async function khoiTaoDatHang() {
   }
   $('[data-tam-tinh]').textContent = giaVN(tamTinh);
   $('[data-phi-ship]').innerHTML = '<b class="text-xanh-700">Miễn phí</b>';
-  $('[data-tong-tien]').textContent = giaVN(tamTinh);
+  const capNhatPhi = () => {
+    const phi = tinhPhiDichVu({ tamTinh, soSp, hopQua: Boolean(form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked), thanhToan: form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK' ? 'CK' : 'COD' });
+    $('[data-tong-tien]').textContent = giaVN(phi.tong);
+    $('[data-phi-hop-qua-so]').textContent = giaVN(phi.phiHopQua);
+    $('[data-dong-phi-hop-qua]').classList.toggle('hidden', phi.phiHopQua <= 0);
+    $('[data-dong-coc]').classList.toggle('hidden', phi.tienCoc <= 0);
+    $('[data-tien-coc]').textContent = giaVN(phi.tienCoc);
+    $('[data-cod-con-lai]').textContent = giaVN(phi.codConLai);
+    return phi;
+  };
+  capNhatPhi();
+  form.addEventListener('change', (e) => { if (['hopQua', 'thanhToan'].includes((e.target as HTMLInputElement).name)) capNhatPhi(); });
 
   // --- Tỉnh/thành – phường/xã ---
   let dvhc: DuLieuDvhc | null = null;
@@ -128,6 +142,7 @@ export async function khoiTaoDatHang() {
     loiChung.classList.add('hidden');
     if (!kiemTra()) return;
     const f = new FormData(form);
+    const phi = capNhatPhi();
     const don: Don = {
       maDon: taoMaDon(),
       thoiGian: thoiGianVN(),
@@ -139,7 +154,7 @@ export async function khoiTaoDatHang() {
       ghiChu: String(f.get('ghiChu') ?? '').trim(),
       thanhToan: f.get('thanhToan') === 'CK' ? 'CK' : 'COD',
       hoaToc: f.get('hoaToc') === 'on', hopQua: f.get('hopQua') === 'on',
-      dong, soSp, tamTinh, phiShip, tong: tamTinh,
+      dong, soSp, tamTinh, phiShip, tong: phi.tong, phiKhac: phi.phiKhac, phiHopQua: phi.phiHopQua, tienCoc: phi.tienCoc, codConLai: phi.codConLai,
       cheDoThu: !ENDPOINT,
       daGui: false,
       dongY: f.get('dongY') === 'on',
@@ -149,7 +164,7 @@ export async function khoiTaoDatHang() {
     try {
       // Chuyển khoản: thử tạo link payOS (máy chủ tự tính tiền). Chưa cấu hình / lỗi → dùng QR VietQR tĩnh như cũ.
       // API mới tạo mã đơn phía máy chủ; giữ payOS ở luồng cũ để mã không lệch mã đơn trong Sheet.
-      if (don.thanhToan === 'CK' && !DUNG_API_DON) {
+      if (don.thanhToan === 'CK' && !DUNG_API_DON && phi.phiKhac === 0 && phi.phiHopQua === 0) {
         try {
           const r = await fetch('/api/payos/tao-link', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -167,7 +182,7 @@ export async function khoiTaoDatHang() {
         if (!orderId) { orderId = crypto.randomUUID(); sessionStorage.setItem(KHOA_ORDER_ID, orderId); }
         const r = await fetch('/api/create-order', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orderId, dongY: f.get('dongY') === 'on', hoTen: don.hoTen, sdt: don.sdt, tinh: don.tinh, xa: don.xa, diaChi: don.diaChi, ghiChu: don.ghiChu, thanhToan: don.thanhToan, hoaToc: don.hoaToc, hopQua: don.hopQua, dong: dong.map((d) => ({ sku: d.sku, mau: d.mau, size: d.size, sl: d.sl })) }),
+          body: JSON.stringify({ orderId, dongY: f.get('dongY') === 'on', hoTen: don.hoTen, sdt: don.sdt, tinh: don.tinh, xa: don.xa, diaChi: don.diaChi, ghiChu: don.ghiChu, thanhToan: don.thanhToan, hoaToc: don.hoaToc, hopQua: don.hopQua, khacTen: '', dong: dong.map((d) => ({ sku: d.sku, mau: d.mau, size: d.size, sl: d.sl })) }),
         });
         const kq = await r.json().catch(() => null);
         if (!r.ok || !kq?.ok || !kq.don) throw new Error(kq?.loi || `HTTP ${r.status}`);

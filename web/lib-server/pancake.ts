@@ -6,6 +6,7 @@ export interface DongDat { sku: string; ten: string; mau: string; size: string; 
 export interface DonPancake {
   orderId: string; maDon: string; hoTen: string; sdt: string; tinh: string; xa: string; diaChi: string;
   ghiChu: string; thanhToan: 'COD' | 'CK'; hoaToc: boolean; hopQua: boolean; dong: DongDat[];
+  phiKhac?: number; phiHopQua?: number; tienCoc?: number; codConLai?: number;
 }
 export interface MoiTruongPancake { PANCAKE_API_KEY?: string; PANCAKE_SHOP_ID?: string }
 export interface DonDaChuyen {
@@ -25,13 +26,16 @@ export function chuyenDonSangPancake(don: DonPancake, variations: Map<string, st
     don.ghiChu && `Ghi chú khách: ${don.ghiChu}`,
     don.hoaToc && 'Khách yêu cầu giao hỏa tốc',
     don.hopQua && 'Khách yêu cầu hộp quà',
+    (don.phiKhac ?? 0) > 0 && `Phí khắc tên ${don.phiKhac!.toLocaleString('vi-VN')}đ`,
+    (don.phiHopQua ?? 0) > 0 && `Hộp quà ${don.phiHopQua!.toLocaleString('vi-VN')}đ`,
+    (don.tienCoc ?? 0) > 0 && `Cọc ${don.tienCoc!.toLocaleString('vi-VN')}đ — COD đã trừ cọc, chỉ giao khi đã nhận cọc`,
     `Thanh toán: ${don.thanhToan === 'CK' ? 'Chuyển khoản' : 'COD'}`,
   ].filter(Boolean).join('\n');
   return {
     shop_id: 0, bill_full_name: don.hoTen, bill_phone_number: don.sdt,
     items: don.dong.map((d) => ({ variation_id: variations.get(maBienThe(d))!, quantity: d.sl })),
     shipping_address: { full_name: don.hoTen, phone_number: don.sdt, address: don.diaChi, full_address: `${don.diaChi}, ${don.xa}, ${don.tinh}` },
-    is_free_shipping: true, shipping_fee: 0, cod: don.thanhToan === 'COD' ? don.dong.reduce((n, d) => n + d.gia * d.sl, 0) : 0,
+    is_free_shipping: true, shipping_fee: 0, cod: don.thanhToan === 'COD' ? don.codConLai ?? don.dong.reduce((n, d) => n + d.gia * d.sl, 0) : 0,
     // Không đánh dấu chuyển khoản đã nhận trước khi webhook payOS xác nhận giao dịch.
     cash: 0,
     note: ghiChu, note_print: ghiChu, custom_id: don.maDon, status: 0,

@@ -170,7 +170,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Tôi muốn khắc tên lên ví hoặc đặt hộp quà tặng thì làm thế nào?',
-        dap: 'Anh/chị chỉ cần nhập tên muốn khắc (tối đa 20 ký tự) và tích chọn "Hộp quà + thiệp" ngay trong form đặt hàng phía trên. Dịch vụ khắc tên có tính thêm phí và đặt cọc trước 200.000đ/sản phẩm — L&L sẽ nhắn Zalo xác nhận mẫu chữ và báo giá cụ thể trước khi làm.',
+        dap: 'Anh/chị nhập tên muốn khắc (tối đa 20 ký tự) và chọn hộp quà trong form. Phí khắc là 50.000đ/sản phẩm, hộp quà là 30.000đ/hộp. Đơn COD có khắc tên cần cọc 200.000đ/sản phẩm khắc qua QR; khoản cọc được trừ vào tổng đơn, phần còn lại thu khi nhận hàng. Chuyển khoản toàn bộ thì không thu cọc riêng.',
       },
       {
         hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',
@@ -192,7 +192,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Tôi muốn khắc tên lên ví hoặc đặt hộp quà tặng thì làm thế nào?',
-        dap: 'Anh/chị chỉ cần nhập tên muốn khắc (tối đa 20 ký tự) và tích chọn "Thêm hộp quà + thiệp" ở phần chọn gói hoặc ngay trong form đặt hàng. Dịch vụ khắc tên có tính thêm phí và đặt cọc trước 200.000đ/sản phẩm — L&L nhắn Zalo xác nhận mẫu chữ và báo giá cụ thể trước khi làm.',
+        dap: 'Anh/chị nhập tên muốn khắc (tối đa 20 ký tự) và chọn hộp quà ở phần chọn gói hoặc trong form. Phí khắc là 50.000đ/sản phẩm, hộp quà là 30.000đ/hộp. Đơn COD có khắc tên cần cọc 200.000đ/sản phẩm khắc qua QR; khoản cọc được trừ vào tổng đơn, phần còn lại thu khi nhận hàng. Chuyển khoản toàn bộ thì không thu cọc riêng.',
       },
       {
         hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',

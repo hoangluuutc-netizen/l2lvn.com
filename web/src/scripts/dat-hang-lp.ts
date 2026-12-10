@@ -2,6 +2,7 @@
 import { KHOA_DON, chuanHoaSdt, sdtHopLe, type Don } from './dat-hang';
 import { giaVN } from './gio-hang';
 import { tinhGiaComboLP, type QuyTacComboLP } from '../lib/landing-pages';
+import { tinhPhiDichVu } from '../lib/phi-dich-vu';
 
 const ENDPOINT = import.meta.env.PUBLIC_ORDER_ENDPOINT ?? '';
 const KHOA_UTM = 'l2l-utm-v1';
@@ -124,6 +125,14 @@ export async function khoiTaoLandingPage() {
   const elDongGiam = $('[data-lp-dong-giam]');
   const elGiamSo = $('[data-lp-giam-so]');
   const elTong = $('[data-lp-tong]');
+  const elPhiKhac = $('[data-lp-phi-khac]');
+  const elPhiHopQua = $('[data-lp-phi-hop-qua]');
+  const elDongKhac = $('[data-lp-dong-khac]');
+  const elDongHopQua = $('[data-lp-dong-hop-qua]');
+  const elCoc = $('[data-lp-coc]');
+  const elCodConLai = $('[data-lp-cod-con-lai]');
+  const elDongCoc = $('[data-lp-dong-coc]');
+  const elThanhToanCopy = $('[data-lp-thanh-toan-copy]');
   const elNutDat = $<HTMLButtonElement>('[data-lp-nut-dat]');
   const stickyGia = document.querySelector<HTMLElement>('[data-sticky-gia]');
 
@@ -144,14 +153,25 @@ export async function khoiTaoLandingPage() {
   function capNhatGia(slMoi?: number) {
     if (typeof slMoi === 'number') oSl.value = String(Math.max(1, Math.min(99, slMoi)));
     const kq = tinhGiaComboLP(cfg.giaBan, Number(oSl.value), cfg.combo);
+    const phi = tinhPhiDichVu({ tamTinh: kq.tamTinhGoc, soSp: kq.soLuong, khacTen: oKhacForm?.value ?? '', hopQua: form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked, thanhToan: form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK' ? 'CK' : 'COD', giamCombo: kq.giamCombo });
+    elThanhToanCopy.textContent = form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK'
+      ? 'Chuyển khoản qua QR toàn bộ tổng đơn; không thu cọc riêng.'
+      : 'COD có khắc tên cần thanh toán cọc trước qua QR.';
     oSl.value = String(kq.soLuong);
     elTamTinh.textContent = giaVN(kq.tamTinhGoc);
     elTamTinh.classList.toggle('hidden', kq.giamCombo <= 0);
     elDongGiam.classList.toggle('hidden', kq.giamCombo <= 0);
     elGiamSo.textContent = `-${giaVN(kq.giamCombo)}`;
-    elTong.textContent = giaVN(kq.tongThanhToan);
-    elNutDat.textContent = `Đặt hàng · ${giaVN(kq.tongThanhToan)}`;
-    if (stickyGia) stickyGia.textContent = giaVN(kq.tongThanhToan);
+    elTong.textContent = giaVN(phi.tong);
+    elPhiKhac.textContent = giaVN(phi.phiKhac);
+    elPhiHopQua.textContent = giaVN(phi.phiHopQua);
+    elDongKhac.classList.toggle('hidden', phi.phiKhac <= 0);
+    elDongHopQua.classList.toggle('hidden', phi.phiHopQua <= 0);
+    elDongCoc.classList.toggle('hidden', phi.tienCoc <= 0);
+    elCoc.textContent = giaVN(phi.tienCoc);
+    elCodConLai.textContent = giaVN(phi.codConLai);
+    elNutDat.textContent = `Đặt hàng · ${giaVN(phi.tong)}`;
+    if (stickyGia) stickyGia.textContent = giaVN(phi.tong);
 
     dsGoi.forEach((b) => {
       const chon = Number(b.dataset.goiSl) === kq.soLuong;
@@ -174,6 +194,8 @@ export async function khoiTaoLandingPage() {
   nutGiam.addEventListener('click', () => { capNhatGia(Number(oSl.value) - 1); banInitiate(); });
   nutTang.addEventListener('click', () => { capNhatGia(Number(oSl.value) + 1); banInitiate(); });
   oSl.addEventListener('change', () => { capNhatGia(Number(oSl.value)); banInitiate(); });
+  form.addEventListener('input', (e) => { if ((e.target as HTMLInputElement).name === 'khacTen') capNhatGia(); });
+  form.addEventListener('change', (e) => { if (['hopQua', 'thanhToan'].includes((e.target as HTMLInputElement).name)) capNhatGia(); });
   capNhatGia(1);
 
   form.addEventListener('focusin', banInitiate, { once: true });
@@ -279,6 +301,7 @@ export async function khoiTaoLandingPage() {
     const f = new FormData(form);
     const kqGia = tinhGiaComboLP(cfg.giaBan, Number(f.get('soLuong')), cfg.combo);
     const khacTen = String(f.get('khacTen') ?? '').trim();
+    const phi = tinhPhiDichVu({ tamTinh: kqGia.tamTinhGoc, soSp: kqGia.soLuong, khacTen, hopQua: f.get('hopQua') === 'on', thanhToan: f.get('thanhToan') === 'CK' ? 'CK' : 'COD', giamCombo: kqGia.giamCombo });
     const ghiChuKhach = String(f.get('ghiChu') ?? '').trim();
     const mau = String(f.get('mau') ?? cfg.mauMacDinh).trim() || cfg.mauMacDinh;
     const ghiChuDayDu = [
@@ -287,7 +310,7 @@ export async function khoiTaoLandingPage() {
       ghiChuKhach,
     ].filter(Boolean).join(' | ');
 
-    const don: Don & { nguon?: string; uuDai?: string; giamCombo?: number } = {
+    const don: Don & { nguon?: string; uuDai?: string; giamCombo?: number; khacTen?: string; lp?: string } = {
       maDon: taoMaDon(),
       thoiGian: thoiGianVN(),
       hoTen: String(f.get('hoTen')).trim(),
@@ -309,9 +332,15 @@ export async function khoiTaoLandingPage() {
         thanhTien: kqGia.tamTinhGoc,
       }],
       soSp: kqGia.soLuong,
-      tamTinh: kqGia.tongThanhToan,
+      tamTinh: kqGia.tamTinhGoc,
       phiShip: 'Miễn phí',
-      tong: kqGia.tongThanhToan,
+      tong: phi.tong,
+      phiKhac: phi.phiKhac,
+      phiHopQua: phi.phiHopQua,
+      tienCoc: phi.tienCoc,
+      codConLai: phi.codConLai,
+      khacTen,
+      lp: cfg.slug,
       cheDoThu: !ENDPOINT,
       daGui: false,
       dongY: f.get('dongY') === 'on',

@@ -1,6 +1,7 @@
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { laySanPham } from '../src/lib/san-pham.ts';
+import { LANDING_PAGES } from '../src/lib/landing-pages.ts';
 import { onRequestPost as createOrder } from '../functions/api/create-order.ts';
 import { onRequestPost as webhook } from '../functions/api/pancake-webhook.ts';
 import { onRequestGet as tonKho } from '../functions/api/ton-kho.ts';
@@ -16,12 +17,12 @@ class FakeKV {
   async list({ prefix = '' }: { prefix?: string } = {}) { return { keys: [...this.values.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; }
 }
 const products = laySanPham().filter((p) => p.tonKho > 0);
-const spJson = products.map((p) => ({ sku: p.sku, ten: p.ten, gia: p.giaBan, mau: p.mau, size: p.size, tonKho: p.tonKho, danhMuc: p.danhMuc.ten }));
+const spJson = products.map((p) => ({ sku: p.sku, ten: p.ten, gia: p.giaBan, mau: p.mau, size: p.size, tonKho: p.tonKho, khacTen: p.khacTen, danhMuc: p.danhMuc.ten }));
 const itemSp = products.find((p) => p.mau.length && !p.danhMuc.coSize) ?? products[0];
 const mau = itemSp.mau[0] ?? '';
 const size = itemSp.size[0] ?? '';
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-const body = (overrides: any = {}) => ({ orderId: id, dongY: true, hoTen: 'Nguyễn An', sdt: '0353458838', tinh: 'Thành phố Hà Nội', xa: 'Phường Ba Đình', diaChi: 'Số 1 phố mẫu', ghiChu: 'Khắc tên An', thanhToan: 'COD', hoaToc: false, hopQua: true, dong: [{ sku: itemSp.sku, mau, size, sl: 1 }], ...overrides });
+const body = (overrides: any = {}) => ({ orderId: id, dongY: true, hoTen: 'Nguyễn An', sdt: '0353458838', tinh: 'Thành phố Hà Nội', xa: 'Phường Ba Đình', diaChi: 'Số 1 phố mẫu', ghiChu: 'Ghi chú', khacTen: 'An', thanhToan: 'COD', hoaToc: false, hopQua: true, dong: [{ sku: itemSp.sku, mau, size, sl: 1 }], ...overrides });
 let calls: { url: string; body: any }[] = [];
 let kv: FakeKV;
 const fetchCu = globalThis.fetch;
@@ -33,7 +34,12 @@ beforeEach(() => {
     calls.push({ url, body: sent });
     if (url.endsWith('/dvhc.json')) return new Response(JSON.stringify({ tinh: [[1, 'Thành phố Hà Nội', [[1, 'Phường Ba Đình']]]] }));
     if (url.endsWith('/du-lieu-sp.json')) return new Response(JSON.stringify(spJson));
-    if (url.includes('/products/variations')) return new Response(JSON.stringify({ success: true, data: [{ variations: [{ id: 'var-1', custom_id: `${itemSp.sku}|${mau || 'MAC-DINH'}|${size || 'MAC-DINH'}` }] }] }));
+    if (url.includes('/products/variations')) {
+      const sku = new URL(url).searchParams.get('search') ?? itemSp.sku;
+      const sp = products.find((p) => p.sku === sku) ?? itemSp;
+      const customId = `${sku}|${sp.mau[0] || 'MAC-DINH'}|${sp.size[0] || 'MAC-DINH'}`;
+      return new Response(JSON.stringify({ success: true, data: [{ variations: [{ id: `var-${sku}`, custom_id: customId }] }] }));
+    }
     if (url.endsWith('/orders?api_key=api-test')) return new Response(JSON.stringify({ id: 987, success: true }));
     if (url.includes('script.google')) return new Response(JSON.stringify({ ok: true, maDon: '2D031226-001' }));
     throw new Error(`Unexpected test fetch: ${url}`);
@@ -71,9 +77,17 @@ describe('POST /api/create-order', () => {
       assert.equal(r.status, 400); assert.equal(r.data.truong, 'dong.0.size');
     }
   });
+  test('không nhận nội dung khắc quá 20 ký tự; CK khắc không có cọc', async () => {
+    const dai = await read(await createOrder({ request: req('/api/create-order', body({ khacTen: 'x'.repeat(21) })), env: env() }));
+    assert.equal(dai.data.truong, 'khacTen');
+    const ck = await read(await createOrder({ request: req('/api/create-order', body({ thanhToan: 'CK' })), env: env() }));
+    assert.equal(ck.data.don.tienCoc, 0); assert.equal(ck.data.don.codConLai, 0);
+  });
   test('tính lại giá, chuyển Pancake + Sheet; không trả khóa về trình duyệt', async () => {
     const r = await read(await createOrder({ request: req('/api/create-order', body()), env: env() }));
     assert.equal(r.status, 200); assert.equal(r.data.don.tamTinh, itemSp.giaBan);
+    assert.equal(r.data.don.phiKhac, 50_000); assert.equal(r.data.don.phiHopQua, 30_000);
+    assert.equal(r.data.don.tienCoc, 200_000); assert.equal(r.data.don.codConLai, itemSp.giaBan - 120_000);
     assert.match(r.data.maDon, /^2D\d{6}-\d{3}$/);
     assert.equal(r.data.maPancake, '987');
     assert.ok(calls.some((x) => x.url.includes('/orders?api_key=api-test')));
@@ -81,7 +95,35 @@ describe('POST /api/create-order', () => {
     assert.equal(sheet.body.maPancake, '987');
     assert.match(r.data.don.dongYLuc, /^\d{4}-\d\d-/);
     assert.equal(sheet.body.dongYLuc, r.data.don.dongYLuc);
+    assert.equal(sheet.body.phiKhac, 50_000); assert.equal(sheet.body.phiHopQua, 30_000); assert.equal(sheet.body.tienCoc, 200_000);
+    const pancake = calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body;
+    assert.equal(pancake.cod, itemSp.giaBan - 120_000);
+    assert.match(pancake.note_print, /Cọc 200\.000đ — COD đã trừ cọc, chỉ giao khi đã nhận cọc/);
     assert.ok(!JSON.stringify(r.data).includes('api-test'));
+  });
+  test('áp giảm combo khi landing đúng slug và SKU; Pancake nhận COD sau cọc', async () => {
+    const lp = LANDING_PAGES[0];
+    const sp = products.find((p) => p.sku === lp.sku)!;
+    assert.ok(sp.tonKho >= 2);
+    const dong = [{ sku: sp.sku, mau: sp.mau[0] ?? '', size: sp.size[0] ?? '', sl: 2 }];
+    const r = await read(await createOrder({ request: req('/api/create-order', body({ lp: lp.slug, dong })), env: env() }));
+    assert.equal(r.status, 200);
+    assert.equal(r.data.don.tamTinh, sp.giaBan * 2);
+    assert.equal(r.data.don.giamCombo, lp.combo.soTienGiam);
+    assert.equal(r.data.don.tong, 890_000);
+    assert.equal(r.data.don.tienCoc, 400_000);
+    assert.equal(r.data.don.codConLai, 490_000);
+    const pancake = calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body;
+    assert.equal(pancake.cod, 490_000);
+  });
+  test('slug lạ hoặc SKU không thuộc landing không được giảm combo', async () => {
+    const unknown = await read(await createOrder({ request: req('/api/create-order', body({ lp: 'landing-la' })), env: env() }));
+    assert.equal(unknown.data.don.giamCombo, 0);
+    kv.values.clear(); calls = [];
+    const lp = LANDING_PAGES[0];
+    const spKhac = products.find((p) => p.sku !== lp.sku)!;
+    const mismatch = await read(await createOrder({ request: req('/api/create-order', body({ lp: lp.slug, khacTen: '', hopQua: false, dong: [{ sku: spKhac.sku, mau: spKhac.mau[0] ?? '', size: spKhac.size[0] ?? '', sl: 1 }] })), env: env() }));
+    assert.equal(mismatch.data.don.giamCombo, 0);
   });
   test('chống trùng: lần hai cùng orderId trả kết quả cũ, Pancake chỉ nhận một đơn', async () => {
     const first = await read(await createOrder({ request: req('/api/create-order', body()), env: env() }));

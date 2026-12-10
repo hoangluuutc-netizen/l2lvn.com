@@ -37,3 +37,4 @@
 - 10/12/2026 · LL-M8: landing page /mua/vi-da-nguyen-khoi cho quảng cáo Facebook (Antigravity), test 87/87, e2e 15/15 + 60/60.
 - 10/12/2026 · Bỏ giá gạch cả 4 sản phẩm theo chủ shop (cột gia_goc trống); combo giảm 50.000đ giữ nguyên.
 - 10/12/2026 · LL-M9: form đặt hàng landing gọn 1 màn hình (390×700, 1280×800), ô đồng ý tích sẵn kèm câu 'Bấm Đặt hàng là đồng ý'. Test 87/87, e2e 21/21 + 60/60 + 18/18.
+- 10/12/2026 · LL-M10 (Codex): phí khắc tên 50.000đ/sp, hộp quà 30.000đ/hộp, cọc 200.000đ/sp khắc trừ vào COD; máy chủ áp giảm combo landing. Test 96/96, e2e 21+60+18. Chủ shop cần dán lại Code.gs.

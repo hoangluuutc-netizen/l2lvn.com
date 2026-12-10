@@ -48,8 +48,8 @@ export const CHINH_SACH = {
   baoHanhDuongMay: 'Bảo hành đường may chỉ may trọn đời sản phẩm',
   baoHanhDoDa: 'Bảo hành 5 năm đồng nhất cho tất cả các sản phẩm đồ da (nhấn mạnh ví da nam nguyên khối)',
   thanhToan: 'Chuyển khoản ngân hàng, tiền mặt khi nhận hàng (COD), hoặc thanh toán cọc trả trước qua mã QR',
-  hopQua: 'Hộp quà + thiệp kể câu chuyện và lời cảm ơn',
-  caNhanHoa: 'Khắc chữ 4 bước theo yêu cầu — bắt buộc đặt cọc trước 200.000đ/sản phẩm qua mã QR',
+  hopQua: 'Hộp quà + thiệp: 30.000đ/hộp',
+  caNhanHoa: 'Khắc tên: 50.000đ/sản phẩm · Cọc trước 200.000đ/sản phẩm khắc, được trừ vào tổng đơn',
 } as const;
 
 export const MIEN_SHIP_TU = 1;

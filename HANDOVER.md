@@ -398,3 +398,45 @@
 - Khi khách đã chọn Tỉnh/Thành trên điện thoại, ô tìm nhanh phường/xã (`data-loc-xa`) sẽ hiện ra ngay trên dropdown Phường/Xã (tăng nhẹ ~48px chiều cao vùng địa chỉ trong lúc chọn) — giữ nguyên tính năng tìm nhanh theo thiết kế cũ.
 - Khi khách nhập khắc tên hoặc mở `<details>` "Thêm yêu cầu", chiều cao form sẽ giãn ra tự nhiên để hiển thị đủ 4 trường tùy chọn; ở trạng thái mặc định ban đầu toàn bộ form nằm trọn trong `390×700` và `1280×800`.
 - Chưa kiểm thử nhập liệu thực tế với bàn phím ảo trên iOS/Android thật (dù toàn bộ ô nhập đã đảm bảo `font-size: 16px` và cao `≥ 44px` để tránh iOS tự zoom).
+
+## LL-M10 — Phí khắc tên, hộp quà và cọc trừ COD
+
+- **Ngày:** 10/12/2026
+- **Agent:** Codex
+- **TASK:** `D:\AI\_DIEU_PHOI\TASK_LL-M10.md`
+- **Nhánh:** `task/LL-M10`
+- **Trạng thái:** hoàn tất Vòng 1 theo TASK; `npm test` đạt 96/96; chưa commit được do Git từ chối tạo `D:/AI/Web-face page/l2lvn.com/.git/worktrees/l2lvn-LL-M10/index.lock` (`Permission denied`).
+
+### Đã làm
+
+- Thêm hàm thuần dùng chung `web/src/lib/phi-dich-vu.ts`: phí khắc `50.000đ/sản phẩm`, hộp quà `30.000đ/hộp`, cọc COD `200.000đ/sản phẩm khắc`; CK không thu cọc riêng, tiền cọc không vượt tổng.
+- Landing cập nhật tổng, dòng phí khắc/hộp quà và dòng cọc/COD còn lại; form và khối chọn gói hiển thị mức phí. Chuyển khoản hiện rõ tổng thanh toán, COD có khắc hiện yêu cầu cọc; phần tùy chọn lặp trong form `/mua/` không tự mở khi đã chọn ở khối phía trên để giữ form gọn.
+- `/dat-hang` tính phí hộp quà theo số sản phẩm. Khi CK có khoản phí dịch vụ, dùng QR tĩnh có số tiền tổng thay cho link payOS cũ chỉ tính tiền sản phẩm.
+- Máy chủ nhận và xác thực nội dung khắc tối đa 20 ký tự, xác nhận sản phẩm có hỗ trợ khắc, tự tính lại phí/cọc và lưu vào đơn. Pancake nhận COD còn lại và ghi phí/cọc vào ghi chú.
+- Vòng 1: đồng bộ input khắc tên và chọn hộp quà ở khối chọn gói phát sự kiện vào form để tổng, cọc, COD, nút và giá thanh dính cập nhật ngay; `<details>` tự mở khi có tùy chọn. Landing gửi slug; máy chủ chỉ áp giảm combo khi slug hợp lệ và SKU khớp, tự tính lại giảm giá/tổng/cọc/COD cho Sheet và Pancake.
+- Apps Script thêm bốn cột cuối Phí khắc tên, Phí hộp quà, Tiền cọc, COD còn lại; tra cứu đơn trả thêm các giá trị này. Trang cảm ơn và tra cứu hiển thị cọc/COD còn lại khi có.
+- Sửa chính sách và FAQ về phí, cọc và cách trừ cọc.
+
+### Tệp đã sửa
+
+- `web/src/lib/phi-dich-vu.ts`, `web/src/scripts/dat-hang-lp.ts`, `web/src/scripts/dat-hang.ts`
+- `web/src/components/FormDatHangLP.astro`, `web/src/pages/mua/[slug].astro`, `web/src/pages/dat-hang.astro`, `web/src/pages/cam-on.astro`, `web/src/pages/tra-cuu-don.astro`
+- `web/functions/api/create-order.ts`, `web/lib-server/pancake.ts`
+- `web/src/lib/shop.ts`, `web/src/lib/chinh-sach.ts`, `web/src/lib/landing-pages.ts`
+- `web/tests/phi-dich-vu.test.mts`, `web/tests/pancake.test.mts`, `web/tests/e2e/mua-lp.mjs`
+- `docs/apps-script/Code.gs`, `docs/huong-dan-sheet-ll.md`, `HANDOVER.md`
+
+### Kiểm tra
+
+- `ASTRO_TELEMETRY_DISABLED=1 npm.cmd test`: đạt **96/96** (21 suites; kiểm tra HTML build có sẵn vẫn chạy trong môi trường hiện tại).
+- `node --check tests/e2e/mua-lp.mjs`: đạt.
+- `ASTRO_TELEMETRY_DISABLED=1 npm.cmd run build`: **không đạt**; Astro/Vite dừng với `EPERM: operation not permitted, rmdir ...\web\node_modules\.astro\vite-sync\deps`.
+- `npm.cmd run sua-loi-windows`: đã thử theo hướng dẫn dự án nhưng lệnh `npm install --no-save --force @astrojs/compiler-binding-wasm32-wasi@0.5.3` không hoàn tất trong môi trường hiện tại; đã ngắt sau khi chờ.
+- Chưa chạy `node tests/e2e/mua-lp.mjs` và `node tests/e2e/giao-dien.mjs` vì cần build thành công trước.
+- `git diff --check`: đạt.
+
+### Rủi ro / việc còn lại
+
+- Cần chủ shop dán toàn bộ `docs/apps-script/Code.gs` vào Apps Script và triển khai phiên bản mới. Mã tự bổ sung bốn cột cuối cho Sheet khi nhận đơn.
+- Build/e2e chưa chạy trong Vòng 1 theo chỉ dẫn TASK; Claude sẽ nghiệm thu chúng.
+- `git add -A` thất bại với `fatal: Unable to create 'D:/AI/Web-face page/l2lvn.com/.git/worktrees/l2lvn-LL-M10/index.lock': Permission denied`; chưa tạo commit. Cần xử lý quyền ghi Git index rồi commit các thay đổi còn trong worktree.

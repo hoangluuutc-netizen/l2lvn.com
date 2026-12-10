@@ -1,6 +1,6 @@
 # Hướng dẫn tạo Google Sheet nhận đơn riêng cho L&L LUXURY AND LIFESTYLE (l2lvn.com)
 
-> Sheet này hoạt động hoàn toàn độc lập với `2dragon`, tự động ghi nhận **đơn từ Landing Page + nguồn UTM Facebook Ads + Quà tặng/Giảm giá 50.000đ**, và đã dựng sẵn cột **Mã Pancake / Đẩy POS** để nối Pancake POS bất cứ lúc nào.
+> Sheet này hoạt động hoàn toàn độc lập với `2dragon`, tự động ghi nhận đơn website, phí khắc tên/hộp quà/cọc/COD còn lại, nguồn UTM và đã dựng sẵn cột **Mã Pancake / Đẩy POS** để nối Pancake POS bất cứ lúc nào.
 
 ## Bước 1 — Tạo Google Sheet mới trên Google Drive của bạn (30 giây)
 1. Mở https://sheets.new (đăng nhập tài khoản `hoangluu.utc@gmail.com`).
@@ -25,6 +25,10 @@
    - *(Khi muốn hiện QR chuyển khoản)* thêm `PUBLIC_BANK_ID`, `PUBLIC_BANK_ACCOUNT`, `PUBLIC_BANK_ACCOUNT_NAME`.
 3. Vào tab **Deployments** → bấm dấu `...` ở bản mới nhất → **Retry deployment** để áp dụng.
 4. Mở `https://l2lvn.com/lp/vi-da-nguyen-khoi` đặt thử 1 đơn → thấy hiện ngay trong tab **Don hang** (đủ cột Nguồn/UTM và Ưu đãi/Quà tặng) là hoàn tất!
+
+### Cột phí dịch vụ mới
+- Bản `Code.gs` hiện ghi thêm bốn cột cuối: **Phí khắc tên**, **Phí hộp quà**, **Tiền cọc**, **COD còn lại**. Khi cập nhật mã, dán toàn bộ `docs/apps-script/Code.gs` vào Apps Script và triển khai phiên bản mới.
+- Các cột được thêm sau cột Ưu đãi/Quà tặng để giữ nguyên vị trí các cột và thao tác đối soát cũ.
 
 ## Kết nối Pancake POS sau này
 - Sheet đã có sẵn 2 cột **`Mã Pancake`** (cột T) và **`Đẩy POS`** (cột U) cùng cơ chế chống ghi trùng mã đơn.

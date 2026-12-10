@@ -243,11 +243,14 @@ try {
           khacTen: document.querySelector('[data-lp-form] input[name="khacTen"]')?.value,
           hopQua: document.querySelector('[data-lp-form] input[name="hopQua"]')?.checked,
           xemKhac: document.querySelector('[data-mua-xem-khac]')?.textContent?.trim(),
+          coc: document.querySelector('[data-lp-coc]')?.textContent?.trim(),
+          codConLai: document.querySelector('[data-lp-cod-con-lai]')?.textContent?.trim(),
+          formHeight: Math.round(document.querySelector('[data-lp-form]')?.getBoundingClientRect().height ?? 0),
           detailsMo: Boolean(document.querySelector('[data-lp-tuy-chon]')?.open),
         }));
         kt(
-          '390px chọn gói, khắc tên, hộp quà đồng bộ với form, thanh đáy và tự mở <details>',
-          !detailsTruoc && dongBo.detailsMo && dongBo.sl === '2' && dongBo.tong === '730.000đ' && dongBo.stickyGia === '730.000đ' && dongBo.khacTen === 'Hoàng Anh' && dongBo.hopQua === true && dongBo.xemKhac === 'Hoàng Anh',
+          '390px chọn gói, khắc tên, hộp quà đồng bộ, hiện cọc/COD và form không quá 1 màn hình',
+          !detailsTruoc && dongBo.detailsMo && dongBo.sl === '2' && dongBo.tong === '890.000đ' && dongBo.stickyGia === '890.000đ' && dongBo.khacTen === 'Hoàng Anh' && dongBo.hopQua === true && dongBo.xemKhac === 'Hoàng Anh' && dongBo.coc === '400.000đ' && dongBo.codConLai === '490.000đ',
           JSON.stringify({ detailsTruoc, ...dongBo })
         );
 
@@ -279,7 +282,7 @@ try {
         const donTam = await page.evaluate(() => JSON.parse(sessionStorage.getItem('2dragon-don-cuoi') ?? 'null'));
         kt(
           '390px gửi đơn thử thành công với đúng combo 2 ví, khắc tên và hộp quà',
-          Boolean(donTam) && donTam.soSp === 2 && donTam.tong === 730000 && donTam.hopQua === true && String(donTam.ghiChu).includes('Hoàng Anh'),
+          Boolean(donTam) && donTam.soSp === 2 && donTam.tong === 890000 && donTam.phiKhac === 100000 && donTam.phiHopQua === 60000 && donTam.tienCoc === 400000 && donTam.codConLai === 490000 && donTam.hopQua === true && String(donTam.ghiChu).includes('Hoàng Anh'),
           donTam ? `soSp=${donTam.soSp}, tong=${donTam.tong}, hopQua=${donTam.hopQua}` : 'không có đơn'
         );
 
