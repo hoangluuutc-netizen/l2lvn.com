@@ -18,7 +18,7 @@ describe('Bố cục tinh gọn LL-M6 (HTML build)', () => {
     assert.match(html, /Chất liệu cao cấp/);
     assert.match(html, /Bảo hành 12 tháng/);
     assert.match(html, /Miễn phí giao hàng toàn quốc/);
-    assert.match(html, /<h2[^>]*>Showroom tại Hà Nội<\/h2>/);
+    assert.match(html, /<h2[^>]*>Địa chỉ kho hàng và trưng bày<\/h2>/);
     assert.match(html, /data-ll-id="home\.showroom\.nguoi-ban"/);
   });
 

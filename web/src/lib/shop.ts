@@ -9,8 +9,8 @@ export const SHOP = {
   moTa: 'Đồ da cao cấp chế tác tinh xảo: ví da nam nguyên khối, ví da nữ và túi đựng tài liệu. Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc.',
   nguoiBan: 'Nguyễn Hoàng Lưu',
   khauHieuPhu: 'Sự kết hợp hoàn hảo của Iron Dragon',
-  diaChi: 'B1.1 Khu đô thị Thanh Hà B Cienco5',
-  diaChiNgan: 'B1.1 Khu đô thị Thanh Hà B Cienco5',
+  diaChi: 'B1.1 BT3-03 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội',
+  diaChiNgan: 'B1.1 BT3-03 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội',
   dienThoai: '035.345.8838',
   dienThoaiSo: '0353458838',
   zalo: 'https://zalo.me/0353458838',
@@ -29,8 +29,8 @@ export const SHOP = {
     maSoThue: '042088011745' as string | null,
     ngayCapNoiCap: null as string | null,
     email: 'contact@l2lvn.com' as string | null,
-    // Địa chỉ cửa hàng / kho hàng: bản đồ, ghé xem hàng, nhận khiếu nại tại chỗ
-    diaChiDayDu: 'B1.1-BT03-03 Khu đô thị Thanh Hà B Cienco5, Phường Phú Lương, Thành phố Hà Nội',
+    // Địa chỉ kho hàng và trưng bày: bản đồ, ghé xem hàng, nhận khiếu nại tại chỗ
+    diaChiDayDu: 'B1.1 BT3-03 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội',
     // Địa chỉ chủ sở hữu (thường trú) — trùng hồ sơ thông báo Bộ Công Thương
     diaChiChuSoHuu: 'Thôn Bình Hà, Thanh Bình Thịnh, Đức Thọ, Hà Tĩnh',
     linkThongBaoBCT: null as string | null,

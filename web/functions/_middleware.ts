@@ -175,7 +175,7 @@ export function taoTrangSapRaMat(): string {
       <a class="btn-wire" href="tel:0353458838">Gọi 0353 458 838</a>
     </div>
     <div class="meta">
-      <div><strong>Showroom Hà Nội:</strong> B1.1-BT03-03 KĐT Thanh Hà B Cienco5, P. Phú Lương, Hà Nội</div>
+      <div><strong>Địa chỉ kho hàng và trưng bày:</strong> B1.1 BT3-03 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội</div>
       <div>Giờ làm việc: 8h00 – 18h00 hằng ngày</div>
     </div>
   </main>
