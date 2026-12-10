@@ -405,7 +405,7 @@
 - **Agent:** Codex
 - **TASK:** `D:\AI\_DIEU_PHOI\TASK_LL-M10.md`
 - **Nhánh:** `task/LL-M10`
-- **Trạng thái:** hoàn tất Vòng 1 theo TASK; `npm test` đạt 96/96; chưa commit được do Git từ chối tạo `D:/AI/Web-face page/l2lvn.com/.git/worktrees/l2lvn-LL-M10/index.lock` (`Permission denied`).
+- **Trạng thái:** Vòng 1 đã commit (`6dd4618`); Vòng 2 hoàn tất, `npm test` đạt 98/98; chưa commit được do Git từ chối tạo `D:/AI/Web-face page/l2lvn.com/.git/worktrees/l2lvn-LL-M10/index.lock` (`Permission denied`).
 
 ### Đã làm
 
@@ -439,4 +439,14 @@
 
 - Cần chủ shop dán toàn bộ `docs/apps-script/Code.gs` vào Apps Script và triển khai phiên bản mới. Mã tự bổ sung bốn cột cuối cho Sheet khi nhận đơn.
 - Build/e2e chưa chạy trong Vòng 1 theo chỉ dẫn TASK; Claude sẽ nghiệm thu chúng.
-- `git add -A` thất bại với `fatal: Unable to create 'D:/AI/Web-face page/l2lvn.com/.git/worktrees/l2lvn-LL-M10/index.lock': Permission denied`; chưa tạo commit. Cần xử lý quyền ghi Git index rồi commit các thay đổi còn trong worktree.
+- Lỗi quyền ghi Git index ở Vòng 1 đã được xử lý khi tạo commit `6dd4618`.
+
+### Vòng 2 — giảm 50.000đ cho đơn từ 2 sản phẩm bất kỳ
+
+- Một nguồn quy tắc tại `web/src/lib/phi-dich-vu.ts`: đơn có tổng số lượng từ 2 sản phẩm giảm 50.000đ đúng một lần; khoản giảm trừ khỏi tiền hàng trước phí khắc/hộp quà. Landing Pages đọc cùng hằng số.
+- Máy chủ tính giảm theo tổng số lượng, không phụ thuộc slug landing hay SKU. Trang `/dat-hang` hiển thị dòng giảm hoặc gợi ý thêm 1 sản phẩm; túi trượt hiển thị cùng mức giảm/gợi ý. Landing và trang `/lp/` dùng cùng quy tắc; cập nhật FAQ và chính sách thanh toán.
+- Thêm test cho 1, 2, 3 sản phẩm, hai SKU ví khác nhau, túi 1.499.000đ + ví 390.000đ, số tiền Pancake COD, và giữ đúng ví dụ 2 ví khắc tên + hộp quà: tổng 890.000đ, cọc 400.000đ, COD 490.000đ.
+- Tệp Vòng 2: `web/src/lib/phi-dich-vu.ts`, `web/src/lib/landing-pages.ts`, `web/src/lib/chinh-sach.ts`, `web/src/pages/dat-hang.astro`, `web/src/pages/mua/[slug].astro`, `web/src/pages/lp/[slug].astro`, `web/src/scripts/dat-hang.ts`, `web/src/scripts/dat-hang-lp.ts`, `web/src/components/TuiHangTruot.astro`, `web/functions/api/create-order.ts`, `web/tests/phi-dich-vu.test.mts`, `web/tests/pancake.test.mts`, `HANDOVER.md`.
+- Kiểm tra: `ASTRO_TELEMETRY_DISABLED=1 npm.cmd test` đạt **98/98**; `git diff --check` đạt. Không chạy build/e2e theo phân công của TASK; Claude chạy build/e2e khi nghiệm thu.
+- Rủi ro / việc shop cần làm: giữ nguyên việc cập nhật Apps Script đã ghi ở Vòng 1; ưu đãi mới không cần thay đổi Sheet schema.
+- Không commit được: `git add ...` lỗi `fatal: Unable to create 'D:/AI/Web-face page/l2lvn.com/.git/worktrees/l2lvn-LL-M10/index.lock': Permission denied`. Các thay đổi Vòng 2 còn trong worktree; cần Claude xử lý quyền Git index và commit trên `task/LL-M10`.

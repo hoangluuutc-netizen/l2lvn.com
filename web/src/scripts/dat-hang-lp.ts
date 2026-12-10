@@ -153,7 +153,7 @@ export async function khoiTaoLandingPage() {
   function capNhatGia(slMoi?: number) {
     if (typeof slMoi === 'number') oSl.value = String(Math.max(1, Math.min(99, slMoi)));
     const kq = tinhGiaComboLP(cfg.giaBan, Number(oSl.value), cfg.combo);
-    const phi = tinhPhiDichVu({ tamTinh: kq.tamTinhGoc, soSp: kq.soLuong, khacTen: oKhacForm?.value ?? '', hopQua: form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked, thanhToan: form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK' ? 'CK' : 'COD', giamCombo: kq.giamCombo });
+    const phi = tinhPhiDichVu({ tamTinh: kq.tamTinhGoc, soSp: kq.soLuong, khacTen: oKhacForm?.value ?? '', hopQua: form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked, thanhToan: form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK' ? 'CK' : 'COD' });
     elThanhToanCopy.textContent = form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK'
       ? 'Chuyển khoản qua QR toàn bộ tổng đơn; không thu cọc riêng.'
       : 'COD có khắc tên cần thanh toán cọc trước qua QR.';
@@ -301,7 +301,7 @@ export async function khoiTaoLandingPage() {
     const f = new FormData(form);
     const kqGia = tinhGiaComboLP(cfg.giaBan, Number(f.get('soLuong')), cfg.combo);
     const khacTen = String(f.get('khacTen') ?? '').trim();
-    const phi = tinhPhiDichVu({ tamTinh: kqGia.tamTinhGoc, soSp: kqGia.soLuong, khacTen, hopQua: f.get('hopQua') === 'on', thanhToan: f.get('thanhToan') === 'CK' ? 'CK' : 'COD', giamCombo: kqGia.giamCombo });
+    const phi = tinhPhiDichVu({ tamTinh: kqGia.tamTinhGoc, soSp: kqGia.soLuong, khacTen, hopQua: f.get('hopQua') === 'on', thanhToan: f.get('thanhToan') === 'CK' ? 'CK' : 'COD' });
     const ghiChuKhach = String(f.get('ghiChu') ?? '').trim();
     const mau = String(f.get('mau') ?? cfg.mauMacDinh).trim() || cfg.mauMacDinh;
     const ghiChuDayDu = [

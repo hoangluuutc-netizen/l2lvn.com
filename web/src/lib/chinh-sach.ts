@@ -101,6 +101,7 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
       {
         tieuDe: 'Quy định đặt cọc đối với yêu cầu khắc chữ',
         y: [
+          'Đơn có tổng số lượng từ 2 sản phẩm trở lên được giảm 50.000đ một lần cho cả đơn, áp dụng với sản phẩm cùng hoặc khác mã. Khoản giảm trừ vào tiền hàng trước phí khắc tên và hộp quà.',
           'Phí khắc tên là 50.000đ/sản phẩm khắc; hộp quà là 30.000đ/hộp. Với đơn COD có khắc tên, quý khách đặt cọc 200.000đ/sản phẩm khắc qua mã QR; khoản cọc được trừ vào tổng đơn, phần còn lại thu khi nhận hàng. Với chuyển khoản toàn bộ, quý khách thanh toán tổng đơn qua mã QR, không thu cọc riêng.',
           'Khoản cọc hoàn theo chính sách đổi trả hiện hành của L&L.',
           `L&L gửi hình mô phỏng vị trí và kiểu chữ qua Zalo ${SHOP.dienThoai} để quý khách duyệt trước khi thực hiện.`,

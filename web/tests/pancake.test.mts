@@ -116,14 +116,39 @@ describe('POST /api/create-order', () => {
     const pancake = calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body;
     assert.equal(pancake.cod, 490_000);
   });
-  test('slug lạ hoặc SKU không thuộc landing không được giảm combo', async () => {
-    const unknown = await read(await createOrder({ request: req('/api/create-order', body({ lp: 'landing-la' })), env: env() }));
-    assert.equal(unknown.data.don.giamCombo, 0);
+  test('2 ví khác mã và không gửi slug landing vẫn được giảm một lần; 1 sản phẩm không giảm', async () => {
+    const vi1 = products.find((p) => p.sku === 'VN.UW.N01')!;
+    const vi2 = products.find((p) => p.sku === 'VNU.D01')!;
+    const mixed = await read(await createOrder({ request: req('/api/create-order', body({ lp: undefined, khacTen: '', hopQua: false, dong: [
+      { sku: vi1.sku, mau: vi1.mau[0] ?? '', size: '', sl: 1 },
+      { sku: vi2.sku, mau: vi2.mau[0] ?? '', size: '', sl: 1 },
+    ] })), env: env() }));
+    assert.equal(mixed.data.don.tamTinh, 780_000);
+    assert.equal(mixed.data.don.giamCombo, 50_000);
+    assert.equal(mixed.data.don.tong, 730_000);
+    assert.equal(calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body.cod, 730_000);
     kv.values.clear(); calls = [];
-    const lp = LANDING_PAGES[0];
-    const spKhac = products.find((p) => p.sku !== lp.sku)!;
-    const mismatch = await read(await createOrder({ request: req('/api/create-order', body({ lp: lp.slug, khacTen: '', hopQua: false, dong: [{ sku: spKhac.sku, mau: spKhac.mau[0] ?? '', size: spKhac.size[0] ?? '', sl: 1 }] })), env: env() }));
-    assert.equal(mismatch.data.don.giamCombo, 0);
+    const single = await read(await createOrder({ request: req('/api/create-order', body({ lp: 'landing-la', khacTen: '', hopQua: false })), env: env() }));
+    assert.equal(single.data.don.giamCombo, 0);
+  });
+  test('túi 1.499.000đ + ví 390.000đ giảm 50.000đ; 3 sản phẩm vẫn chỉ giảm một lần', async () => {
+    const tui = products.find((p) => p.sku === 'TD.D01')!;
+    const vi = products.find((p) => p.sku === 'VN.UW.N01')!;
+    const hai = await read(await createOrder({ request: req('/api/create-order', body({ khacTen: '', hopQua: false, dong: [
+      { sku: tui.sku, mau: tui.mau[0] ?? '', size: '', sl: 1 },
+      { sku: vi.sku, mau: vi.mau[0] ?? '', size: '', sl: 1 },
+    ] })), env: env() }));
+    assert.equal(hai.data.don.tamTinh, 1_889_000);
+    assert.equal(hai.data.don.giamCombo, 50_000);
+    assert.equal(hai.data.don.tong, 1_839_000);
+    kv.values.clear(); calls = [];
+    const ba = await read(await createOrder({ request: req('/api/create-order', body({ khacTen: '', hopQua: false, dong: [
+      { sku: tui.sku, mau: tui.mau[0] ?? '', size: '', sl: 1 },
+      { sku: vi.sku, mau: vi.mau[0] ?? '', size: '', sl: 2 },
+    ] })), env: env() }));
+    assert.equal(ba.data.don.soSp, 3);
+    assert.equal(ba.data.don.giamCombo, 50_000);
+    assert.equal(ba.data.don.tong, 2_229_000);
   });
   test('chống trùng: lần hai cùng orderId trả kết quả cũ, Pancake chỉ nhận một đơn', async () => {
     const first = await read(await createOrder({ request: req('/api/create-order', body()), env: env() }));

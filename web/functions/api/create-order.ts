@@ -1,7 +1,7 @@
 import { json } from '../../lib-server/payos.ts';
 import { taoDonPancake, type DonPancake } from '../../lib-server/pancake.ts';
 import { tinhPhiDichVu } from '../../src/lib/phi-dich-vu.ts';
-import { LANDING_PAGES, tinhGiaComboLP } from '../../src/lib/landing-pages.ts';
+import { tinhGiamTheoSoLuong } from '../../src/lib/phi-dich-vu.ts';
 
 interface KV { get<T = unknown>(key: string, type?: 'json'): Promise<T | null>; put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void> }
 interface Env { DON_KV?: KV; PANCAKE_API_KEY?: string; PANCAKE_SHOP_ID?: string; PUBLIC_ORDER_ENDPOINT?: string; APPS_SCRIPT_SECRET?: string; DAT_HANG?: string }
@@ -77,12 +77,8 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const now = new Date();
   const soSp = items.reduce((n, d) => n + d.sl, 0);
   const thanhToan = yc.thanhToan as 'COD' | 'CK';
-  const lp = typeof yc.lp === 'string' ? LANDING_PAGES.find((x) => x.slug === yc.lp) : undefined;
-  const soSpLanding = lp ? items.filter((d) => d.sku === lp.sku).reduce((n, d) => n + d.sl, 0) : 0;
-  const giamCombo = lp && soSpLanding > 0
-    ? tinhGiaComboLP(items.find((d) => d.sku === lp.sku)!.gia, soSpLanding, lp.combo).giamCombo
-    : 0;
-  const phi = tinhPhiDichVu({ tamTinh, soSp, khacTen, hopQua: yc.hopQua === true, thanhToan, giamCombo });
+  const giamCombo = tinhGiamTheoSoLuong(soSp);
+  const phi = tinhPhiDichVu({ tamTinh, soSp, khacTen, hopQua: yc.hopQua === true, thanhToan });
   const ghiChu = [String(yc.ghiChu ?? '').trim(), khacTen ? `Khắc tên: "${khacTen}"` : ''].filter(Boolean).join(' | ');
   const don: DonPancake & Record<string, any> = retryDon ?? {
     orderId: yc.orderId, maDon: taoMaDon(now), thoiGian: `${hai(now.getDate())}/${hai(now.getMonth() + 1)}/${now.getFullYear()} ${hai(now.getHours())}:${hai(now.getMinutes())}`,

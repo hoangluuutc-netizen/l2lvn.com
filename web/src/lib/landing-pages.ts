@@ -1,5 +1,6 @@
 // Cấu hình Landing Page bán 1 sản phẩm (Hướng C · Hybrid Flagship LP) — L&L LUXURY AND LIFESTYLE.
 // Giá gốc / giá bán luôn đọc từ products/products.csv; ưu đãi combo ghi rõ theo xác nhận của chủ shop.
+import { PHI_DICH_VU, tinhGiamTheoSoLuong } from './phi-dich-vu.ts';
 
 export interface QuyTacComboLP {
   quaTang: string;
@@ -19,7 +20,7 @@ export interface KetQuaGiaLP {
 export function tinhGiaComboLP(giaDonVi: number, soLuongRaw: number, quyTac: QuyTacComboLP): KetQuaGiaLP {
   const soLuong = Math.max(1, Math.min(99, Math.floor(Number(soLuongRaw) || 1)));
   const tamTinhGoc = giaDonVi * soLuong;
-  const giamCombo = soLuong >= quyTac.giamTuSoLuong ? quyTac.soTienGiam : 0;
+  const giamCombo = tinhGiamTheoSoLuong(soLuong);
   const tongThanhToan = Math.max(0, tamTinhGoc - giamCombo);
   const phan: string[] = [`Tặng ${quyTac.quaTang}`];
   if (giamCombo > 0) {
@@ -83,8 +84,8 @@ export const LANDING_PAGES: CauHinhLP[] = [
     ],
     combo: {
       quaTang: '01 túi đựng phong bao lì xì cho bé bằng da chất lượng cao',
-      giamTuSoLuong: 2,
-      soTienGiam: 50000,
+      giamTuSoLuong: PHI_DICH_VU.giamTuSoLuong,
+      soTienGiam: PHI_DICH_VU.soTienGiamDon,
     },
     goiChonNhanh: [
       {
@@ -95,13 +96,13 @@ export const LANDING_PAGES: CauHinhLP[] = [
       {
         sl: 2,
         nhan: 'Combo 2 Ví (Tiết kiệm 50.000đ)',
-        phuDe: 'Giảm 50.000đ tổng đơn + Tặng túi lì xì da · Hợp dùng & làm quà',
+        phuDe: 'Mua từ 2 sản phẩm bất kỳ của L&L giảm 50.000đ/đơn · Tặng túi lì xì da',
         noiBat: true,
       },
       {
         sl: 3,
         nhan: 'Combo 3 Ví (Tiết kiệm 50.000đ)',
-        phuDe: 'Giảm 50.000đ tổng đơn + Tặng túi lì xì da · Miễn phí ship',
+        phuDe: 'Mua từ 2 sản phẩm bất kỳ của L&L giảm 50.000đ/đơn · Tặng túi lì xì da',
       },
     ],
     giaiPhauAnh: [
@@ -162,7 +163,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Ưu đãi tặng túi lì xì da và giảm 50.000đ áp dụng thế nào?',
-        dap: 'Mọi đơn đặt ngay hôm nay trên trang này đều được tặng kèm 01 túi đựng phong bao lì xì cho bé bằng da chất lượng cao và miễn phí giao hàng toàn quốc. Khi đặt từ 2 sản phẩm trở lên, hệ thống tự động giảm thêm 50.000đ trực tiếp vào tổng hóa đơn.',
+        dap: 'Đơn trên trang này được tặng kèm 01 túi đựng phong bao lì xì cho bé bằng da và miễn phí giao hàng toàn quốc. Mua từ 2 sản phẩm bất kỳ của L&L giảm 50.000đ một lần cho cả đơn; khoản giảm trừ vào tiền hàng trước phí khắc tên và hộp quà.',
       },
       {
         hoi: 'Ví không có đường may thì có bị bung khi đựng nhiều tiền và thẻ không?',
@@ -184,7 +185,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Ưu đãi tặng túi lì xì da và giảm 50.000đ áp dụng thế nào?',
-        dap: 'Mọi đơn đặt ngay trên trang này đều được tặng kèm 01 túi đựng phong bao lì xì cho bé bằng da chất lượng cao và miễn phí giao hàng toàn quốc. Khi đặt từ 2 sản phẩm trở lên, hệ thống tự động giảm thêm 50.000đ trực tiếp vào tổng hóa đơn.',
+        dap: 'Đơn trên trang này được tặng kèm 01 túi đựng phong bao lì xì cho bé bằng da và miễn phí giao hàng toàn quốc. Mua từ 2 sản phẩm bất kỳ của L&L giảm 50.000đ một lần cho cả đơn; khoản giảm trừ vào tiền hàng trước phí khắc tên và hộp quà.',
       },
       {
         hoi: 'Ví không có đường may thì có bị bung khi đựng nhiều tiền và thẻ không?',

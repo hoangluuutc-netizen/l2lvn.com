@@ -1,6 +1,6 @@
 // Form đặt hàng: kiểm tra dữ liệu, tính tiền từ dữ liệu chuẩn, gửi đơn về Google Apps Script.
 import { docGio, luuGio, layDuLieuSp, giaVN, MIEN_SHIP_TU } from './gio-hang';
-import { tinhPhiDichVu } from '../lib/phi-dich-vu';
+import { PHI_DICH_VU, tinhPhiDichVu, tinhGiamTheoSoLuong } from '../lib/phi-dich-vu';
 
 export interface DongDon { sku: string; ten: string; mau: string; size: string; sl: number; gia: number; thanhTien: number }
 export interface Don {
@@ -63,6 +63,10 @@ export async function khoiTaoDatHang() {
     tomTat.append(li);
   }
   $('[data-tam-tinh]').textContent = giaVN(tamTinh);
+  const giamCombo = tinhGiamTheoSoLuong(soSp);
+  $('[data-dong-giam]').classList.toggle('hidden', giamCombo <= 0);
+  $('[data-giam]').textContent = `-${giaVN(giamCombo)}`;
+  $('[data-goi-y-giam]').classList.toggle('hidden', soSp === 0 || soSp >= PHI_DICH_VU.giamTuSoLuong);
   $('[data-phi-ship]').innerHTML = '<b class="text-xanh-700">Miễn phí</b>';
   const capNhatPhi = () => {
     const phi = tinhPhiDichVu({ tamTinh, soSp, hopQua: Boolean(form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked), thanhToan: form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK' ? 'CK' : 'COD' });
@@ -164,7 +168,7 @@ export async function khoiTaoDatHang() {
     try {
       // Chuyển khoản: thử tạo link payOS (máy chủ tự tính tiền). Chưa cấu hình / lỗi → dùng QR VietQR tĩnh như cũ.
       // API mới tạo mã đơn phía máy chủ; giữ payOS ở luồng cũ để mã không lệch mã đơn trong Sheet.
-      if (don.thanhToan === 'CK' && !DUNG_API_DON && phi.phiKhac === 0 && phi.phiHopQua === 0) {
+      if (don.thanhToan === 'CK' && !DUNG_API_DON && giamCombo === 0 && phi.phiKhac === 0 && phi.phiHopQua === 0) {
         try {
           const r = await fetch('/api/payos/tao-link', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },

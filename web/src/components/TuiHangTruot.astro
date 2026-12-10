@@ -56,6 +56,8 @@
         <span class="text-xs font-semibold hoa text-than/80">Tạm tính</span>
         <span data-tui-tam-tinh class="font-sans text-xl font-bold tabular-nums text-than"></span>
       </div>
+      <p data-tui-giam class="hidden mt-1 text-right text-xs font-semibold text-ngoc"></p>
+      <p data-tui-goi-y class="hidden mt-1 text-right text-xs text-than/65"></p>
       <a href="/dat-hang" class="nut-chinh mt-4 w-full">Đặt hàng</a>
       <a
         href="/gio-hang"
@@ -80,6 +82,7 @@
     type DongGio,
     type SpRutGon,
   } from '../scripts/gio-hang';
+  import { PHI_DICH_VU, tinhGiamTheoSoLuong } from '../lib/phi-dich-vu';
 
   const hopThoai = document.querySelector<HTMLDialogElement>('[data-tui-truot]');
   if (hopThoai) {
@@ -243,6 +246,13 @@
         vungDs.append(taoDongPhanTu(muc.dong, muc.sp, muc.thanhTien, chiSo, dongHopLe, bang));
       });
       vungTamTinh.textContent = giaVN(tamTinh);
+      const giam = tinhGiamTheoSoLuong(soSp);
+      const vungGiam = hopThoai.querySelector<HTMLElement>('[data-tui-giam]')!;
+      const vungGoiY = hopThoai.querySelector<HTMLElement>('[data-tui-goi-y]')!;
+      vungGiam.textContent = `Giảm ${giaVN(giam)} (đơn từ ${PHI_DICH_VU.giamTuSoLuong} sản phẩm)`;
+      vungGiam.classList.toggle('hidden', giam <= 0);
+      vungGoiY.textContent = `Thêm 1 sản phẩm bất kỳ để được giảm ${giaVN(PHI_DICH_VU.soTienGiamDon)}.`;
+      vungGoiY.classList.toggle('hidden', soSp >= PHI_DICH_VU.giamTuSoLuong);
       datTrangThai('co-hang');
     };
 
