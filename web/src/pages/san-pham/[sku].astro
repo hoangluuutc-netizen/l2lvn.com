@@ -5,7 +5,9 @@ import HinhMinhHoa from '../../components/HinhMinhHoa.astro';
 import TheSanPham from '../../components/TheSanPham.astro';
 import ThanhMuaDay from '../../components/ThanhMuaDay.astro';
 import TuiHangTruot from '../../components/TuiHangTruot.astro';
+import GioiThieuSanPham from '../../components/GioiThieuSanPham.astro';
 import { laySanPham, giaVN, maMau } from '../../lib/san-pham';
+import { layGioiThieuSp } from '../../lib/gioi-thieu-sp';
 import { tachThongSoSanPham } from '../../lib/thong-so';
 import { CHINH_SACH, SHOP } from '../../lib/shop';
 import { thuocTinhAnh } from '../../lib/anh-nhieu-co';
@@ -18,6 +20,7 @@ export function getStaticPaths() {
   return laySanPham().map((sp) => ({ params: { sku: sp.sku.toLowerCase() }, props: { sp } }));
 }
 const { sp } = Astro.props;
+const gioiThieu = layGioiThieuSp(sp);
 const thongSo = tachThongSoSanPham(sp);
 const lienQuan = ds.filter((s) => s.sku !== sp.sku && s.danhMuc.slug === sp.danhMuc.slug).slice(0, 4);
 const hetHang = sp.tonKho <= 0;
@@ -354,6 +357,8 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
       </div>
     </div>
   </section>
+
+  {gioiThieu && <GioiThieuSanPham sp={sp} duLieu={gioiThieu} class="mt-8 md:mt-14" />}
 
   <!-- Gộp Mô tả chi tiết & Thông số kỹ thuật thành bố cục biên tập 2 cột liền mạch (không dùng tab ẩn) -->
   <section class="khung mt-8 border-t border-than/25 pt-8 md:mt-14 md:pt-12" data-hien-len>

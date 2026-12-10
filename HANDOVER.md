@@ -450,3 +450,46 @@
 - Kiểm tra: `ASTRO_TELEMETRY_DISABLED=1 npm.cmd test` đạt **98/98**; `git diff --check` đạt. Không chạy build/e2e theo phân công của TASK; Claude chạy build/e2e khi nghiệm thu.
 - Rủi ro / việc shop cần làm: giữ nguyên việc cập nhật Apps Script đã ghi ở Vòng 1; ưu đãi mới không cần thay đổi Sheet schema.
 - Không commit được: `git add ...` lỗi `fatal: Unable to create 'D:/AI/Web-face page/l2lvn.com/.git/worktrees/l2lvn-LL-M10/index.lock': Permission denied`. Các thay đổi Vòng 2 còn trong worktree; cần Claude xử lý quyền Git index và commit trên `task/LL-M10`.
+
+## LL-M11 — Khối giới thiệu sản phẩm "vòng tròn + video" (mẫu v6)
+
+- **Ngày:** 10/12/2026
+- **Agent:** Antigravity
+- **TASK:** `.dieuphoi/TASK_LL-M11.md`
+- **Nhánh:** `task/LL-M11`
+- **Trạng thái:** hoàn tất trên nhánh task, chưa push/merge.
+
+### Đã làm
+
+- **Dữ liệu và kiểm tra lúc build (`web/src/lib/gioi-thieu-sp.ts`):**
+  - Định nghĩa `GIOI_THIEU_SP` cho `VN.UW.N01` kèm ghi chú đầu tệp hướng dẫn chủ shop cách thêm SKU mới (tối thiểu 4 ảnh, chọn chỉ số `anh` 0-based khớp góc chụp).
+  - Ánh xạ đúng 4 góc ảnh cho `VN.UW.N01`: I `Diện mạo vân da & logo L&L` → ảnh 1 (`anh: 0`), II `Phom dáng cứng cáp, đầm tay` → ảnh 4 (`anh: 3`), III `Nguyên miếng, không cắt ghép, không chỉ may` → ảnh 2 (`anh: 1`), IV `Bố cục bên trong tối giản` → ảnh 3 (`anh: 2`). Lời mô tả lấy nguyên văn từ `giaiPhauAnh` cũ, dải thông số dưới cùng lấy từ `sucChua` cũ, thông số nhỏ theo mẫu v6.
+  - 3 SKU còn lại (`TD.D01`, `VNU.D01`, `VNU.D02`) không tự viết nội dung; `layGioiThieuSp` trả về `null` để ẩn khối không gây lỗi build.
+  - Hàm `kiemTraGioiThieuSp` kiểm tra lúc build: buộc có tối thiểu 4 ảnh, đủ 4 điểm, `anh` trỏ tới ảnh thật; sai sẽ `throw` rõ ràng. Hàm `tachIdYouTube` và `phanLoaiNguonVideo` tách ID YouTube (`watch`, `youtu.be`, `shorts`, `embed`, `youtube-nocookie`, ID trần) và phân biệt mp4 nội bộ / trống.
+- **Thành phần dùng chung & điều khiển (`web/src/components/GioiThieuSanPham.astro`, `web/src/scripts/gioi-thieu-sp.ts`, `web/src/styles/global.css`):**
+  - Giữ đúng màu, nền ngà vân giấy, viền đôi mảnh, bố cục vòng tròn + video 16:9 có 4 nẹp góc vàng + tấm lời giới thiệu + dải thông số nền nâu đêm như mẫu v6; CSS gói hoàn toàn trong thành phần, chỉ bổ sung trọng lượng phông `@fontsource/cormorant-garamond` (400, 500, 400-italic) và `@fontsource/be-vietnam-pro` (500) đã có sẵn trong `node_modules`.
+  - Tiêu đề khối mới: nhãn trên là tên sản phẩm (`Ví Da Nguyên Khối`), dòng 1 `L&L Nâng tầm trải nghiệm`, dòng 2 nghiêng vàng ánh kim `& đẳng cấp trong phong cách`; bỏ hoàn toàn `"Bốn điểm tạo nên sự khác biệt"`.
+  - Rê chuột/chạm/focus vào vòng tròn đổi tấm lời giới thiệu có chuyển cảnh (dùng DOM an toàn, không dùng `innerHTML`); mặc định chọn điểm I; trong vòng tròn chỉ có ảnh và hạt số La Mã; thanh chỉ báo vàng bám đúng vị trí vòng đang chọn trên điện thoại (`≤ 820px`).
+  - Video: hỗ trợ mp4 (`preload="none"`, ảnh bìa là ảnh 1 sản phẩm) và YouTube (`youtube-nocookie`, `controls: 0`, `rel: 0`, `playsinline: 1`, ảnh bìa `hqdefault.jpg`, chỉ tải script IFrame API khi khách rê/chạm lần đầu); rê chuột phát và rời chuột vẫn phát tới hết, hết hiện nút xem lại, tự fallback không tiếng + hiện nút `"Bật tiếng"` khi trình duyệt chặn autoplay có tiếng. Khi `sp.video` rỗng (hiện tại cả 4 SKU) hiển thị ảnh 1 trôi chậm + chữ `"Video giới thiệu · đang cập nhật"`, không có nút phát. Tôn trọng `prefers-reduced-motion: reduce` (tắt chuyển động trôi/xoay).
+- **Gắn vào 3 trang và dọn dữ liệu cũ:**
+  - `web/src/pages/mua/[slug].astro`: thay khối `"Bốn điểm…"` bằng `<GioiThieuSanPham />`.
+  - `web/src/pages/lp/[slug].astro`: thay phần `"Giải phẫu 4 góc ảnh thật"` + bảng sức chứa bằng `<GioiThieuSanPham />`, giữ khối câu chuyện chế tác phía trên.
+  - `web/src/pages/san-pham/[sku].astro`: chèn `<GioiThieuSanPham />` ngay trước section `"Chi tiết sản phẩm"` (chỉ hiện với SKU có dữ liệu).
+  - `web/src/lib/landing-pages.ts`: bỏ hai trường cũ `giaiPhauAnh` và `sucChua` sau khi không còn nơi dùng.
+- **Kiểm thử & ảnh nghiệm thu:**
+  - Thêm unit test `web/tests/gioi-thieu-sp.test.mts` (kiểm tra dữ liệu `VN.UW.N01`, ẩn 3 SKU còn lại, các ca báo lỗi của `kiemTraGioiThieuSp`, `tachIdYouTube`, `phanLoaiNguonVideo` và HTML build).
+  - Thêm E2E `web/tests/e2e/gioi-thieu-sp.mjs` kiểm tra `/mua/vi-da-nguyen-khoi`, `/san-pham/vn.uw.n01`, `/lp/vi-da-nguyen-khoi`, 3 SKU còn lại ở `390×844`, `1024×768`, `1280×900` cùng kịch bản giả lập video mp4 và YouTube tải lười.
+  - Lưu ảnh chụp nghiệm thu 3 kích cỡ tại `docs/kiem-thu/2026-12-10/LL-M11/` (`gioi-thieu-390.png`, `gioi-thieu-1024.png`, `gioi-thieu-1280.png`).
+
+### Lệnh đã chạy & kết quả
+
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build`: đạt, **29 trang**, `16/16` ảnh có biến thể WebP.
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd test`: đạt **104/104** (22 suites, 0 lỗi, 0 bỏ qua).
+- `Set-Location web; node tests/e2e/gioi-thieu-sp.mjs --chup`: đạt **23/23** (390/1024/1280px trên `/mua/`, `/san-pham/vn.uw.n01`, `/lp/`, ẩn trên `TD.D01`/`VNU.D01`/`VNU.D02`, 4 vòng không chồng khung video, chạm/rê vòng III đổi sang `"Nguyên miếng…"` + ảnh 2, video mp4 và YouTube tải lười đạt, 0 tràn ngang, 0 lỗi console/HTTP).
+- `Set-Location web; node tests/e2e/mua-lp.mjs`: đạt **18/18** (chiều cao 390px: `5766px ≤ 6500px`, 0 POST ngoại miền).
+- `Set-Location web; node tests/e2e/giao-dien.mjs`: đạt **21/21** (0 POST ngoại miền).
+
+### Chưa xong / rủi ro
+
+- Cả 4 SKU trong `products/products.csv` hiện để trống cột `video`, nên luồng phát video mp4 và YouTube mới được kiểm tra bằng kịch bản giả lập trong `web/tests/e2e/gioi-thieu-sp.mjs`; khi chủ shop thêm link YouTube hoặc tệp mp4 thật lần đầu nên kiểm tra nhanh một lượt trên điện thoại iOS/Android thật (chính sách autoplay có tiếng của Safari/Chrome di động).
+- 3 SKU `TD.D01`, `VNU.D01`, `VNU.D02` chưa có nội dung diễn giải trong `web/src/lib/gioi-thieu-sp.ts` nên khối tự ẩn theo đúng yêu cầu; khi chủ shop cung cấp nội dung có thể thêm theo hướng dẫn ở đầu tệp.

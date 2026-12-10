@@ -1,8 +1,10 @@
 ---
 import LandingLayout from '../../layouts/LandingLayout.astro';
 import FormDatHangLP from '../../components/FormDatHangLP.astro';
+import GioiThieuSanPham from '../../components/GioiThieuSanPham.astro';
 import { LANDING_PAGES, tinhGiaComboLP, type CauHinhLP } from '../../lib/landing-pages';
 import { laySanPham, giaVN, maMau } from '../../lib/san-pham';
+import { layGioiThieuSp } from '../../lib/gioi-thieu-sp';
 import { SHOP } from '../../lib/shop';
 import { thuocTinhAnh } from '../../lib/anh-nhieu-co';
 import { CO_DAT_HANG } from '../../lib/che-do-ban';
@@ -15,6 +17,7 @@ export function getStaticPaths() {
 const { lp } = Astro.props as { lp: CauHinhLP };
 const sp = laySanPham().find((s) => s.sku === lp.sku);
 if (!sp) throw new Error(`Không tìm thấy sản phẩm SKU "${lp.sku}" trong products.csv cho trang /mua/${lp.slug}`);
+const gioiThieu = layGioiThieuSp(sp);
 
 const laAnhVuong = (duongDan?: string) => {
   if (!duongDan) return false;
@@ -373,50 +376,8 @@ const lpConfig = {
       </div>
     </section>
 
-    <!-- d. 4 khối lợi ích — mỗi khối một ảnh riêng từ CSV (di động: thẻ ngang gọn; máy tính: lưới 4 cột) -->
-    <section class="bg-kem py-5 md:py-12">
-      <div class="khung">
-        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Thiết kế nguyên khối</p>
-        <h2 class="tieu-de mt-0.5">Bốn điểm tạo nên sự khác biệt</h2>
-
-        <div class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-          {lp.giaiPhauAnh.map((m, idx) => {
-            const anhSrc = sp.anh[idx] ?? sp.anh[0];
-            const vuong = laAnhVuong(anhSrc);
-            return (
-              <article class="grid grid-cols-[100px_1fr] border border-[#D4CEC3] bg-[#F8F6F1] sm:flex sm:flex-col">
-                <div class="relative min-h-[112px] overflow-hidden border-r border-[#D4CEC3] bg-white sm:aspect-[4/5] sm:min-h-0 sm:border-b sm:border-r-0">
-                  <img
-                    src={anhSrc}
-                    {...thuocTinhAnh(anhSrc, 420, 525, '(max-width: 640px) 110px, (max-width: 1024px) 50vw, 25vw')}
-                    alt={m.tieuDe}
-                    loading="lazy"
-                    class:list={[
-                      'absolute inset-0 h-full w-full sm:static',
-                      vuong ? 'bg-white object-contain' : 'object-cover object-[50%_54%]',
-                    ]}
-                  />
-                </div>
-                <div class="p-2.5 sm:p-4">
-                  <h3 class="font-sans text-[15px] font-semibold leading-snug text-than sm:text-[16px]">{m.tieuDe}</h3>
-                  <p class="mt-0.5 text-[15px] leading-snug text-than/85">{m.moTa}</p>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        <!-- Thông số ngắn gọn -->
-        <dl class="mt-3 grid grid-cols-2 border border-[#D4CEC3] bg-[#F8F6F1] md:grid-cols-4">
-          {lp.sucChua.map((o, i) => (
-            <div class:list={['px-2.5 py-2 sm:p-4', i % 2 === 0 && 'border-r border-[#D4CEC3]', i < 2 && 'border-b border-[#D4CEC3] md:border-b-0', i === 1 && 'md:border-r md:border-[#D4CEC3]']}>
-              <dt class="text-xs font-semibold uppercase tracking-[0.08em] text-dasang">{o.nhan}</dt>
-              <dd class="mt-0.5 text-sm font-semibold leading-snug text-than sm:text-[15px]">{o.giaTri}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
+    <!-- d. Khối giới thiệu sản phẩm "vòng tròn + video" (mẫu v6) -->
+    {gioiThieu && <GioiThieuSanPham sp={sp} duLieu={gioiThieu} />}
 
     <!-- e. Bảng so sánh: 2 cột gọn không tràn ngang trên điện thoại, 3 cột trên máy tính -->
     <section class="border-y border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
