@@ -450,3 +450,4 @@
 - Kiểm tra: `ASTRO_TELEMETRY_DISABLED=1 npm.cmd test` đạt **98/98**; `git diff --check` đạt. Không chạy build/e2e theo phân công của TASK; Claude chạy build/e2e khi nghiệm thu.
 - Rủi ro / việc shop cần làm: giữ nguyên việc cập nhật Apps Script đã ghi ở Vòng 1; ưu đãi mới không cần thay đổi Sheet schema.
 - Không commit được: `git add ...` lỗi `fatal: Unable to create 'D:/AI/Web-face page/l2lvn.com/.git/worktrees/l2lvn-LL-M10/index.lock': Permission denied`. Các thay đổi Vòng 2 còn trong worktree; cần Claude xử lý quyền Git index và commit trên `task/LL-M10`.
+Agent: Antigravity (LL-M11)
