@@ -40,3 +40,4 @@
 - 10/12/2026 · LL-M10 (Codex): phí khắc tên 50.000đ/sp, hộp quà 30.000đ/hộp, cọc 200.000đ/sp khắc trừ vào COD; máy chủ áp giảm combo landing. Test 96/96, e2e 21+60+18. Chủ shop cần dán lại Code.gs.
 - 10/12/2026 · LL-M10 vòng 2: giảm 50.000đ một lần cho đơn từ 2 sản phẩm bất kỳ (landing, giỏ hàng, máy chủ). Test 98/98, e2e 21+60+18.
 - 10/12/2026 · Tạo Google Sheet nhận đơn L&L "L&L Luxury & Lifestyle - Don hang" + Apps Script độc lập "L&L nhan don website" (MA_SHEET gắn sẵn), triển khai web app, đặt PUBLIC_ORDER_ENDPOINT trên Cloudflare, chạy lại bản df59224 thành công. Chưa đặt thử đơn vì web đang BAO_TRI.
+- 10/12/2026 · LL-M11: khối giới thiệu sản phẩm vòng tròn + video (mẫu v6), tiêu đề mới, dữ liệu gioi-thieu-sp.ts; gộp main và đẩy theo duyệt của chủ shop.
