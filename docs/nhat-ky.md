@@ -35,3 +35,4 @@
 | 10/12/2026 | Nâng cấp luồng mua hàng: thu gọn `/dat-hang` thành 1 trang (`746px < 800px` ở 1280px), thêm nút `Đặt hàng ngay` trước `Thêm vào giỏ hàng` trên từng sản phẩm & thanh mua đáy, đổi `Khắc chữ cho món này` → `Khắc chữ cho sản phẩm này`, đồng bộ `Túi mua sắm`/`Xem túi` → `Giỏ hàng`/`Xem giỏ hàng`; test 82/82, build 28/28, QA 1280/390/375px đạt | Đã đẩy GitHub; giữ khóa tạm `BAO_TRI=1` |
 | 10/12/2026 | Nghiệm thu phiên Antigravity chủ shop chạy trực tiếp (254844d…397e8fe: đặt hàng 1 trang, nút Đặt hàng ngay, thông báo giao hàng); chủ shop chốt giữ khẩu hiệu "2Dragon Leather & Đồ da La Pelle" → sửa quy tắc + e2e; test 82/82, e2e 81/81 | Chưa đẩy GitHub |
 - 10/12/2026 · LL-M8: landing page /mua/vi-da-nguyen-khoi cho quảng cáo Facebook (Antigravity), test 87/87, e2e 15/15 + 60/60.
+- 10/12/2026 · Bỏ giá gạch cả 4 sản phẩm theo chủ shop (cột gia_goc trống); combo giảm 50.000đ giữ nguyên.
