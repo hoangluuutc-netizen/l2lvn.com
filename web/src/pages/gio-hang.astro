@@ -8,12 +8,12 @@ import { CO_DAT_HANG } from '../lib/che-do-ban';
 <Base title="Giỏ hàng" description="Giỏ hàng của anh/chị tại L&L LUXURY AND LIFESTYLE — miễn phí giao hàng toàn quốc, kiểm tra khi nhận." noindex anNutNoiDiDong>
   {!CO_DAT_HANG ? <div class="khung py-16 text-center"><h1 class="tieu-de">L&L đang nhận đơn qua Zalo/điện thoại</h1><p class="mt-3 text-sm text-than/75">Quý khách vui lòng liên hệ để được tư vấn và lên đơn.</p><div class="mt-6 flex flex-wrap justify-center gap-3"><a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh">Nhắn Zalo</a>{SHOP.messenger && <a href={SHOP.messenger} target="_blank" rel="noopener" class="nut-phu">Messenger</a>}<a href={`tel:${SHOP.dienThoaiSo}`} class="nut-phu">Gọi {SHOP.dienThoai}</a></div></div> : <>
   <Breadcrumb muc={[{ ten: 'Giỏ hàng' }]} />
-  <div class="khung mt-4">
-    <p class="text-xs font-semibold hoa text-dasang">L&L LUXURY AND LIFESTYLE</p>
+  <div class="mx-auto mt-4 w-full max-w-[1440px] px-4 sm:px-6 lg:pr-20">
+    <p class="text-xs font-semibold hoa text-dasang">L&amp;L LUXURY AND LIFESTYLE</p>
     <h1 class="tieu-de mt-1">Giỏ hàng</h1>
   </div>
 
-  <div data-gio class="khung mt-6 grid gap-8 md:grid-cols-[1fr_360px]">
+  <div data-gio class="mx-auto mt-6 grid w-full max-w-[1440px] gap-4 px-4 pb-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px_250px] lg:items-start lg:pr-20 xl:grid-cols-[minmax(0,1fr)_350px_275px] xl:gap-5">
     <div>
       <div data-tien-do class="hidden border border-ngoc/25 bg-white p-4">
         <p data-tien-do-chu class="text-sm font-semibold text-ngoc"></p>
@@ -24,14 +24,9 @@ import { CO_DAT_HANG } from '../lib/che-do-ban';
 
       <ul data-ds class="mt-4 divide-y divide-than/15 border-y border-than/15 bg-white px-4 empty:hidden" aria-live="polite"></ul>
 
-      <section data-goi-y class="mt-6 hidden border border-than/15 bg-white p-5">
-        <p class="text-xs hoa font-bold text-dasang">Gợi ý thêm sản phẩm</p>
-        <div data-goi-y-ds class="mt-4 grid gap-3 sm:grid-cols-3"></div>
-      </section>
-
       <div data-trong class="hidden border border-than/15 bg-white p-10 text-center">
         <p class="font-serif text-3xl font-semibold text-than">Giỏ hàng đang trống</p>
-        <p class="mt-2 text-sm text-than/70">L&L LUXURY AND LIFESTYLE kính chào quý khách. Mời anh/chị khám phá bộ sưu tập đồ da cao cấp của shop.</p>
+        <p class="mt-2 text-sm text-than/70">L&amp;L LUXURY AND LIFESTYLE kính chào quý khách. Mời anh/chị khám phá bộ sưu tập đồ da cao cấp của shop.</p>
         <div class="mt-6 flex flex-wrap justify-center gap-3">
           <a href="/tim-kiem" class="nut-chinh">Xem sản phẩm</a>
           <a href="/qua-tang" class="nut-phu">Chọn quà tặng</a>
@@ -41,13 +36,18 @@ import { CO_DAT_HANG } from '../lib/che-do-ban';
       <p data-dang-tai class="py-12 text-center text-sm text-than/70">Đang tải giỏ hàng…</p>
     </div>
 
-    <aside data-tong class="hidden h-fit border border-than/15 bg-white p-6 md:sticky md:top-24">
+    <aside data-tong class="hidden h-fit border border-than/15 bg-white p-5 lg:sticky lg:top-24">
       <h2 class="font-serif text-2xl font-semibold text-than">Tóm tắt đơn</h2>
-      <dl class="mt-4 space-y-2.5 text-sm">
+      <dl class="mt-4 space-y-2 text-sm">
         <div class="flex justify-between gap-4">
           <dt class="text-than/70">Tạm tính (<span data-so-sp></span> sản phẩm)</dt>
           <dd data-tam-tinh class="font-semibold text-than"></dd>
         </div>
+        <div data-dong-giam class="hidden flex justify-between gap-4">
+          <dt class="text-than/70">Giảm 50.000đ (đơn từ 2 SP)</dt>
+          <dd data-giam-so class="text-right font-semibold text-ngoc"></dd>
+        </div>
+        <p data-goi-y-giam class="hidden text-xs text-than/65">Thêm 1 sản phẩm bất kỳ để được giảm 50.000đ.</p>
         <div class="flex justify-between gap-4">
           <dt class="text-than/70">Giao hàng tiêu chuẩn</dt>
           <dd data-phi-ship class="text-right"></dd>
@@ -64,72 +64,28 @@ import { CO_DAT_HANG } from '../lib/che-do-ban';
         <li>✦ {CHINH_SACH.baoHanh}</li>
       </ul>
     </aside>
+
+    <!-- Cột ngoài cùng bên phải: Sản phẩm khác có thể bổ sung vào giỏ hàng -->
+    <aside data-sp-bo-sung class="h-fit border border-than/15 bg-white p-4 lg:sticky lg:top-24">
+      <div class="border-b border-than/10 pb-2.5">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-dasang">Giảm 50.000đ từ 2 SP</p>
+        <h2 class="mt-1 font-serif text-xl font-semibold leading-none text-than">Thêm sản phẩm khác</h2>
+      </div>
+      <ul data-sp-bo-sung-ds class="mt-3 divide-y divide-than/10 lg:max-h-[520px] lg:overflow-y-auto">
+        <li class="py-2 text-xs text-than/65">Đang tải sản phẩm…</li>
+      </ul>
+    </aside>
   </div>
   </>}
 </Base>
 
 <script>
-  import { docGio, luuGio, layDuLieuSp, giaVN, themVaoGio, MIEN_SHIP_TU, type SpRutGon } from '../scripts/gio-hang';
+  import { docGio, luuGio, layDuLieuSp, giaVN, MIEN_SHIP_TU, type SpRutGon } from '../scripts/gio-hang';
+  import { veSanPhamBoSung } from '../scripts/sp-bo-sung';
+  import { PHI_DICH_VU, tinhGiamTheoSoLuong } from '../lib/phi-dich-vu';
   import { CO_DAT_HANG } from '../lib/che-do-ban';
 
   const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
-
-  function veGoiY(bang: Map<string, SpRutGon>, gio: { sku: string }[], hien: boolean) {
-    const hop = $('[data-goi-y]');
-    const dsGoiY = $('[data-goi-y-ds]');
-    dsGoiY.innerHTML = '';
-    if (!hien) { hop.classList.add('hidden'); return; }
-
-    const daCo = new Set(gio.map((d) => d.sku));
-    const goiY = [...bang.values()]
-      .filter((p) => p.tonKho > 0 && !daCo.has(p.sku))
-      .sort((a, b) => a.gia - b.gia)
-      .slice(0, 3);
-
-    hop.classList.toggle('hidden', goiY.length === 0);
-    for (const p of goiY) {
-      const card = document.createElement('div');
-      card.className = 'flex items-center gap-3 border border-than/10 bg-kem/60 p-3 sm:flex-col sm:items-stretch';
-
-      const link = document.createElement('a');
-      link.href = p.url;
-      link.className = 'flex min-w-0 flex-1 items-center gap-3 sm:flex-col sm:items-start sm:gap-2';
-      const khung = document.createElement('div');
-      khung.className = 'grid h-14 w-14 shrink-0 place-items-center overflow-hidden bg-kem sm:h-24 sm:w-full';
-      if (p.anh) {
-        const im = document.createElement('img');
-        im.src = p.anh; im.alt = p.ten; im.className = 'h-full w-full object-cover';
-        khung.append(im);
-      } else {
-        const dot = document.createElement('span');
-        dot.className = 'h-8 w-8 bg-da/30';
-        khung.append(dot);
-      }
-      const info = document.createElement('div');
-      info.className = 'min-w-0 flex-1';
-      const ten = document.createElement('p');
-      ten.className = 'line-clamp-2 text-sm font-medium leading-snug text-than';
-      ten.textContent = p.ten;
-      const gia = document.createElement('p');
-      gia.className = 'mt-0.5 text-sm font-bold text-ngoc';
-      gia.textContent = giaVN(p.gia);
-      info.append(ten, gia);
-      link.append(khung, info);
-
-      const nut = document.createElement('button');
-      nut.type = 'button';
-      nut.className = 'min-h-11 shrink-0 border border-than/30 px-4 text-xs hoa font-semibold text-than hover:border-than sm:w-full';
-      nut.textContent = '+ Thêm';
-      nut.addEventListener('click', () => {
-        if (p.size.length) { location.href = p.url; return; }
-        themVaoGio(p.sku, p.mau[0] ?? '', '', 1);
-        veGio();
-      });
-
-      card.append(link, nut);
-      dsGoiY.append(card);
-    }
-  }
 
   async function veGio() {
     const bang = await layDuLieuSp();
@@ -142,7 +98,13 @@ import { CO_DAT_HANG } from '../lib/che-do-ban';
     $('[data-trong]').classList.toggle('hidden', gio.length > 0);
     $('[data-tong]').classList.toggle('hidden', gio.length === 0);
     $('[data-tien-do]').classList.toggle('hidden', gio.length === 0);
-    if (!gio.length) { veGoiY(bang, gio, false); return; }
+    veSanPhamBoSung({
+      dsEl: document.querySelector<HTMLElement>('[data-sp-bo-sung-ds]'),
+      bang,
+      gio,
+      onThem: () => { void veGio(); },
+    });
+    if (!gio.length) return;
 
     let tam = 0, soSp = 0;
     gio.forEach((d, i) => {
@@ -181,13 +143,16 @@ import { CO_DAT_HANG } from '../lib/che-do-ban';
     });
 
     const mien = true;
+    const giam = tinhGiamTheoSoLuong(soSp);
     $('[data-so-sp]').textContent = String(soSp);
     $('[data-tam-tinh]').textContent = giaVN(tam);
+    $('[data-dong-giam]').classList.toggle('hidden', giam <= 0);
+    $('[data-giam-so]').textContent = `-${giaVN(giam)}`;
+    $('[data-goi-y-giam]').classList.toggle('hidden', soSp === 0 || soSp >= PHI_DICH_VU.giamTuSoLuong);
     $('[data-phi-ship]').innerHTML = mien ? '<b class="text-ngoc">Miễn phí</b>' : 'Shop báo khi xác nhận đơn';
-    $('[data-tong-tien]').textContent = giaVN(tam);
+    $('[data-tong-tien]').textContent = giaVN(Math.max(0, tam - giam));
     $('[data-tien-do-chu]').textContent = 'Đơn hàng của anh/chị được miễn phí giao hàng toàn quốc.';
     $('[data-tien-do-thanh]').style.width = `${Math.min(100, (soSp / MIEN_SHIP_TU) * 100)}%`;
-    veGoiY(bang, gio, !mien);
   }
   if (CO_DAT_HANG) veGio();
 </script>

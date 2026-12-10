@@ -121,5 +121,10 @@ describe('Hàm mới cho ngăn túi trượt và giao diện trang sản phẩm 
       }
       assert.ok(moTaCanhGia.length > 10, `${sp.sku}: mô tả cạnh giá không được trống`);
     }
+    for (const trang of ['dat-hang.html', 'gio-hang.html']) {
+      const html = fs.readFileSync(path.join(dist, trang), 'utf8');
+      assert.match(html, /data-sp-bo-sung/);
+      assert.match(html, /data-sp-bo-sung-ds/);
+    }
   });
 });

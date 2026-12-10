@@ -1,5 +1,6 @@
 // Form đặt hàng: kiểm tra dữ liệu, tính tiền từ dữ liệu chuẩn, gửi đơn về Google Apps Script.
 import { docGio, luuGio, layDuLieuSp, giaVN, MIEN_SHIP_TU } from './gio-hang';
+import { veSanPhamBoSung } from './sp-bo-sung';
 import { PHI_DICH_VU, tinhPhiDichVu, tinhGiamTheoSoLuong } from '../lib/phi-dich-vu';
 
 export interface DongDon { sku: string; ten: string; mau: string; size: string; sl: number; gia: number; thanhTien: number }
@@ -37,37 +38,16 @@ export async function khoiTaoDatHang() {
   const chonXa = $<HTMLSelectElement>('select[name=xa]');
   const locXa = $<HTMLInputElement>('[data-loc-xa]');
 
-  // --- Giỏ hàng & tiền (giá luôn lấy từ du-lieu-sp.json) ---
+  // --- Giỏ hàng & tiền (giá luôn lấy từ du-lieu-sp.json, tự cập nhật khi bấm thêm sản phẩm bổ sung) ---
   const bang = await layDuLieuSp();
-  const gio = docGio().filter((d) => bang.get(d.sku)?.tonKho);
-  if (!gio.length) { location.replace('/gio-hang'); return; }
-  const dong: DongDon[] = gio.map((d) => {
-    const p = bang.get(d.sku)!;
-    const sl = Math.min(d.sl, p.tonKho);
-    return { sku: p.sku, ten: p.ten, mau: d.mau, size: d.size, sl, gia: p.gia, thanhTien: p.gia * sl };
-  });
-  const soSp = dong.reduce((t, d) => t + d.sl, 0);
-  const tamTinh = dong.reduce((t, d) => t + d.thanhTien, 0);
-  const phiShip = 'Miễn phí';
-  window.twoDragonPixel?.('InitiateCheckout', { content_ids: dong.map((d) => d.sku), content_type: 'product', num_items: soSp, value: tamTinh, currency: 'VND' });
   const tomTat = $('[data-tom-tat]');
-  tomTat.innerHTML = '';
-  for (const d of dong) {
-    const li = document.createElement('li');
-    li.className = 'flex justify-between gap-3';
-    const trai = document.createElement('span');
-    trai.textContent = `${d.ten}${d.mau ? ` · ${d.mau}` : ''}${d.size ? ` · size ${d.size}` : ''} × ${d.sl}`;
-    const phai = document.createElement('b');
-    phai.className = 'shrink-0'; phai.textContent = giaVN(d.thanhTien);
-    li.append(trai, phai);
-    tomTat.append(li);
-  }
-  $('[data-tam-tinh]').textContent = giaVN(tamTinh);
-  const giamCombo = tinhGiamTheoSoLuong(soSp);
-  $('[data-dong-giam]').classList.toggle('hidden', giamCombo <= 0);
-  $('[data-giam]').textContent = `-${giaVN(giamCombo)}`;
-  $('[data-goi-y-giam]').classList.toggle('hidden', soSp === 0 || soSp >= PHI_DICH_VU.giamTuSoLuong);
-  $('[data-phi-ship]').innerHTML = '<b class="text-xanh-700">Miễn phí</b>';
+  const dsBoSung = form.querySelector<HTMLElement>('[data-sp-bo-sung-ds]');
+  const phiShip = 'Miễn phí';
+  let dong: DongDon[] = [];
+  let soSp = 0;
+  let tamTinh = 0;
+  let giamCombo = 0;
+
   const capNhatPhi = () => {
     const phi = tinhPhiDichVu({ tamTinh, soSp, hopQua: Boolean(form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked), thanhToan: form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK' ? 'CK' : 'COD' });
     $('[data-tong-tien]').textContent = giaVN(phi.tong);
@@ -78,7 +58,43 @@ export async function khoiTaoDatHang() {
     $('[data-cod-con-lai]').textContent = giaVN(phi.codConLai);
     return phi;
   };
-  capNhatPhi();
+
+  const veTomTatDon = (lanDau = false) => {
+    const gio = docGio().filter((d) => bang.get(d.sku)?.tonKho);
+    if (!gio.length) { location.replace('/gio-hang'); return false; }
+    dong = gio.map((d) => {
+      const p = bang.get(d.sku)!;
+      const sl = Math.min(d.sl, p.tonKho);
+      return { sku: p.sku, ten: p.ten, mau: d.mau, size: d.size, sl, gia: p.gia, thanhTien: p.gia * sl };
+    });
+    soSp = dong.reduce((t, d) => t + d.sl, 0);
+    tamTinh = dong.reduce((t, d) => t + d.thanhTien, 0);
+    giamCombo = tinhGiamTheoSoLuong(soSp);
+    if (lanDau) {
+      window.twoDragonPixel?.('InitiateCheckout', { content_ids: dong.map((d) => d.sku), content_type: 'product', num_items: soSp, value: tamTinh, currency: 'VND' });
+    }
+    tomTat.innerHTML = '';
+    for (const d of dong) {
+      const li = document.createElement('li');
+      li.className = 'flex justify-between gap-3';
+      const trai = document.createElement('span');
+      trai.textContent = `${d.ten}${d.mau ? ` · ${d.mau}` : ''}${d.size ? ` · size ${d.size}` : ''} × ${d.sl}`;
+      const phai = document.createElement('b');
+      phai.className = 'shrink-0'; phai.textContent = giaVN(d.thanhTien);
+      li.append(trai, phai);
+      tomTat.append(li);
+    }
+    $('[data-tam-tinh]').textContent = giaVN(tamTinh);
+    $('[data-dong-giam]').classList.toggle('hidden', giamCombo <= 0);
+    $('[data-giam]').textContent = `-${giaVN(giamCombo)}`;
+    $('[data-goi-y-giam]').classList.toggle('hidden', soSp === 0 || soSp >= PHI_DICH_VU.giamTuSoLuong);
+    $('[data-phi-ship]').innerHTML = '<b class="text-xanh-700">Miễn phí</b>';
+    capNhatPhi();
+    veSanPhamBoSung({ dsEl: dsBoSung, bang, gio, onThem: () => veTomTatDon(false) });
+    return true;
+  };
+
+  if (!veTomTatDon(true)) return;
   form.addEventListener('change', (e) => { if (['hopQua', 'thanhToan'].includes((e.target as HTMLInputElement).name)) capNhatPhi(); });
 
   // --- Tỉnh/thành – phường/xã ---

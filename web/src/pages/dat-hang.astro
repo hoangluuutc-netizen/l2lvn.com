@@ -6,7 +6,7 @@ const cheDoThu = !import.meta.env.PUBLIC_ORDER_ENDPOINT;
 ---
 <Base title="Đặt hàng" description="Đặt hàng đồ da cao cấp tại L&L LUXURY AND LIFESTYLE — giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc, chuyển khoản, COD hoặc đặt cọc qua mã QR." noindex anNutNoiDiDong>
   {!CO_DAT_HANG ? <div class="khung py-16 text-center"><h1 class="tieu-de">L&L đang nhận đơn qua Zalo/điện thoại</h1><p class="mt-3 text-sm text-than/75">Quý khách vui lòng liên hệ để được tư vấn và lên đơn.</p><div class="mt-6 flex flex-wrap justify-center gap-3"><a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh">Nhắn Zalo</a>{SHOP.messenger && <a href={SHOP.messenger} target="_blank" rel="noopener" class="nut-phu">Messenger</a>}<a href={`tel:${SHOP.dienThoaiSo}`} class="nut-phu">Gọi {SHOP.dienThoai}</a></div></div> : <>
-  <div class="khung flex flex-wrap items-center justify-between gap-2 pb-3 pt-4">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 pb-3 pt-4 sm:px-6 lg:pr-20">
     <div class="flex items-baseline gap-2.5">
       <a href="/gio-hang" class="inline-flex items-center gap-1 text-xs font-semibold hoa text-than/65 transition hover:text-than">← Giỏ hàng</a>
       <span class="text-than/30" aria-hidden="true">/</span>
@@ -19,7 +19,7 @@ const cheDoThu = !import.meta.env.PUBLIC_ORDER_ENDPOINT;
     )}
   </div>
 
-  <form data-form-dat class="khung grid gap-5 pb-8 lg:grid-cols-[1fr_360px] lg:items-start" novalidate>
+  <form data-form-dat class="mx-auto grid w-full max-w-[1440px] gap-4 px-4 pb-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px_250px] lg:items-start lg:pr-20 xl:grid-cols-[minmax(0,1fr)_350px_275px] xl:gap-5" novalidate>
     <!-- Cột trái: gộp gọn thành 1 khối thống nhất, chỉ 2 bước rõ ràng -->
     <div class="divide-y divide-than/10 border border-than/15 bg-white">
       <!-- Phần 1: Người nhận & Địa chỉ -->
@@ -151,6 +151,17 @@ const cheDoThu = !import.meta.env.PUBLIC_ORDER_ENDPOINT;
       <p class="mt-2.5 text-[11px] leading-relaxed text-than/65">
         {CHINH_SACH.baoHanhNgan} · <a href="/chinh-sach/bao-hanh" class="underline hover:text-than">Xem chính sách</a>
       </p>
+    </aside>
+
+    <!-- Cột ngoài cùng bên phải: Sản phẩm khác có thể bổ sung vào giỏ hàng -->
+    <aside data-sp-bo-sung class="h-fit border border-than/15 bg-white p-4 lg:sticky lg:top-24">
+      <div class="border-b border-than/10 pb-2.5">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-dasang">Giảm 50.000đ từ 2 SP</p>
+        <h2 class="mt-1 font-serif text-xl font-semibold leading-none text-than">Thêm sản phẩm khác</h2>
+      </div>
+      <ul data-sp-bo-sung-ds class="mt-3 divide-y divide-than/10 lg:max-h-[520px] lg:overflow-y-auto">
+        <li class="py-2 text-xs text-than/65">Đang tải sản phẩm…</li>
+      </ul>
     </aside>
   </form>
   </>}
