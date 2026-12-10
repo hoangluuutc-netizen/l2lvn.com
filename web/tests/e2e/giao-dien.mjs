@@ -79,7 +79,8 @@ try {
       const dungTrangTui = url.startsWith('/san-pham/') ? result.coTuiTruot : !result.coTuiTruot;
       const dungLienKetDatHang = url === '/gio-hang' ? result.nutDatHang === 1 : true;
       const good = Boolean(response?.ok()) && result.width <= result.viewport &&
-        !/(?:giày|dép|2dragon)/i.test(result.text) && dungTrangTui && dungLienKetDatHang;
+        // Chủ shop chốt 10/12/2026: chỉ cho phép tên 2Dragon trong khẩu hiệu "2Dragon Leather & Đồ da La Pelle"
+        !/(?:giày|dép|2dragon)/i.test(result.text.replace(/2dragon leather\s*&\s*đồ da la pelle/gi, '')) && dungTrangTui && dungLienKetDatHang;
       routesOk &&= good;
       kt(`${width}px ${url}: không tràn, drawer và CTA đúng trang`, good,
         `HTTP ${response?.status()}, rộng ${result.width}/${result.viewport}, drawer=${result.coTuiTruot}, /dat-hang=${result.nutDatHang}`);
