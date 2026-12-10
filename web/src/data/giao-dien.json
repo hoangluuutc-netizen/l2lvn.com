@@ -39,11 +39,14 @@
     "id::home.hero.nhan": "XIN KÍNH CHÀO QUÝ KHÁCH !",
     "id::home.showroom.nguoi-ban": "Nguyễn Hoàng Lưu",
     "id::home.khac-chu.quy-trinh": "Quy trình 4 bước · Đặt cọc",
-    "id::home.khac-chu.quy-dinh-dat-coc": "Quy định đặt cọc "
+    "id::home.khac-chu.quy-dinh-dat-coc": "Quy định đặt cọc ",
+    "global::footer::div[1]>p[0]": "© 2026 L&L LUXURY AND LIFESTYLE· Đồ Da Cao Cấp  · Phong Cách Độc Đáo· Tinh Tế & Bền Bỉ · Sự kết hợp hoàn hảo của \" 2Dragon Leather & Đồ da La Pelle\"",
+    "/::main::section[0]>div[0]>div[0]>div[0]>div[2]>strong[0]": "· Hỏa tốc HN (có phí)· Miễn Phí CPN Toàn Quốc",
+    "/::main::section[3]>div[0]>div[0]>p[1]": "L&L LUXURY AND LIFESTYLE · Sự kết hợp hoàn hảo của \"2DragoN leather & đồ da la pelle\""
   },
   "kieuTuyChinh": {
     "id::home.hero.nhan": {
-      "fontSize": 13,
+      "fontSize": 14,
       "fontWeight": "600",
       "letterSpacing": 0.14
     },

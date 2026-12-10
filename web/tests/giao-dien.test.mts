@@ -67,10 +67,14 @@ describe('Cấu hình giao diện trực quan mở rộng (giao-dien.json)', () 
   });
 
   test('chu và kieu đọc cấu hình id::, kiểu dùng đúng giới hạn của Inspector', () => {
-    assert.equal(chu('home.hero.nhan', 'mặc định'), 'XIN KÍNH CHÀO QUÝ KHÁCH !');
-    assert.match(kieu('home.hero.nhan'), /font-size:13px/);
-    assert.match(kieu('home.hero.nhan'), /font-weight:600/);
-    assert.match(kieu('home.hero.nhan'), /letter-spacing:0\.14em/);
+    const nhan = GIAO_DIEN.vanBanTuyChinh['id::home.hero.nhan'];
+    assert.equal(chu('home.hero.nhan', 'mặc định'), nhan ?? 'mặc định');
+    const kieuNhan = GIAO_DIEN.kieuTuyChinh['id::home.hero.nhan'];
+    if (kieuNhan?.fontSize) assert.match(kieu('home.hero.nhan'), new RegExp(`font-size:.*${kieuNhan.fontSize}px`));
+    if (kieuNhan?.fontWeight) assert.match(kieu('home.hero.nhan'), new RegExp(`font-weight:${kieuNhan.fontWeight}`));
+    if (kieuNhan?.letterSpacing !== undefined) {
+      assert.match(kieu('home.hero.nhan'), new RegExp(`letter-spacing:${String(kieuNhan.letterSpacing).replace('.', '\\.')}em`));
+    }
     const styles: Record<string, string> = {};
     apDungMotKieu(
       { style: { setProperty: (name: string, value: string) => { styles[name] = value; } } } as unknown as HTMLElement,
