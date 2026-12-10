@@ -23,7 +23,7 @@
 4. (Xong 08/12) Cỡ chữ chủ shop chỉnh tự thu nhỏ dưới 1024px: `coTheoManHinh`.
 
 ## Còn thiếu từ chủ shop
-Email cuối trang (MST cá nhân 042088011745 đã điền 10/12) · ngân hàng (chủ shop cập nhật sau) · link Shopee/TikTok/Fanpage.
+MST cá nhân + email đã điền 10/12 · tài khoản ngân hàng: chủ shop đã gửi, cần đặt PUBLIC_BANK_ID/ACCOUNT/ACCOUNT_NAME trên Cloudflare (không ghi vào Git) · link Shopee/TikTok/Fanpage.
 
 ## Đã chốt 08/12/2026
 Bảo hành: đường may trọn đời, đồ da 5 năm · chủ sở hữu Nguyễn Hoàng Lưu · phí hỏa tốc Hà Nội khách tự thanh toán · cọc khắc chữ 200.000đ/sản phẩm · giữ giá gạch và nhãn giảm giá.
