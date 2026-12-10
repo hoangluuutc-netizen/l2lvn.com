@@ -69,7 +69,7 @@ const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue ||
         <li><a class="transition hover:text-trang" href="/bao-quan-do-da">Bảo quản đồ da cao cấp</a></li>
         {CO_DAT_HANG && <li><a class="transition hover:text-trang" href="/tra-cuu-don">Tra cứu đơn hàng</a></li>}
         <li class="pt-1"><a class="transition hover:text-trang" href="/chinh-sach/van-chuyen">Giao hàng &amp; kiểm tra hàng</a></li>
-        <li><a class="transition hover:text-trang" href="/chinh-sach/doi-tra">Đổi trả &amp; đổi size</a></li>
+        <li><a class="transition hover:text-trang" href="/chinh-sach/doi-tra">{coHuongDanSize ? 'Đổi trả, đổi size & hoàn tiền' : 'Đổi trả & hoàn tiền'}</a></li>
         <li>
           <a class="font-semibold text-[#F5F0E6] transition hover:text-trang" href="/chinh-sach/bao-hanh">
             Bảo hành đồ da chất lượng cao

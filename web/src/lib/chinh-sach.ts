@@ -19,7 +19,8 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
         y: [
           'L&L LUXURY AND LIFESTYLE miễn phí giao hàng toàn quốc cho mọi đơn hàng.',
           'Giao hàng hỏa tốc nội thành Hà Nội: phí hỏa tốc do khách hàng tự thanh toán.',
-          'Thời gian giao hàng dự kiến và đơn vị vận chuyển sẽ được L&L xác nhận qua Zalo ngay khi lên đơn.',
+          'Thời gian giao hàng dự kiến: nội thành Hà Nội 1–2 ngày; các tỉnh, thành khác 2–5 ngày; giao hỏa tốc nội thành Hà Nội trong ngày.',
+          'Đơn vị vận chuyển và thời gian giao cụ thể của từng đơn được L&L xác nhận qua Zalo ngay khi lên đơn.',
         ],
       },
       {
@@ -33,14 +34,22 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
   },
   {
     slug: 'doi-tra',
-    ten: 'Đổi trả & đổi size',
-    moTa: 'Đổi trả trong 3 ngày nếu lỗi nhà sản xuất; hỗ trợ đổi size thuận tiện.',
+    ten: 'Đổi trả & hoàn tiền',
+    moTa: 'Đổi trả trong 3 ngày nếu lỗi nhà sản xuất hoặc giao nhầm mẫu; hoàn tiền qua chuyển khoản trong 3 ngày làm việc.',
     doan: [
       {
         tieuDe: 'Đổi trả sản phẩm lỗi',
         y: [
           'Đổi trả trong vòng 03 ngày kể từ khi nhận hàng nếu sản phẩm có lỗi từ nhà sản xuất hoặc giao nhầm mẫu.',
           `Cách yêu cầu: gọi hoặc nhắn Zalo ${SHOP.dienThoai} kèm mã đơn và ảnh/video lúc mở hộp.`,
+          'Phí gửi trả sản phẩm lỗi hoặc giao nhầm mẫu do L&L chịu.',
+        ],
+      },
+      {
+        tieuDe: 'Hoàn tiền',
+        y: [
+          'Khi quý khách chọn trả hàng thay vì đổi sản phẩm khác, L&L hoàn tiền qua chuyển khoản ngân hàng trong vòng 03 ngày làm việc kể từ khi L&L nhận lại sản phẩm.',
+          'Số tiền hoàn bằng số tiền quý khách đã thanh toán cho sản phẩm đó, bao gồm cả tiền đặt cọc (nếu có).',
         ],
       },
       {
@@ -124,13 +133,13 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
   {
     slug: 'khieu-nai',
     ten: 'Tiếp nhận & giải quyết khiếu nại',
-    moTa: 'Kênh liên hệ và quy trình tiếp nhận, giải quyết khiếu nại tại L&L LUXURY AND LIFESTYLE.',
+    moTa: `Khiếu nại gửi qua email ${SHOP.phapLy.email}; L&L phản hồi trong ${SHOP.khieuNai.phanHoiTrong}.`,
     doan: [
       {
         tieuDe: 'Kênh tiếp nhận & thông tin cần cung cấp',
         y: [
-          `Quý khách có thể phản ánh qua điện thoại/Zalo ${SHOP.dienThoai}, Messenger${SHOP.messenger ? ` (${SHOP.messenger})` : ' (đang cập nhật)'}, hoặc trực tiếp tại cửa hàng: ${SHOP.phapLy.diaChiDayDu}.`,
-          'Để L&L kiểm tra, quý khách vui lòng cung cấp mã đơn hàng, số điện thoại đặt hàng và ảnh sản phẩm hoặc vấn đề cần hỗ trợ.',
+          `Quý khách gửi khiếu nại qua email ${SHOP.phapLy.email}, tiêu đề ghi "Khiếu nại – [mã đơn hàng]".`,
+          'Nội dung email vui lòng ghi mã đơn hàng, số điện thoại đặt hàng, mô tả vấn đề và đính kèm ảnh hoặc video sản phẩm.',
           `L&L dự kiến phản hồi trong ${SHOP.khieuNai.phanHoiTrong}.`,
         ],
       },
