@@ -54,6 +54,7 @@ export interface SanPham {
   giaGoc: number | null;
   phanTramGiam: number | null;
   mau: string[];
+  bienThe: { mau: string; maMau: string; tonKho: number; anh: string[] }[];
   size: string[];
   chatLieu: string;
   xuatXu: string;
@@ -95,6 +96,22 @@ export function laySanPham(): SanPham[] {
   const dong: Record<string, string>[] = parse(fs.readFileSync(file, 'utf8'), {
     columns: true, skip_empty_lines: true, trim: true, bom: true,
   });
+  const fileMauAnh = path.resolve(process.cwd(), '../products/mau-anh.csv');
+  const dongMauAnh: Record<string, string>[] = fs.existsSync(fileMauAnh)
+    ? parse(fs.readFileSync(fileMauAnh, 'utf8'), { columns: true, skip_empty_lines: true, trim: true, bom: true })
+    : [];
+  const bienTheTheoSku = new Map<string, SanPham['bienThe']>();
+  for (const mau of dongMauAnh) {
+    const sku = (mau.sku ?? '').trim();
+    const danhSach = bienTheTheoSku.get(sku) ?? [];
+    danhSach.push({
+      mau: (mau.mau ?? '').trim(),
+      maMau: maMau((mau.mau ?? '').trim()),
+      tonKho: docSo(mau.ton_kho ?? '', 'ton_kho', sku) ?? 0,
+      anh: tachDanh(mau.anh ?? '').map((a) => (a.startsWith('http') ? a : `/anh-sp/${a}`)),
+    });
+    bienTheTheoSku.set(sku, danhSach);
+  }
   boNho = dong.map((d) => {
     const sku = d.sku;
     const giaBan = docSo(d.gia_ban, 'gia_ban', sku);
@@ -105,6 +122,11 @@ export function laySanPham(): SanPham[] {
     const size = tachDanh(d.size ?? '');
     if (danhMuc.coSize && !size.length) throw new Error(`products.csv: ${sku} (${danhMuc.ten}) cần cột size, ví dụ 38|39|40`);
     const video = (d.video ?? '').trim();
+    const mau = tachDanh(d.mau ?? '');
+    const bienThe = bienTheTheoSku.get(sku) ?? (mau.length ? [{
+      mau: mau[0], maMau: maMau(mau[0]), tonKho: docSo(d.ton_kho, 'ton_kho', sku) ?? 0,
+      anh: tachDanh(d.anh ?? '').map((a) => (a.startsWith('http') ? a : `/anh-sp/${a}`)),
+    }] : []);
     return {
       sku,
       ten: d.ten,
@@ -112,7 +134,8 @@ export function laySanPham(): SanPham[] {
       giaBan,
       giaGoc,
       phanTramGiam: giaGoc ? Math.round((1 - giaBan / giaGoc) * 100) : null,
-      mau: tachDanh(d.mau ?? ''),
+      mau: bienThe.length ? bienThe.map((b) => b.mau) : mau,
+      bienThe,
       size,
       chatLieu: d.chat_lieu ?? '',
       xuatXu: docXuatXu(d),

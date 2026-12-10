@@ -16,3 +16,7 @@ web/.dev.vars
 docs/tham-khao/*/anh/
 web/tests/e2e/node_modules/
 products/*.xlsx
+products/anh-goc/
+products/sao-luu/
+products/BAO-CAO-CAP-NHAT.txt
+products/~$*
