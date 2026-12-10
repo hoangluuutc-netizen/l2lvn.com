@@ -112,12 +112,31 @@ try {
       await page.locator('select[name="xa"]').selectOption({ index: 1 });
       await page.locator('input[name="diaChi"]').fill('12 Đường Kiểm Thử');
       await page.locator('[data-nut-dat]').click();
+      const consentRequired = await page.locator('[data-loi="dongY"]').evaluate((el) => !el.classList.contains('hidden') && Boolean(el.textContent?.trim()));
+      const stillOnCheckout = new URL(page.url()).pathname === '/dat-hang';
+      await page.locator('input[name="dongY"]').check();
+      await page.locator('[data-nut-dat]').click();
       await page.waitForURL('**/cam-on', { timeout: 10000 });
       const fakeOrderSaved = await page.evaluate(() => {
         const raw = sessionStorage.getItem('2dragon-don-cuoi');
         return raw ? JSON.parse(raw).hoTen === 'Khách kiểm thử' : false;
       });
-      kt(`${width}px đến form, báo lỗi thiếu dữ liệu và nhận phản hồi giả`, checkoutReady && validationShown && fakeOrderSaved, `form=${checkoutReady}; lỗi=${validationShown}; đơn giả=${fakeOrderSaved}`);
+      kt(`${width}px form bắt buộc đồng ý, báo lỗi thiếu dữ liệu và nhận phản hồi giả`, checkoutReady && validationShown && consentRequired && stillOnCheckout && fakeOrderSaved, `form=${checkoutReady}; lỗi=${validationShown}; đồng ý=${consentRequired}; ở lại form=${stillOnCheckout}; đơn giả=${fakeOrderSaved}`);
+    }
+    if (width === 390) {
+      await page.goto(new URL('/lp/vi-da-nguyen-khoi', base).href, { waitUntil: 'domcontentloaded' });
+      await page.locator('[data-lp-form]').waitFor();
+      await page.locator('input[name="hoTen"]').fill('Khách kiểm thử');
+      await page.locator('input[name="sdt"]').fill('0353458838');
+      await page.locator('select[name="tinh"]').selectOption({ index: 1 });
+      await page.waitForFunction(() => document.querySelectorAll('select[name="xa"] option').length > 1);
+      await page.locator('select[name="xa"]').selectOption({ index: 1 });
+      await page.locator('input[name="diaChi"]').fill('12 Đường Kiểm Thử');
+      await page.locator('[data-lp-nut-dat]').click();
+      const lpConsentRequired = await page.locator('[data-loi="dongY"]').evaluate((el) => !el.classList.contains('hidden') && Boolean(el.textContent?.trim()));
+      const lpStayedOnForm = new URL(page.url()).pathname.startsWith('/lp/');
+      await page.locator('input[name="dongY"]').check();
+      kt('LP không gửi khi chưa đồng ý và cho tích ô khi tiếp tục', lpConsentRequired && lpStayedOnForm, `lỗi đồng ý=${lpConsentRequired}; còn ở form=${lpStayedOnForm}`);
     }
     kt(`${width}px không có lỗi trình duyệt`, consoleErrors.length === 0 && failedResponses.length === 0, [...consoleErrors, ...failedResponses].join(' | '));
     await context.close();

@@ -15,6 +15,9 @@ export const SHOP = {
   dienThoaiSo: '0353458838',
   zalo: 'https://zalo.me/0353458838',
   messenger: null as string | null,
+  khieuNai: {
+    phanHoiTrong: '48 giờ làm việc',
+  },
   shopee: null as string | null,
   tiktok: null as string | null,
   gioLamViec: '8h00 – 18h00 hằng ngày',
@@ -25,6 +28,7 @@ export const SHOP = {
     ngayCapNoiCap: null as string | null,
     email: null as string | null,
     diaChiDayDu: 'B1.1-BT03-03 Khu đô thị Thanh Hà B Cienco5, Phường Phú Lương, Thành phố Hà Nội',
+    linkThongBaoBCT: null as string | null,
   },
 } as const;
 

@@ -286,3 +286,25 @@
 
 - Trong khung mô phỏng chữ khắc trên da (trang chủ) và giữa các khung thẻ có đệm lớn bên trong (`/gioi-thieu`), khoảng trống giữa hai dòng chữ liên tiếp có thể lớn hơn đệm giữa section do khoảng nền bên trong khung trang trí (bản thân đệm giữa hai khối đều đạt `40–48px` di động / `64–80px` máy tính).
 - Chưa kiểm thử cảm giác vuốt hàng Quà tặng 72vw và mở/đóng `<details>` chân trang trên điện thoại iOS/Android thật; nên kiểm nhanh khi nghiệm thu.
+
+## LL-M7 — Vòng sửa 2
+
+- **Ngày:** 10/12/2026
+- **Agent:** Codex
+- **Nhánh:** `task/LL-M7`
+- **Trạng thái:** hoàn tất Vòng sửa 2 trên nhánh task, chưa commit/push.
+
+### Đã sửa
+
+- Trang sản phẩm chỉ ẩn nút liên hệ nổi trên điện thoại khi chế độ đặt hàng bật; khi tắt, nút Zalo/Gọi nổi hiện lại.
+- Khi `PUBLIC_DAT_HANG=0`, CTA mua túi được thay bằng nút chính “Đặt hàng qua Zalo” và nút gọi điện; hộp thoại chọn màu nhanh không render. Chế độ bật vẫn giữ nút thêm túi và hộp thoại.
+- Bỏ chú thích chờ xác nhận khỏi thời hạn phản hồi khiếu nại “48 giờ làm việc”.
+- E2E form checkout xác nhận không gửi khi chưa đồng ý; E2E landing page cũng xác nhận ở lại form khi chưa tích ô.
+
+### Kiểm tra Vòng sửa 2
+
+- `ASTRO_TELEMETRY_DISABLED=1 npm.cmd run build`: đạt, 28 trang ở chế độ thường.
+- `npm.cmd test`: đạt **82/82** sau khi build lại `dist` chế độ thường. Lượt test đầu dùng `dist` cũ nên lỗi một kiểm tra HTML sản phẩm; chạy lại sau build đạt.
+- `npm.cmd run test:e2e`: đạt **21/21** giao diện và **60/60** trang sản phẩm; không gửi đơn thật.
+- `PUBLIC_DAT_HANG=0 ASTRO_TELEMETRY_DISABLED=1 npm.cmd run build`: đạt, 28 trang. HTML `/san-pham/vn.uw.n01` có CTA Zalo và gọi, không có `[data-them]`, hộp thoại chọn màu hay link `/dat-hang`.
+- Chưa commit; không push/merge.

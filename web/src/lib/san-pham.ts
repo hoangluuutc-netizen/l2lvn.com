@@ -56,6 +56,7 @@ export interface SanPham {
   mau: string[];
   size: string[];
   chatLieu: string;
+  xuatXu: string;
   tonKho: number;
   khacTen: boolean;
   anh: string[]; // đường dẫn ảnh đã sẵn trên web, rỗng = dùng hình minh họa
@@ -72,6 +73,10 @@ function timDanhMuc(ten: string): DanhMuc {
   const dm = DANH_MUC.find((d) => d.ten.toLowerCase() === t || d.slug === t);
   if (!dm) throw new Error(`products.csv: danh mục không hợp lệ "${ten}". Dùng: ${DANH_MUC.map((d) => d.ten).join(', ')}`);
   return dm;
+}
+
+export function docXuatXu(dong: Record<string, string | undefined>): string {
+  return (dong.xuat_xu ?? '').trim();
 }
 
 function docSo(s: string, cot: string, sku: string): number | null {
@@ -110,6 +115,7 @@ export function laySanPham(): SanPham[] {
       mau: tachDanh(d.mau ?? ''),
       size,
       chatLieu: d.chat_lieu ?? '',
+      xuatXu: docXuatXu(d),
       tonKho: docSo(d.ton_kho, 'ton_kho', sku) ?? 0,
       khacTen: /^(co|có|x|1|yes)$/i.test((d.khac_ten ?? '').trim()),
       anh: tachDanh(d.anh ?? '').map((a) => (a.startsWith('http') ? a : `/anh-sp/${a}`)),

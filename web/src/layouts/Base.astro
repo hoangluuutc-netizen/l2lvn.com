@@ -9,6 +9,7 @@ import { coDuLieuMau } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
 import { moTaSeoNgon } from '../lib/seo';
 import { GIAO_DIEN, taoCssBienGiaoDien } from '../lib/giao-dien';
+import { CO_DAT_HANG } from '../lib/che-do-ban';
 
 interface Props {
   title: string;
@@ -76,14 +77,14 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
   {TrinhChinhTrucQuan && <TrinhChinhTrucQuan />}
   <script id="ll-van-ban-tuy-chinh" type="application/json" is:inline set:html={jsonAnToan({ vanBan: GIAO_DIEN.vanBanTuyChinh, kieu: GIAO_DIEN.kieuTuyChinh })} />
 
-  <dialog id="chon-mau-nhanh" class="m-auto mb-0 w-full max-w-md border border-than/15 bg-kem p-0 text-than backdrop:bg-than/60 sm:mb-auto">
+  {CO_DAT_HANG && <dialog id="chon-mau-nhanh" class="m-auto mb-0 w-full max-w-md border border-than/15 bg-kem p-0 text-than backdrop:bg-than/60 sm:mb-auto">
     <div class="p-6">
       <p class="text-xs font-semibold hoa text-dasang">Chọn màu cho</p>
       <p data-ten class="mt-1 font-serif text-2xl font-semibold text-than"></p>
       <div data-ds-mau class="mt-4 flex flex-wrap gap-2"></div>
       <form method="dialog" class="mt-5"><button class="nut-phu w-full">Đóng</button></form>
     </div>
-  </dialog>
+  </dialog>}
 
   <script>
     import { capNhatSoGio, ganNutThemNhanh } from '../scripts/gio-hang';

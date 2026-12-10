@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { laySanPham, giaVN, DANH_MUC, layDanhMucCoSanPham, khoangGiaCua, coDuLieuMau } from '../src/lib/san-pham.ts';
+import { laySanPham, giaVN, DANH_MUC, layDanhMucCoSanPham, khoangGiaCua, coDuLieuMau, docXuatXu } from '../src/lib/san-pham.ts';
 import { SHOP, CHINH_SACH } from '../src/lib/shop.ts';
 
 const ds = laySanPham();
@@ -26,6 +26,13 @@ describe('products.csv', () => {
       if (s.giaGoc !== null) assert.ok(s.giaGoc > s.giaBan);
       if (s.danhMuc.coSize) assert.ok(s.size.length);
     }
+  });
+
+  test('đọc cột xuat_xu tùy chọn; cột thiếu hoặc trống không sinh giá trị', () => {
+    assert.equal(docXuatXu({ xuat_xu: ' Việt Nam ' }), 'Việt Nam');
+    assert.equal(docXuatXu({ xuat_xu: '' }), '');
+    assert.equal(docXuatXu({ sku: 'TEST' }), '');
+    assert.ok(ds.every((p) => typeof p.xuatXu === 'string'));
   });
 
   test('nội dung chính sách không có từ cấm', () => {

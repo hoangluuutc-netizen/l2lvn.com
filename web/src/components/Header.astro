@@ -4,6 +4,7 @@ import { layDanhMucCoSanPham, coDuLieuMau, coDanhMucCanHuongDanSize } from '../l
 import { SHOP } from '../lib/shop';
 import { GIAO_DIEN } from '../lib/giao-dien';
 import { chu, kieu } from '../lib/sua-chu-toan-trang';
+import { CO_DAT_HANG } from '../lib/che-do-ban';
 
 const duongDan = Astro.url.pathname;
 const laTrang = (p: string) => duongDan === p || duongDan.startsWith(`${p}/`);
@@ -155,7 +156,7 @@ if (mucTuiCap.length > 1) {
       </form>
 
       <!-- Biểu tượng Túi mua sắm kích thước lớn, sắc nét chuẩn boutique -->
-      <a
+      {CO_DAT_HANG && <a
         href="/gio-hang"
         class="group relative grid h-12 w-12 place-items-center text-[#F5F0E6] transition hover:text-trang"
         aria-label="Túi mua sắm — Giỏ hàng"
@@ -180,7 +181,7 @@ if (mucTuiCap.length > 1) {
         >
           0
         </span>
-      </a>
+      </a>}
 
       <button
         type="button"

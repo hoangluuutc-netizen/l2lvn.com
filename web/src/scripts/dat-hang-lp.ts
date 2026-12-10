@@ -234,10 +234,15 @@ export async function khoiTaoLandingPage() {
       ['tinh', !f.get('tinh') ? 'Chọn tỉnh/thành phố.' : ''],
       ['xa', !f.get('xa') ? 'Chọn phường/xã.' : ''],
       ['diaChi', String(f.get('diaChi') ?? '').trim().length < 3 ? 'Nhập số nhà, tên đường hoặc thôn/xóm.' : ''],
+      ['dongY', f.get('dongY') !== 'on' ? 'Quý khách vui lòng đồng ý với chính sách bảo mật thông tin.' : ''],
     ];
     loi.forEach(([k, v]) => baoLoi(k, v));
     const dau = loi.find(([, v]) => v);
-    if (dau) form.querySelector<HTMLElement>(`[name="${dau[0]}"]`)?.focus();
+    if (dau) {
+      const o = form.querySelector<HTMLElement>(`[name="${dau[0]}"]`);
+      o?.focus();
+      o?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     return !dau;
   }
 
@@ -291,6 +296,7 @@ export async function khoiTaoLandingPage() {
       tong: kqGia.tongThanhToan,
       cheDoThu: !ENDPOINT,
       daGui: false,
+      dongY: f.get('dongY') === 'on',
       nguon: nguonUtm,
       uuDai: kqGia.moTaUuDai,
       giamCombo: kqGia.giamCombo,

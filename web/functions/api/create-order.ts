@@ -2,8 +2,8 @@ import { json } from '../../lib-server/payos.ts';
 import { taoDonPancake, type DonPancake } from '../../lib-server/pancake.ts';
 
 interface KV { get<T = unknown>(key: string, type?: 'json'): Promise<T | null>; put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void> }
-interface Env { DON_KV?: KV; PANCAKE_API_KEY?: string; PANCAKE_SHOP_ID?: string; PUBLIC_ORDER_ENDPOINT?: string; APPS_SCRIPT_SECRET?: string }
-interface YeuCau { orderId?: string; hoTen?: string; sdt?: string; tinh?: string; xa?: string; diaChi?: string; ghiChu?: string; thanhToan?: string; hoaToc?: boolean; hopQua?: boolean; dong?: { sku?: string; mau?: string; size?: string; sl?: number }[] }
+interface Env { DON_KV?: KV; PANCAKE_API_KEY?: string; PANCAKE_SHOP_ID?: string; PUBLIC_ORDER_ENDPOINT?: string; APPS_SCRIPT_SECRET?: string; DAT_HANG?: string }
+interface YeuCau { orderId?: string; dongY?: boolean; hoTen?: string; sdt?: string; tinh?: string; xa?: string; diaChi?: string; ghiChu?: string; thanhToan?: string; hoaToc?: boolean; hopQua?: boolean; dong?: { sku?: string; mau?: string; size?: string; sl?: number }[] }
 const SDT = /^0(3|5|7|8|9)\d{8}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const hai = (n: number) => String(n).padStart(2, '0');
@@ -14,12 +14,14 @@ const norm = (s: string) => s.trim().toLocaleLowerCase('vi');
 const dongKey = (sku: string, mau: string, size: string) => `ton:${sku}|${mau}|${size}`;
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
+  if (env.DAT_HANG === '0') return json({ ok: false, loi: 'L&L đang nhận đơn qua Zalo/điện thoại.', truong: 'don' }, 403);
   const len = Number(request.headers.get('content-length') || 0);
   if (len > 64_000) return fail('Dữ liệu đơn hàng quá lớn.', 'dong', 413);
   let yc: YeuCau;
   try { const raw = await request.text(); if (raw.length > 64_000) return fail('Dữ liệu đơn hàng quá lớn.', 'dong', 413); yc = JSON.parse(raw); }
   catch { return fail('Dữ liệu gửi lên không hợp lệ.', 'dong'); }
   if (!yc || typeof yc !== 'object') return fail('Dữ liệu gửi lên không hợp lệ.', 'dong');
+  if (yc.dongY !== true) return fail('Quý khách vui lòng xác nhận đồng ý với chính sách bảo mật thông tin.', 'dongY');
   if (!yc.orderId || !uuid.test(yc.orderId)) return fail('Mã phiên đặt hàng không hợp lệ. Vui lòng tải lại trang.', 'orderId');
   const kvKey = `don:${yc.orderId}`;
   let retryDon: (DonPancake & Record<string, any>) | null = null;
@@ -73,6 +75,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     hoTen, sdt, tinh, xa, diaChi, ghiChu: String(yc.ghiChu ?? '').trim(), thanhToan: yc.thanhToan as 'COD' | 'CK',
     hoaToc: yc.hoaToc === true, hopQua: yc.hopQua === true, dong: items.map((d) => ({ ...d, thanhTien: d.gia * d.sl })),
     soSp: items.reduce((n, d) => n + d.sl, 0), tamTinh, phiShip: 'Miễn phí', tong: tamTinh, cheDoThu: !env.PUBLIC_ORDER_ENDPOINT, daGui: false,
+    dongYLuc: now.toISOString(),
   };
   if (!retryDon) {
     let pos: { ok: true; maPancake: string } | { ok: false } = { ok: false };

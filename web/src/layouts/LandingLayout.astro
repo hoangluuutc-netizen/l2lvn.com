@@ -4,6 +4,7 @@ import { moTaSeoNgon } from '../lib/seo';
 import Logo from '../components/Logo.astro';
 import MetaPixel from '../components/MetaPixel.astro';
 import { SHOP } from '../lib/shop';
+import { CO_DAT_HANG } from '../lib/che-do-ban';
 import { GIAO_DIEN, taoCssBienGiaoDien } from '../lib/giao-dien';
 
 interface Props {
@@ -74,7 +75,7 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
           <span>Hotline: {SHOP.dienThoai}</span>
         </a>
         <a href="#dat-hang-ngay" class="inline-flex min-h-12 items-center bg-trang px-5 text-[13px] font-semibold uppercase tracking-[0.1em] text-than transition hover:brightness-105">
-          Đặt ngay
+          {CO_DAT_HANG ? 'Đặt ngay' : 'Liên hệ'}
         </a>
       </div>
     </div>
@@ -112,6 +113,7 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
           <li><a href="/chinh-sach/bao-hanh" class="text-[#F5F0E6] hover:text-trang">Bảo hành đồ da chất lượng cao (5 năm · Trọn đời chỉ may)</a></li>
           <li><a href="/chinh-sach/thanh-toan" class="hover:text-trang">Chuyển khoản · COD · Cọc QR</a></li>
           <li><a href="/chinh-sach/bao-mat" class="hover:text-trang">Bảo mật thông tin</a></li>
+          <li><a href="/chinh-sach/khieu-nai" class="hover:text-trang">Tiếp nhận &amp; giải quyết khiếu nại</a></li>
         </ul>
       </div>
     </div>
@@ -119,6 +121,7 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
       © {nam} {SHOP.ten} · {SHOP.khauHieuPhu} · Chuyển khoản, COD hoặc thanh toán cọc trả trước qua mã QR
     </div>
   </footer>
+  {SHOP.phapLy.linkThongBaoBCT && <div class="khung -mt-6 pb-6"><a href={SHOP.phapLy.linkThongBaoBCT} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-xs underline underline-offset-4"><img src="/da-thong-bao-bct.png" alt="Đã thông báo Bộ Công Thương" class="mr-2 h-10 w-auto" onerror="this.hidden=true" />Đã thông báo Bộ Công Thương</a></div>}
   {TrinhChinhTrucQuan && <TrinhChinhTrucQuan />}
   <script id="ll-van-ban-tuy-chinh" type="application/json" is:inline set:html={jsonAnToan({ vanBan: GIAO_DIEN.vanBanTuyChinh, kieu: GIAO_DIEN.kieuTuyChinh })} />
   <script>

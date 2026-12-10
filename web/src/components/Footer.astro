@@ -1,5 +1,6 @@
 ---
 import { SHOP } from '../lib/shop';
+import { CO_DAT_HANG } from '../lib/che-do-ban';
 import { layDanhMucCoSanPham, coDanhMucCanHuongDanSize } from '../lib/san-pham';
 
 const nam = new Date().getFullYear();
@@ -66,7 +67,7 @@ const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue ||
       <ul class="mt-2 space-y-2 pb-3 md:mt-3 md:pb-0">
         {coHuongDanSize && <li><a class="transition hover:text-trang" href="/huong-dan-size">Hướng dẫn chọn size (chuẩn VN)</a></li>}
         <li><a class="transition hover:text-trang" href="/bao-quan-do-da">Bảo quản đồ da cao cấp</a></li>
-        <li><a class="transition hover:text-trang" href="/tra-cuu-don">Tra cứu đơn hàng</a></li>
+        {CO_DAT_HANG && <li><a class="transition hover:text-trang" href="/tra-cuu-don">Tra cứu đơn hàng</a></li>}
         <li class="pt-1"><a class="transition hover:text-trang" href="/chinh-sach/van-chuyen">Giao hàng &amp; kiểm tra hàng</a></li>
         <li><a class="transition hover:text-trang" href="/chinh-sach/doi-tra">Đổi trả &amp; đổi size</a></li>
         <li>
@@ -77,6 +78,7 @@ const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue ||
         </li>
         <li><a class="transition hover:text-trang" href="/chinh-sach/thanh-toan">Thanh toán &amp; đặt cọc QR</a></li>
         <li><a class="transition hover:text-trang" href="/chinh-sach/bao-mat">Bảo mật thông tin</a></li>
+        <li><a class="transition hover:text-trang" href="/chinh-sach/khieu-nai">Tiếp nhận &amp; giải quyết khiếu nại</a></li>
         <li class="pt-1">
           <a class="transition hover:text-trang" href="/gioi-thieu">Giới thiệu</a>
           <span class="mx-2 text-kem/45">·</span>
@@ -97,6 +99,7 @@ const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue ||
       </p>
     )}
   </div>
+  {SHOP.phapLy.linkThongBaoBCT && <div class="khung pb-3"><a href={SHOP.phapLy.linkThongBaoBCT} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-xs underline underline-offset-4"><img src="/da-thong-bao-bct.png" alt="Đã thông báo Bộ Công Thương" class="mr-2 h-10 w-auto" onerror="this.hidden=true" />Đã thông báo Bộ Công Thương</a></div>}
 </footer>
 <script is:inline>
   (() => {

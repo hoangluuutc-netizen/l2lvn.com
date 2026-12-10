@@ -21,7 +21,7 @@ const itemSp = products.find((p) => p.mau.length && !p.danhMuc.coSize) ?? produc
 const mau = itemSp.mau[0] ?? '';
 const size = itemSp.size[0] ?? '';
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-const body = (overrides: any = {}) => ({ orderId: id, hoTen: 'Nguyễn An', sdt: '0353458838', tinh: 'Thành phố Hà Nội', xa: 'Phường Ba Đình', diaChi: 'Số 1 phố mẫu', ghiChu: 'Khắc tên An', thanhToan: 'COD', hoaToc: false, hopQua: true, dong: [{ sku: itemSp.sku, mau, size, sl: 1 }], ...overrides });
+const body = (overrides: any = {}) => ({ orderId: id, dongY: true, hoTen: 'Nguyễn An', sdt: '0353458838', tinh: 'Thành phố Hà Nội', xa: 'Phường Ba Đình', diaChi: 'Số 1 phố mẫu', ghiChu: 'Khắc tên An', thanhToan: 'COD', hoaToc: false, hopQua: true, dong: [{ sku: itemSp.sku, mau, size, sl: 1 }], ...overrides });
 let calls: { url: string; body: any }[] = [];
 let kv: FakeKV;
 const fetchCu = globalThis.fetch;
@@ -45,6 +45,15 @@ const env = (extra: any = {}) => ({ DON_KV: kv, PUBLIC_ORDER_ENDPOINT: 'https://
 const read = async (r: Response) => ({ status: r.status, data: await r.json() as any });
 
 describe('POST /api/create-order', () => {
+  test('yêu cầu đồng ý rõ ràng và từ chối khi chế độ đặt hàng tắt', async () => {
+    const absent = body(); delete absent.dongY;
+    const missing = await read(await createOrder({ request: req('/api/create-order', absent), env: env() }));
+    assert.equal(missing.status, 400); assert.equal(missing.data.truong, 'dongY');
+    const invalid = await read(await createOrder({ request: req('/api/create-order', body({ dongY: false })), env: env() }));
+    assert.equal(invalid.status, 400); assert.equal(invalid.data.truong, 'dongY');
+    const off = await read(await createOrder({ request: req('/api/create-order', body()), env: env({ DAT_HANG: '0' }) }));
+    assert.equal(off.status, 403); assert.match(off.data.loi, /Zalo\/điện thoại/);
+  });
   test('kiểm SĐT, địa chỉ, SKU/màu/size, size giày dép và tồn kho', async () => {
     for (const [payload, field] of [
       [body({ sdt: '123' }), 'sdt'], [body({ tinh: 'Tỉnh lạ' }), 'tinh'], [body({ xa: 'Xã lạ' }), 'xa'],
@@ -70,6 +79,8 @@ describe('POST /api/create-order', () => {
     assert.ok(calls.some((x) => x.url.includes('/orders?api_key=api-test')));
     const sheet = calls.find((x) => x.url.includes('script.google'))!;
     assert.equal(sheet.body.maPancake, '987');
+    assert.match(r.data.don.dongYLuc, /^\d{4}-\d\d-/);
+    assert.equal(sheet.body.dongYLuc, r.data.don.dongYLuc);
     assert.ok(!JSON.stringify(r.data).includes('api-test'));
   });
   test('chống trùng: lần hai cùng orderId trả kết quả cũ, Pancake chỉ nhận một đơn', async () => {

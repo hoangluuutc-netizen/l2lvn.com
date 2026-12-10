@@ -106,15 +106,39 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
       {
         tieuDe: 'Thông tin thu thập & mục đích sử dụng',
         y: [
-          'L&L chỉ thu thập các thông tin cần thiết để phục vụ đơn hàng và bảo hành: họ tên, số điện thoại/Zalo, địa chỉ nhận hàng và ghi chú yêu cầu.',
-          'Thông tin được dùng để xác nhận đơn, bàn giao cho đơn vị vận chuyển, thực hiện khắc chữ, đổi trả và bảo hành trọn đời đường chỉ / 5 năm đồ da.',
+          'L&L thu thập họ tên, số điện thoại, địa chỉ nhận hàng, ghi chú và nội dung chữ khắc (nếu có) để giao hàng, liên hệ về đơn hàng và hỗ trợ bảo hành.',
+          'Thông tin được lưu trong Google Sheets do chủ shop quản lý và trên hạ tầng Cloudflare phục vụ website, xử lý đơn hàng.',
+          'L&L lưu thông tin đến khi hết thời hạn bảo hành của sản phẩm hoặc khi quý khách yêu cầu xóa, trừ phần thông tin pháp luật yêu cầu lưu giữ.',
         ],
       },
       {
-        tieuDe: 'Công cụ đo lường & phạm vi chia sẻ',
+        tieuDe: 'Quyền của quý khách & phạm vi chia sẻ',
         y: [
-          'Website có thể sử dụng công cụ đo lường ẩn danh (Meta Pixel) để cải thiện trải nghiệm; L&L không chia sẻ số điện thoại hay địa chỉ cá nhân cho bên thứ ba ngoài đơn vị vận chuyển.',
-          `Để kiểm tra, cập nhật hoặc yêu cầu xóa thông tin cá nhân, quý khách vui lòng liên hệ ${SHOP.dienThoai} (gọi/Zalo) trong khung giờ ${SHOP.gioLamViec}.`,
+          'Quý khách có thể yêu cầu xem, sửa thông tin, rút lại sự đồng ý hoặc yêu cầu xóa thông tin cá nhân.',
+          `Để thực hiện yêu cầu, quý khách vui lòng gọi hoặc nhắn Zalo ${SHOP.dienThoai}, hoặc gửi yêu cầu tại cửa hàng: ${SHOP.phapLy.diaChiDayDu}.`,
+          'L&L không bán hoặc chia sẻ thông tin cá nhân cho bên khác, ngoài đơn vị vận chuyển cần thông tin để giao hàng.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'khieu-nai',
+    ten: 'Tiếp nhận & giải quyết khiếu nại',
+    moTa: 'Kênh liên hệ và quy trình tiếp nhận, giải quyết khiếu nại tại L&L LUXURY AND LIFESTYLE.',
+    doan: [
+      {
+        tieuDe: 'Kênh tiếp nhận & thông tin cần cung cấp',
+        y: [
+          `Quý khách có thể phản ánh qua điện thoại/Zalo ${SHOP.dienThoai}, Messenger${SHOP.messenger ? ` (${SHOP.messenger})` : ' (đang cập nhật)'}, hoặc trực tiếp tại cửa hàng: ${SHOP.phapLy.diaChiDayDu}.`,
+          'Để L&L kiểm tra, quý khách vui lòng cung cấp mã đơn hàng, số điện thoại đặt hàng và ảnh sản phẩm hoặc vấn đề cần hỗ trợ.',
+          `L&L dự kiến phản hồi trong ${SHOP.khieuNai.phanHoiTrong}.`,
+        ],
+      },
+      {
+        tieuDe: 'Các bước giải quyết',
+        y: [
+          'L&L tiếp nhận thông tin, kiểm tra đơn hàng và tình trạng sản phẩm, sau đó đề xuất hướng xử lý phù hợp như sửa, đổi hoặc hoàn tiền theo chính sách đổi trả và bảo hành.',
+          'Hai bên trao đổi để thống nhất cách giải quyết. Nếu không đạt được thỏa thuận, quý khách có quyền yêu cầu hòa giải, gửi đề nghị đến cơ quan bảo vệ quyền lợi người tiêu dùng hoặc khởi kiện theo Luật Bảo vệ quyền lợi người tiêu dùng 2023.',
         ],
       },
     ],

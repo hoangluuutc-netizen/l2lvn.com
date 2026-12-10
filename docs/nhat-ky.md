@@ -23,3 +23,4 @@
 | 08/12/2026 | Túi tài liệu TD.D01 đổi 25×14 → 33,5×24 cm (laptop 14 inch + 1,5 cm mỗi chiều); giữ giá gạch | Chờ chủ shop đo túi thật; chưa đẩy GitHub |
 | 08/12/2026 | LL-M4 (Codex) dọn phần giày dép thừa, dữ liệu sản phẩm cho Google, e2e L&L; LL-M5 (Antigravity) thanh mua đáy, túi trượt, vuốt ảnh; Claude sửa chuyển trang vào landing page; test 77/77, e2e 80/80 | Chủ shop duyệt, đã đẩy GitHub |
 | 09/12/2026 | LL-M6 (Antigravity) Đợt 1 giảm khoảng trống: trang chủ 8554→5644px (390) / 5657→4017px (1280), lưới ít sản phẩm, chân trang thu gọn; test 80/80, e2e 80/80 | Chờ chủ shop duyệt; chưa đẩy GitHub |
+| 10/12/2026 | LL-M7 (Codex) chuẩn bị pháp lý: ô đồng ý, chính sách bảo mật, trang khiếu nại, xuất xứ Việt Nam, chế độ chỉ liên hệ, chỗ gắn link Bộ Công Thương; test 82/82, e2e 81/81 | Chờ chủ shop duyệt; chưa đẩy GitHub |

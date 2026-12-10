@@ -11,6 +11,7 @@ import { CHINH_SACH, SHOP } from '../../lib/shop';
 import { thuocTinhAnh } from '../../lib/anh-nhieu-co';
 import { chu } from '../../lib/sua-chu-toan-trang';
 import { moTaSeoNgon } from '../../lib/seo';
+import { CO_DAT_HANG } from '../../lib/che-do-ban';
 
 const ds = laySanPham();
 export function getStaticPaths() {
@@ -43,6 +44,7 @@ const productJsonLd = {
   image: anhSanPhamSeo,
   description: moTaSanPham,
   sku: sp.sku,
+  ...(sp.xuatXu ? { countryOfOrigin: sp.xuatXu } : {}),
   brand: { '@type': 'Brand', name: 'L&L LUXURY AND LIFESTYLE' },
   offers: {
     '@type': 'Offer',
@@ -59,7 +61,7 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
   description={moTaSanPham}
   anhChiaSe={sp.anh[0] ?? '/og-mac-dinh.png'}
   loaiOg="product"
-  anNutNoiDiDong
+  anNutNoiDiDong={CO_DAT_HANG}
 >
   <script slot="head" type="application/ld+json" is:inline set:html={jsonSanPhamAnToan} />
   <Breadcrumb muc={[{ ten: sp.danhMuc.ten, url: `/danh-muc/${sp.danhMuc.slug}` }, { ten: sp.ten }]} />
@@ -273,9 +275,16 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
 
       <!-- Nút hành động -->
       <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-7">
-        <button type="button" data-them disabled={hetHang} class="nut-chinh w-full whitespace-nowrap sm:w-auto">
-          {hetHang ? 'Tạm hết hàng' : 'Thêm vào túi mua sắm'}
-        </button>
+        {CO_DAT_HANG ? (
+          <button type="button" data-them disabled={hetHang} class="nut-chinh w-full whitespace-nowrap sm:w-auto">
+            {hetHang ? 'Tạm hết hàng' : 'Thêm vào túi mua sắm'}
+          </button>
+        ) : (
+          <>
+            <a data-dat-zalo href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh w-full whitespace-nowrap sm:w-auto">Đặt hàng qua Zalo</a>
+            <a href={`tel:${SHOP.dienThoaiSo}`} class="nut-phu w-full whitespace-nowrap sm:w-auto">Gọi {SHOP.dienThoai}</a>
+          </>
+        )}
         {sp.khacTen && (
           <a href={`/ca-nhan-hoa?sku=${encodeURIComponent(sp.sku)}`} class="nut-phu w-full whitespace-nowrap sm:w-auto">
             Khắc chữ cho món này
@@ -394,6 +403,8 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
             <dt class="text-than/70">Chất liệu</dt>
             <dd class="font-semibold text-than">{thongSo.chatLieuHienThi}</dd>
           </div>
+          {sp.xuatXu && <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]"><dt class="text-than/70">Xuất xứ</dt><dd class="font-semibold text-than">{sp.xuatXu}</dd></div>}
+          <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]"><dt class="text-than/70">Đơn vị chịu trách nhiệm</dt><dd class="font-semibold text-than">L&amp;L LUXURY AND LIFESTYLE — {SHOP.phapLy.diaChiDayDu}</dd></div>
           <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
             <dt class="text-than/70">Màu sắc</dt>
             <dd class="font-semibold text-than">{sp.mau.length ? sp.mau.join(', ') : 'Tiêu chuẩn'}</dd>
@@ -468,8 +479,8 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
       </div>
     </section>
   )}
-  <ThanhMuaDay giaBan={sp.giaBan} hetHang={hetHang} tenSanPham={sp.ten} />
-  <TuiHangTruot />
+  {CO_DAT_HANG && <ThanhMuaDay giaBan={sp.giaBan} hetHang={hetHang} tenSanPham={sp.ten} />}
+  {CO_DAT_HANG && <TuiHangTruot />}
 </Base>
 
 <script>

@@ -6,6 +6,7 @@ export interface Don {
   maDon: string; thoiGian: string; hoTen: string; sdt: string; tinh: string; xa: string; diaChi: string;
   ghiChu: string; thanhToan: 'COD' | 'CK'; hoaToc: boolean; hopQua: boolean; dong: DongDon[]; soSp: number; tamTinh: number; phiShip: string;
   tong: number; cheDoThu: boolean; daGui: boolean;
+  dongY?: boolean;
   /** Mã đơn payOS (orderCode) — có khi đơn chuyển khoản tạo link payOS thành công */
   maPayos?: number;
   payos?: { checkoutUrl: string; bin: string; accountNumber: string; accountName: string; amount: number; description: string };
@@ -103,10 +104,15 @@ export async function khoiTaoDatHang() {
       ['tinh', !f.get('tinh') ? 'Chọn tỉnh/thành phố.' : ''],
       ['xa', !f.get('xa') ? 'Chọn phường/xã.' : ''],
       ['diaChi', String(f.get('diaChi') ?? '').trim().length < 3 ? 'Nhập số nhà, tên đường hoặc thôn/xóm.' : ''],
+      ['dongY', f.get('dongY') !== 'on' ? 'Quý khách vui lòng đồng ý với chính sách bảo mật thông tin.' : ''],
     ];
     loi.forEach(([k, v]) => baoLoi(k, v));
     const dau = loi.find(([, v]) => v);
-    if (dau) form.querySelector<HTMLElement>(`[name=${dau[0]}]`)?.focus();
+    if (dau) {
+      const o = form.querySelector<HTMLElement>(`[name=${dau[0]}]`);
+      o?.focus();
+      o?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     return !dau;
   }
   form.addEventListener('input', (e) => {
@@ -136,6 +142,7 @@ export async function khoiTaoDatHang() {
       dong, soSp, tamTinh, phiShip, tong: tamTinh,
       cheDoThu: !ENDPOINT,
       daGui: false,
+      dongY: f.get('dongY') === 'on',
     };
     nut.disabled = true;
     nut.textContent = 'Đang gửi đơn…';
@@ -160,7 +167,7 @@ export async function khoiTaoDatHang() {
         if (!orderId) { orderId = crypto.randomUUID(); sessionStorage.setItem(KHOA_ORDER_ID, orderId); }
         const r = await fetch('/api/create-order', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orderId, hoTen: don.hoTen, sdt: don.sdt, tinh: don.tinh, xa: don.xa, diaChi: don.diaChi, ghiChu: don.ghiChu, thanhToan: don.thanhToan, hoaToc: don.hoaToc, hopQua: don.hopQua, dong: dong.map((d) => ({ sku: d.sku, mau: d.mau, size: d.size, sl: d.sl })) }),
+          body: JSON.stringify({ orderId, dongY: f.get('dongY') === 'on', hoTen: don.hoTen, sdt: don.sdt, tinh: don.tinh, xa: don.xa, diaChi: don.diaChi, ghiChu: don.ghiChu, thanhToan: don.thanhToan, hoaToc: don.hoaToc, hopQua: don.hopQua, dong: dong.map((d) => ({ sku: d.sku, mau: d.mau, size: d.size, sl: d.sl })) }),
         });
         const kq = await r.json().catch(() => null);
         if (!r.ok || !kq?.ok || !kq.don) throw new Error(kq?.loi || `HTTP ${r.status}`);
