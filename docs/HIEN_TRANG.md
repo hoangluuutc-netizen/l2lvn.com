@@ -29,4 +29,4 @@ MST cá nhân + email đã điền 10/12 · tài khoản ngân hàng: chủ shop
 Bảo hành: đường may trọn đời, đồ da 5 năm · chủ sở hữu Nguyễn Hoàng Lưu · phí hỏa tốc Hà Nội khách tự thanh toán · cọc khắc chữ 200.000đ/sản phẩm · giữ giá gạch và nhãn giảm giá.
 
 ## Đã chốt 10/12/2026
-Hồ sơ thông báo website + khai thuế (03-ĐK-TCT) dùng **địa chỉ cửa hàng** B1.1-BT03-03 KĐT Thanh Hà B Cienco5, Phường Phú Lương, Thành phố Hà Nội, trùng chân trang web · chủ thể: cá nhân kinh doanh Nguyễn Hoàng Lưu · email contact@l2lvn.com.
+Hồ sơ thông báo website + chân trang dùng **địa chỉ thường trú chủ sở hữu** (`SHOP.phapLy.diaChiChuSoHuu`, xã Bình Minh); địa chỉ cửa hàng Phú Lương (`diaChiDayDu`) giữ cho bản đồ, ghé cửa hàng, khiếu nại tại chỗ · chủ thể: cá nhân kinh doanh Nguyễn Hoàng Lưu · email contact@l2lvn.com.

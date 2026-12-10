@@ -404,7 +404,7 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
             <dd class="font-semibold text-than">{thongSo.chatLieuHienThi}</dd>
           </div>
           {sp.xuatXu && <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]"><dt class="text-than/70">Xuất xứ</dt><dd class="font-semibold text-than">{sp.xuatXu}</dd></div>}
-          <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]"><dt class="text-than/70">Đơn vị chịu trách nhiệm</dt><dd class="font-semibold text-than">L&amp;L LUXURY AND LIFESTYLE — {SHOP.phapLy.diaChiDayDu}</dd></div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]"><dt class="text-than/70">Đơn vị chịu trách nhiệm</dt><dd class="font-semibold text-than">L&amp;L LUXURY AND LIFESTYLE ({SHOP.phapLy.chuSoHuu}) — {SHOP.phapLy.diaChiChuSoHuu}</dd></div>
           <div class="grid gap-1 py-3 sm:grid-cols-[145px_1fr]">
             <dt class="text-than/70">Màu sắc</dt>
             <dd class="font-semibold text-than">{sp.mau.length ? sp.mau.join(', ') : 'Tiêu chuẩn'}</dd>

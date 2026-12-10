@@ -29,7 +29,10 @@ export const SHOP = {
     maSoThue: '042088011745' as string | null,
     ngayCapNoiCap: null as string | null,
     email: 'contact@l2lvn.com' as string | null,
+    // Địa chỉ cửa hàng: bản đồ, ghé xem hàng, nhận khiếu nại tại chỗ
     diaChiDayDu: 'B1.1-BT03-03 Khu đô thị Thanh Hà B Cienco5, Phường Phú Lương, Thành phố Hà Nội',
+    // Địa chỉ chủ sở hữu (thường trú) — trùng hồ sơ thông báo Bộ Công Thương, chủ shop chốt 10/12/2026
+    diaChiChuSoHuu: 'Căn hộ 1904, Tòa HH03A, Tổ dân phố Thanh Hà 1, Xã Bình Minh, Thành phố Hà Nội',
     linkThongBaoBCT: null as string | null,
   },
 } as const;

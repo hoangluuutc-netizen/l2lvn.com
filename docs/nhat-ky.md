@@ -27,3 +27,4 @@
 | 10/12/2026 | Điền MST cá nhân 042088011745 (cá nhân kinh doanh Nguyễn Hoàng Lưu) ở chân trang web + landing | Chưa đẩy GitHub |
 | 10/12/2026 | Điền email liên hệ ở chân trang; tài khoản nhận chuyển khoản để trong biến Cloudflare, không ghi Git | Chưa đẩy GitHub |
 | 10/12/2026 | Đổi email liên hệ sang contact@l2lvn.com | Chưa đẩy GitHub |
+| 10/12/2026 | Chân trang + "Đơn vị chịu trách nhiệm" đổi sang địa chỉ thường trú chủ sở hữu theo chủ shop; giữ địa chỉ cửa hàng cho bản đồ/ghé xem | Chưa đẩy GitHub |
