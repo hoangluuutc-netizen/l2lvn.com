@@ -26,7 +26,7 @@
   },
   "noiDung": {
     "thongBaoVe1": "Uy tín và chất lượng của chúng tôi. Sản phẩm và phong cách là của bạn.",
-    "thongBaoVe2": "Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc",
+    "thongBaoVe2": "Giao hàng hỏa tốc Hà Nội (có phí) , Miễn phí giao hàng CPN Toàn Quốc",
     "tieuDeHero1": "L&L",
     "tieuDeHero2": "Luxury AND LIFESTYLE",
     "moTaHero": "Chế tác đồ da cao cấp nguyên khối và thủ công — phom dáng cứng cáp, đường nét tinh giản chuẩn mực quốc tế. Đồng hành bền bỉ từ phong thái thường ngày đến món quà tặng đẳng cấp.",
@@ -41,7 +41,7 @@
     "id::home.khac-chu.quy-trinh": "Quy trình 4 bước · Đặt cọc",
     "id::home.khac-chu.quy-dinh-dat-coc": "Quy định đặt cọc ",
     "global::footer::div[1]>p[0]": "© 2026 L&L LUXURY AND LIFESTYLE· Đồ Da Cao Cấp  · Phong Cách Độc Đáo· Tinh Tế & Bền Bỉ · Sự kết hợp hoàn hảo của \" 2Dragon Leather & Đồ da La Pelle\"",
-    "/::main::section[0]>div[0]>div[0]>div[0]>div[2]>strong[0]": "· Hỏa tốc HN (có phí)· Miễn Phí CPN Toàn Quốc",
+    "/::main::section[0]>div[0]>div[0]>div[0]>div[2]>strong[0]": "· Hỏa tốc HN (có phí)                  · Miễn Phí CPN Toàn Quốc",
     "/::main::section[3]>div[0]>div[0]>p[1]": "L&L LUXURY AND LIFESTYLE · Sự kết hợp hoàn hảo của \"2DragoN leather & đồ da la pelle\""
   },
   "kieuTuyChinh": {
@@ -60,6 +60,10 @@
     "id::home.noel.diem-noi-bat": {
       "fontSize": 19,
       "letterSpacing": 0.03
+    },
+    "/::main::section[0]>div[0]>div[0]>div[0]>div[2]": {
+      "paddingY": 14,
+      "paddingX": 22
     }
   }
 }
