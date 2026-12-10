@@ -119,6 +119,7 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
     </div>
     <div class="khung border-t border-white/10 pt-4 text-xs text-[#C2BBB0]">
       © {nam} {SHOP.ten} · {SHOP.khauHieuPhu} · Chuyển khoản, COD hoặc thanh toán cọc trả trước qua mã QR
+      {SHOP.phapLy.chuSoHuu && <p class="mt-1.5">Chủ sở hữu: {SHOP.phapLy.chuSoHuu} ({SHOP.phapLy.loaiChuThe}){SHOP.phapLy.maSoThue && ` · MST cá nhân: ${SHOP.phapLy.maSoThue}`} · Địa chỉ: {SHOP.phapLy.diaChiDayDu}{SHOP.phapLy.email && ` · Email: ${SHOP.phapLy.email}`}</p>}
     </div>
   </footer>
   {SHOP.phapLy.linkThongBaoBCT && <div class="khung -mt-6 pb-6"><a href={SHOP.phapLy.linkThongBaoBCT} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-xs underline underline-offset-4"><img src="/da-thong-bao-bct.png" alt="Đã thông báo Bộ Công Thương" class="mr-2 h-10 w-auto" onerror="this.hidden=true" />Đã thông báo Bộ Công Thương</a></div>}

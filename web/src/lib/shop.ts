@@ -24,7 +24,9 @@ export const SHOP = {
   // Khung thông tin pháp lý riêng ở cuối Footer — điền đầy đủ khi nộp Bộ Công Thương (online.gov.vn)
   phapLy: {
     chuSoHuu: 'Nguyễn Hoàng Lưu' as string | null,
-    maSoThue: null as string | null,
+    // Cá nhân kinh doanh (chưa đăng ký hộ kinh doanh): MST cá nhân = số định danh cá nhân
+    loaiChuThe: 'Cá nhân kinh doanh' as string,
+    maSoThue: '042088011745' as string | null,
     ngayCapNoiCap: null as string | null,
     email: null as string | null,
     diaChiDayDu: 'B1.1-BT03-03 Khu đô thị Thanh Hà B Cienco5, Phường Phú Lương, Thành phố Hà Nội',

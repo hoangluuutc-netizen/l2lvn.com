@@ -92,8 +92,8 @@ const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue ||
     <p>© {nam} {SHOP.ten} · {SHOP.slogan} · {SHOP.khauHieuPhu}</p>
     {coThongTinPhapLy && (
       <p class="mt-1.5 text-xs text-kem/65">
-        {SHOP.phapLy.chuSoHuu && <span>Chủ sở hữu: {SHOP.phapLy.chuSoHuu} · </span>}
-        {SHOP.phapLy.maSoThue && <span>MST/GPKD: {SHOP.phapLy.maSoThue}{SHOP.phapLy.ngayCapNoiCap ? ` (${SHOP.phapLy.ngayCapNoiCap})` : ''} · </span>}
+        {SHOP.phapLy.chuSoHuu && <span>Chủ sở hữu: {SHOP.phapLy.chuSoHuu} ({SHOP.phapLy.loaiChuThe}) · </span>}
+        {SHOP.phapLy.maSoThue && <span>MST cá nhân: {SHOP.phapLy.maSoThue}{SHOP.phapLy.ngayCapNoiCap ? ` (${SHOP.phapLy.ngayCapNoiCap})` : ''} · </span>}
         <span>Địa chỉ: {SHOP.phapLy.diaChiDayDu}</span>
         {SHOP.phapLy.email && <span> · Email: {SHOP.phapLy.email}</span>}
       </p>
