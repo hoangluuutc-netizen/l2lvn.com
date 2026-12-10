@@ -394,12 +394,10 @@ function khoiTaoVideo(root: HTMLElement): void {
       if (!coThaoTac) thuKhongTieng();
     }
 
-    if (!coThaoTac) {
-      henKiemTra = window.setTimeout(() => {
-        if (!p.dangChay()) thuKhongTieng();
-        capNhatNutTieng();
-      }, 900);
-    }
+    henKiemTra = window.setTimeout(() => {
+      if (!p.dangChay()) thuKhongTieng();
+      capNhatNutTieng();
+    }, 900);
     window.setTimeout(capNhatNutTieng, 250);
   };
 

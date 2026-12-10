@@ -349,12 +349,18 @@ try {
               window.__ytCalls.push({ videoId: opts.videoId, host: opts.host, playerVars: opts.playerVars });
               let muted = false;
               let state = -1;
+              let playCalls = 0;
               const api = {
                 setVolume: () => {},
-                playVideo: () => { state = 1; opts.events?.onStateChange?.({ data: 1 }); },
+                playVideo: () => {
+                  playCalls += 1;
+                  if (window.location.hash === '#touch-fallback' && playCalls === 1) return;
+                  state = 1;
+                  opts.events?.onStateChange?.({ data: 1 });
+                },
                 pauseVideo: () => { state = 2; opts.events?.onStateChange?.({ data: 2 }); },
                 seekTo: () => {},
-                mute: () => { muted = true; },
+                mute: () => { muted = true; window.__ytMuted = true; },
                 unMute: () => { muted = false; },
                 isMuted: () => muted,
                 getPlayerState: () => state,
@@ -418,6 +424,27 @@ try {
         call.playerVars?.playsinline === 1 &&
         sauTuongTac.tt === 'phat',
       JSON.stringify({ truocTuongTac, ytApiRequests, call, tt: sauTuongTac.tt })
+    );
+
+    // Chạm khi API vừa tải: lần playVideo đầu bị mô phỏng là không phát; dự phòng phải phát không tiếng.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(new URL('/mua/vi-da-nguyen-khoi#touch-fallback', base).href, { waitUntil: 'domcontentloaded' });
+    const videoCham = page.locator('[data-gt-video]');
+    await videoCham.scrollIntoViewIfNeeded();
+    await videoCham.click();
+    await page.waitForTimeout(1100);
+
+    const sauCham = await page.evaluate(() => ({
+      tt: document.querySelector('[data-gt-video]')?.getAttribute('data-gt-trang-thai'),
+      muted: window.__ytMuted === true,
+      nutTieng: document.querySelector('[data-gt-tieng]')?.textContent?.trim(),
+      nutTiengHien: document.querySelector('[data-gt-tieng]')?.classList.contains('hien'),
+      ytCalls: window.__ytCalls ?? [],
+    }));
+    kt(
+      'Video YouTube chạm: nếu playVideo đầu không chạy thì fallback phát không tiếng và hiện Bật tiếng',
+      sauCham.tt === 'phat' && sauCham.muted && sauCham.nutTieng === 'Bật tiếng' && sauCham.nutTiengHien,
+      JSON.stringify(sauCham)
     );
     await context.close();
   }
