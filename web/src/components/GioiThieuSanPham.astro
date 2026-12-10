@@ -1,0 +1,1085 @@
+---
+import type { SanPham } from '../lib/san-pham';
+import {
+  SO_LA_MA,
+  kiemTraGioiThieuSp,
+  phanLoaiNguonVideo,
+  type GioiThieuSanPham as DuLieuGioiThieu,
+} from '../lib/gioi-thieu-sp';
+import { thuocTinhAnh } from '../lib/anh-nhieu-co';
+
+interface Props {
+  sp: SanPham;
+  duLieu: DuLieuGioiThieu;
+  class?: string;
+}
+
+const { sp, duLieu, class: className } = Astro.props;
+
+// Kiểm tra bắt buộc lúc build: đủ 4 điểm và mỗi chỉ số ảnh phải trỏ tới ảnh thật (≥ 4 ảnh)
+kiemTraGioiThieuSp(sp.sku, duLieu, sp.anh);
+
+const tenNgan = duLieu.nhan?.trim() || sp.ten.split(' - ')[0].trim() || sp.ten;
+const nguonVideo = phanLoaiNguonVideo(sp.video);
+const anhBiaMacDinh = sp.anh[0];
+
+const dsDiem = duLieu.diem.map((d, idx) => ({
+  idx,
+  soLaMa: SO_LA_MA[idx],
+  anhSrc: sp.anh[d.anh],
+  tieuDe: d.tieuDe,
+  tenVong: d.tenVong ?? d.tieuDe,
+  moTa: d.moTa,
+  thongSo: d.thongSo ?? [],
+}));
+
+const diemDau = dsDiem[0];
+const duLieuJsonAnToan = JSON.stringify(
+  dsDiem.map(({ soLaMa, tieuDe, moTa, thongSo }) => ({ soLaMa, tieuDe, moTa, thongSo }))
+).replace(/</g, '\\u003c');
+---
+
+<section
+  data-gioi-thieu-sp
+  data-gt-sku={sp.sku}
+  class:list={['gt-khoi', className]}
+  aria-label={`Giới thiệu sản phẩm ${tenNgan}`}
+>
+  <div class="gt-khung">
+    <header class="gt-dau">
+      <p class="gt-nhan">{tenNgan}</p>
+      <h2 data-gt-tieu-de>
+        L&amp;L Nâng tầm trải nghiệm<em>&amp; đẳng cấp trong phong cách</em>
+      </h2>
+      <div class="gt-gach" aria-hidden="true">
+        <i></i>
+        <svg width="10" height="10" viewBox="0 0 10 10">
+          <path d="M5 0L10 5L5 10L0 5Z" fill="currentColor"></path>
+        </svg>
+        <i></i>
+      </div>
+    </header>
+
+    <div class="gt-so-do" data-gt-so-do>
+      {dsDiem.map((d) => (
+        <button
+          type="button"
+          class:list={['gt-diem', `gt-d${d.idx + 1}`, d.idx === 0 && 'chon']}
+          data-gt-diem={d.idx}
+          data-gt-so={d.soLaMa}
+          aria-pressed={d.idx === 0 ? 'true' : 'false'}
+        >
+          <span class="gt-tron">
+            <span class="gt-anh-tron">
+              <img
+                src={d.anhSrc}
+                {...thuocTinhAnh(d.anhSrc, 384, 384, '(max-width: 820px) 22vw, 200px')}
+                alt={`${tenNgan} — ${d.tieuDe}`}
+                loading="lazy"
+              />
+            </span>
+            <span class="gt-so">{d.soLaMa}</span>
+          </span>
+          <span class="gt-ten">{d.tenVong}</span>
+        </button>
+      ))}
+
+      <div class="gt-giua">
+        <div class="gt-goc-video" data-gt-khung-video>
+          <i class="g3" aria-hidden="true"></i>
+          <i class="g4" aria-hidden="true"></i>
+
+          {nguonVideo.loai === 'trong' ? (
+            <div
+              class="gt-video gt-video-cho"
+              data-gt-video
+              data-gt-video-loai="trong"
+              data-gt-ten={tenNgan}
+            >
+              <div class="gt-man-hinh" data-gt-man-hinh>
+                <img
+                  src={anhBiaMacDinh}
+                  {...thuocTinhAnh(anhBiaMacDinh, 800, 450, '(max-width: 820px) 92vw, 600px')}
+                  alt={`${tenNgan} — ảnh giới thiệu`}
+                  loading="lazy"
+                  class="gt-anh-troi"
+                />
+              </div>
+              <div class="gt-phu gt-phu-cho" aria-hidden="true"></div>
+              <div class="gt-chu-v">
+                Video giới thiệu · đang cập nhật
+                <b>{tenNgan}</b>
+              </div>
+            </div>
+          ) : (
+            <div
+              class="gt-video"
+              data-gt-video
+              data-gt-video-loai={nguonVideo.loai}
+              data-gt-video-yt={nguonVideo.loai === 'youtube' ? nguonVideo.id : undefined}
+              data-gt-video-src={nguonVideo.loai === 'mp4' ? nguonVideo.src : undefined}
+              data-gt-ten={tenNgan}
+              data-gt-trang-thai="cho"
+              role="button"
+              tabindex="0"
+              aria-label={`Phát video giới thiệu ${tenNgan}`}
+            >
+              <div class="gt-man-hinh" data-gt-man-hinh>
+                {nguonVideo.loai === 'mp4' && (
+                  <video
+                    data-gt-video-el
+                    src={nguonVideo.src}
+                    poster={anhBiaMacDinh}
+                    playsinline
+                    preload="none"
+                  />
+                )}
+              </div>
+              <div
+                class:list={['gt-phu', nguonVideo.loai === 'youtube' && 'co-bia']}
+                data-gt-phu
+                style={
+                  nguonVideo.loai === 'youtube'
+                    ? `background-image: radial-gradient(ellipse at center, rgba(24,19,16,0) 30%, rgba(24,19,16,.45) 100%), linear-gradient(180deg, rgba(24,19,16,.5), rgba(24,19,16,0) 35%), url(${nguonVideo.anhBia})`
+                    : undefined
+                }
+              >
+                <span class="gt-nut-phat" data-gt-nut-phat aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path data-gt-icon-phat d="M6 4l14 8-14 8z"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="gt-chu-v">
+                Video giới thiệu
+                <b>{tenNgan}</b>
+              </div>
+              <button class="gt-tieng" data-gt-tieng type="button">Bật tiếng</button>
+              <span class="gt-thanh" data-gt-thanh aria-hidden="true"></span>
+            </div>
+          )}
+        </div>
+
+        <div
+          class="gt-chi-tiet"
+          data-gt-chi-tiet
+          data-so={diemDau.soLaMa}
+          aria-live="polite"
+        >
+          <div class="gt-noi-dung">
+            <div class="gt-so-ct" data-gt-ct-so>Điểm {diemDau.soLaMa}</div>
+            <h3 data-gt-ct-ten>{diemDau.tieuDe}</h3>
+            <p data-gt-ct-mota>{diemDau.moTa}</p>
+            <ul data-gt-ct-ts hidden={diemDau.thongSo.length === 0}>
+              {diemDau.thongSo.map((o) => (
+                <li>
+                  <b>{o.nhan}</b>
+                  {o.giaTri}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {duLieu.dai.length > 0 && (
+      <dl class="gt-thong-so" data-gt-dai>
+        {duLieu.dai.map((o) => (
+          <div>
+            <dt>{o.nhan}</dt>
+            <dd>{o.giaTri}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+  </div>
+
+  <script type="application/json" data-gt-du-lieu is:inline set:html={duLieuJsonAnToan} />
+</section>
+
+<script>
+  import { khoiTaoTatCaGioiThieuSp } from '../scripts/gioi-thieu-sp';
+  khoiTaoTatCaGioiThieuSp();
+</script>
+
+<style>
+  .gt-khoi {
+    --gt-nga: #F5EFE6;
+    --gt-nga-sang: #FBF8F2;
+    --gt-giay: #FFFDF9;
+    --gt-muc: #1C1714;
+    --gt-muc-mo: #5E5249;
+    --gt-vang: #A8854F;
+    --gt-vang-sang: #D2B47C;
+    --gt-vang-toi: #7D5F31;
+    --gt-dem: #181310;
+    --gt-vien: rgba(168, 133, 79, 0.32);
+    --gt-vien-dam: rgba(168, 133, 79, 0.6);
+    --gt-kim-loai: linear-gradient(
+      135deg,
+      #E3C995 0%,
+      #A8854F 28%,
+      #F0DDB0 52%,
+      #8E6C38 76%,
+      #D2B47C 100%
+    );
+    --gt-muot: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    position: relative;
+    overflow: hidden;
+    font-family: "Be Vietnam Pro", system-ui, sans-serif;
+    color: var(--gt-muc);
+    background:
+      radial-gradient(ellipse 55% 45% at 50% 42%, var(--gt-nga-sang) 0%, rgba(251, 248, 242, 0) 70%),
+      linear-gradient(180deg, #F7F2EA 0%, var(--gt-nga) 100%);
+  }
+
+  /* Thớ giấy mỹ thuật nhẹ */
+  .gt-khoi::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Khung viền đôi mảnh */
+  .gt-khoi::before {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border: 1px solid var(--gt-vien);
+    outline: 1px solid rgba(168, 133, 79, 0.16);
+    outline-offset: 5px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .gt-khung {
+    position: relative;
+    z-index: 2;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 80px 44px 0;
+  }
+
+  .gt-dau {
+    text-align: center;
+  }
+
+  .gt-nhan {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--gt-vang-toi);
+  }
+
+  .gt-nhan::before,
+  .gt-nhan::after {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: var(--gt-vang);
+    flex-shrink: 0;
+  }
+
+  .gt-dau h2 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(32px, 4.4vw, 56px);
+    line-height: 1.06;
+    margin: 16px auto 0;
+    max-width: 960px;
+    letter-spacing: -0.005em;
+    color: var(--gt-muc);
+    text-wrap: balance;
+  }
+
+  .gt-dau h2 em {
+    display: block;
+    font-style: italic;
+    font-weight: 400;
+    background: linear-gradient(
+      100deg,
+      #8E6C38 0%,
+      #B8935A 35%,
+      #D9BD86 50%,
+      #A8854F 65%,
+      #7D5F31 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.08em;
+  }
+
+  .gt-gach {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+    color: var(--gt-vang);
+  }
+
+  .gt-gach i {
+    width: 90px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gt-vang));
+  }
+
+  .gt-gach i:last-child {
+    transform: scaleX(-1);
+  }
+
+  .gt-gach svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  /* ===== Bố cục máy tính ===== */
+  .gt-so-do {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 220px;
+    grid-template-rows: 1fr 1fr;
+    column-gap: 52px;
+    row-gap: 28px;
+    grid-template-areas:
+      "d1 giua d2"
+      "d4 giua d3";
+    margin-top: 52px;
+    align-items: center;
+  }
+
+  .gt-d1 { grid-area: d1; }
+  .gt-d2 { grid-area: d2; }
+  .gt-d3 { grid-area: d3; }
+  .gt-d4 { grid-area: d4; }
+
+  .gt-giua {
+    grid-area: giua;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+
+  /* Vòng tròn: viền vàng ánh kim, khe ngà, hạt số La Mã ở đáy */
+  .gt-diem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    min-height: 44px;
+  }
+
+  .gt-tron {
+    position: relative;
+    width: var(--c, 192px);
+    height: var(--c, 192px);
+    flex: none;
+    border-radius: 50%;
+    padding: 1.5px;
+    background: var(--gt-kim-loai);
+    box-shadow: 0 24px 40px -26px rgba(28, 23, 20, 0.55);
+    transition: transform 0.8s var(--gt-muot), box-shadow 0.6s;
+  }
+
+  .gt-tron::before {
+    content: "";
+    position: absolute;
+    inset: -11px;
+    border-radius: 50%;
+    border: 1px dashed rgba(168, 133, 79, 0);
+    transition: border-color 0.6s, inset 0.6s var(--gt-muot);
+  }
+
+  .gt-anh-tron {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    padding: 6px;
+    background: var(--gt-giay);
+    overflow: hidden;
+  }
+
+  .gt-tron img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.85) contrast(1.02);
+    transition: transform 1.1s var(--gt-muot), filter 0.8s;
+  }
+
+  .gt-so {
+    position: absolute;
+    left: 50%;
+    bottom: -13px;
+    transform: translateX(-50%);
+    min-width: 38px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: var(--gt-giay);
+    border: 1px solid var(--gt-vien-dam);
+    font: 500 13px / 1 "Cormorant Garamond", Georgia, serif;
+    letter-spacing: 0.12em;
+    color: var(--gt-vang-toi);
+    transition: 0.5s var(--gt-muot);
+  }
+
+  .gt-ten {
+    font: 500 18px / 1.25 "Cormorant Garamond", Georgia, serif;
+    text-align: center;
+    max-width: 210px;
+    color: var(--gt-muc);
+    text-wrap: balance;
+    transition: color 0.5s;
+  }
+
+  .gt-diem:hover .gt-tron,
+  .gt-diem.chon .gt-tron {
+    transform: translateY(-4px);
+    box-shadow: 0 34px 50px -28px rgba(28, 23, 20, 0.6);
+  }
+
+  .gt-diem:hover .gt-tron img,
+  .gt-diem.chon .gt-tron img {
+    transform: scale(1.07);
+    filter: saturate(1) contrast(1.04);
+  }
+
+  .gt-diem.chon .gt-tron::before {
+    border-color: var(--gt-vien-dam);
+    inset: -14px;
+    animation: gt-xoay 30s linear infinite;
+  }
+
+  .gt-diem.chon .gt-so {
+    background: var(--gt-dem);
+    color: var(--gt-vang-sang);
+    border-color: var(--gt-dem);
+  }
+
+  .gt-diem.chon .gt-ten {
+    color: var(--gt-vang-toi);
+    font-style: italic;
+  }
+
+  @keyframes gt-xoay {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .gt-diem:focus-visible {
+    outline: none;
+  }
+
+  .gt-diem:focus-visible .gt-tron {
+    box-shadow: 0 0 0 3px rgba(168, 133, 79, 0.45);
+  }
+
+  /* Video: khung có 4 nẹp góc vàng */
+  .gt-goc-video {
+    position: relative;
+    padding: 12px;
+  }
+
+  .gt-goc-video::before,
+  .gt-goc-video::after,
+  .gt-goc-video .g3,
+  .gt-goc-video .g4 {
+    content: "";
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border: 0 solid var(--gt-vang);
+    pointer-events: none;
+  }
+
+  .gt-goc-video::before { left: 0; top: 0; border-width: 1px 0 0 1px; }
+  .gt-goc-video::after { right: 0; top: 0; border-width: 1px 1px 0 0; }
+  .gt-goc-video .g3 { left: 0; bottom: 0; border-width: 0 0 1px 1px; }
+  .gt-goc-video .g4 { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+
+  .gt-video {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--gt-dem);
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 40px 70px -40px rgba(28, 23, 20, 0.75);
+  }
+
+  .gt-video.gt-video-cho {
+    cursor: default;
+  }
+
+  .gt-man-hinh,
+  .gt-man-hinh > :global(*) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .gt-man-hinh :global(video) {
+    object-fit: cover;
+    display: block;
+  }
+
+  .gt-anh-troi {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 54%;
+    display: block;
+    transform-origin: center center;
+    animation: gt-troi 18s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  @keyframes gt-troi {
+    from {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.075) translate3d(-1.5%, -1.5%, 0);
+    }
+  }
+
+  .gt-phu {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition: opacity 0.6s;
+    background:
+      radial-gradient(ellipse at center, rgba(24, 19, 16, 0) 30%, rgba(24, 19, 16, 0.45) 100%),
+      linear-gradient(180deg, rgba(24, 19, 16, 0.56), rgba(24, 19, 16, 0) 42%);
+  }
+
+  .gt-phu.co-bia {
+    background-size: cover, cover, cover;
+    background-position: center;
+  }
+
+  .gt-video.dang-phat .gt-phu.co-bia {
+    background-image: none !important;
+  }
+
+  .gt-nut-phat {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(24, 19, 16, 0.28);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(232, 212, 170, 0.85);
+    transition: transform 0.6s var(--gt-muot), background 0.5s;
+  }
+
+  .gt-nut-phat::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    border-radius: 50%;
+    border: 1px solid rgba(232, 212, 170, 0.35);
+    transition: inset 0.6s var(--gt-muot), opacity 0.6s;
+  }
+
+  .gt-nut-phat svg {
+    width: 22px;
+    margin-left: 3px;
+    fill: #F3E6CC;
+  }
+
+  .gt-video.da-het .gt-nut-phat svg {
+    margin-left: 0;
+  }
+
+  .gt-video:hover .gt-nut-phat {
+    transform: scale(1.06);
+    background: rgba(168, 133, 79, 0.55);
+  }
+
+  .gt-video:hover .gt-nut-phat::after {
+    inset: -15px;
+    opacity: 0.2;
+  }
+
+  .gt-video.dang-phat .gt-phu {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .gt-chu-v {
+    position: absolute;
+    left: 24px;
+    top: 20px;
+    right: 24px;
+    color: #F3E6CC;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    transition: opacity 0.6s;
+    pointer-events: none;
+    text-shadow: 0 1px 12px rgba(24, 19, 16, 0.55);
+  }
+
+  .gt-chu-v b {
+    display: block;
+    font: italic 400 26px / 1.15 "Cormorant Garamond", Georgia, serif;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: #FFF8EC;
+    margin-top: 4px;
+  }
+
+  .gt-video.dang-phat .gt-chu-v {
+    opacity: 0;
+  }
+
+  .gt-video.da-het .gt-chu-v {
+    opacity: 1;
+  }
+
+  .gt-tieng {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 2;
+    cursor: pointer;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    font: 500 12px "Be Vietnam Pro", system-ui, sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #F3E6CC;
+    background: rgba(24, 19, 16, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(232, 212, 170, 0.55);
+    padding: 0 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+
+  .gt-video.dang-phat .gt-tieng,
+  .gt-video .gt-tieng.hien {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .gt-thanh {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 0;
+    background: var(--gt-kim-loai);
+    z-index: 2;
+  }
+
+  /* Bảng lời giới thiệu: giấy ngà, số La Mã chìm lớn */
+  .gt-chi-tiet {
+    position: relative;
+    overflow: hidden;
+    background: var(--gt-giay);
+    padding: 26px 32px 24px;
+    min-height: 186px;
+    box-shadow: 0 1px 0 var(--gt-vien), 0 22px 44px -34px rgba(28, 23, 20, 0.45);
+    border-top: 1px solid var(--gt-vang);
+  }
+
+  .gt-chi-tiet::after {
+    content: attr(data-so);
+    position: absolute;
+    right: 22px;
+    bottom: -34px;
+    font: italic 400 150px / 1 "Cormorant Garamond", Georgia, serif;
+    color: rgba(168, 133, 79, 0.11);
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+
+  .gt-chi-tiet::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 32px;
+    width: 56px;
+    height: 3px;
+    background: var(--gt-kim-loai);
+    transition: left 0.6s var(--gt-muot);
+  }
+
+  .gt-chi-tiet.ben-phai::before {
+    left: calc(100% - 88px);
+  }
+
+  .gt-noi-dung {
+    position: relative;
+    z-index: 1;
+    max-width: 520px;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .gt-chi-tiet.doi .gt-noi-dung,
+  .gt-chi-tiet.doi::after {
+    opacity: 0;
+  }
+
+  .gt-chi-tiet.doi .gt-noi-dung {
+    transform: translateY(8px);
+  }
+
+  .gt-so-ct {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    color: var(--gt-vang-toi);
+    text-transform: uppercase;
+  }
+
+  .gt-chi-tiet h3 {
+    font: 500 28px / 1.15 "Cormorant Garamond", Georgia, serif;
+    margin-top: 8px;
+    color: var(--gt-muc);
+    text-wrap: balance;
+  }
+
+  .gt-chi-tiet p {
+    font-size: 14px;
+    line-height: 1.72;
+    color: var(--gt-muc-mo);
+    font-weight: 400;
+    margin-top: 10px;
+  }
+
+  .gt-chi-tiet ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin-top: 14px;
+  }
+
+  .gt-chi-tiet ul :global(li) {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font: italic 500 17px / 1.3 "Cormorant Garamond", Georgia, serif;
+    color: var(--gt-muc);
+  }
+
+  .gt-chi-tiet ul :global(li b) {
+    font: 500 11px / 1 "Be Vietnam Pro", system-ui, sans-serif;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gt-vang-toi);
+  }
+
+  .gt-chi-tiet ul :global(li b::after) {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 1px;
+    background: var(--gt-vang);
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+
+  /* Dải thông số: nền nâu đêm tương phản */
+  .gt-thong-so {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 60px -44px 0;
+    background: var(--gt-dem);
+    color: #F3E6CC;
+  }
+
+  .gt-thong-so div {
+    position: relative;
+    padding: 24px 16px 22px;
+    text-align: center;
+  }
+
+  .gt-thong-so div + div::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -4px 0 0 -4px;
+    transform: rotate(45deg);
+    border: 1px solid var(--gt-vang);
+    background: var(--gt-dem);
+    z-index: 1;
+  }
+
+  .gt-thong-so div + div::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22px;
+    bottom: 22px;
+    width: 1px;
+    background: rgba(168, 133, 79, 0.3);
+  }
+
+  .gt-thong-so dt {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gt-vang-sang);
+  }
+
+  .gt-thong-so dd {
+    display: block;
+    font: italic 400 20px / 1.25 "Cormorant Garamond", Georgia, serif;
+    margin-top: 6px;
+    color: #FBF3E2;
+  }
+
+  /* Tablet / 1024px: thu gọn vòng tròn để không chạm khung video */
+  @media (max-width: 1080px) {
+    .gt-khung {
+      padding: 64px 28px 0;
+    }
+
+    .gt-so-do {
+      grid-template-columns: 172px minmax(0, 1fr) 172px;
+      column-gap: 32px;
+      row-gap: 24px;
+      margin-top: 44px;
+    }
+
+    .gt-tron {
+      --c: 158px;
+    }
+
+    .gt-ten {
+      font-size: 16px;
+      max-width: 172px;
+    }
+
+    .gt-thong-so {
+      margin: 52px -28px 0;
+    }
+  }
+
+  /* Điện thoại (≤ 820px): video → 4 vòng 1 hàng → tấm lời giới thiệu → dải thông số 2×2 */
+  @media (max-width: 820px) {
+    .gt-khoi::before {
+      inset: 9px;
+      outline-offset: 3px;
+    }
+
+    .gt-khung {
+      padding: 46px 18px 0;
+    }
+
+    .gt-nhan {
+      gap: 10px;
+      letter-spacing: 0.2em;
+    }
+
+    .gt-nhan::before,
+    .gt-nhan::after {
+      width: 20px;
+    }
+
+    .gt-dau h2 {
+      font-size: clamp(26px, 7.2vw, 36px);
+      line-height: 1.08;
+      margin-top: 12px;
+    }
+
+    .gt-gach {
+      margin-top: 12px;
+    }
+
+    .gt-gach i {
+      width: 64px;
+    }
+
+    .gt-so-do {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: auto;
+      column-gap: 10px;
+      row-gap: 20px;
+      margin-top: 28px;
+      grid-template-areas:
+        "video video video video"
+        "d1 d2 d3 d4"
+        "ct ct ct ct";
+    }
+
+    .gt-giua {
+      display: contents;
+    }
+
+    .gt-goc-video {
+      grid-area: video;
+      padding: 8px;
+    }
+
+    .gt-goc-video::before,
+    .gt-goc-video::after,
+    .gt-goc-video .g3,
+    .gt-goc-video .g4 {
+      width: 18px;
+      height: 18px;
+    }
+
+    .gt-nut-phat {
+      width: 60px;
+      height: 60px;
+    }
+
+    .gt-chu-v {
+      left: 14px;
+      top: 12px;
+      right: 14px;
+      letter-spacing: 0.16em;
+    }
+
+    .gt-chu-v b {
+      font-size: 21px;
+    }
+
+    .gt-chi-tiet {
+      grid-area: ct;
+      padding: 20px 18px 18px;
+      min-height: 196px;
+    }
+
+    .gt-chi-tiet::before,
+    .gt-chi-tiet.ben-phai::before {
+      left: var(--gt-mui, 18px);
+      width: 40px;
+    }
+
+    .gt-chi-tiet::after {
+      font-size: 108px;
+      bottom: -24px;
+      right: 12px;
+    }
+
+    .gt-chi-tiet h3 {
+      font-size: 24px;
+    }
+
+    .gt-tron {
+      --c: min(74px, 18.5vw);
+    }
+
+    .gt-anh-tron {
+      padding: 3px;
+    }
+
+    .gt-tron::before {
+      inset: -7px;
+    }
+
+    .gt-diem.chon .gt-tron::before {
+      inset: -8px;
+    }
+
+    .gt-so {
+      min-width: 26px;
+      height: 19px;
+      font-size: 11px;
+      bottom: -9px;
+      padding: 0 5px;
+    }
+
+    .gt-diem {
+      gap: 0;
+      padding-bottom: 6px;
+    }
+
+    .gt-ten {
+      display: none;
+    }
+
+    .gt-thong-so {
+      grid-template-columns: 1fr 1fr;
+      margin: 34px -18px 0;
+    }
+
+    .gt-thong-so div {
+      padding: 18px 12px 16px;
+    }
+
+    .gt-thong-so div:nth-child(3)::before,
+    .gt-thong-so div:nth-child(3)::after {
+      display: none;
+    }
+
+    .gt-thong-so div:nth-child(n + 3) {
+      border-top: 1px solid rgba(168, 133, 79, 0.25);
+    }
+
+    .gt-thong-so dd {
+      font-size: 17px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gt-diem.chon .gt-tron::before,
+    .gt-anh-troi {
+      animation: none;
+      transform: none;
+    }
+
+    .gt-tron,
+    .gt-tron::before,
+    .gt-tron img,
+    .gt-so,
+    .gt-ten,
+    .gt-phu,
+    .gt-nut-phat,
+    .gt-nut-phat::after,
+    .gt-chu-v,
+    .gt-tieng,
+    .gt-chi-tiet::before,
+    .gt-chi-tiet::after,
+    .gt-noi-dung {
+      transition: none;
+    }
+  }
+</style>

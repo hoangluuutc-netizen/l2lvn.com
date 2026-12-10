@@ -1,0 +1,214 @@
+// Dữ liệu khối giới thiệu sản phẩm "vòng tròn + video" (mẫu v6) theo từng SKU.
+//
+// HƯỚNG DẪN CHỦ SHOP THÊM SẢN PHẨM MỚI:
+// 1. Đảm bảo sản phẩm trong products/products.csv có tối thiểu 4 ảnh (cột `anh`, ngăn cách bằng `|`).
+// 2. Thêm một mục mới vào `GIOI_THIEU_SP` bên dưới với khóa là đúng mã SKU (ví dụ: 'TD.D01').
+// 3. Điền đủ 4 phần tử trong `diem` (tương ứng vòng I, II, III, IV):
+//    - `anh`: chỉ số ảnh tính từ 0 (0 = ảnh 1, 1 = ảnh 2, 2 = ảnh 3, 3 = ảnh 4 trong products.csv)
+//      chọn đúng góc chụp khớp với lời diễn giải.
+//    - `tieuDe`: tiêu đề hiện trên tấm lời giới thiệu.
+//    - `tenVong` (tùy chọn): nhãn gọn dưới vòng tròn trên máy tính; bỏ trống sẽ dùng `tieuDe`.
+//    - `moTa`: lời diễn giải chi tiết.
+//    - `thongSo` (tùy chọn): 1–2 cặp nhãn/giá trị ngắn ở chân tấm lời giới thiệu.
+// 4. Điền `dai`: 4 thông số ngắn cho dải nền nâu đêm dưới cùng.
+// 5. SKU chưa khai báo trong `GIOI_THIEU_SP` sẽ tự ẩn khối này mà không gây lỗi build.
+
+import type { SanPham } from './san-pham.ts';
+
+export interface ThongSoNho {
+  nhan: string;
+  giaTri: string;
+}
+
+export interface DiemGioiThieu {
+  /** Chỉ số ảnh trong sp.anh (0-based: 0 = ảnh 1, 1 = ảnh 2, 2 = ảnh 3, 3 = ảnh 4). */
+  anh: number;
+  tieuDe: string;
+  /** Nhãn gọn hiển thị dưới vòng tròn trên máy tính (mặc định dùng tieuDe). */
+  tenVong?: string;
+  moTa: string;
+  thongSo?: ThongSoNho[];
+}
+
+export interface GioiThieuSanPham {
+  /** Nhãn ngắn phía trên tiêu đề (ví dụ "Ví Da Nguyên Khối"); mặc định rút từ tên sản phẩm. */
+  nhan?: string;
+  diem: [DiemGioiThieu, DiemGioiThieu, DiemGioiThieu, DiemGioiThieu];
+  dai: ThongSoNho[];
+}
+
+export type NguonVideo =
+  | { loai: 'trong' }
+  | { loai: 'youtube'; id: string; anhBia: string }
+  | { loai: 'mp4'; src: string };
+
+export const SO_LA_MA = ['I', 'II', 'III', 'IV'] as const;
+
+export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
+  'VN.UW.N01': {
+    nhan: 'Ví Da Nguyên Khối',
+    diem: [
+      {
+        anh: 0,
+        tieuDe: 'Diện mạo vân da dập nổi & logo L&L',
+        tenVong: 'Diện mạo vân da & logo L&L',
+        moTa: 'Bề mặt da bò thật màu nâu sẫm trầm tĩnh, dập chìm huy hiệu vương miện L&L LUXURY & LIFESTYLE sắc nét ở góc dưới.',
+        thongSo: [
+          { nhan: 'Chất liệu', giaTri: 'Da bò thật' },
+          { nhan: 'Màu', giaTri: 'Nâu sẫm' },
+        ],
+      },
+      {
+        anh: 3,
+        tieuDe: 'Phom dáng cứng cáp, đầm tay',
+        moTa: 'Kích thước 12 × 10 cm vừa vặn túi quần trước và túi áo vest; da bò thật càng dùng lâu càng mềm tay và lên màu bóng đẹp tự nhiên.',
+        thongSo: [{ nhan: 'Kích thước', giaTri: '12 × 10 cm' }],
+      },
+      {
+        anh: 1,
+        tieuDe: 'Nguyên miếng, không cắt ghép, không chỉ may',
+        tenVong: 'Nguyên miếng, không chỉ may',
+        moTa: 'Cắt liền mạch từ một mảnh da duy nhất và gấp khóa cấu trúc vững chãi — loại bỏ hoàn toàn nỗi lo đứt chỉ, bong mép viền.',
+        thongSo: [{ nhan: 'Kết cấu', giaTri: 'Không đường may' }],
+      },
+      {
+        anh: 2,
+        tieuDe: 'Bố cục bên trong tối giản',
+        moTa: '01 ngăn chính rộng rãi để thẳng tiền mặt kết hợp 2 khe đựng thẻ ngân hàng, CCCD — lấy ra cất vào nhanh gọn.',
+        thongSo: [{ nhan: 'Ngăn', giaTri: '01 ngăn lớn + 2 khe thẻ' }],
+      },
+    ],
+    dai: [
+      { nhan: 'Kích thước', giaTri: 'Ngang 12 × Cao 10 cm' },
+      { nhan: 'Cấu trúc ngăn', giaTri: '01 ngăn lớn + 2 khe đựng thẻ' },
+      { nhan: 'Chất liệu', giaTri: 'Da bò thật nguyên tấm, nguyên khối' },
+      { nhan: 'Màu sắc', giaTri: 'Nâu sẫm · Có nhận khắc tên' },
+    ],
+  },
+};
+
+/**
+ * Kiểm tra tính hợp lệ của dữ liệu giới thiệu sản phẩm lúc build:
+ * - Sản phẩm phải có tối thiểu 4 ảnh trong products.csv.
+ * - Phải có đúng 4 điểm giới thiệu.
+ * - Chỉ số `anh` của từng điểm phải là số nguyên trỏ tới ảnh có thật.
+ */
+export function kiemTraGioiThieuSp(
+  sku: string,
+  duLieu: { diem: readonly DiemGioiThieu[]; dai?: readonly ThongSoNho[] },
+  anhSanPham: readonly string[]
+): void {
+  if (!Array.isArray(anhSanPham) || anhSanPham.length < 4) {
+    throw new Error(
+      `gioi-thieu-sp (${sku}): sản phẩm cần tối thiểu 4 ảnh trong products.csv, hiện có ${anhSanPham?.length ?? 0} ảnh.`
+    );
+  }
+  if (!Array.isArray(duLieu.diem) || duLieu.diem.length !== 4) {
+    throw new Error(
+      `gioi-thieu-sp (${sku}): cần đúng 4 điểm giới thiệu, hiện có ${duLieu.diem?.length ?? 0} điểm.`
+    );
+  }
+  duLieu.diem.forEach((d, idx) => {
+    const laSoNguyen = Number.isInteger(d.anh);
+    const anhHopLe = laSoNguyen && d.anh >= 0 && d.anh < anhSanPham.length && Boolean(anhSanPham[d.anh]?.trim());
+    if (!anhHopLe) {
+      throw new Error(
+        `gioi-thieu-sp (${sku}): điểm ${SO_LA_MA[idx] ?? idx + 1} có chỉ số ảnh không hợp lệ (anh=${String(d.anh)}), trong khi sản phẩm có ${anhSanPham.length} ảnh (0..${anhSanPham.length - 1}).`
+      );
+    }
+    if (!d.tieuDe?.trim() || !d.moTa?.trim()) {
+      throw new Error(
+        `gioi-thieu-sp (${sku}): điểm ${SO_LA_MA[idx] ?? idx + 1} thiếu tiêu đề hoặc mô tả.`
+      );
+    }
+  });
+}
+
+/** Trả về dữ liệu khối giới thiệu cho SKU (đã kiểm tra hợp lệ), hoặc null nếu SKU chưa có dữ liệu. */
+export function layGioiThieuSp(
+  sp: Pick<SanPham, 'sku' | 'anh'>,
+  banDo: Record<string, GioiThieuSanPham> = GIOI_THIEU_SP
+): GioiThieuSanPham | null {
+  const duLieu = banDo[sp.sku] ?? banDo[sp.sku.toUpperCase()];
+  if (!duLieu) return null;
+  kiemTraGioiThieuSp(sp.sku, duLieu, sp.anh);
+  return duLieu;
+}
+
+const MAU_YT_ID = /^[\w-]{11}$/;
+const TEN_MIEN_YT = new Set([
+  'youtu.be',
+  'www.youtu.be',
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'music.youtube.com',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com',
+]);
+
+/** Tách ID video YouTube (11 ký tự) từ link watch, youtu.be, shorts, embed hoặc ID trần. */
+export function tachIdYouTube(nguon: string | null | undefined): string | null {
+  const raw = String(nguon ?? '').trim();
+  if (!raw) return null;
+
+  // Bỏ qua đường dẫn tệp video nội bộ (như .mp4, .webm)
+  if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(raw)) return null;
+
+  // ID 11 ký tự trực tiếp
+  if (MAU_YT_ID.test(raw)) return raw;
+
+  // Nếu cột CSV không có http(s), san-pham.ts có thể thêm tiền tố /anh-sp/
+  const daGoTienTo = raw.replace(/^\/anh-sp\//i, '');
+  const coGiaoThuc = /^https?:\/\//i.test(daGoTienTo)
+    ? daGoTienTo
+    : /^(?:(?:www|m|music)\.)?(?:youtube(?:-nocookie)?\.com|youtu\.be)\//i.test(daGoTienTo)
+      ? `https://${daGoTienTo}`
+      : null;
+
+  if (!coGiaoThuc) return null;
+
+  let url: URL;
+  try {
+    url = new URL(coGiaoThuc);
+  } catch {
+    return null;
+  }
+
+  const host = url.hostname.toLowerCase();
+  if (!TEN_MIEN_YT.has(host)) return null;
+
+  let id: string | null = null;
+  const segments = url.pathname.split('/').filter(Boolean);
+
+  if (host === 'youtu.be' || host === 'www.youtu.be') {
+    id = segments[0] ?? null;
+  } else if (segments[0] === 'watch' || url.searchParams.has('v')) {
+    id = url.searchParams.get('v');
+  } else if (
+    (segments[0] === 'embed' || segments[0] === 'shorts' || segments[0] === 'live') &&
+    segments[1]
+  ) {
+    id = segments[1];
+  }
+
+  return id && MAU_YT_ID.test(id) ? id : null;
+}
+
+/** Phân loại cột `video` của sản phẩm thành trống, YouTube hoặc mp4 nội bộ. */
+export function phanLoaiNguonVideo(video: string | null | undefined): NguonVideo {
+  const raw = String(video ?? '').trim();
+  if (!raw) return { loai: 'trong' };
+
+  const ytId = tachIdYouTube(raw);
+  if (ytId) {
+    return {
+      loai: 'youtube',
+      id: ytId,
+      anhBia: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+    };
+  }
+
+  const src = /^https?:\/\//i.test(raw) || raw.startsWith('/') ? raw : `/anh-sp/${raw}`;
+  return { loai: 'mp4', src };
+}

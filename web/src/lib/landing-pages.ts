@@ -56,8 +56,6 @@ export interface CauHinhLP {
   diemNoiBatHero: string[];
   combo: QuyTacComboLP;
   goiChonNhanh: { sl: number; nhan: string; phuDe: string; noiBat?: boolean }[];
-  giaiPhauAnh: { tieuDe: string; moTa: string }[];
-  sucChua: { nhan: string; giaTri: string }[];
   soSanh: { tieuChi: string; ll: string; thongThuong: string }[];
   faq: { hoi: string; dap: string }[];
   faqMua?: { hoi: string; dap: string }[];
@@ -104,30 +102,6 @@ export const LANDING_PAGES: CauHinhLP[] = [
         nhan: 'Combo 3 Ví (Tiết kiệm 50.000đ)',
         phuDe: 'Mua từ 2 sản phẩm bất kỳ của L&L giảm 50.000đ/đơn · Tặng túi lì xì da',
       },
-    ],
-    giaiPhauAnh: [
-      {
-        tieuDe: '01 · Diện mạo vân da dập nổi & logo L&L',
-        moTa: 'Bề mặt da bò thật màu nâu sẫm trầm tĩnh, dập chìm huy hiệu vương miện L&L LUXURY & LIFESTYLE sắc nét ở góc dưới.',
-      },
-      {
-        tieuDe: '02 · Kết cấu gấp nguyên khối không đường may',
-        moTa: 'Cắt liền mạch từ một mảnh da duy nhất và gấp khóa cấu trúc vững chãi — loại bỏ hoàn toàn nỗi lo đứt chỉ, bong mép viền.',
-      },
-      {
-        tieuDe: '03 · Bố cục bên trong tối giản, khoa học',
-        moTa: '01 ngăn chính rộng rãi để thẳng tiền mặt kết hợp 2 khe đựng thẻ ngân hàng, CCCD — lấy ra cất vào nhanh gọn.',
-      },
-      {
-        tieuDe: '04 · Phom dáng cứng cáp, đầm tay',
-        moTa: 'Kích thước 12 × 10 cm vừa vặn túi quần trước và túi áo vest; da bò thật càng dùng lâu càng mềm tay và lên màu bóng đẹp tự nhiên.',
-      },
-    ],
-    sucChua: [
-      { nhan: 'Kích thước', giaTri: 'Ngang 12 × Cao 10 cm' },
-      { nhan: 'Cấu trúc ngăn', giaTri: '01 ngăn lớn + 2 khe đựng thẻ' },
-      { nhan: 'Chất liệu', giaTri: 'Da bò thật nguyên tấm, nguyên khối' },
-      { nhan: 'Màu sắc', giaTri: 'Nâu sẫm · Có nhận khắc tên' },
     ],
     soSanh: [
       {
