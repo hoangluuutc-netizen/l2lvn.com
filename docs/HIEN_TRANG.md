@@ -3,7 +3,7 @@
 > Cập nhật: 10/12/2026. Giữ ≤ 40 dòng, viết đè phần cũ.
 
 ## Đang ở đâu
-- Web L&L đã đẩy GitHub `l2lvn.com` (`main` = 59baa24 trở đi), đang giữ khóa "Sắp ra mắt" `BAO_TRI=1` cho tới khi nộp Bộ Công Thương.
+- Web L&L đã đẩy GitHub `l2lvn.com` (`main` = 59baa24 trở đi), **đã mở khóa 10/12 (`BAO_TRI=0` trên Cloudflare)** để Bộ Công Thương kiểm tra; đặt hàng vẫn bật. Khóa lại: đặt `BAO_TRI=1` rồi Retry deployment.
 - 4 sản phẩm thật; landing page `/lp/vi-da-nguyen-khoi`; khắc chữ 4 bước; banner + thiệp Noel (`PUBLIC_NOEL_BANNER=0` để tắt).
 - Bảng chỉnh trực quan (Antigravity, 07/12): chủ shop đã chỉnh màu, chữ, cỡ chữ; lưu ở `web/src/data/giao-dien.json`.
 - **LL-M1 (Codex) đã đẩy GitHub 08/12**: nháp không còn đè bản đã lưu, bảng chỉnh chỉ có ở `npm run dev`, chặn trang lạ ghi tệp, tắt Noel không lệch khối, hero 48px trên điện thoại. Test 62/62, build 31 trang, xem thật 375/1280px đạt; chưa chạy e2e.
