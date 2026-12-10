@@ -112,6 +112,10 @@
     @apply min-h-12 w-full border border-than/30 bg-white px-4 text-base text-than outline-none transition focus:border-than focus:ring-2 focus:ring-trang/30;
     border-radius: var(--ll-radius, 0px);
   }
+  .o-nhap-gon {
+    @apply min-h-11 w-full min-w-0 border border-than/30 bg-white px-2.5 text-base text-than outline-none transition focus:border-than focus:ring-2 focus:ring-trang/30 sm:px-3.5;
+    border-radius: var(--ll-radius, 0px);
+  }
   /* Bề mặt kiến trúc tối giản + đường viền đồng mảnh */
   .van-da { background-color: var(--color-da, #211E1A); background-image: linear-gradient(135deg, rgba(184,147,90,0.08) 0%, transparent 62%); }
   .duong-khau { border: 1px solid rgba(184,147,90,0.28); }

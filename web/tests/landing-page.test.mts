@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LANDING_PAGES, tinhGiaComboLP } from '../src/lib/landing-pages.ts';
-import { laySanPham } from '../src/lib/san-pham.ts';
+import { giaVN, laySanPham } from '../src/lib/san-pham.ts';
 import { SHOP } from '../src/lib/shop.ts';
 
 describe('Landing Page Hướng C (VN.UW.N01)', () => {
@@ -51,9 +51,11 @@ describe('Landing Page Hướng C (VN.UW.N01)', () => {
     const muaMain = muaHtml.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
     assert.match(muaHtml, /<meta name="robots" content="noindex, nofollow"/);
     assert.match(muaMain, /<h1[^>]*>[\s\S]*?Ví da bò nguyên khối, không đường may[\s\S]*?<\/h1>/);
-    assert.match(muaMain, /390\.000đ/);
-    assert.match(muaMain, /699\.000đ/);
-    assert.match(muaMain, /Tiết kiệm 309\.000đ/);
+    assert.ok(muaMain.includes(giaVN(sp.giaBan)), `thiếu giá bán ${giaVN(sp.giaBan)}`);
+    if (sp.giaGoc && sp.giaGoc > sp.giaBan) {
+      assert.ok(muaMain.includes(giaVN(sp.giaGoc)), `thiếu giá gốc ${giaVN(sp.giaGoc)}`);
+      assert.ok(muaMain.includes(`Tiết kiệm ${giaVN(sp.giaGoc - sp.giaBan)}`));
+    }
     assert.match(muaMain, /href="\/chinh-sach\/doi-tra"/);
     assert.ok(muaMain.includes(SHOP.phapLy.diaChiDayDu), 'thiếu địa chỉ showroom đầy đủ');
     assert.doesNotMatch(muaMain, /data-mua-danh-gia/, 'khối đánh giá phải ẩn khi danhGia rỗng');
@@ -67,6 +69,13 @@ describe('Landing Page Hướng C (VN.UW.N01)', () => {
     const lpHtml = fs.readFileSync(lpFile, 'utf8');
     assert.doesNotMatch(lpHtml, /name="robots" content="noindex/);
     assert.match(lpHtml, /data-lp-form/);
-    assert.match(lpHtml, /name="dongY"/);
+    assert.match(lpHtml, /name="dongY"[^>]*checked|checked[^>]*name="dongY"/);
+    assert.match(muaMain, /name="dongY"[^>]*checked|checked[^>]*name="dongY"/);
+    assert.match(muaMain, /<details[^>]*data-lp-tuy-chon(?![^>]*\bopen\b)/);
+    assert.match(lpHtml, /<details[^>]*data-lp-tuy-chon(?![^>]*\bopen\b)/);
+    assert.match(muaMain, /autocomplete="name"/);
+    assert.match(muaMain, /autocomplete="tel"/);
+    assert.match(muaMain, /autocomplete="street-address"/);
+    assert.match(muaMain, /href="\/chinh-sach\/bao-mat"/);
   });
 });

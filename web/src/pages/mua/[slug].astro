@@ -551,26 +551,10 @@ const lpConfig = {
       </section>
     )}
 
-    <!-- g. Form đặt hàng 1 bước dùng chung FormDatHangLP -->
-    <section id="dat-hang-ngay" class="scroll-mt-16 bg-kem py-5 md:py-14">
-      <div class="khung grid items-start gap-5 lg:grid-cols-[0.88fr_1.12fr] lg:gap-8">
-        <div class="hidden border border-[#D4CEC3] bg-[#F8F6F1] p-6 lg:block">
-          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Tóm tắt ưu đãi đơn hàng</p>
-          <h2 class="tieu-de mt-1">{sp.ten}</h2>
-          <p class="mt-2 flex flex-wrap items-baseline gap-2.5">
-            <b class="text-2xl font-bold text-than">{giaVN(sp.giaBan)}</b>
-            {sp.giaGoc && <s class="text-[15px] text-than/60">{giaVN(sp.giaGoc)}</s>}
-            {tietKiem > 0 && <span class="text-xs font-semibold text-dasang">Tiết kiệm {giaVN(tietKiem)}</span>}
-          </p>
-          <ul class="mt-4 space-y-2 border-t border-[#D4CEC3] pt-4 text-[15px] leading-relaxed text-than/85">
-            <li class="flex gap-2"><span class="font-bold text-dasang" aria-hidden="true">✓</span><span><strong class="text-than">Tặng kèm:</strong> {lp.combo.quaTang}</span></li>
-            <li class="flex gap-2"><span class="font-bold text-dasang" aria-hidden="true">✓</span><span><strong class="text-than">Mua từ {lp.combo.giamTuSoLuong} ví:</strong> Giảm thêm {giaVN(lp.combo.soTienGiam)} tổng hóa đơn</span></li>
-            <li class="flex gap-2"><span class="font-bold text-dasang" aria-hidden="true">✓</span><span><strong class="text-than">Miễn phí giao toàn quốc</strong> · Mở kiểm tra hàng trước khi trả tiền</span></li>
-            <li class="flex gap-2"><span class="font-bold text-dasang" aria-hidden="true">✓</span><span><strong class="text-than">Dự kiến nhận:</strong> <span data-mua-ngay-giao-text>{ngayGiao.tomTat}</span></span></li>
-          </ul>
-        </div>
-
-        <FormDatHangLP sp={sp} lp={lp} anGoiChonNhanh />
+    <!-- g. Form đặt hàng 1 bước dùng chung FormDatHangLP (gọn 1 màn hình ở 390×700 và 1280×800) -->
+    <section id="dat-hang-ngay" class="scroll-mt-14 bg-kem py-2.5 md:scroll-mt-16 md:py-10">
+      <div class="khung max-w-5xl">
+        <FormDatHangLP sp={sp} lp={lp} anGoiChonNhanh chiaHaiCotMayTinh ngayGiaoTomTat={ngayGiao.tomTat} />
       </div>
     </section>
 
@@ -732,6 +716,7 @@ const lpConfig = {
     const oSlForm = form.querySelector<HTMLInputElement>('input[name="soLuong"]');
     const oKhacForm = form.querySelector<HTMLInputElement>('input[name="khacTen"]');
     const hopQuaForm = form.querySelector<HTMLInputElement>('input[name="hopQua"]');
+    const chiTietTuyChon = form.querySelector<HTMLDetailsElement>('[data-lp-tuy-chon]');
 
     dsGoiNgoai.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -760,6 +745,7 @@ const lpConfig = {
       const v = oKhacNgoai.value.trim();
       if (xemKhacNgoai) xemKhacNgoai.textContent = v || 'Minh Anh';
       if (oKhacForm) oKhacForm.value = oKhacNgoai.value;
+      if (chiTietTuyChon && v) chiTietTuyChon.open = true;
     });
     oKhacForm?.addEventListener('input', () => {
       if (oKhacNgoai) oKhacNgoai.value = oKhacForm.value;
@@ -769,6 +755,7 @@ const lpConfig = {
 
     hopQuaNgoai?.addEventListener('change', () => {
       if (hopQuaForm) hopQuaForm.checked = hopQuaNgoai.checked;
+      if (chiTietTuyChon && hopQuaNgoai.checked) chiTietTuyChon.open = true;
     });
     hopQuaForm?.addEventListener('change', () => {
       if (hopQuaNgoai) hopQuaNgoai.checked = hopQuaForm.checked;

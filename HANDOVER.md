@@ -352,3 +352,49 @@
 - Đường dẫn `/mua/vi-da-nguyen-khoi` đã có `<meta name="robots" content="noindex, nofollow">` nhưng vẫn xuất hiện trong `sitemap-0.xml` do `web/astro.config.mjs` nằm ngoài phạm vi sửa của TASK; nếu cần loại khỏi sitemap nên bổ sung bộ lọc `/mua/` ở `astro.config.mjs` ở bước nghiệm thu.
 - Chưa thử cảm giác vuốt ảnh 4 góc và thanh mua đáy trên điện thoại iOS/Android thật (vùng `env(safe-area-inset-bottom)`).
 - Chưa chạy toàn bộ `npm run test:e2e` gốc (chỉ chạy phần E2E liên quan theo yêu cầu TASK).
+
+## LL-M9 — Form đặt hàng landing page gọn 1 màn hình, ô đồng ý tích sẵn
+
+- **Ngày:** 10/12/2026
+- **Agent:** Antigravity
+- **TASK:** `.dieuphoi/TASK_LL-M9.md`
+- **Nhánh:** `task/LL-M9`
+- **Trạng thái:** hoàn tất trên nhánh task, chưa push/merge.
+
+### Đã làm
+
+- **Gọn 1 màn hình cho `web/src/components/FormDatHangLP.astro`** (dùng chung cho `/mua/[slug]` và `/lp/[slug]`):
+  - Họ tên + Số điện thoại cùng 1 hàng cả trên điện thoại; Tỉnh / Thành + Phường / Xã cùng 1 hàng; Địa chỉ nhận hàng 1 hàng; thanh toán COD / Chuyển khoản QR đặt 2 ô nhỏ cùng hàng.
+  - Gom toàn bộ mục tùy chọn (khắc tên, hộp quà + thiệp, giao hỏa tốc Hà Nội, ghi chú thêm) vào một `<details data-lp-tuy-chon>` mặc định đóng ("Thêm yêu cầu (khắc tên, hộp quà, hỏa tốc, ghi chú)"); tự động mở ngay khi có giá trị (ví dụ khách nhập khắc tên hoặc tích hộp quà ở khối chọn gói trang `/mua/`, hoặc bấm gắn chữ khắc ở `/lp/`) và giữ nguyên đồng bộ 2 chiều.
+  - Rút gọn phần tóm tắt tiền thành 2 dòng sát trên nút đặt hàng (Tổng thanh toán + giảm combo nếu có + Quà tặng 01 túi lì xì da + Miễn phí giao hàng); nút đặt hàng hiển thị tổng tiền (`Đặt hàng · 390.000đ`).
+  - Máy tính (`lg:` trên `/mua/[slug].astro`): form chia 2 cột (`Thông tin nhận hàng + tùy chọn` | `Màu & số lượng + Thanh toán + Tóm tắt đơn + Ô đồng ý + Nút Đặt hàng`), bỏ khối tóm tắt lặp bên trái `#dat-hang-ngay`.
+  - Bổ sung `.o-nhap-gon` trong `web/src/styles/global.css`: mọi ô nhập/select trong form cao tối thiểu `44px`, cỡ chữ `16px` (tránh iPhone tự phóng to), giữ đầy đủ `autocomplete` (`name`, `tel`, `street-address`) và toàn bộ `name=` gửi máy chủ.
+  - Rút ngắn nhãn option mặc định của ô chọn tỉnh thành `"Chọn tỉnh/thành"` trong `web/src/scripts/dat-hang-lp.ts` để không bị cắt chữ ở 375/390px; giữ nguyên logic combo, Pixel, UTM và `CO_DAT_HANG`.
+- **Ô đồng ý tích sẵn (`dongY`):**
+  - Mặc định `checked` trên cả `/mua/` và `/lp/` với câu gọn 2 dòng: `"Bấm Đặt hàng là quý khách đồng ý với Điều khoản và Chính sách bảo mật của L&L."` (giữ link `/chinh-sach/bao-mat`).
+  - Khách vẫn bỏ tích được; nếu bỏ tích rồi bấm gửi thì không gửi đơn và báo lỗi rõ như cũ; không sửa `/dat-hang`, `web/functions/`, `web/lib-server/`.
+- **Kiểm thử & ảnh chụp nghiệm thu:**
+  - Cập nhật `web/tests/landing-page.test.mts` (kiểm tra `dongY` tích sẵn, `<details data-lp-tuy-chon>` đóng mặc định, `autocomplete`, và kiểm giá gốc động theo `products.csv`), `web/tests/e2e/mua-lp.mjs` (đo form gọn 1 màn hình ở 390×700 và 1280×800, kiểm `<details>` tự mở khi chọn khắc tên ở khối chọn gói, sửa ca đồng ý thành bỏ tích rồi gửi → bị chặn), `web/tests/e2e/giao-dien.mjs` (sửa ca đồng ý của `/lp/`, giữ nguyên `/dat-hang`).
+  - Lưu ảnh chụp vùng form vào `docs/kiem-thu/2026-12-10/LL-M9/form-390x700.png` và `docs/kiem-thu/2026-12-10/LL-M9/form-1280x800.png`.
+
+### Chiều cao vùng form trước / sau
+
+| Trang & Khung nhìn | Trước (khung form / tiêu đề→nút) | Sau (khung form / tiêu đề→nút) | Vị trí sau khi cuộn tới `#dat-hang-ngay` |
+| --- | --- | --- | --- |
+| `/mua/vi-da-nguyen-khoi` · `390×700` | `1344px` / `1232px` | **`632px` / `563px`** | header `57px`, tiêu đề `80px` → nút `643px` (đáy form `698px` / `700px`) |
+| `/mua/vi-da-nguyen-khoi` · `1280×800` | `1041px` / `921px` | **`514px` / `402px`** | header `65px`, tiêu đề `130px` → nút `531px` (đáy form `617px` / `800px`) |
+| `/lp/vi-da-nguyen-khoi` · `390×700` | `1782px` / `1662px` | **`934px` / `861px`** | Gọn gần một nửa, giữ đủ 3 nút gói ưu đãi |
+| `/lp/vi-da-nguyen-khoi` · `1280×800` | `1391px` / `1271px` | **`892px` / `821px`** | Giảm `499px`, giữ nguyên cột trái ưu đãi & showroom |
+
+### Lệnh đã chạy & kết quả
+
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build`: đạt, **29 trang** (`16/16` ảnh có biến thể WebP).
+- `Set-Location web; npm.cmd test`: đạt **87/87** (20 suites, 0 lỗi).
+- `Set-Location web; node tests/e2e/mua-lp.mjs --chup`: đạt **18/18** ở `375×700`, `390×700`, `1280×800` (0 tràn ngang, 0 lỗi console/HTTP, ô nhập min `44px`/`16px`, `<details>` tự mở khi nhập khắc tên ở khối chọn gói, bỏ tích `dongY` bị chặn, gửi đơn thử sang `/cam-on` đúng combo 2 ví/khắc tên/hộp quà; 0 POST ngoại miền).
+- `Set-Location web; node tests/e2e/giao-dien.mjs`: đạt **21/21** ở `390×844` và `1280×800` (0 lỗi console/HTTP; 0 POST ngoại miền).
+
+### Chưa xong / rủi ro
+
+- Khi khách đã chọn Tỉnh/Thành trên điện thoại, ô tìm nhanh phường/xã (`data-loc-xa`) sẽ hiện ra ngay trên dropdown Phường/Xã (tăng nhẹ ~48px chiều cao vùng địa chỉ trong lúc chọn) — giữ nguyên tính năng tìm nhanh theo thiết kế cũ.
+- Khi khách nhập khắc tên hoặc mở `<details>` "Thêm yêu cầu", chiều cao form sẽ giãn ra tự nhiên để hiển thị đủ 4 trường tùy chọn; ở trạng thái mặc định ban đầu toàn bộ form nằm trọn trong `390×700` và `1280×800`.
+- Chưa kiểm thử nhập liệu thực tế với bàn phím ảo trên iOS/Android thật (dù toàn bộ ô nhập đã đảm bảo `font-size: 16px` và cao `≥ 44px` để tránh iOS tự zoom).

@@ -90,6 +90,18 @@ export async function khoiTaoLandingPage() {
   const nutGanKhac = root.querySelector<HTMLButtonElement>('[data-lp-gan-khac]');
   const form = root.querySelector<HTMLFormElement>('[data-lp-form]')!;
   const oKhacForm = form.querySelector<HTMLInputElement>('input[name="khacTen"]');
+  const chiTietTuyChon = form.querySelector<HTMLDetailsElement>('[data-lp-tuy-chon]');
+  const moTuyChonNeuCoGiaTri = () => {
+    if (!chiTietTuyChon) return;
+    const coKhac = Boolean(oKhacForm?.value.trim());
+    const coHopQua = Boolean(form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked);
+    const coHoaToc = Boolean(form.querySelector<HTMLInputElement>('input[name="hoaToc"]')?.checked);
+    const coGhiChu = Boolean(form.querySelector<HTMLInputElement>('input[name="ghiChu"]')?.value.trim());
+    if (coKhac || coHopQua || coHoaToc || coGhiChu) {
+      chiTietTuyChon.open = true;
+    }
+  };
+  moTuyChonNeuCoGiaTri();
   oThuKhac?.addEventListener('input', () => {
     const v = oThuKhac.value.trim();
     if (xemKhac) xemKhac.textContent = v || 'Tên của anh/chị';
@@ -97,6 +109,7 @@ export async function khoiTaoLandingPage() {
   nutGanKhac?.addEventListener('click', () => {
     const v = (oThuKhac?.value ?? '').trim();
     if (oKhacForm && v) oKhacForm.value = v;
+    moTuyChonNeuCoGiaTri();
     document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => oKhacForm?.focus(), 400);
   });
@@ -133,11 +146,11 @@ export async function khoiTaoLandingPage() {
     const kq = tinhGiaComboLP(cfg.giaBan, Number(oSl.value), cfg.combo);
     oSl.value = String(kq.soLuong);
     elTamTinh.textContent = giaVN(kq.tamTinhGoc);
+    elTamTinh.classList.toggle('hidden', kq.giamCombo <= 0);
     elDongGiam.classList.toggle('hidden', kq.giamCombo <= 0);
-    elDongGiam.classList.toggle('flex', kq.giamCombo > 0);
     elGiamSo.textContent = `-${giaVN(kq.giamCombo)}`;
     elTong.textContent = giaVN(kq.tongThanhToan);
-    elNutDat.textContent = `Xác nhận đặt hàng · ${giaVN(kq.tongThanhToan)}`;
+    elNutDat.textContent = `Đặt hàng · ${giaVN(kq.tongThanhToan)}`;
     if (stickyGia) stickyGia.textContent = giaVN(kq.tongThanhToan);
 
     dsGoi.forEach((b) => {
@@ -194,7 +207,7 @@ export async function khoiTaoLandingPage() {
   let dvhc: DuLieuDvhc | null = null;
   try {
     dvhc = await fetch('/dvhc.json').then((r) => r.json());
-    chonTinh.innerHTML = '<option value="">Chọn tỉnh/thành phố</option>';
+    chonTinh.innerHTML = '<option value="">Chọn tỉnh/thành</option>';
     for (const [ma, ten] of dvhc!.tinh) chonTinh.add(new Option(ten, String(ma)));
     chonTinh.disabled = false;
   } catch {
@@ -246,10 +259,15 @@ export async function khoiTaoLandingPage() {
     return !dau;
   }
 
-  form.addEventListener('input', (e) => {
+  const xoaLoiKhiSua = (e: Event) => {
     const ten = (e.target as HTMLInputElement).name;
     if (ten && form.querySelector(`[data-loi="${ten}"]:not(.hidden)`)) baoLoi(ten, '');
-  });
+    if (ten === 'khacTen' || ten === 'hopQua' || ten === 'hoaToc' || ten === 'ghiChu') {
+      moTuyChonNeuCoGiaTri();
+    }
+  };
+  form.addEventListener('input', xoaLoiKhiSua);
+  form.addEventListener('change', xoaLoiKhiSua);
 
   const loiChung = $('[data-loi-chung]');
   form.addEventListener('submit', async (e) => {

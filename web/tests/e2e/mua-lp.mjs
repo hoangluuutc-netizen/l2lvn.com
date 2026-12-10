@@ -1,4 +1,4 @@
-// E2E riêng cho Landing Page quảng cáo Facebook /mua/vi-da-nguyen-khoi và kiểm tra giữ nguyên /lp/vi-da-nguyen-khoi.
+// E2E riêng cho Landing Page quảng cáo Facebook /mua/vi-da-nguyen-khoi và kiểm tra /lp/vi-da-nguyen-khoi.
 // Chạy sau `npm run build`. Mọi POST ngoại miền bị chặn & giả lập trước khi rời trình duyệt.
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -14,7 +14,7 @@ catch { console.error('Chưa cài Playwright: chạy `npm run test:e2e:cai` tron
 
 const webDir = path.resolve(dir, '../..');
 const chupAnh = process.argv.includes('--chup') || process.env.CHUP_ANH === '1';
-const thuMucAnh = path.resolve(webDir, '../docs/kiem-thu/2026-12-10/LL-M8');
+const thuMucAnh = path.resolve(webDir, '../docs/kiem-thu/2026-12-10/LL-M9');
 const cheDoTatDatHang = process.env.PUBLIC_DAT_HANG === '0';
 
 let base = process.argv.find((a) => /^https?:\/\//.test(a));
@@ -148,13 +148,73 @@ try {
         );
       }
 
+      // Kiểm tra vùng form gọn trong 1 màn hình sau khi cuộn tới #dat-hang-ngay
+      await page.evaluate(() => {
+        document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      });
+      await page.waitForTimeout(250);
+
+      const doForm = await page.evaluate(() => {
+        const header = document.querySelector('header');
+        const form = document.querySelector('[data-lp-form]');
+        const tieuDe = form?.querySelector('[data-lp-tieu-de]');
+        const nutDat = form?.querySelector('[data-lp-nut-dat]');
+        const dongY = form?.querySelector('input[name="dongY"]');
+        const tuyChon = form?.querySelector('[data-lp-tuy-chon]');
+        const oNhapHien = [...(form?.querySelectorAll('input[type="text"], input[type="tel"], input[type="number"], select') ?? [])]
+          .filter((el) => el.offsetParent !== null && !el.closest('details:not([open])'));
+        const minCaoO = Math.min(...oNhapHien.map((el) => Math.round(el.getBoundingClientRect().height)));
+        const minCoChu = Math.min(...oNhapHien.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+        const hr = header?.getBoundingClientRect();
+        const fr = form?.getBoundingClientRect();
+        const tr = tieuDe?.getBoundingClientRect();
+        const br = nutDat?.getBoundingClientRect();
+        return {
+          headerBottom: hr ? Math.round(hr.bottom) : 0,
+          formHeight: fr ? Math.round(fr.height) : 0,
+          tieuDeTop: tr ? Math.round(tr.top) : -1,
+          nutDatBottom: br ? Math.round(br.bottom) : 9999,
+          tieuDeToNut: tr && br ? Math.round(br.bottom - tr.top) : 9999,
+          dongYChecked: Boolean(dongY?.checked),
+          tuyChonMo: Boolean(tuyChon?.open),
+          minCaoO,
+          minCoChu,
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        };
+      });
+
+      if (width === 390 || width === 1280) {
+        soDoBaoCao[`form_${width}`] = doForm;
+        const gon1ManHinh =
+          doForm.tieuDeTop >= doForm.headerBottom &&
+          doForm.nutDatBottom <= height &&
+          doForm.dongYChecked &&
+          !doForm.tuyChonMo &&
+          doForm.minCaoO >= 44 &&
+          doForm.minCoChu >= 16 &&
+          doForm.scrollWidth <= doForm.innerWidth;
+        kt(
+          `${width}×${height} vùng form gọn trong 1 màn hình, dongY tích sẵn, <details> đóng mặc định, ô ≥ 44px/16px`,
+          gon1ManHinh,
+          `header=${doForm.headerBottom}, tiêu đề top=${doForm.tieuDeTop}, nút bottom=${doForm.nutDatBottom}/${height}, form cao=${doForm.formHeight}px (tiêu đề→nút=${doForm.tieuDeToNut}px), dongY=${doForm.dongYChecked}, details=${doForm.tuyChonMo}, ô min=${doForm.minCaoO}px/${doForm.minCoChu}px`
+        );
+      } else {
+        kt(
+          `${width}×${height} form không tràn ngang, ô ≥ 44px/16px`,
+          doForm.scrollWidth <= doForm.innerWidth && doForm.minCaoO >= 44 && doForm.minCoChu >= 16,
+          `rộng ${doForm.scrollWidth}/${doForm.innerWidth}, tiêu đề top=${doForm.tieuDeTop}, nút bottom=${doForm.nutDatBottom}/${height}, ô min=${doForm.minCaoO}px/${doForm.minCoChu}px`
+        );
+      }
+
       if (chupAnh && (width === 390 || width === 1280)) {
-        await page.screenshot({ path: path.join(thuMucAnh, `mua-${width}-man1.png`), fullPage: false });
-        await page.screenshot({ path: path.join(thuMucAnh, `mua-${width}-full.png`), fullPage: true });
+        await page.screenshot({ path: path.join(thuMucAnh, `form-${width}x${height}.png`), fullPage: false });
       }
 
       if (width === 390) {
-        // Kiểm tra thanh dính đáy hiện/ẩn đúng: đầu trang ẩn -> qua màn 1 hiện -> tới form ẩn -> tới chân trang ẩn
+        // Quay lại đầu trang kiểm tra thanh dính đáy hiện/ẩn đúng
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(250);
         const anDau = await page.locator('[data-mua-sticky]').getAttribute('data-an');
         await page.evaluate(() => window.scrollTo(0, 1100));
         await page.waitForTimeout(250);
@@ -171,7 +231,8 @@ try {
           `đầu=${anDau}, giữa=${hienGiua}, form=${anForm}, footer=${anFooter}`
         );
 
-        // Kiểm tra đồng bộ chọn gói + khắc tên + hộp quà với form đặt hàng
+        // Kiểm tra đồng bộ chọn gói + khắc tên + hộp quà với form đặt hàng & <details> tự mở
+        const detailsTruoc = await page.locator('[data-lp-tuy-chon]').evaluate((el) => el.open);
         await page.locator('[data-mua-goi-sl="2"]').click();
         await page.locator('[data-mua-khac-ten]').fill('Hoàng Anh');
         await page.locator('[data-mua-hop-qua]').check();
@@ -182,11 +243,12 @@ try {
           khacTen: document.querySelector('[data-lp-form] input[name="khacTen"]')?.value,
           hopQua: document.querySelector('[data-lp-form] input[name="hopQua"]')?.checked,
           xemKhac: document.querySelector('[data-mua-xem-khac]')?.textContent?.trim(),
+          detailsMo: Boolean(document.querySelector('[data-lp-tuy-chon]')?.open),
         }));
         kt(
-          '390px chọn gói, khắc tên, hộp quà đồng bộ với form và thanh dính đáy',
-          dongBo.sl === '2' && dongBo.tong === '730.000đ' && dongBo.stickyGia === '730.000đ' && dongBo.khacTen === 'Hoàng Anh' && dongBo.hopQua === true && dongBo.xemKhac === 'Hoàng Anh',
-          JSON.stringify(dongBo)
+          '390px chọn gói, khắc tên, hộp quà đồng bộ với form, thanh đáy và tự mở <details>',
+          !detailsTruoc && dongBo.detailsMo && dongBo.sl === '2' && dongBo.tong === '730.000đ' && dongBo.stickyGia === '730.000đ' && dongBo.khacTen === 'Hoàng Anh' && dongBo.hopQua === true && dongBo.xemKhac === 'Hoàng Anh',
+          JSON.stringify({ detailsTruoc, ...dongBo })
         );
 
         // Kiểm tra Pixel events (ViewContent, AddToCart, InitiateCheckout)
@@ -197,17 +259,19 @@ try {
           pixelEvents.join(', ')
         );
 
-        // Kiểm tra form thiếu ô đồng ý không gửi; tích ô đồng ý gửi chế độ thử sang /cam-on
+        // Kiểm tra dongY mặc định đã tích -> bỏ tích thì không gửi và báo lỗi -> tích lại thì gửi đơn thử sang /cam-on
         await page.locator('[data-lp-form] input[name="hoTen"]').fill('Khách kiểm thử');
         await page.locator('[data-lp-form] input[name="sdt"]').fill('0353458838');
         await page.locator('[data-lp-form] select[name="tinh"]').selectOption({ index: 1 });
         await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="xa"] option').length > 1);
         await page.locator('[data-lp-form] select[name="xa"]').selectOption({ index: 1 });
         await page.locator('[data-lp-form] input[name="diaChi"]').fill('12 Đường Kiểm Thử');
+        const macDinhTich = await page.locator('[data-lp-form] input[name="dongY"]').isChecked();
+        await page.locator('[data-lp-form] input[name="dongY"]').uncheck();
         await page.locator('[data-lp-nut-dat]').click();
         const loiDongY = await page.locator('[data-loi="dongY"]').evaluate((el) => !el.classList.contains('hidden') && Boolean(el.textContent?.trim()));
         const conTrangMua = new URL(page.url()).pathname.startsWith('/mua/');
-        kt('390px thiếu ô đồng ý không gửi đơn và báo lỗi rõ', loiDongY && conTrangMua, `lỗi=${loiDongY}, ở lại=${conTrangMua}`);
+        kt('390px ô đồng ý tích sẵn; bỏ tích rồi bấm gửi không gửi và báo lỗi rõ', macDinhTich && loiDongY && conTrangMua, `mặc định=${macDinhTich}, lỗi=${loiDongY}, ở lại=${conTrangMua}`);
 
         await page.locator('[data-lp-form] input[name="dongY"]').check();
         await page.locator('[data-lp-nut-dat]').click();
@@ -219,19 +283,22 @@ try {
           donTam ? `soSp=${donTam.soSp}, tong=${donTam.tong}, hopQua=${donTam.hopQua}` : 'không có đơn'
         );
 
-        // Kiểm tra trang cũ /lp/vi-da-nguyen-khoi vẫn hoạt động bình thường
+        // Kiểm tra trang cũ /lp/vi-da-nguyen-khoi vẫn hoạt động, gọn hơn trước, dongY tích sẵn và chặn khi bỏ tích
         const resLp = await page.goto(new URL('/lp/vi-da-nguyen-khoi', base).href, { waitUntil: 'domcontentloaded' });
         await page.locator('[data-lp-form]').waitFor();
+        const lpFormCao = await page.locator('[data-lp-form]').evaluate((el) => Math.round(el.getBoundingClientRect().height));
+        const lpMacDinhTich = await page.locator('[data-lp-form] input[name="dongY"]').isChecked();
         await page.locator('[data-lp-form] input[name="hoTen"]').fill('Khách kiểm thử LP');
         await page.locator('[data-lp-form] input[name="sdt"]').fill('0353458838');
         await page.locator('[data-lp-form] select[name="tinh"]').selectOption({ index: 1 });
         await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="xa"] option').length > 1);
         await page.locator('[data-lp-form] select[name="xa"]').selectOption({ index: 1 });
         await page.locator('[data-lp-form] input[name="diaChi"]').fill('12 Đường Kiểm Thử');
+        await page.locator('[data-lp-form] input[name="dongY"]').uncheck();
         await page.locator('[data-lp-nut-dat]').click();
         const lpLoiDongY = await page.locator('[data-loi="dongY"]').evaluate((el) => !el.classList.contains('hidden'));
         const lpConOTrang = new URL(page.url()).pathname.startsWith('/lp/');
-        kt('390px trang cũ /lp/vi-da-nguyen-khoi giữ nguyên form và kiểm tra đồng ý', Boolean(resLp?.ok()) && lpLoiDongY && lpConOTrang, `HTTP ${resLp?.status()}, lỗi=${lpLoiDongY}`);
+        kt('390px trang cũ /lp/vi-da-nguyen-khoi giữ hành vi, gọn hơn trước, bỏ tích đồng ý bị chặn', Boolean(resLp?.ok()) && lpFormCao < 1782 && lpMacDinhTich && lpLoiDongY && lpConOTrang, `HTTP ${resLp?.status()}, form cao=${lpFormCao}px, mặc định=${lpMacDinhTich}, lỗi=${lpLoiDongY}`);
       }
     }
 
@@ -250,8 +317,13 @@ if (soDoBaoCao['390']) {
   const s = soDoBaoCao['390'];
   console.log(`\nSố đo 390px: tổng cao=${s.scrollHeight}px | ảnh=${s.anh?.height}px (${s.anh?.top}..${s.anh?.bottom}) | H1=${s.h1?.top}..${s.h1?.bottom} | CTA=${s.cta?.top}..${s.cta?.bottom}`);
 }
-if (soDoBaoCao['1280']) {
-  console.log(`Số đo 1280px: tổng cao=${soDoBaoCao['1280'].scrollHeight}px`);
+if (soDoBaoCao['form_390']) {
+  const f = soDoBaoCao['form_390'];
+  console.log(`Form /mua/ 390×700: cao=${f.formHeight}px | tiêu đề→nút=${f.tieuDeToNut}px (${f.tieuDeTop}..${f.nutDatBottom} / 700, header=${f.headerBottom})`);
+}
+if (soDoBaoCao['form_1280']) {
+  const f = soDoBaoCao['form_1280'];
+  console.log(`Form /mua/ 1280×800: cao=${f.formHeight}px | tiêu đề→nút=${f.tieuDeToNut}px (${f.tieuDeTop}..${f.nutDatBottom} / 800, header=${f.headerBottom})`);
 }
 const loi = ketQua.filter((r) => !r.ok).length;
 console.log(`\n${ketQua.length - loi}/${ketQua.length} kiểm tra đạt.`);
