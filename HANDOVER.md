@@ -3,7 +3,7 @@
 > Bàn giao của 2Dragon trước đây: xem lịch sử Git của tệp này.
 
 - **Ngày:** 07/12/2026
-- **Agent:** Antigravity — LL-M9 form landing gọn 1 màn hình (10/12/2026)
+- **Agent:** Codex — LL-M10 phí khắc tên, hộp quà, cọc trừ COD (10/12/2026)
 - **Mã task:** LL-M1 — `D:\AI\_DIEU_PHOI\TASK_LL-M1.md`
 - **Nhánh:** `task/LL-M1`
 - **Trạng thái:** hoàn tất trên nhánh task
