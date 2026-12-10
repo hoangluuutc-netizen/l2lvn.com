@@ -28,7 +28,7 @@ export const SHOP = {
     loaiChuThe: 'Cá nhân kinh doanh' as string,
     maSoThue: '042088011745' as string | null,
     ngayCapNoiCap: null as string | null,
-    email: 'tomcashop38@gmail.com' as string | null,
+    email: 'contact@l2lvn.com' as string | null,
     diaChiDayDu: 'B1.1-BT03-03 Khu đô thị Thanh Hà B Cienco5, Phường Phú Lương, Thành phố Hà Nội',
     linkThongBaoBCT: null as string | null,
   },
