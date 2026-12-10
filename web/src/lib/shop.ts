@@ -29,10 +29,10 @@ export const SHOP = {
     maSoThue: '042088011745' as string | null,
     ngayCapNoiCap: null as string | null,
     email: 'contact@l2lvn.com' as string | null,
-    // Địa chỉ cửa hàng: bản đồ, ghé xem hàng, nhận khiếu nại tại chỗ
+    // Địa chỉ cửa hàng / kho hàng: bản đồ, ghé xem hàng, nhận khiếu nại tại chỗ
     diaChiDayDu: 'B1.1-BT03-03 Khu đô thị Thanh Hà B Cienco5, Phường Phú Lương, Thành phố Hà Nội',
-    // Địa chỉ chủ sở hữu (thường trú) — trùng hồ sơ thông báo Bộ Công Thương, chủ shop chốt 10/12/2026
-    diaChiChuSoHuu: 'Căn hộ 1904, Tòa HH03A, Tổ dân phố Thanh Hà 1, Xã Bình Minh, Thành phố Hà Nội',
+    // Địa chỉ chủ sở hữu (thường trú) — trùng hồ sơ thông báo Bộ Công Thương
+    diaChiChuSoHuu: 'Thôn Bình Hà, Thanh Bình Thịnh, Đức Thọ, Hà Tĩnh',
     linkThongBaoBCT: null as string | null,
   },
 } as const;
@@ -43,10 +43,10 @@ export const CHINH_SACH = {
   kiemTra: 'Được kiểm tra hàng khi nhận — quý khách nên quay video lúc mở hàng',
   doiSize: 'Đổi size giày, dép, thắt lưng — khách chịu thêm phí ship',
   doiTra: 'Đổi trả trong 3 ngày nếu lỗi nhà sản xuất',
-  baoHanh: 'Bảo hành đường may chỉ may trọn đời sản phẩm · Bảo hành 5 năm cho các sản phẩm đồ da',
-  baoHanhNgan: 'Bảo hành 5 năm đồ da · Đường may chỉ may trọn đời',
-  baoHanhDuongMay: 'Bảo hành đường may chỉ may trọn đời sản phẩm',
-  baoHanhDoDa: 'Bảo hành 5 năm đồng nhất cho tất cả các sản phẩm đồ da (nhấn mạnh ví da nam nguyên khối)',
+  baoHanh: 'Bảo hành 12 tháng cho tất cả các sản phẩm đồ da cao cấp (không áp dụng lỗi do tác động gây hư hỏng từ phía khách hàng)',
+  baoHanhNgan: 'Bảo hành 12 tháng đồ da cao cấp',
+  baoHanhDuongMay: 'Bảo hành 12 tháng cho các sản phẩm đồ da',
+  baoHanhDoDa: 'Bảo hành 12 tháng đồng nhất cho tất cả các sản phẩm đồ da cao cấp',
   thanhToan: 'Chuyển khoản ngân hàng, tiền mặt khi nhận hàng (COD), hoặc thanh toán cọc trả trước qua mã QR',
   hopQua: 'Hộp quà + thiệp: 30.000đ/hộp',
   caNhanHoa: 'Khắc tên: 50.000đ/sản phẩm · Cọc trước 200.000đ/sản phẩm khắc, được trừ vào tổng đơn',

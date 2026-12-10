@@ -64,23 +64,22 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
   {
     slug: 'bao-hanh',
     ten: 'Bảo hành đồ da chất lượng cao',
-    moTa: 'Bảo hành đường may chỉ may trọn đời sản phẩm và bảo hành 5 năm đồng nhất cho tất cả các sản phẩm đồ da.',
+    moTa: 'Bảo hành 12 tháng đồng nhất cho tất cả các sản phẩm đồ da cao cấp; không áp dụng đối với hư hỏng do tác động từ phía khách hàng.',
     doan: [
       {
-        tieuDe: 'Cam kết trách nhiệm trọn đời',
+        tieuDe: 'Chính sách bảo hành 12 tháng',
         y: [
           SHOP.sloganTruongTon,
-          'Bảo hành đường may, chỉ may trọn đời sản phẩm — L&L đồng hành chăm sóc trong suốt quá trình quý khách sử dụng.',
-          'Bảo hành 05 năm đồng nhất cho tất cả các sản phẩm đồ da cao cấp, bao gồm dòng ví da nam nguyên khối, ví da nữ và túi đựng tài liệu.',
+          'Bảo hành 12 tháng đồng nhất cho tất cả các sản phẩm đồ da cao cấp của L&L, bao gồm ví da nam nguyên khối, ví da nữ và túi đựng tài liệu.',
+          'Phạm vi bảo hành bao gồm: lỗi kỹ thuật từ nhà sản xuất, đường chỉ may, kết cấu sản phẩm, khóa kéo và các lỗi bề mặt da phát sinh trong quá trình sử dụng thông thường.',
         ],
       },
       {
-        tieuDe: 'Điều kiện áp dụng & tiếp nhận bảo hành',
+        tieuDe: 'Điều kiện loại trừ & tiếp nhận bảo hành',
         y: [
-          'Phạm vi bảo hành bao gồm: đường chỉ may, kết cấu sản phẩm, khóa kéo và các lỗi kỹ thuật bề mặt da trong quá trình sử dụng thông thường.',
-          'Không áp dụng với trường hợp cố ý dùng lực mạnh thử độ bền, cắt rách bằng vật sắc nhọn, ngâm nước hoặc tiếp xúc hóa chất ăn mòn.',
-          'Da cao cấp có thể lên độ bóng và trầm màu tự nhiên theo hơi tay (patina) — đây là vẻ đẹp đặc trưng theo năm tháng.',
-          `Khi cần hỗ trợ bảo hành, quý khách chỉ cần gọi hoặc nhắn Zalo ${SHOP.dienThoai} kèm mã đơn hoặc hình ảnh sản phẩm.`,
+          'Điều kiện loại trừ — KHÔNG áp dụng bảo hành đối với các hư hỏng phát sinh do tác động từ phía khách hàng, bao gồm: làm trầy xước, cắt rách, đâm thủng bằng vật sắc nhọn; cố ý kéo giật hoặc dùng lực mạnh gây biến dạng/rách da; làm cháy hoặc để gần nguồn nhiệt cao; ngâm nước, để ẩm mốc kéo dài hoặc tiếp xúc hóa chất, mực, dung môi, chất tẩy ăn mòn; sử dụng sai mục đích, nhồi nhét quá tải; hoặc tự ý tháo sửa, can thiệp làm thay đổi kết cấu nguyên bản của sản phẩm.',
+          'Da cao cấp có thể lên độ bóng và trầm màu tự nhiên theo hơi tay (patina) trong quá trình sử dụng — đây là đặc tính tự nhiên của chất liệu da, không phải lỗi sản phẩm.',
+          `Khi cần hỗ trợ bảo hành trong thời hạn 12 tháng, quý khách chỉ cần gọi hoặc nhắn Zalo ${SHOP.dienThoai} kèm mã đơn hoặc hình ảnh sản phẩm.`,
         ],
       },
     ],

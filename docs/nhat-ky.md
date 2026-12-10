@@ -43,3 +43,4 @@
 - 10/12/2026 · LL-M11: khối giới thiệu sản phẩm vòng tròn + video (mẫu v6), tiêu đề mới, dữ liệu gioi-thieu-sp.ts; gộp main và đẩy theo duyệt của chủ shop.
 - 10/12/2026 · Mở khóa web cho Bộ Công Thương kiểm tra: BAO_TRI=0 trên Cloudflare, chạy lại bản 6699990 thành công; l2lvn.com trả trang thật. Sửa robots.txt trỏ sitemap về l2lvn.com (chưa đẩy).
 - 11/12/2026 · Cập nhật chỉnh sửa trực quan mới trong `giao-dien.json` (địa chỉ chủ sở hữu Hà Tĩnh, kho hàng Thanh Hà, mô tả chân trang và nội dung chất liệu/bảo hành trang chủ); test 104/104, build 29/29, QA 1280/390px đạt, đã đẩy GitHub.
+- 11/12/2026 · Đồng bộ toàn web: địa chỉ chủ sở hữu về `Thôn Bình Hà, Thanh Bình Thịnh, Đức Thọ, Hà Tĩnh` (giữ nguyên kho hàng Thanh Hà), thống nhất bảo hành `12 tháng` kèm điều kiện loại trừ hư hỏng do tác động từ phía khách hàng, đổi `tốt nhất` → `cao cấp`; test 104/104, build 29/29, QA 4 trang × 1280/390px đạt, đã đẩy GitHub.

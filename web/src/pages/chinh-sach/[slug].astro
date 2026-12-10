@@ -55,7 +55,7 @@ const { trang } = Astro.props as { trang: TrangChinhSach };
       <section class="mt-8 border border-than/15 bg-kem p-5 text-sm leading-relaxed">
         <h2 class="text-xs hoa font-bold text-dasang">Thông tin người bán &amp; tiếp nhận hỗ trợ</h2>
         <p class="mt-2 text-than/85">
-          Người bán: <b>{SHOP.nguoiBan}</b> · {SHOP.diaChi}<br />
+          Chủ sở hữu: <b>{SHOP.nguoiBan}</b> · Địa chỉ chủ sở hữu: {SHOP.phapLy.diaChiChuSoHuu} · Kho hàng: {SHOP.diaChi}<br />
           Điện thoại / Zalo: <a href={`tel:${SHOP.dienThoaiSo}`} class="font-semibold text-dasang underline">{SHOP.dienThoai}</a> · Giờ làm việc: {SHOP.gioLamViec}
         </p>
       </section>

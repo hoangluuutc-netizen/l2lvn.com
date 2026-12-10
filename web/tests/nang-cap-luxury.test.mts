@@ -7,11 +7,12 @@ import { tinhSizeTheoCongThucVN, goiYSize, danhSachBangSize } from '../src/lib/g
 import { laySanPham } from '../src/lib/san-pham.ts';
 
 describe('Nâng cấp Luxury Editorial L&L', () => {
-  test('slogan trường tồn, thông báo đầu trang và bảo hành 5 năm + trọn đời đường may', () => {
+  test('slogan trường tồn, thông báo đầu trang, địa chỉ chủ sở hữu Hà Tĩnh và bảo hành 12 tháng', () => {
     assert.match(SHOP.thongBaoDauTrang, /Uy tín và chất lượng của chúng tôi/);
     assert.match(SHOP.sloganTruongTon, /trách nhiệm của chúng tôi luôn đi theo bạn và sản phẩm đến trọn đời/i);
-    assert.match(CHINH_SACH.baoHanh, /trọn đời/);
-    assert.match(CHINH_SACH.baoHanh, /5 năm/);
+    assert.equal(SHOP.phapLy.diaChiChuSoHuu, 'Thôn Bình Hà, Thanh Bình Thịnh, Đức Thọ, Hà Tĩnh');
+    assert.match(CHINH_SACH.baoHanh, /12 tháng/);
+    assert.match(CHINH_SACH.baoHanh, /từ phía khách hàng/);
     assert.match(CHINH_SACH.thanhToan, /COD/);
     assert.match(CHINH_SACH.thanhToan, /QR/);
   });

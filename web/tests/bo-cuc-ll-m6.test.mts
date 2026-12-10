@@ -15,8 +15,8 @@ describe('Bố cục tinh gọn LL-M6 (HTML build)', () => {
     assert.doesNotMatch(html, /L&amp;L LUXURY AND LIFESTYLE kính chào quý khách/);
     assert.match(html, /aria-label="Chọn nhanh danh mục"/);
     assert.match(html, /data-ll-id="home\.danh-muc\.qua-tang"[^>]*href="\/qua-tang"/);
-    assert.match(html, /Đường may trọn đời/);
-    assert.match(html, /Đồ da 5 năm/);
+    assert.match(html, /Chất liệu cao cấp/);
+    assert.match(html, /Bảo hành 12 tháng/);
     assert.match(html, /Miễn phí giao hàng toàn quốc/);
     assert.match(html, /<h2[^>]*>Showroom tại Hà Nội<\/h2>/);
     assert.match(html, /data-ll-id="home\.showroom\.nguoi-ban"/);
