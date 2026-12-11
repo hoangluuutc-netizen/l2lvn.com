@@ -17,6 +17,8 @@
 
 - **LL-M11 (Antigravity + Codex sửa 1 vòng), chủ shop duyệt, đã đẩy 10/12:** khối giới thiệu sản phẩm mẫu v6 (video giữa, 4 vòng tròn ảnh đúng góc chụp theo lời diễn giải, tấm lời giới thiệu, dải thông số nền tối), tiêu đề "L&L Nâng tầm trải nghiệm & đẳng cấp trong phong cách" ở `/mua/`, `/lp/`, `/san-pham/`. Dữ liệu `web/src/lib/gioi-thieu-sp.ts` (mới có VN.UW.N01; 3 SKU khác tự ẩn tới khi chủ shop gửi lời giới thiệu). Video: cột `video` trong CSV (link YouTube hoặc mp4 <25 MB trong `web/public/anh-sp/`). Test 104/104, e2e 60/60 + 18/18 + 24/24.
 
+- **LL-M9 + LL-M12 (Antigravity), chủ shop duyệt, đã đẩy 11/12:** trang sản phẩm chọn theo màu, mỗi màu 4–12 ảnh (4 SP thật hiện 1 màu nên không đổi); form landing `/mua/` + `/lp/` có khối "Thường được mua kèm" (thêm SP khác, giảm 50.000đ khi ≥ 2 SP, dải vuốt trên điện thoại). Test 123/123, e2e 21+60+23+24+21 đạt.
+
 ## Việc tiếp theo
 0. Trước khi mở bán: thay 9 ảnh có dấu ✦ Gemini; chủ shop đo túi thật để xác nhận 33,5×24 cm (suy ra từ laptop 14 inch ~32×22,5 cm + 1,5 cm mỗi chiều); ví không đường may không nên ghi bảo hành đường may.
 1. **15/12: hỏi chủ shop quà Noel cụ thể**, điền `noelQuaTang`, bật lại `bannerNoel` + `thiepNoel` trong `giao-dien.json` (đang tắt từ 08/12; đã đặt lịch nhắc).
