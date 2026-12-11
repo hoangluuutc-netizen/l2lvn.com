@@ -611,3 +611,7 @@
 - 3 sản phẩm mua kèm hiện có trong `products/products.csv` (`TD.D01`, `VNU.D01`, `VNU.D02`) hiện đều có 1 màu nên nhánh hiển thị `<select data-mua-kem-mau>` (khi sản phẩm ≥ 2 màu) mới được kiểm tra qua unit test (`doiMauMuaKem`) và mã nguồn `veSanPhamMuaKemLP`; khi chủ shop bổ sung thêm màu qua bảng V2 nên kiểm nhanh hiển thị ô chọn màu trên thẻ mua kèm ở 390px và 1280px.
 - Lưu ý đồng bộ với `web/functions/api/create-order.ts` (không sửa theo phạm vi TASK): nếu tương lai chuyển landing từ gửi thẳng `PUBLIC_ORDER_ENDPOINT` sang gọi `/api/create-order`, dòng 60 của `create-order.ts` đang kiểm tra mọi dòng trong `dong` đều phải có `p.khacTen === true` khi đơn có `khacTen` (trong CSV hiện tại chỉ `VN.UW.N01` có `khac_ten=co`, 3 sản phẩm còn lại `khong`). Cần lưu ý điểm này khi bật API `create-order` cho landing nhiều dòng.
 - Chưa chạy bộ E2E cũ `npm run test:e2e` (gồm `giao-dien.mjs`, `san-pham-di-dong.mjs`); theo phân công của TASK, thợ chỉ chạy `npm test`, `npm run build` và `node tests/e2e/mua-lp.mjs`, Claude sẽ chạy cả bộ khi nghiệm thu.
+
+## LL-M14 · Mã giảm giá 5% LL838 (11/12/2026)
+- **Agent:** Codex · nhánh `task/LL-M14` · phiếu `D:\AI\_DIEU_PHOI\TASK_LL-M14.md`
+- Trạng thái: đang làm
