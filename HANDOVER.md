@@ -575,5 +575,39 @@
 - Trang sản phẩm hiện không có hộp phóng to (lightbox); khi cần bổ sung lightbox sau này có thể đọc trực tiếp danh sách ảnh của màu đang chọn từ `#du-lieu-bien-the-sp`.
 
 ## LL-M12 · Landing: xem và thêm sản phẩm khác trong form đặt hàng (11/12/2026)
-- **Agent:** Antigravity · nhánh `task/LL-M12` · phiếu `D:\AI\_DIEU_PHOI\TASK_LL-M12.md`
-- Trạng thái: đang làm
+
+- **Ngày:** 11/12/2026
+- **Agent:** Antigravity
+- **TASK:** `.dieuphoi/TASK_LL-M12.md`
+- **Nhánh:** `task/LL-M12`
+- **Trạng thái:** hoàn tất trên nhánh task, chưa push/merge.
+
+### Đã làm
+
+- **Hàm thuần gộp dòng & tính tổng đơn landing (`web/src/lib/don-lp.ts`):**
+  - Tách các hàm thuần `locSanPhamMuaKem`, `themMuaKem`, `datSoLuongMuaKem`, `doiMauMuaKem`, `boMuaKem`, `tinhTongDonLP` dùng chung quy tắc giảm giá và phí từ `PHI_DICH_VU` / `tinhPhiDichVu` (`phi-dich-vu.ts`, không viết cứng số tiền).
+  - Lọc sản phẩm còn hàng khác SKU chính theo đúng thứ tự CSV, kẹp số lượng tối đa theo tồn kho màu, gộp dòng chính + dòng mua kèm, cộng dồn gói combo có sẵn với sản phẩm mua kèm, giảm 50.000đ một lần khi tổng số sản phẩm ≥ 2, tính phí khắc/hộp quà/cọc/COD theo tổng số sản phẩm, và sinh lời mời mua thêm động.
+- **Khối "Thường được mua kèm" dùng chung cho `/mua/` và `/lp/` (`web/src/components/FormDatHangLP.astro`, `web/src/scripts/sp-bo-sung.ts`, `web/src/scripts/dat-hang-lp.ts`):**
+  - Tái sử dụng dữ liệu `/du-lieu-sp.json` (gồm `bienThe`) và mở rộng `web/src/scripts/sp-bo-sung.ts` bằng `veSanPhamMuaKemLP` (giữ nguyên `veSanPhamBoSung` cho `/dat-hang` và `/gio-hang`).
+  - Mỗi thẻ hiển thị ảnh 1 của màu đang chọn, tên, giá, chọn màu (chỉ hiện khi sản phẩm có ≥ 2 màu), nút `+ Thêm`; bấm ảnh/tên mở trang sản phẩm ở tab mới (`target="_blank" rel="noopener"`) để không mất form đang điền.
+  - Khi đã thêm: chuyển sang trạng thái `Đã thêm ✓` + nút `Bỏ` + cụm `− / số lượng / +` giới hạn theo tồn kho màu.
+  - Bố cục: máy tính `/mua/` xếp 3 thẻ ngang gọn ngay trên lưới 2 cột (chiều cao form 1280×800 tăng **+120px**: `497px → 617px`, dưới ngưỡng `140px`, cả nút Đặt hàng nằm gọn trong màn hình ở `666px/800px`); máy tính `/lp/` xếp 3 cột ngay dưới khối Chọn gói ưu đãi; điện thoại `390px` hiển thị dải thẻ vuốt ngang 1 hàng (`144px`/thẻ, hé thẻ kế tiếp), 0 tràn ngang (`min-w-0 max-w-full` trên `<form>` để tránh CSS Grid ở `/lp/` bị giãn).
+  - Tóm tắt đơn trong form liệt kê từng dòng `(tên · màu × sl · thành tiền)` với phần `× sl` không bị cắt chữ; nút Đặt hàng, thanh dính đáy, Pixel (`AddToCart`, `InitiateCheckout`, và `Purchase` ở `/cam-on`) cùng payload `dong` nhiều dòng cập nhật đồng bộ.
+  - Chế độ `PUBLIC_DAT_HANG=0`: ẩn toàn bộ form và khối mua kèm. Không sửa `giao-dien.json`, `products/*`, `web/functions/*` hay `.env*`.
+- **Kiểm thử & ảnh chụp trước/sau:**
+  - Thêm 6 unit test mới trong `web/tests/don-lp.test.mts`.
+  - Mở rộng `web/tests/e2e/mua-lp.mjs` kiểm tra mua kèm ở 375/390/1280px trên cả `/mua/vi-da-nguyen-khoi` và `/lp/vi-da-nguyen-khoi` (thêm 1 sản phẩm giảm 50.000đ, bật khắc tên 2 SP tính cọc/COD đúng, cộng dồn gói 2 ví + 1 ví mua kèm gửi payload `dong` 2 dòng, bỏ món quay về như cũ, 0 tràn ngang, 0 lỗi console, chặn toàn bộ POST ngoại miền).
+  - Lưu 12 ảnh trước/sau vào `docs/kiem-thu/2026-12-11/LL-M12/` (`truoc-mua-390.png`, `truoc-mua-1280.png`, `truoc-lp-390.png`, `truoc-lp-1280.png`, `sau-mua-390-chua-them.png`, `sau-mua-390-da-them.png`, `sau-mua-1280-chua-them.png`, `sau-mua-1280-da-them.png`, `sau-lp-390-chua-them.png`, `sau-lp-390-da-them.png`, `sau-lp-1280-chua-them.png`, `sau-lp-1280-da-them.png`).
+
+### Lệnh đã chạy & kết quả
+
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build`: đạt **29/29 trang** (`16/16` ảnh có biến thể WebP).
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd test`: đạt **123/123** (24 suites, 0 lỗi).
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; node tests/e2e/mua-lp.mjs --chup`: đạt **23/23** (0 tràn ngang ở 375/390/1280px, 0 lỗi console/HTTP, 0 POST ngoại miền; form `/mua/` 1280×800 cao `617px` = `+120px` so với `497px`).
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; $env:PUBLIC_DAT_HANG='0'; npm.cmd run build; node tests/e2e/mua-lp.mjs`: đạt **11/11** (ẩn form, nút đặt hàng và khối mua kèm), sau đó build lại bản thường và chạy lại `npm.cmd test` đạt **123/123**.
+
+### Chưa xong / rủi ro
+
+- 3 sản phẩm mua kèm hiện có trong `products/products.csv` (`TD.D01`, `VNU.D01`, `VNU.D02`) hiện đều có 1 màu nên nhánh hiển thị `<select data-mua-kem-mau>` (khi sản phẩm ≥ 2 màu) mới được kiểm tra qua unit test (`doiMauMuaKem`) và mã nguồn `veSanPhamMuaKemLP`; khi chủ shop bổ sung thêm màu qua bảng V2 nên kiểm nhanh hiển thị ô chọn màu trên thẻ mua kèm ở 390px và 1280px.
+- Lưu ý đồng bộ với `web/functions/api/create-order.ts` (không sửa theo phạm vi TASK): nếu tương lai chuyển landing từ gửi thẳng `PUBLIC_ORDER_ENDPOINT` sang gọi `/api/create-order`, dòng 60 của `create-order.ts` đang kiểm tra mọi dòng trong `dong` đều phải có `p.khacTen === true` khi đơn có `khacTen` (trong CSV hiện tại chỉ `VN.UW.N01` có `khac_ten=co`, 3 sản phẩm còn lại `khong`). Cần lưu ý điểm này khi bật API `create-order` cho landing nhiều dòng.
+- Chưa chạy bộ E2E cũ `npm run test:e2e` (gồm `giao-dien.mjs`, `san-pham-di-dong.mjs`); theo phân công của TASK, thợ chỉ chạy `npm test`, `npm run build` và `node tests/e2e/mua-lp.mjs`, Claude sẽ chạy cả bộ khi nghiệm thu.
