@@ -48,3 +48,4 @@
 - 11/12/2026 · Bổ sung cột `Thêm sản phẩm khác` ngoài cùng bên phải cho cả `/dat-hang` và `/gio-hang` (`sp-bo-sung.ts`), liệt kê đầy đủ sản phẩm còn hàng kèm giá & nút `Thêm vào giỏ hàng` tự cập nhật tổng + giảm 50.000đ (từ 2 SP) tức thì không mất dữ liệu đang nhập; test 104/104, build 29/29, QA 1280/390px đạt, đã đẩy GitHub.
 | 11/12/2026 | LL-M8 (Codex): bảng cập nhật sản phẩm V2 nhiều màu (≥3 màu × 4–12 ảnh/màu), thư mục ảnh gốc theo SKU/màu, CAP-NHAT-SAN-PHAM.bat, mau-anh.csv; test 111/111, build 29 trang, e2e 81/81; products.csv không đổi | Đã đẩy |
 - 11/12/2026 · Đẩy LL-M9 (chọn màu, 4–12 ảnh/màu) + LL-M12 (landing: khối Thường được mua kèm trong form đặt hàng); test 123/123, e2e đạt; l2lvn.com cập nhật.
+- 11/12/2026 · LL-M13: khẩu hiệu đầu trang vàng nổi bật; Đặt hàng bỏ ô tích → thông báo bảo mật đầu form; địa chỉ bỏ BT3-03; chữ nhỏ ghi LUXURY AND LIFESTYLE; xóa câu La Pelle. Test 123/123, e2e đạt.
