@@ -8,34 +8,22 @@ const src = mau === 'den' ? '/logo-den.webp' : mau === 'trang' ? '/logo-trang.we
 ---
 <a
   href="/"
-  class="group inline-flex min-h-12 shrink-0 items-center gap-2.5 sm:gap-3"
-  aria-label="Trang chủ L&L LUXURY AND LIFESTYLE"
+  class="group inline-flex min-h-12 shrink-0 items-center gap-2 sm:gap-3"
+  aria-label="Trang chủ LUXURY AND LIFESTYLE"
 >
   <img
     src={src}
     alt=""
     width="56"
     height="49"
-    class="h-11 w-auto shrink-0 object-contain transition duration-300 group-hover:brightness-110 sm:h-12"
+    class="h-11 w-auto shrink-0 object-contain transition duration-300 group-hover:brightness-110 lg:h-10 xl:h-12"
   />
-  <span class="flex flex-col leading-none">
-    <span
-      class:list={[
-        'block font-serif font-semibold leading-none tracking-[0.22em] uppercase',
-        nenSang ? 'text-than' : 'text-[#F5F0E6]',
-      ]}
-      style="font-size: clamp(19px, 4.5vw, var(--ll-logo-size, 26px));"
-    >
-      L&amp;L
-    </span>
-    <span
-      class:list={[
-        'mt-1 block whitespace-nowrap font-semibold leading-none uppercase',
-        nenSang ? 'text-dasang' : 'text-trang',
-      ]}
-      style="font-size: clamp(7.5px, 2vw, var(--ll-logo-sub-size, 9.5px)); letter-spacing: var(--ll-logo-sub-track, 0.24em);"
-    >
-      LUXURY AND LIFESTYLE
-    </span>
+  <span
+    class:list={[
+      'block whitespace-nowrap font-serif font-bold leading-none uppercase tracking-[0.05em] sm:tracking-[0.07em] text-[14px] sm:text-[18px] lg:text-[17px] xl:text-[21px]',
+      nenSang ? 'text-[#8C6825]' : 'text-[#F2CE74] drop-shadow-[0_1px_8px_rgba(242,206,116,0.22)]',
+    ]}
+  >
+    LUXURY AND LIFESTYLE
   </span>
 </a>

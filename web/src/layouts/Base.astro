@@ -21,7 +21,7 @@ interface Props {
 }
 const { title, description, anhChiaSe = '/og-mac-dinh.png', noindex = false, loaiOg = 'website', anNutNoiDiDong = false } = Astro.props;
 const moTaTimKiem = moTaSeoNgon(description);
-const tieuDe = title.includes('L&L LUXURY AND LIFESTYLE') ? title : `${title} | L&L LUXURY AND LIFESTYLE`;
+const tieuDe = title.includes('LUXURY AND LIFESTYLE') ? title : `${title} | LUXURY AND LIFESTYLE`;
 const duongDanChuan = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 const canonical = new URL(duongDanChuan, Astro.site);
 const anhOg = new URL(anhChiaSe, Astro.site);
@@ -29,7 +29,7 @@ const chanIndex = noindex || coDuLieuMau();
 const toChuc = {
   '@context': 'https://schema.org',
   '@type': 'Store',
-  name: 'L&L LUXURY AND LIFESTYLE',
+  name: 'LUXURY AND LIFESTYLE',
   url: Astro.site?.toString(),
   telephone: SHOP.dienThoaiSo,
   address: { '@type': 'PostalAddress', streetAddress: SHOP.diaChi, addressCountry: 'VN' },
@@ -57,7 +57,7 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
   <link rel="sitemap" href="/sitemap-index.xml" />
   <meta property="og:type" content={loaiOg} />
   <meta property="og:locale" content="vi_VN" />
-  <meta property="og:site_name" content="L&L LUXURY AND LIFESTYLE" />
+  <meta property="og:site_name" content="LUXURY AND LIFESTYLE" />
   <meta property="og:title" content={tieuDe} />
   <meta property="og:description" content={moTaTimKiem} />
   <meta property="og:url" content={canonical} />

@@ -45,7 +45,7 @@ export function taoTrangSapRaMat(): string {
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#151412" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-  <title>L&amp;L LUXURY AND LIFESTYLE — Website đang hoàn thiện</title>
+  <title>LUXURY AND LIFESTYLE — Website đang hoàn thiện</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -162,9 +162,9 @@ export function taoTrangSapRaMat(): string {
 </head>
 <body>
   <main class="card">
-    <img src="/logo-vang.webp" alt="L&amp;L LUXURY AND LIFESTYLE" class="logo" />
+    <img src="/logo-vang.webp" alt="LUXURY AND LIFESTYLE" class="logo" />
     <span class="badge">Sắp ra mắt · Coming Soon</span>
-    <h1>L&amp;L LUXURY AND LIFESTYLE</h1>
+    <h1 style="color:#F2CE74">LUXURY AND LIFESTYLE</h1>
     <div class="line"></div>
     <p>
       Website chính thức <strong>l2lvn.com</strong> hiện đang trong giai đoạn hoàn thiện thiết kế và thủ tục đăng ký vận hành.

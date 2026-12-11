@@ -6,7 +6,7 @@ import { CO_DAT_HANG } from '../lib/che-do-ban';
 const endpoint = import.meta.env.PUBLIC_ORDER_ENDPOINT ?? '';
 const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
 ---
-<Base title="Tra cứu đơn hàng" description="Kiểm tra tình trạng đơn hàng của anh/chị tại L&L LUXURY AND LIFESTYLE bằng mã đơn và số điện thoại." noindex>
+<Base title="Tra cứu đơn hàng" description="Kiểm tra tình trạng đơn hàng của anh/chị tại LUXURY AND LIFESTYLE bằng mã đơn và số điện thoại." noindex>
   {!CO_DAT_HANG ? <div class="khung py-16 text-center"><h1 class="tieu-de">L&L đang nhận đơn qua Zalo/điện thoại</h1><p class="mt-3 text-sm text-than/75">Quý khách vui lòng liên hệ để được tư vấn và hỗ trợ.</p><div class="mt-6 flex flex-wrap justify-center gap-3"><a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh">Nhắn Zalo</a>{SHOP.messenger && <a href={SHOP.messenger} target="_blank" rel="noopener" class="nut-phu">Messenger</a>}<a href={`tel:${SHOP.dienThoaiSo}`} class="nut-phu">Gọi {SHOP.dienThoai}</a></div></div> : <>
   <Breadcrumb muc={[{ ten: 'Tra cứu đơn hàng' }]} />
 

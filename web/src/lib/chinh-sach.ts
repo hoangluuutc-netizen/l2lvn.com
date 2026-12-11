@@ -17,7 +17,7 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
       {
         tieuDe: 'Giao hàng',
         y: [
-          'L&L LUXURY AND LIFESTYLE miễn phí giao hàng toàn quốc cho mọi đơn hàng.',
+          'LUXURY AND LIFESTYLE miễn phí giao hàng toàn quốc cho mọi đơn hàng.',
           'Giao hàng hỏa tốc nội thành Hà Nội: phí hỏa tốc do khách hàng tự thanh toán.',
           'Thời gian giao hàng dự kiến: nội thành Hà Nội 1–2 ngày; các tỉnh, thành khác 2–5 ngày; giao hỏa tốc nội thành Hà Nội trong ngày.',
           'Đơn vị vận chuyển và thời gian giao cụ thể của từng đơn được L&L xác nhận qua Zalo ngay khi lên đơn.',
@@ -111,7 +111,7 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
   {
     slug: 'bao-mat',
     ten: 'Bảo mật thông tin',
-    moTa: 'Cách L&L LUXURY AND LIFESTYLE thu thập, lưu trữ và bảo vệ thông tin khách hàng.',
+    moTa: 'Cách LUXURY AND LIFESTYLE thu thập, lưu trữ và bảo vệ thông tin khách hàng.',
     doan: [
       {
         tieuDe: 'Thông tin thu thập & mục đích sử dụng',

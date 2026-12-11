@@ -2,7 +2,7 @@
 import { GIAO_DIEN } from './giao-dien.ts';
 
 export const SHOP = {
-  ten: 'L&L LUXURY AND LIFESTYLE',
+  ten: 'LUXURY AND LIFESTYLE',
   slogan: 'Đồ Da Cao Cấp · Tinh Tế & Bền Bỉ',
   sloganTruongTon: GIAO_DIEN.noiDung.sloganTruongTon,
   thongBaoDauTrang: `${GIAO_DIEN.noiDung.thongBaoVe1} ${GIAO_DIEN.noiDung.thongBaoVe2}`,

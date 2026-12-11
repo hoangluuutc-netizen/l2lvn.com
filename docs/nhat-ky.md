@@ -51,3 +51,4 @@
 - 11/12/2026 · LL-M13: khẩu hiệu đầu trang vàng nổi bật; Đặt hàng bỏ ô tích → thông báo bảo mật đầu form; địa chỉ bỏ BT3-03; chữ nhỏ ghi LUXURY AND LIFESTYLE; xóa câu La Pelle. Test 123/123, e2e đạt.
 - 11/12/2026 · LL-M14 (Codex): mã LL838 giảm 5% tiền hàng sau combo, hiệu lực 11/12/2026–10/03/2027, ô mã trên nút Đặt hàng (/dat-hang + landing), API tự tính lại. Test 130/130, e2e đạt; đã đẩy.
 - 11/12/2026 · Apps Script L&L lên Phiên bản 2 (cùng địa chỉ): Sheet thêm cột Giảm combo, Mã giảm giá, Giảm mã, Tổng đơn; đơn thử LL111226-999 đúng cột, đã xóa.
+- 11/12/2026 · Rút gọn toàn bộ `L&L LUXURY AND LIFESTYLE` thành `LUXURY AND LIFESTYLE` cỡ chữ lớn hơn, màu vàng champagne nổi bật (`#F2CE74`) ở thanh đầu trang/hero/chân trang và bỏ cụm `Giao hàng hỏa tốc` ở thanh thông báo trên cùng; cân chỉnh lại khoảng cách header không đè chữ ở `1280px`/`1024px`/`390px`/`375px`; test 130/130, build 29/29 đạt, đã đẩy GitHub.

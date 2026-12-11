@@ -16,7 +16,7 @@ describe('Chế độ khóa tạm Sắp ra mắt (functions/_middleware.ts)', ()
     assert.equal(r.status, 503);
     assert.equal(r.headers.get('X-Robots-Tag'), 'noindex, nofollow');
     const html = await r.text();
-    assert.match(html, /L&amp;L LUXURY AND LIFESTYLE/);
+    assert.match(html, /LUXURY AND LIFESTYLE/);
     assert.match(html, /Website chính thức/);
     assert.doesNotMatch(html, /Thêm vào giỏ|Xác nhận đặt hàng/i);
   });
