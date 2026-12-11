@@ -18,7 +18,7 @@ var MA_SHEET = '';                          // mã Google Sheet (đoạn giữa 
 // Bí mật dùng chung với website (APPS_SCRIPT_SECRET) — KHÔNG ghi ở đây.
 // Đặt trong: Cài đặt dự án (⚙) → Thuộc tính tập lệnh → thêm  BI_MAT = <chuỗi ngẫu nhiên>.
 
-var COT = ['M\u00e3 \u0111\u01a1n','Th\u1eddi gian','H\u1ecd t\u00ean','S\u0110T','T\u1ec9nh/Th\u00e0nh','Ph\u01b0\u1eddng/X\u00e3','\u0110\u1ecba ch\u1ec9','S\u1ea3n ph\u1ea9m','H\u1ecfa t\u1ed1c','H\u1ed9p qu\u00e0','S\u1ed1 SP','Ti\u1ec1n h\u00e0ng','Ph\u00ed ship','Thanh to\u00e1n','Ghi ch\u00fa','Tr\u1ea1ng th\u00e1i','M\u00e3 payOS','\u0110\u00e3 nh\u1eadn ti\u1ec1n','M\u00e3 giao d\u1ecbch','M\u00e3 Pancake','\u0110\u1ea9y POS','Ngu\u1ed3n / UTM','\u01afu \u0111\u00e3i / Qu\u00e0 t\u1eb7ng','Ph\u00ed kh\u1eafc t\u00ean','Ph\u00ed h\u1ed9p qu\u00e0','Ti\u1ec1n c\u1ecdc','COD c\u00f2n l\u1ea1i'];
+var COT = ['M\u00e3 \u0111\u01a1n','Th\u1eddi gian','H\u1ecd t\u00ean','S\u0110T','T\u1ec9nh/Th\u00e0nh','Ph\u01b0\u1eddng/X\u00e3','\u0110\u1ecba ch\u1ec9','S\u1ea3n ph\u1ea9m','H\u1ecfa t\u1ed1c','H\u1ed9p qu\u00e0','S\u1ed1 SP','Ti\u1ec1n h\u00e0ng','Ph\u00ed ship','Thanh to\u00e1n','Ghi ch\u00fa','Tr\u1ea1ng th\u00e1i','M\u00e3 payOS','\u0110\u00e3 nh\u1eadn ti\u1ec1n','M\u00e3 giao d\u1ecbch','M\u00e3 Pancake','\u0110\u1ea9y POS','Ngu\u1ed3n / UTM','\u01afu \u0111\u00e3i / Qu\u00e0 t\u1eb7ng','Ph\u00ed kh\u1eafc t\u00ean','Ph\u00ed h\u1ed9p qu\u00e0','Ti\u1ec1n c\u1ecdc','COD c\u00f2n l\u1ea1i','Gi\u1ea3m combo','M\u00e3 gi\u1ea3m gi\u00e1','Gi\u1ea3m m\u00e3','T\u1ed5ng \u0111\u01a1n'];
 var COT_TRANG_THAI = 16, COT_MA_PAYOS = 17, COT_DA_NHAN = 18, COT_MA_GD = 19;
 
 function doPost(e) {
@@ -46,11 +46,17 @@ function doPost(e) {
       return d.ten + (d.mau ? ' (' + d.mau + ')' : '') + (d.size ? ' · size ' + d.size : '') + ' x' + d.sl + ' = ' + dinhDangGia(d.thanhTien);
     }).join('\n');
 
+    var giamMa = Number(don.giamMa) || 0;
+    var tongDon = Number(don.tong) || Number(don.tamTinh) || 0;
+    var giamCombo = don.giamCombo !== undefined && don.giamCombo !== null ? Number(don.giamCombo) || 0
+      : Math.max(0, (Number(don.tamTinh) || 0) + (Number(don.phiKhac) || 0) + (Number(don.phiHopQua) || 0) - giamMa - tongDon);
+
     trang.appendRow([
       don.maDon, don.thoiGian, don.hoTen, "'" + don.sdt, don.tinh, don.xa, don.diaChi, sanPham, don.hoaToc ? 'Có' : 'Không', don.hopQua ? 'Có' : 'Không',
       don.soSp, don.tamTinh, don.phiShip, don.thanhToan === 'CK' ? 'Chuyển khoản' : 'COD', don.ghiChu || '',
       don.thanhToan === 'CK' ? 'Chờ chuyển khoản' : 'Mới', don.maPayos ? String(don.maPayos) : '', '', '', don.maPancake || '', don.dayPos || '', don.nguon || '', don.uuDai || '',
       Number(don.phiKhac) || 0, Number(don.phiHopQua) || 0, Number(don.tienCoc) || 0, Number(don.codConLai) || 0,
+      giamCombo, don.maGiamGia || '', giamMa, tongDon,
     ]);
 
     if (EMAIL_BAO_DON) {
@@ -59,7 +65,8 @@ function doPost(e) {
         'Địa chỉ: ' + don.diaChi + ', ' + don.xa + ', ' + don.tinh + '\n' +
         'Thanh toán: ' + (don.thanhToan === 'CK' ? 'Chuyển khoản' : 'COD') + '\n\n' + sanPham + '\n\n' +
         'Tiền hàng: ' + dinhDangGia(don.tamTinh) + ' · Phí khắc: ' + dinhDangGia(Number(don.phiKhac) || 0) + ' · Hộp quà: ' + dinhDangGia(Number(don.phiHopQua) || 0) + '\n' +
-        'Tổng đơn: ' + dinhDangGia(Number(don.tong) || Number(don.tamTinh) || 0) + ' · Cọc: ' + dinhDangGia(Number(don.tienCoc) || 0) + ' · COD còn lại: ' + dinhDangGia(Number(don.codConLai) || 0) + '\n' +
+        'Giảm combo: ' + dinhDangGia(giamCombo) + (don.maGiamGia ? ' · Mã ' + don.maGiamGia + ': -' + dinhDangGia(giamMa) : '') + '\n' +
+        'Tổng đơn: ' + dinhDangGia(tongDon) + ' · Cọc: ' + dinhDangGia(Number(don.tienCoc) || 0) + ' · COD còn lại: ' + dinhDangGia(Number(don.codConLai) || 0) + '\n' +
         'Ghi chú: ' + (don.ghiChu || '—'));
     }
     return traVe({ ok: true, maDon: don.maDon });
