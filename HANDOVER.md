@@ -573,3 +573,7 @@
 - Landing `/lp/vi-da-nguyen-khoi` hiện dùng sản phẩm thật `VN.UW.N01` (1 màu), nên phần đổi ảnh nhiều màu trên `/lp/` mới được kiểm tra bằng code + tương tác trên bản 1 màu; khi `VN.UW.N01` được cập nhật đủ 3 màu trong bảng V2 nên kiểm nhanh 1 lượt trên `/lp/vi-da-nguyen-khoi`.
 - Cảm giác vuốt ngang hàng 6–12 ảnh nhỏ trên màn hình cảm ứng iOS/Android thật nên được kiểm nhanh khi chủ shop nghiệm thu.
 - Trang sản phẩm hiện không có hộp phóng to (lightbox); khi cần bổ sung lightbox sau này có thể đọc trực tiếp danh sách ảnh của màu đang chọn từ `#du-lieu-bien-the-sp`.
+
+## LL-M12 · Landing: xem và thêm sản phẩm khác trong form đặt hàng (11/12/2026)
+- **Agent:** Antigravity · nhánh `task/LL-M12` · phiếu `D:\AI\_DIEU_PHOI\TASK_LL-M12.md`
+- Trạng thái: đang làm
