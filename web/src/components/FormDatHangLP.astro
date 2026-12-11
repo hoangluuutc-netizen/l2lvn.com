@@ -302,6 +302,7 @@ const nhanTuyChon = sp.khacTen
           </ul>
           <div data-lp-dong-khac class="hidden flex justify-between gap-2 text-xs"><span>Phí khắc tên</span><b data-lp-phi-khac>0đ</b></div>
           <div data-lp-dong-hop-qua class="hidden flex justify-between gap-2 text-xs"><span>Hộp quà</span><b data-lp-phi-hop-qua>0đ</b></div>
+          <div data-lp-dong-ma class="hidden flex justify-between gap-2 text-xs"><span>Giảm mã LL838 (5%)</span><b></b></div>
           <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
             <span class="text-xs font-semibold text-than/85">
               Tổng thanh toán
@@ -338,6 +339,17 @@ const nhanTuyChon = sp.khacTen
         </div>
 
         <p data-loi-chung class="hidden border border-red-300 bg-red-50 p-2.5 text-xs text-red-800"></p>
+
+        <details>
+          <summary class="min-h-0 cursor-pointer py-0 text-[11px] font-semibold leading-none text-than">Có mã giảm giá?</summary>
+          <div class="flex gap-2">
+            <input data-lp-ma-giam-gia autocomplete="off" class="o-nhap-gon min-w-0 flex-1 uppercase" placeholder="Nhập mã" aria-label="Mã giảm giá" />
+            <button type="button" data-lp-ap-ma class="nut-phu min-h-11 px-3">Áp dụng</button>
+            <button type="button" data-lp-bo-ma class="nut-phu hidden min-h-11 px-3">Bỏ</button>
+          </div>
+          <p data-lp-trang-thai-ma class="mt-1 text-xs font-semibold text-dasang" aria-live="polite"></p>
+          <p data-lp-loi-ma class="mt-1 hidden text-xs text-red-700" role="alert"></p>
+        </details>
 
         <button type="submit" data-lp-nut-dat class="nut-chinh w-full">
           Đặt hàng · {giaVN(sp.giaBan)}

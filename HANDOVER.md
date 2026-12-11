@@ -614,4 +614,27 @@
 
 ## LL-M14 · Mã giảm giá 5% LL838 (11/12/2026)
 - **Agent:** Codex · nhánh `task/LL-M14` · phiếu `D:\AI\_DIEU_PHOI\TASK_LL-M14.md`
-- Trạng thái: đang làm
+- **Trạng thái:** hoàn tất trên nhánh task, chưa push/merge.
+
+### Đã làm
+
+- Thêm cấu hình một chỗ `web/src/lib/ma-giam-gia.ts` cho LL838, hiệu lực 11/12/2026–10/03/2027 theo UTC+7; kiểm tra không phân biệt hoa thường, bỏ khoảng trắng, làm tròn mức giảm xuống bội số 1.000đ.
+- Mở rộng `tinhPhiDichVu`: giảm 5% trên tiền hàng sau giảm combo 50.000đ, không giảm phí khắc tên/hộp quà; tính lại tổng, cọc và COD. Landing `/mua/` và `/lp/` dùng cùng logic, khung mã thu gọn để giữ chiều cao form.
+- `/dat-hang` có ô nhập/áp dụng/bỏ mã, dòng giảm trong bảng tiền, gửi mã và mức giảm qua cả API và endpoint trực tiếp; payOS không được gọi khi có mã để tránh thu số tiền cũ. `/cam-on` hiển thị mức giảm.
+- `create-order.ts` tự xác thực và tính lại mã; mã sai/hết hạn không chặn đơn, không giảm tiền và trả `maLoi`; đơn gửi sheet có thêm `maGiamGia`, `giamMa`.
+- Thêm unit test mã và API, cập nhật E2E `/dat-hang`, thêm E2E áp mã/kiểm payload landing và lưu ảnh 390/1280px tại `docs/kiem-thu/2026-12-11/LL-M14/`.
+
+### Lệnh đã chạy & kết quả
+
+- `npm.cmd test`: đạt **130/130** (25 suites).
+- `npm.cmd run build`: đạt, **29/29 trang**, `16/16` ảnh có biến thể WebP.
+- `node tests/e2e/mua-lp.mjs --chup`: đạt **23/23**; 390px không tràn ngang và 1280px form cao 636px (+139px so với mốc 497px), dưới ngưỡng +140px.
+- `node tests/e2e/giao-dien.mjs`: đạt **21/21** ở 390/1280px; mã sai báo lỗi, LL838 đổi tổng từ 1.499.000đ xuống 1.425.000đ, payload có `maGiamGia` và `giamMa`; không có POST ngoại miền.
+- `node tests/e2e/ma-giam-gia.mjs`: đạt; kiểm tra tổng đổi sau áp mã trên `/dat-hang` và `/mua/`, payload landing chứa LL838; lưu 4 ảnh `dat-hang-390.png`, `dat-hang-1280.png`, `mua-390.png`, `mua-1280.png`.
+- `git diff --check`: đạt.
+
+### Còn lại / giới hạn môi trường
+
+- Chưa commit được: Git không tạo được `.git/index.lock` (`Permission denied`) cho `git checkout`, `git add` và `git commit`. File `web/src/data/anh-sp-kich-thuoc.json` chỉ bị build đổi xuống dòng; đã khôi phục byte theo HEAD và `git diff` xác nhận không còn nội dung khác. Cần môi trường có quyền ghi `.git` để stage/commit.
+- Bốn ảnh nghiệm thu đã lưu tại `docs/kiem-thu/2026-12-11/LL-M14/`; thư mục `docs/kiem-thu/` đang bị `.gitignore` bỏ qua nên ảnh chỉ có trong working directory.
+- Chưa chạy nghiệm thu thủ công ngoài E2E; chưa xác nhận ghi vào Google Sheets thật. Không sửa Apps Script, `products/*`, `giao-dien.json` hay `.env`.

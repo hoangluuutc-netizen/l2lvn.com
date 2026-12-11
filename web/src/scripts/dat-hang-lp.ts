@@ -4,6 +4,7 @@ import { giaVN, layDuLieuSp, type SpRutGon } from './gio-hang';
 import { timBienTheTheoMau } from './bien-the-mau';
 import { veSanPhamMuaKemLP } from './sp-bo-sung';
 import { type QuyTacComboLP } from '../lib/landing-pages';
+import { kiemTraMa } from '../lib/ma-giam-gia';
 import {
   boMuaKem,
   datSoLuongMuaKem,
@@ -173,6 +174,11 @@ export async function khoiTaoLandingPage() {
   const elDsMuaKem = form.querySelector<HTMLElement>('[data-lp-mua-kem-ds]');
   const elLoiMoiMuaThem = form.querySelector<HTMLElement>('[data-lp-loi-moi-mua-them]');
   const stickyGia = document.querySelector<HTMLElement>('[data-sticky-gia]');
+  let maGiamGia = '';
+  const oMaGiamGia = form.querySelector<HTMLInputElement>('[data-lp-ma-giam-gia]');
+  const loiMaGiamGia = form.querySelector<HTMLElement>('[data-lp-loi-ma]');
+  const rowGiamMa = form.querySelector<HTMLElement>('[data-lp-dong-ma]');
+  const trangThaiMa = form.querySelector<HTMLElement>('[data-lp-trang-thai-ma]');
 
   let muaKem: DongMuaKem[] = [];
   let bangSp: Map<string, SpRutGon> | null = null;
@@ -199,6 +205,7 @@ export async function khoiTaoLandingPage() {
       khacTen: oKhacForm?.value ?? '',
       hopQua: Boolean(form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked),
       thanhToan: layThanhToan(),
+      maGiamGia,
     });
   };
 
@@ -295,6 +302,10 @@ export async function khoiTaoLandingPage() {
     elDongGiam.classList.toggle('hidden', kq.giamCombo <= 0);
     elGiamSo.textContent = `-${giaVN(kq.giamCombo)}`;
     elTong.textContent = giaVN(phi.tong);
+    if (rowGiamMa) { rowGiamMa.classList.toggle('hidden', phi.giamMa <= 0); rowGiamMa.querySelector('b')!.textContent = `-${giaVN(phi.giamMa)}`; }
+    if (trangThaiMa) trangThaiMa.textContent = maGiamGia ? `${maGiamGia} · −5%` : '';
+    form.querySelector<HTMLElement>('[data-lp-ap-ma]')?.classList.toggle('hidden', Boolean(maGiamGia));
+    form.querySelector<HTMLElement>('[data-lp-bo-ma]')?.classList.toggle('hidden', !maGiamGia);
     elPhiKhac.textContent = giaVN(phi.phiKhac);
     elPhiHopQua.textContent = giaVN(phi.phiHopQua);
     elDongKhac.classList.toggle('hidden', phi.phiKhac <= 0);
@@ -420,6 +431,15 @@ export async function khoiTaoLandingPage() {
   });
 
   capNhatGia(1);
+  form.querySelector('[data-lp-ap-ma]')?.addEventListener('click', () => {
+    const kq = kiemTraMa(oMaGiamGia?.value ?? '');
+    if (!kq.hopLe) { if (loiMaGiamGia) { loiMaGiamGia.textContent = 'Mã giảm giá không hợp lệ hoặc đã hết hạn.'; loiMaGiamGia.classList.remove('hidden'); } return; }
+    maGiamGia = kq.ma; if (loiMaGiamGia) loiMaGiamGia.classList.add('hidden');
+    const kqDon = tinhTrangThaiDon();
+    window.twoDragonPixel?.('InitiateCheckout', { content_ids: kqDon.dong.map((d) => d.sku), content_type: 'product', num_items: kqDon.soSp, value: kqDon.phi.tong, currency: 'VND' });
+    capNhatGia();
+  });
+  form.querySelector('[data-lp-bo-ma]')?.addEventListener('click', () => { maGiamGia = ''; if (oMaGiamGia) oMaGiamGia.value = ''; capNhatGia(); });
   if (bienTheDangChon && bienTheDangChon.tonKho <= 0) {
     elNutDat.disabled = true;
     elNutDat.textContent = 'Hết màu này';
@@ -551,6 +571,7 @@ export async function khoiTaoLandingPage() {
       khacTen,
       hopQua: f.get('hopQua') === 'on',
       thanhToan,
+      maGiamGia,
     });
     const { phi } = kqDon;
     const ghiChuKhach = String(f.get('ghiChu') ?? '').trim();
@@ -581,6 +602,8 @@ export async function khoiTaoLandingPage() {
       phiHopQua: phi.phiHopQua,
       tienCoc: phi.tienCoc,
       codConLai: phi.codConLai,
+      maGiamGia: phi.maApDung,
+      giamMa: phi.giamMa,
       khacTen,
       lp: cfg.slug,
       cheDoThu: !ENDPOINT,

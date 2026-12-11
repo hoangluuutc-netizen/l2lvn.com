@@ -112,6 +112,14 @@ try {
       await page.waitForFunction(() => document.querySelectorAll('select[name="xa"] option').length > 1);
       await page.locator('select[name="xa"]').selectOption({ index: 1 });
       await page.locator('input[name="diaChi"]').fill('12 Đường Kiểm Thử');
+      const tongTruocMa = await page.locator('[data-tong-tien]').innerText();
+      await page.locator('[data-ma-giam-gia]').fill('ABC');
+      await page.locator('[data-ap-dung-ma]').click();
+      const maSaiBaoLoi = await page.locator('[data-loi-ma-giam-gia]').isVisible();
+      await page.locator('[data-ma-giam-gia]').fill('LL838');
+      await page.locator('[data-ap-dung-ma]').click();
+      const tongSauMa = await page.locator('[data-tong-tien]').innerText();
+      const maDaApDung = await page.locator('[data-dong-giam-ma]').isVisible();
       const consentRequired = await page.evaluate(() => {
         const tb = document.querySelector('[data-thong-bao-bao-mat]');
         return Boolean(tb && tb.getBoundingClientRect().height > 0 && /Chính sách bảo mật/.test(tb.textContent || '') && !document.querySelector('input[type="checkbox"][name="dongY"]'));
@@ -121,9 +129,10 @@ try {
       await page.waitForURL('**/cam-on', { timeout: 10000 });
       const fakeOrderSaved = await page.evaluate(() => {
         const raw = sessionStorage.getItem('2dragon-don-cuoi');
-        return raw ? JSON.parse(raw).hoTen === 'Khách kiểm thử' : false;
+        const don = raw ? JSON.parse(raw) : null;
+        return don?.hoTen === 'Khách kiểm thử' && don.maGiamGia === 'LL838' && don.giamMa > 0;
       });
-      kt(`${width}px form có thông báo bảo mật đầu trang (không ô tích), báo lỗi thiếu dữ liệu và nhận phản hồi giả`, checkoutReady && validationShown && consentRequired && stillOnCheckout && fakeOrderSaved, `form=${checkoutReady}; lỗi=${validationShown}; thông báo bảo mật=${consentRequired}; ở lại form=${stillOnCheckout}; đơn giả=${fakeOrderSaved}`);
+      kt(`${width}px form bảo mật, kiểm mã giảm giá và gửi đơn`, checkoutReady && validationShown && consentRequired && stillOnCheckout && maSaiBaoLoi && maDaApDung && tongTruocMa !== tongSauMa && fakeOrderSaved, `form=${checkoutReady}; lỗi form=${validationShown}; mã sai=${maSaiBaoLoi}; mã áp dụng=${maDaApDung}; tổng ${tongTruocMa} → ${tongSauMa}; payload=${fakeOrderSaved}`);
     }
     if (width === 390) {
       await page.goto(new URL('/lp/vi-da-nguyen-khoi', base).href, { waitUntil: 'domcontentloaded' });

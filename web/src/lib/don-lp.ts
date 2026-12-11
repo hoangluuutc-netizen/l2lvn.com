@@ -37,6 +37,7 @@ export interface TinhTongDonLPInput {
   khacTen?: string;
   hopQua?: boolean;
   thanhToan: 'COD' | 'CK';
+  maGiamGia?: string;
 }
 
 export interface KetQuaDonLP {
@@ -151,6 +152,7 @@ export function tinhTongDonLP(input: TinhTongDonLPInput): KetQuaDonLP {
     khacTen: input.khacTen ?? '',
     hopQua: Boolean(input.hopQua),
     thanhToan: input.thanhToan,
+    maGiamGia: input.maGiamGia,
   });
 
   const soTienGiamChu = dinhDangVND(PHI_DICH_VU.soTienGiamDon);
