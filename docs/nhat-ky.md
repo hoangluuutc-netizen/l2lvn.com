@@ -49,3 +49,4 @@
 | 11/12/2026 | LL-M8 (Codex): bảng cập nhật sản phẩm V2 nhiều màu (≥3 màu × 4–12 ảnh/màu), thư mục ảnh gốc theo SKU/màu, CAP-NHAT-SAN-PHAM.bat, mau-anh.csv; test 111/111, build 29 trang, e2e 81/81; products.csv không đổi | Đã đẩy |
 - 11/12/2026 · Đẩy LL-M9 (chọn màu, 4–12 ảnh/màu) + LL-M12 (landing: khối Thường được mua kèm trong form đặt hàng); test 123/123, e2e đạt; l2lvn.com cập nhật.
 - 11/12/2026 · LL-M13: khẩu hiệu đầu trang vàng nổi bật; Đặt hàng bỏ ô tích → thông báo bảo mật đầu form; địa chỉ bỏ BT3-03; chữ nhỏ ghi LUXURY AND LIFESTYLE; xóa câu La Pelle. Test 123/123, e2e đạt.
+- 11/12/2026 · LL-M14 (Codex): mã LL838 giảm 5% tiền hàng sau combo, hiệu lực 11/12/2026–10/03/2027, ô mã trên nút Đặt hàng (/dat-hang + landing), API tự tính lại. Test 130/130, e2e đạt; đã đẩy.
