@@ -86,7 +86,8 @@ export function veSanPhamBoSung({ dsEl, bang, gio, onThem }: TuyChonSpBoSung) {
         location.href = p.url;
         return;
       }
-      themVaoGio(p.sku, p.mau[0] ?? '', '', 1);
+      const mauConHang = p.bienThe?.find((b) => b.tonKho > 0)?.mau ?? p.mau[0] ?? '';
+      themVaoGio(p.sku, mauConHang, '', 1);
       onThem();
     });
 

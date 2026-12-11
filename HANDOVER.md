@@ -528,3 +528,48 @@
 - HEIC phụ thuộc khả năng giải mã của `sharp`; nếu không đọc được, công cụ báo tệp ảnh cụ thể và không đưa sản phẩm đó lên web. Đóng Excel trước khi chạy để công cụ ghi trạng thái vào workbook.
 - Chưa commit: theo yêu cầu của Claude để nguyên thay đổi trong working tree; không push/merge.
 - Diff `products/products.csv`: **không có**. Workbook V2, ảnh trong `products/anh-goc/`, sao lưu và báo cáo được ignore theo đúng phiếu; `products/mau-anh.csv` được giữ trong phạm vi theo dõi.
+
+## LL-M9 — Hiển thị sản phẩm theo màu, mỗi màu 4–12 ảnh
+
+- **Ngày:** 11/12/2026
+- **Agent:** Antigravity
+- **TASK:** `.dieuphoi/TASK_LL-M9.md`
+- **Nhánh:** `task/LL-M9`
+- **Trạng thái:** hoàn tất trên nhánh task, chưa push/merge.
+
+### Đã làm
+
+- **Hàm trợ giúp biến thể màu (`web/src/scripts/bien-the-mau.ts`, re-export ở `web/src/lib/san-pham.ts`):**
+  - Thêm `slugMau` (khớp `tenMauThuong`), `timBienTheTheoMau` (khớp `?mau=` không dấu hoặc tên đầy đủ, fallback về màu đầu), `taoUrlTheoMau`, `tongHopAnhJsonLd` (gom ảnh mọi màu, loại trùng, giới hạn 10 ảnh đầu), `anhDaiDienTheoMau` và `tonKhoTheoMau`.
+  - Hỗ trợ biến môi trường `LL_PRODUCTS_DIR` (và tham số tùy chọn ở `laySanPham`) để test đọc dữ liệu tạm 3 màu × 6 ảnh mà không sửa `products/products.csv` hay `products/mau-anh.csv`; sắp biến thể theo `thu_tu`.
+- **Trang sản phẩm (`web/src/pages/san-pham/[sku].astro`, `web/src/components/ThanhMuaDay.astro`):**
+  - Sản phẩm có từ 2 màu trở lên: dãy ô màu (`Màu: <tên>` + chấm màu `maMau`) đặt ngay dưới giá; bấm màu đổi toàn bộ dải ảnh chính + ảnh nhỏ sang 4–12 ảnh của màu đó và về ảnh 1, ghi `?mau=<ten-mau-khong-dau>` bằng `history.replaceState` (không tăng lịch sử trình duyệt), tải lại URL mở đúng màu.
+  - Màu hết hàng (`tonKho <= 0`): hiện nhãn `"Hết màu này"`, vẫn xem đủ ảnh của màu đó nhưng khóa các nút mua (`Đặt hàng ngay`, `Thêm vào giỏ hàng`, thanh mua đáy `ThanhMuaDay`).
+  - Từ 5 ảnh trở lên: hàng ảnh nhỏ cuộn ngang được (điện thoại vuốt kèm hé cạnh ảnh thứ 5; máy tính có mũi tên `‹` / `›` và cuộn ngang), ảnh đang xem có viền chọn rõ; ảnh màu chưa chọn không tạo `<img>` khi tải trang đầu mà nạp lười khi khách đổi màu, dùng hệ `srcset`/`sizes` của `anh-nhieu-co.ts`.
+  - Sản phẩm chỉ 1 màu (4 sản phẩm thật hiện tại): giữ nguyên hiển thị hiện có, không thêm dãy màu thừa.
+  - **Product JSON-LD:** `image` liệt kê mảng ảnh của mọi màu (tối đa 10 ảnh đầu, phần tử đầu khớp `og:image`), kèm `color` và `hasVariant` (khi có nhiều màu).
+- **Thẻ sản phẩm (`web/src/components/TheSanPham.astro`):**
+  - Ảnh thẻ là ảnh 1 của màu đầu; sản phẩm nhiều màu hiện tối đa 4 chấm màu (`+N` nếu nhiều hơn) ngay dưới tên; máy tính rê chuột/focus chấm màu đổi ảnh thẻ sang ảnh 1 của màu đó; bấm chấm màu mở thẳng trang sản phẩm đúng `?mau=`. Sản phẩm 1 màu giữ nguyên chiều cao thẻ như LL-M6.
+- **Landing page, giỏ hàng & đặt hàng (`web/src/pages/lp/[slug].astro`, `web/src/scripts/dat-hang-lp.ts`, `web/src/pages/du-lieu-sp.json.ts`, `web/src/scripts/gio-hang.ts`, `web/src/components/TuiHangTruot.astro`, `web/src/pages/gio-hang.astro`, `web/src/scripts/dat-hang.ts`, `web/src/scripts/sp-bo-sung.ts`):**
+  - Landing `/lp/[slug]`: chọn màu ở Hero hoặc form đặt hàng đồng bộ 2 chiều, đổi toàn bộ ảnh theo màu (hỗ trợ 4–12 ảnh) và khóa nút đặt nếu màu hết hàng; giữ nguyên giao diện cho `VN.UW.N01` 1 màu.
+  - `/du-lieu-sp.json` bổ sung `bienThe` (tên màu, mã màu, tồn kho màu, ảnh đại diện màu) giữ nguyên toàn bộ trường cũ tương thích `create-order`.
+  - Ngăn giỏ trượt (`TuiHangTruot`), `/gio-hang`, `/dat-hang` hiển thị đúng tên màu, ảnh đại diện của màu đó, đường dẫn `?mau=` và giới hạn số lượng theo tồn kho từng màu; sửa trùng thuộc tính `data-tui-giam` với dòng giảm giá ở `TuiHangTruot.astro` (`data-tui-giam-gia`).
+- **Kiểm thử & ảnh chụp nghiệm thu (`web/tests/bien-the-mau.test.mts`, `web/tests/seo-danh-muc.test.mts`, `web/tests/e2e/bien-the-mau.mjs`, `docs/kiem-thu/2026-12-11/`):**
+  - Thêm 6 unit test cho `slugMau`, `timBienTheTheoMau` + fallback, `taoUrlTheoMau`, `tongHopAnhJsonLd`, tồn/ảnh theo màu trong giỏ và đọc fixture 3 màu × 6 ảnh.
+  - Thêm kịch bản E2E `web/tests/e2e/bien-the-mau.mjs` dựng bản thử 3 màu × 6 ảnh vào thư mục tạm (không chạm `products/` thật), kiểm ở `390px` và `1280px`.
+  - Lưu ảnh chụp trước/sau vào `docs/kiem-thu/2026-12-11/` (`truoc-sp-390.png`, `truoc-sp-1280.png`, `sau-sp-390-mau1.png`, `sau-sp-390-mau2.png`, `sau-sp-1280-mau1.png`, `sau-sp-1280-mau2.png`).
+
+### Lệnh đã chạy và kết quả
+
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build`: đạt, **29/29 trang**, `16/16` ảnh có biến thể WebP.
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd test`: đạt **117/117** (23 suites, 0 lỗi).
+- `Set-Location web; node tests/e2e/bien-the-mau.mjs --chup`: đạt **21/21** ở `390px` và `1280px` (0 tràn ngang, 0 lỗi console/HTTP, bấm màu đổi 6 ảnh, `?mau=` dùng `replaceState`, cuộn đủ 6 ảnh nhỏ, tải lại đúng màu, giỏ hiện đúng màu 2 + ảnh màu 2, màu 3 hết hàng khóa nút mua, thẻ sản phẩm rê chuột đổi ảnh và bấm mở `?mau=`, 4 sản phẩm thật giữ nguyên).
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run test:e2e`: đạt **21/21** (`giao-dien.mjs`) + **60/60** (`san-pham-di-dong.mjs`).
+- `git diff --check`: đạt (không có lỗi khoảng trắng; `products/*`, `giao-dien.json`, `web/tools/san-pham/**`, `web/functions/**` không thay đổi).
+
+### Chưa xong / rủi ro
+
+- Đã bổ sung trường `bienThe` trong `web/src/pages/du-lieu-sp.json.ts` và đọc ảnh/tồn theo màu ở `web/src/pages/gio-hang.astro` (hai tệp hỗ trợ giỏ hàng ngoài danh sách nêu tên ngắn gọn trong phiếu, nhưng giữ nguyên 100% trường cũ để `create-order` tương thích hoàn toàn) nhằm bảo đảm trang `/gio-hang` và ngăn giỏ trượt đều hiển thị đúng ảnh đại diện của màu 2 theo kịch bản nghiệm thu.
+- Landing `/lp/vi-da-nguyen-khoi` hiện dùng sản phẩm thật `VN.UW.N01` (1 màu), nên phần đổi ảnh nhiều màu trên `/lp/` mới được kiểm tra bằng code + tương tác trên bản 1 màu; khi `VN.UW.N01` được cập nhật đủ 3 màu trong bảng V2 nên kiểm nhanh 1 lượt trên `/lp/vi-da-nguyen-khoi`.
+- Cảm giác vuốt ngang hàng 6–12 ảnh nhỏ trên màn hình cảm ứng iOS/Android thật nên được kiểm nhanh khi chủ shop nghiệm thu.
+- Trang sản phẩm hiện không có hộp phóng to (lightbox); khi cần bổ sung lightbox sau này có thể đọc trực tiếp danh sách ảnh của màu đang chọn từ `#du-lieu-bien-the-sp`.

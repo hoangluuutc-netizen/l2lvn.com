@@ -6,7 +6,7 @@ import TheSanPham from '../../components/TheSanPham.astro';
 import ThanhMuaDay from '../../components/ThanhMuaDay.astro';
 import TuiHangTruot from '../../components/TuiHangTruot.astro';
 import GioiThieuSanPham from '../../components/GioiThieuSanPham.astro';
-import { laySanPham, giaVN, maMau } from '../../lib/san-pham';
+import { laySanPham, giaVN, maMau, slugMau, taoUrlTheoMau, tongHopAnhJsonLd } from '../../lib/san-pham';
 import { layGioiThieuSp } from '../../lib/gioi-thieu-sp';
 import { tachThongSoSanPham } from '../../lib/thong-so';
 import { CHINH_SACH, SHOP } from '../../lib/shop';
@@ -23,7 +23,14 @@ const { sp } = Astro.props;
 const gioiThieu = layGioiThieuSp(sp);
 const thongSo = tachThongSoSanPham(sp);
 const lienQuan = ds.filter((s) => s.sku !== sp.sku && s.danhMuc.slug === sp.danhMuc.slug).slice(0, 4);
+const bienThe = sp.bienThe.length
+  ? sp.bienThe
+  : [{ mau: sp.mau[0] ?? '', maMau: sp.mau[0] ? maMau(sp.mau[0]) : '#B8A88E', tonKho: sp.tonKho, anh: sp.anh }];
+const coNhieuMau = bienThe.length > 1;
+const bienTheDau = bienThe[0];
+const anhHienDau = bienTheDau?.anh?.length ? bienTheDau.anh : sp.anh;
 const hetHang = sp.tonKho <= 0;
+const hetMauDau = (bienTheDau?.tonKho ?? sp.tonKho) <= 0;
 const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
 const laViDaNam = sp.danhMuc.slug === 'vi-da-nam';
 const tenChuyenTrang = `sp-anh-${sp.sku.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
@@ -38,15 +45,34 @@ const moTaCanhGia =
     ? `${cauTaoGon}. ${thongSo.moTaChiTiet}`
     : thongSo.moTaChiTiet;
 const moTaSanPham = moTaSeoNgon(`${sp.ten}${thongSo.kichThuoc ? ` — kích thước ${thongSo.kichThuoc};` : ''} Giá ${giaVN(sp.giaBan)}, miễn phí giao hàng toàn quốc.`);
-const anhSanPhamSeo = new URL(sp.anh[0] ?? '/og-mac-dinh.png', Astro.site).toString();
+const anhSanPhamSeo = new URL(anhHienDau[0] ?? sp.anh[0] ?? '/og-mac-dinh.png', Astro.site).toString();
+const dsAnhJsonLd = tongHopAnhJsonLd(bienThe, sp.anh, 10).map((a) => new URL(a, Astro.site).toString());
+const anhJsonLd = dsAnhJsonLd.length > 0 ? dsAnhJsonLd : [anhSanPhamSeo];
 const urlSanPhamSeo = new URL(sp.url, Astro.site).toString();
 const productJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: sp.ten,
-  image: anhSanPhamSeo,
+  image: anhJsonLd,
   description: moTaSanPham,
   sku: sp.sku,
+  ...(sp.mau.length === 1 ? { color: sp.mau[0] } : sp.mau.length > 1 ? { color: sp.mau } : {}),
+  ...(coNhieuMau ? {
+    hasVariant: bienThe.map((b) => ({
+      '@type': 'Product',
+      sku: `${sp.sku}-${slugMau(b.mau).toUpperCase()}`,
+      name: `${sp.ten} - ${b.mau}`,
+      color: b.mau,
+      ...(b.anh[0] ? { image: new URL(b.anh[0], Astro.site).toString() } : {}),
+      offers: {
+        '@type': 'Offer',
+        price: sp.giaBan,
+        priceCurrency: 'VND',
+        availability: `https://schema.org/${b.tonKho > 0 ? 'InStock' : 'OutOfStock'}`,
+        url: new URL(taoUrlTheoMau(sp.url, b.mau, true), Astro.site).toString(),
+      },
+    })),
+  } : {}),
   ...(sp.xuatXu ? { countryOfOrigin: sp.xuatXu } : {}),
   brand: { '@type': 'Brand', name: 'L&L LUXURY AND LIFESTYLE' },
   offers: {
@@ -58,6 +84,34 @@ const productJsonLd = {
   },
 };
 const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c');
+const duLieuBienTheClient = {
+  sku: sp.sku,
+  ten: sp.ten,
+  hetHang,
+  coNhieuMau,
+  tenChuyenTrang,
+  bienThe: bienThe.map((b) => ({
+    mau: b.mau,
+    slug: slugMau(b.mau),
+    maMau: b.maMau,
+    tonKho: b.tonKho,
+    anh: (b.anh.length ? b.anh : sp.anh).map((src) => {
+      const metaChinh = thuocTinhAnh(src, 640, 800, '(max-width: 768px) 100vw, 50vw');
+      const metaNho = thuocTinhAnh(src, 160, 160, '(max-width: 768px) 25vw, 12vw');
+      return {
+        src,
+        srcset: metaChinh.srcset ?? '',
+        sizes: metaChinh.sizes ?? '',
+        thumbSrcset: metaNho.srcset ?? '',
+        thumbSizes: metaNho.sizes ?? '',
+        width: metaChinh.width,
+        height: metaChinh.height,
+        vuong: Boolean(metaChinh.width && metaChinh.height && metaChinh.width === metaChinh.height),
+      };
+    }),
+  })),
+};
+const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u003c');
 ---
 <Base
   title={sp.ten}
@@ -73,14 +127,14 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
     <!-- Ảnh sản phẩm -->
     <div class="min-w-0">
       <div data-khung-anh class="relative overflow-hidden border border-[#D4CEC3] bg-white">
-        {sp.anh.length > 0 ? (
+        {anhHienDau.length > 0 ? (
           <div
             data-ray-anh
             tabindex="0"
             aria-label={`Thư viện ảnh ${sp.ten}`}
             class="flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth motion-reduce:scroll-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {sp.anh.map((a, i) => {
+            {anhHienDau.map((a, i) => {
               const vuong = laAnhVuong(a);
               return (
                 <div
@@ -118,39 +172,78 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
         {sp.phanTramGiam && (
           <span class="pointer-events-none absolute right-3 top-3 z-10 bg-than px-2.5 py-1 text-xs font-semibold tracking-[0.1em] text-trang">-{sp.phanTramGiam}%</span>
         )}
-        {hetHang && (
-          <span class="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-than/85 py-2 text-center text-xs hoa font-semibold text-kem">Tạm hết hàng</span>
-        )}
+        <span
+          data-nhan-het-hang
+          class:list={[
+            'pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-than/85 py-2 text-center text-xs hoa font-semibold text-kem',
+            !(hetHang || hetMauDau) && 'hidden',
+          ]}
+        >
+          {hetHang ? 'Tạm hết hàng' : 'Hết màu này'}
+        </span>
       </div>
 
-      {sp.anh.length > 1 && (
-        <div class="mt-2 grid grid-cols-4 gap-2 md:mt-3 md:gap-2.5" data-thu-vien>
-          {sp.anh.map((a, i) => {
-            const vuong = laAnhVuong(a);
-            return (
-              <button
-                type="button"
-                data-chon-anh={a}
-                data-chi-so-anh={i}
-                data-chon-srcset={thuocTinhAnh(a, 640, 800, '(max-width: 768px) 100vw, 50vw').srcset ?? ''}
-                data-anh-vuong={vuong ? '1' : '0'}
-                aria-label={`Xem ảnh ${i + 1} của ${sp.ten}`}
-                aria-pressed={i === 0 ? 'true' : 'false'}
-                class:list={[
-                  'h-14 min-h-11 overflow-hidden border bg-white transition md:aspect-square md:h-auto',
-                  i === 0 ? 'border-than ring-1 ring-than' : 'border-than/15 hover:border-than/60',
-                ]}
-              >
-                <img
-                  src={a}
-                  {...thuocTinhAnh(a, 640, 640, '(max-width: 768px) 25vw, 12vw')}
-                  alt=""
-                  class:list={['h-full w-full', vuong ? 'bg-white object-contain' : 'object-cover']}
-                  loading="lazy"
-                />
-              </button>
-            );
-          })}
+      {anhHienDau.length > 1 && (
+        <div class="relative mt-2 md:mt-3" data-thu-vien-khung>
+          <button
+            type="button"
+            data-thu-vien-truoc
+            aria-label="Ảnh trước"
+            disabled
+            class:list={[
+              'absolute left-1 top-1/2 z-10 h-9 w-9 -translate-y-1/2 place-items-center border border-than/25 bg-white/95 text-base font-semibold text-than shadow-sm transition hover:border-than hover:bg-than hover:text-kem disabled:pointer-events-none disabled:opacity-0',
+              anhHienDau.length >= 5 ? 'hidden md:grid' : 'hidden',
+            ]}
+          >
+            ‹
+          </button>
+          <div
+            data-thu-vien
+            class:list={[
+              anhHienDau.length >= 5
+                ? 'flex gap-2 overflow-x-auto scroll-smooth snap-x snap-mandatory motion-reduce:scroll-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-2.5'
+                : 'grid grid-cols-4 gap-2 md:gap-2.5',
+            ]}
+          >
+            {anhHienDau.map((a, i) => {
+              const vuong = laAnhVuong(a);
+              return (
+                <button
+                  type="button"
+                  data-chon-anh={a}
+                  data-chi-so-anh={i}
+                  data-chon-srcset={thuocTinhAnh(a, 640, 800, '(max-width: 768px) 100vw, 50vw').srcset ?? ''}
+                  data-anh-vuong={vuong ? '1' : '0'}
+                  aria-label={`Xem ảnh ${i + 1} của ${sp.ten}`}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                  class:list={[
+                    'h-14 min-h-11 overflow-hidden border bg-white transition md:aspect-square md:h-auto',
+                    anhHienDau.length >= 5 && 'w-[calc((100%-1.75rem)/4.35)] shrink-0 snap-start md:w-[calc((100%-2.5rem)/5)]',
+                    i === 0 ? 'border-than ring-1 ring-than' : 'border-than/15 hover:border-than/60',
+                  ]}
+                >
+                  <img
+                    src={a}
+                    {...thuocTinhAnh(a, 160, 160, '(max-width: 768px) 25vw, 12vw')}
+                    alt=""
+                    class:list={['h-full w-full', vuong ? 'bg-white object-contain' : 'object-cover']}
+                    loading="lazy"
+                  />
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            data-thu-vien-sau
+            aria-label="Ảnh sau"
+            class:list={[
+              'absolute right-1 top-1/2 z-10 h-9 w-9 -translate-y-1/2 place-items-center border border-than/25 bg-white/95 text-base font-semibold text-than shadow-sm transition hover:border-than hover:bg-than hover:text-kem disabled:pointer-events-none disabled:opacity-0',
+              anhHienDau.length >= 5 ? 'hidden md:grid' : 'hidden',
+            ]}
+          >
+            ›
+          </button>
         </div>
       )}
     </div>
@@ -176,6 +269,41 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
         {sp.giaGoc && <s class="text-base text-than/65">{giaVN(sp.giaGoc)}</s>}
       </div>
 
+      <!-- Dãy ô màu ngay dưới giá (chỉ hiển thị khi sản phẩm có từ 2 màu trở lên) -->
+      {coNhieuMau && (
+        <fieldset class="mt-4" data-chon-mau-sp>
+          <legend class="flex flex-wrap items-center gap-2 text-xs font-semibold text-than">
+            <span>Màu: <strong data-ten-mau-dang-chon class="font-semibold text-than">{bienTheDau.mau}</strong></span>
+            <span data-trang-thai-mau class:list={['text-xs font-semibold text-red-700', !hetMauDau && 'hidden']}>Hết màu này</span>
+          </legend>
+          <div class="mt-2 flex flex-wrap gap-2">
+            {bienThe.map((b, i) => (
+              <label class="cursor-pointer">
+                <input
+                  type="radio"
+                  name="mau"
+                  value={b.mau}
+                  data-ma-mau={b.maMau}
+                  data-mau-slug={slugMau(b.mau)}
+                  data-ton-mau={b.tonKho}
+                  checked={i === 0}
+                  class="peer sr-only"
+                />
+                <span
+                  class:list={[
+                    'chip gap-2 peer-checked:border-than peer-checked:bg-than peer-checked:text-kem',
+                    b.tonKho <= 0 && 'opacity-65 line-through decoration-than/50 peer-checked:decoration-kem/60',
+                  ]}
+                >
+                  <i class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/65 shadow-[0_0_0_1px_rgba(21,20,18,0.28)]" style={`background:${b.maMau}`}></i>
+                  <span>{b.mau}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       <p data-mo-ta-canh-gia class="mt-3 text-sm leading-relaxed text-than/80 md:mt-4 md:text-base">{moTaCanhGia}</p>
 
       <!-- Tóm tắt thông số nhanh ngay trên nút mua -->
@@ -196,8 +324,8 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
         </div>
       </div>
 
-      <!-- Chọn màu -->
-      {sp.mau.length > 0 && (
+      <!-- Chọn màu (giữ nguyên vị trí cũ cho sản phẩm 1 màu hiện tại) -->
+      {!coNhieuMau && sp.mau.length > 0 && (
         <fieldset class="mt-6">
           <legend class="text-xs hoa font-semibold text-than">Màu sắc</legend>
           <div class="mt-2.5 flex flex-wrap gap-2">
@@ -285,11 +413,11 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
             </button>
           ) : (
             <div class="grid gap-2.5 sm:grid-cols-2">
-              <button type="button" data-dat-ngay class="nut-chinh w-full whitespace-nowrap px-5">
+              <button type="button" data-dat-ngay disabled={hetMauDau} class="nut-chinh w-full whitespace-nowrap px-5">
                 Đặt hàng ngay
               </button>
-              <button type="button" data-them class="nut-toi w-full whitespace-nowrap px-5">
-                Thêm vào giỏ hàng
+              <button type="button" data-them disabled={hetMauDau} class="nut-toi w-full whitespace-nowrap px-5 disabled:cursor-not-allowed disabled:opacity-50">
+                {hetMauDau ? 'Hết màu này' : 'Thêm vào giỏ hàng'}
               </button>
             </div>
           )
@@ -495,15 +623,52 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
       </div>
     </section>
   )}
-  {CO_DAT_HANG && <ThanhMuaDay giaBan={sp.giaBan} hetHang={hetHang} tenSanPham={sp.ten} />}
+  {CO_DAT_HANG && <ThanhMuaDay giaBan={sp.giaBan} hetHang={hetHang} hetMau={hetMauDau} tenSanPham={sp.ten} />}
   {CO_DAT_HANG && <TuiHangTruot />}
+  <script id="du-lieu-bien-the-sp" type="application/json" is:inline set:html={jsonBienTheAnToan} />
 </Base>
 
 <script>
   import { themVaoGio, moTuiTruot } from '../../scripts/gio-hang';
+  import { timBienTheTheoMau } from '../../scripts/bien-the-mau';
   import { chuyenSangMm, dinhDangCm, goiYSize, tinhSizeTheoCongThucVN } from '../../lib/goi-y-size';
 
-  const sku = decodeURIComponent(location.pathname.split('/').pop() ?? '').toUpperCase();
+  interface AnhBienTheClient {
+    src: string;
+    srcset: string;
+    sizes: string;
+    thumbSrcset: string;
+    thumbSizes: string;
+    width: number;
+    height: number;
+    vuong: boolean;
+  }
+  interface BienTheClient {
+    mau: string;
+    slug: string;
+    maMau: string;
+    tonKho: number;
+    anh: AnhBienTheClient[];
+  }
+  interface DuLieuSpClient {
+    sku: string;
+    ten: string;
+    hetHang: boolean;
+    coNhieuMau: boolean;
+    tenChuyenTrang: string;
+    bienThe: BienTheClient[];
+  }
+
+  const duLieuSp = (() => {
+    try {
+      const raw = document.getElementById('du-lieu-bien-the-sp')?.textContent;
+      return raw ? (JSON.parse(raw) as DuLieuSpClient) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const sku = duLieuSp?.sku ?? decodeURIComponent(location.pathname.split('/').pop() ?? '').toUpperCase();
   const nutThemChinh = document.querySelector<HTMLButtonElement>('[data-them]');
   const nutThemDay = document.querySelector<HTMLButtonElement>('[data-them-day]');
   const cacNutThem = [nutThemChinh, nutThemDay].filter((el): el is HTMLButtonElement => Boolean(el));
@@ -511,10 +676,15 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
     document.querySelector<HTMLButtonElement>('[data-dat-ngay]'),
     document.querySelector<HTMLButtonElement>('[data-dat-ngay-day]'),
   ].filter((el): el is HTMLButtonElement => Boolean(el));
-  const nhanGoc = new Map<HTMLButtonElement, string>(cacNutThem.map((b) => [b, b.textContent?.trim() ?? '']));
+  const nhanGoc = new Map<HTMLButtonElement, string>([
+    ...(nutThemChinh ? [[nutThemChinh, duLieuSp?.hetHang ? 'Tạm hết hàng' : 'Thêm vào giỏ hàng'] as const] : []),
+    ...(nutThemDay ? [[nutThemDay, duLieuSp?.hetHang ? 'Tạm hết hàng' : '+ Giỏ hàng'] as const] : []),
+  ]);
   let henKhoiPhucNut: ReturnType<typeof setTimeout> | null = null;
+  let bienTheHienTai: BienTheClient | null = duLieuSp?.bienThe[0] ?? null;
 
   const docBienTheHopLe = () => {
+    if (duLieuSp?.hetHang || (bienTheHienTai && bienTheHienTai.tonKho <= 0)) return null;
     const size = document.querySelector<HTMLInputElement>('input[name=size]:checked')?.value ?? '';
     if (document.querySelector('input[name=size]') && !size) {
       const loiSize = document.querySelector<HTMLElement>('[data-loi-size]');
@@ -523,7 +693,7 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
       return null;
     }
     document.querySelector('[data-loi-size]')?.classList.add('hidden');
-    const mau = document.querySelector<HTMLInputElement>('input[name=mau]:checked')?.value ?? '';
+    const mau = document.querySelector<HTMLInputElement>('input[name=mau]:checked')?.value ?? bienTheHienTai?.mau ?? '';
     return { mau, size };
   };
 
@@ -539,6 +709,7 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
     });
     henKhoiPhucNut = setTimeout(() => {
       cacNutThem.forEach((b) => {
+        if (b.disabled) return;
         const goc = nhanGoc.get(b);
         if (goc) b.textContent = goc;
       });
@@ -581,47 +752,82 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
     obsThanhMua.observe(nutThemChinh);
   }
 
-  const hinh = document.querySelector<HTMLElement>('[data-hinh-minh-hoa]');
-  document.querySelectorAll<HTMLInputElement>('input[name=mau]').forEach((el) => {
-    el.addEventListener('change', () => {
-      if (hinh && el.dataset.maMau) hinh.style.color = el.dataset.maMau;
-    });
-  });
-
-  // Thư viện ảnh vuốt ngang (scroll-snap) đồng bộ với ảnh nhỏ
+  // Thư viện ảnh vuốt ngang (scroll-snap), hàng ảnh nhỏ cuộn ngang từ 5 ảnh và đổi theo màu
   const rayAnh = document.querySelector<HTMLElement>('[data-ray-anh]');
-  const dsAnhNho = [...document.querySelectorAll<HTMLButtonElement>('[data-chon-anh]')];
-  if (rayAnh && dsAnhNho.length) {
-    let chiSoHienTai = 0;
-    const giamChuyenDong = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const thuVien = document.querySelector<HTMLElement>('[data-thu-vien]');
+  const nutThuVienTruoc = document.querySelector<HTMLButtonElement>('[data-thu-vien-truoc]');
+  const nutThuVienSau = document.querySelector<HTMLButtonElement>('[data-thu-vien-sau]');
+  const giamChuyenDong = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const datAnhNho = (idx: number) => {
-      chiSoHienTai = Math.max(0, Math.min(idx, dsAnhNho.length - 1));
-      dsAnhNho.forEach((b, i) => {
-        const chon = i === chiSoHienTai;
-        b.classList.toggle('border-than', chon);
-        b.classList.toggle('ring-1', chon);
-        b.classList.toggle('ring-than', chon);
-        b.classList.toggle('border-than/15', !chon);
-        b.setAttribute('aria-pressed', chon ? 'true' : 'false');
+  let dsAnhNho: HTMLButtonElement[] = [...document.querySelectorAll<HTMLButtonElement>('[data-chon-anh]')];
+  let chiSoHienTai = 0;
+
+  const capNhatNutCuonThumb = () => {
+    if (!thuVien || !nutThuVienTruoc || !nutThuVienSau) return;
+    const nhieuAnh = dsAnhNho.length >= 5;
+    nutThuVienTruoc.classList.toggle('md:grid', nhieuAnh);
+    nutThuVienSau.classList.toggle('md:grid', nhieuAnh);
+    if (!nhieuAnh) {
+      nutThuVienTruoc.disabled = true;
+      nutThuVienSau.disabled = true;
+      return;
+    }
+    const maxScroll = Math.max(0, thuVien.scrollWidth - thuVien.clientWidth);
+    nutThuVienTruoc.disabled = thuVien.scrollLeft <= 2;
+    nutThuVienSau.disabled = maxScroll <= 2 || thuVien.scrollLeft >= maxScroll - 2;
+  };
+
+  const duaThumbVaoTamNhin = (btn: HTMLButtonElement) => {
+    if (!thuVien || dsAnhNho.length < 5) return;
+    const left = btn.offsetLeft;
+    const right = left + btn.offsetWidth;
+    const viewLeft = thuVien.scrollLeft;
+    const viewRight = viewLeft + thuVien.clientWidth;
+    if (left < viewLeft) {
+      thuVien.scrollTo({ left, behavior: giamChuyenDong() ? 'auto' : 'smooth' });
+    } else if (right > viewRight) {
+      thuVien.scrollTo({ left: right - thuVien.clientWidth, behavior: giamChuyenDong() ? 'auto' : 'smooth' });
+    }
+  };
+
+  const datAnhNho = (idx: number) => {
+    if (!dsAnhNho.length) return;
+    chiSoHienTai = Math.max(0, Math.min(idx, dsAnhNho.length - 1));
+    dsAnhNho.forEach((b, i) => {
+      const chon = i === chiSoHienTai;
+      b.classList.toggle('border-than', chon);
+      b.classList.toggle('ring-1', chon);
+      b.classList.toggle('ring-than', chon);
+      b.classList.toggle('border-than/15', !chon);
+      b.setAttribute('aria-pressed', chon ? 'true' : 'false');
+    });
+    const nutChon = dsAnhNho[chiSoHienTai];
+    if (nutChon) duaThumbVaoTamNhin(nutChon);
+    capNhatNutCuonThumb();
+  };
+
+  const denSlide = (idx: number, tucThi = false) => {
+    if (!rayAnh || !dsAnhNho.length) return;
+    const mucTieu = Math.max(0, Math.min(idx, dsAnhNho.length - 1));
+    datAnhNho(mucTieu);
+    const rong = rayAnh.clientWidth;
+    if (rong > 0) {
+      rayAnh.scrollTo({
+        left: mucTieu * rong,
+        behavior: tucThi || giamChuyenDong() ? 'auto' : 'smooth',
       });
-    };
+    }
+  };
 
-    const denSlide = (idx: number, tucThi = false) => {
-      const mucTieu = Math.max(0, Math.min(idx, dsAnhNho.length - 1));
-      datAnhNho(mucTieu);
-      const rong = rayAnh.clientWidth;
-      if (rong > 0) {
-        rayAnh.scrollTo({
-          left: mucTieu * rong,
-          behavior: tucThi || giamChuyenDong() ? 'auto' : 'smooth',
-        });
-      }
-    };
-
+  const ganSuKienThumb = () => {
     dsAnhNho.forEach((btn, i) => {
       btn.addEventListener('click', () => denSlide(i));
     });
+    capNhatNutCuonThumb();
+  };
+
+  if (rayAnh && dsAnhNho.length) {
+    ganSuKienThumb();
 
     let choCuon = false;
     rayAnh.addEventListener(
@@ -653,7 +859,159 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
     window.addEventListener('resize', () => {
       const rong = rayAnh.clientWidth;
       if (rong > 0) rayAnh.scrollTo({ left: chiSoHienTai * rong, behavior: 'auto' });
+      capNhatNutCuonThumb();
     });
+  }
+
+  thuVien?.addEventListener('scroll', capNhatNutCuonThumb, { passive: true });
+  nutThuVienTruoc?.addEventListener('click', () => {
+    if (!thuVien) return;
+    thuVien.scrollBy({ left: -Math.max(180, thuVien.clientWidth * 0.6), behavior: giamChuyenDong() ? 'auto' : 'smooth' });
+  });
+  nutThuVienSau?.addEventListener('click', () => {
+    if (!thuVien) return;
+    thuVien.scrollBy({ left: Math.max(180, thuVien.clientWidth * 0.6), behavior: giamChuyenDong() ? 'auto' : 'smooth' });
+  });
+
+  // Đổi màu biến thể: dựng lại dải ảnh & hàng ảnh nhỏ của màu đó (ảnh màu khác chỉ tải khi chọn), cập nhật tồn kho & ?mau=
+  const hinh = document.querySelector<HTMLElement>('[data-hinh-minh-hoa]');
+  const elTenMau = document.querySelector<HTMLElement>('[data-ten-mau-dang-chon]');
+  const elTrangThaiMau = document.querySelector<HTMLElement>('[data-trang-thai-mau]');
+  const elNhanHetHang = document.querySelector<HTMLElement>('[data-nhan-het-hang]');
+  const dsRadioMau = [...document.querySelectorAll<HTMLInputElement>('input[name="mau"]')];
+
+  const veLaiThuVienTheoBienThe = (bt: BienTheClient) => {
+    if (!rayAnh || !duLieuSp) return;
+    const anhDs = bt.anh;
+    rayAnh.replaceChildren();
+    anhDs.forEach((a, i) => {
+      const slide = document.createElement('div');
+      slide.dataset.slideAnh = String(i);
+      slide.className = 'relative aspect-[11/10] w-full shrink-0 snap-start snap-always bg-white md:aspect-[4/5]';
+      const img = document.createElement('img');
+      img.src = a.src;
+      if (a.srcset) {
+        img.srcset = a.srcset;
+        img.sizes = a.sizes;
+      }
+      img.width = a.width;
+      img.height = a.height;
+      img.alt = i === 0 ? `${duLieuSp.ten} — ${bt.mau}` : `${duLieuSp.ten} — ${bt.mau} — ảnh ${i + 1}`;
+      img.loading = i === 0 ? 'eager' : 'lazy';
+      if (i === 0) {
+        img.dataset.anhChinh = '';
+        img.style.viewTransitionName = duLieuSp.tenChuyenTrang;
+      }
+      img.className = `absolute inset-0 h-full w-full ${a.vuong ? 'bg-white object-contain' : 'object-cover object-[50%_54%]'}`;
+      slide.append(img);
+      rayAnh.append(slide);
+    });
+    rayAnh.scrollTo({ left: 0, behavior: 'auto' });
+
+    if (thuVien) {
+      const nhieuAnh = anhDs.length >= 5;
+      thuVien.className = nhieuAnh
+        ? 'flex gap-2 overflow-x-auto scroll-smooth snap-x snap-mandatory motion-reduce:scroll-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-2.5'
+        : 'grid grid-cols-4 gap-2 md:gap-2.5';
+      thuVien.replaceChildren();
+      anhDs.forEach((a, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.chonAnh = a.src;
+        btn.dataset.chiSoAnh = String(i);
+        btn.dataset.chonSrcset = a.srcset;
+        btn.dataset.anhVuong = a.vuong ? '1' : '0';
+        btn.setAttribute('aria-label', `Xem ảnh ${i + 1} của ${duLieuSp.ten} — ${bt.mau}`);
+        btn.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+        btn.className = [
+          'h-14 min-h-11 overflow-hidden border bg-white transition md:aspect-square md:h-auto',
+          nhieuAnh ? 'w-[calc((100%-1.75rem)/4.35)] shrink-0 snap-start md:w-[calc((100%-2.5rem)/5)]' : '',
+          i === 0 ? 'border-than ring-1 ring-than' : 'border-than/15 hover:border-than/60',
+        ].filter(Boolean).join(' ');
+        const img = document.createElement('img');
+        img.src = a.src;
+        if (a.thumbSrcset) {
+          img.srcset = a.thumbSrcset;
+          img.sizes = a.thumbSizes;
+        }
+        img.width = a.width;
+        img.height = a.height;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.className = `h-full w-full ${a.vuong ? 'bg-white object-contain' : 'object-cover'}`;
+        btn.append(img);
+        thuVien.append(btn);
+      });
+      thuVien.scrollTo({ left: 0, behavior: 'auto' });
+      dsAnhNho = [...thuVien.querySelectorAll<HTMLButtonElement>('[data-chon-anh]')];
+      chiSoHienTai = 0;
+      ganSuKienThumb();
+    }
+  };
+
+  const capNhatTrangThaiMau = (bt: BienTheClient) => {
+    bienTheHienTai = bt;
+    if (hinh && bt.maMau) hinh.style.color = bt.maMau;
+    if (elTenMau) elTenMau.textContent = bt.mau;
+    const hetSp = Boolean(duLieuSp?.hetHang);
+    const hetMau = !hetSp && bt.tonKho <= 0;
+    const khoaMua = hetSp || hetMau;
+    if (elTrangThaiMau) {
+      elTrangThaiMau.textContent = 'Hết màu này';
+      elTrangThaiMau.classList.toggle('hidden', !hetMau);
+    }
+    if (elNhanHetHang) {
+      elNhanHetHang.textContent = hetSp ? 'Tạm hết hàng' : 'Hết màu này';
+      elNhanHetHang.classList.toggle('hidden', !khoaMua);
+    }
+    if (henKhoiPhucNut) {
+      clearTimeout(henKhoiPhucNut);
+      henKhoiPhucNut = null;
+    }
+    cacNutDatNgay.forEach((b) => {
+      b.disabled = khoaMua;
+    });
+    cacNutThem.forEach((b) => {
+      b.disabled = khoaMua;
+      if (khoaMua) {
+        b.textContent = hetSp ? 'Tạm hết hàng' : 'Hết màu này';
+      } else {
+        const goc = nhanGoc.get(b);
+        if (goc) b.textContent = goc;
+      }
+    });
+  };
+
+  const chonBienThe = (bt: BienTheClient, capNhatUrl = true, veAnh = true) => {
+    if (veAnh) veLaiThuVienTheoBienThe(bt);
+    capNhatTrangThaiMau(bt);
+    if (capNhatUrl && duLieuSp?.coNhieuMau && bt.slug) {
+      const url = new URL(location.href);
+      url.searchParams.set('mau', bt.slug);
+      history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  };
+
+  dsRadioMau.forEach((el) => {
+    el.addEventListener('change', () => {
+      if (hinh && el.dataset.maMau) hinh.style.color = el.dataset.maMau;
+      if (!duLieuSp?.bienThe.length) return;
+      const { bienThe: bt } = timBienTheTheoMau(duLieuSp.bienThe, el.value);
+      if (bt) chonBienThe(bt, true, duLieuSp.coNhieuMau);
+    });
+  });
+
+  // Đọc ?mau= trên URL khi tải trang (fallback về màu đầu nếu không khớp)
+  if (duLieuSp?.coNhieuMau && duLieuSp.bienThe.length > 1) {
+    const mauUrl = new URLSearchParams(location.search).get('mau');
+    const { bienThe: btChon, chiSo } = timBienTheTheoMau(duLieuSp.bienThe, mauUrl);
+    if (btChon && chiSo > 0) {
+      const radio = dsRadioMau.find((r) => r.value === btChon.mau);
+      if (radio) radio.checked = true;
+      chonBienThe(btChon, false, true);
+    } else if (btChon) {
+      capNhatTrangThaiMau(btChon);
+    }
   }
 
   // Gợi ý size theo chiều dài bàn chân & tỷ lệ người Việt (chỉ có trên giày/dép)

@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { laySanPham, layDanhMucCoSanPham, coDanhMucCanHuongDanSize } from '../src/lib/san-pham.ts';
+import { laySanPham, layDanhMucCoSanPham, coDanhMucCanHuongDanSize, tongHopAnhJsonLd } from '../src/lib/san-pham.ts';
 import { moTaSeoNgon } from '../src/lib/seo.ts';
 
 const products = laySanPham();
@@ -66,8 +66,12 @@ test('HTML build: danh mục không rỗng, Product JSON-LD khớp CSV, descript
     assert.equal(productLd.offers.availability, `https://schema.org/${p.tonKho > 0 ? 'InStock' : 'OutOfStock'}`);
     assert.equal(productLd.offers.url, `https://l2lvn.com${p.url}`);
     assert.ok(productLd.description.length <= 160);
-    assert.equal(productLd.image, new URL(p.anh[0] ?? '/og-mac-dinh.png', 'https://l2lvn.com').toString());
-    assert.equal(html.match(/<meta property="og:image" content="([^"]+)"/)?.[1], productLd.image);
+    const dsAnhDuKien = tongHopAnhJsonLd(p.bienThe, p.anh, 10).map((a) => new URL(a, 'https://l2lvn.com').toString());
+    const anhChinh = new URL(p.anh[0] ?? '/og-mac-dinh.png', 'https://l2lvn.com').toString();
+    assert.ok(Array.isArray(productLd.image), `JSON-LD image phải là mảng ảnh: ${p.sku}`);
+    assert.ok(productLd.image.length >= 1 && productLd.image.length <= 10);
+    assert.deepEqual(productLd.image, dsAnhDuKien.length ? dsAnhDuKien : [anhChinh]);
+    assert.equal(html.match(/<meta property="og:image" content="([^"]+)"/)?.[1], productLd.image[0]);
     assert.equal(productLd.review, undefined);
     assert.equal(productLd.aggregateRating, undefined);
   }

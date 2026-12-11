@@ -1,9 +1,26 @@
 // Giỏ hàng lưu trong trình duyệt; dữ liệu giá chuẩn lấy từ products.csv qua JSON.
+import { anhDaiDienTheoMau, taoUrlTheoMau, tonKhoTheoMau } from './bien-the-mau.ts';
+
 export interface DongGio { sku: string; mau: string; size: string; sl: number }
+export interface BienTheRutGon { mau: string; maMau: string; tonKho: number; anh: string | null }
 export interface SpRutGon {
   sku: string; ten: string; gia: number; giaGoc: number | null; mau: string[]; size: string[];
   khacTen: boolean; tonKho: number; url: string; anh: string | null;
   hinh: 'vi' | 'vinu' | 'thatlung' | 'giay' | 'dep' | 'tui' | 'cap'; danhMuc: string;
+  bienThe?: BienTheRutGon[];
+}
+
+export function anhCuaBienThe(sp: SpRutGon, mau?: string): string | null {
+  return anhDaiDienTheoMau(sp.bienThe, mau, sp.anh);
+}
+
+export function tonKhoCuaBienThe(sp: SpRutGon, mau?: string): number {
+  return tonKhoTheoMau(sp.bienThe, mau, sp.tonKho);
+}
+
+export function urlCuaBienThe(sp: SpRutGon, mau?: string): string {
+  const coNhieuMau = (sp.bienThe?.length ?? sp.mau.length) > 1;
+  return taoUrlTheoMau(sp.url, mau, coNhieuMau);
 }
 
 const KHOA = '2dragon-gio-v1';
@@ -75,8 +92,9 @@ export function tinhTomTatGio(gio: DongGio[], bang: Map<string, SpRutGon>): { do
   let tamTinh = 0;
   for (const d of gio) {
     const sp = bang.get(d.sku);
-    if (!sp || sp.tonKho <= 0) continue;
-    const sl = Math.max(1, Math.min(d.sl, sp.tonKho, 99));
+    const tonKho = sp ? tonKhoCuaBienThe(sp, d.mau) : 0;
+    if (!sp || tonKho <= 0) continue;
+    const sl = Math.max(1, Math.min(d.sl, tonKho, 99));
     const dong = { ...d, sl };
     const thanhTien = sp.gia * sl;
     dongHopLe.push(dong);
@@ -90,4 +108,12 @@ export function moTuiTruot(nutKichHoat?: HTMLElement | null) {
   window.dispatchEvent(new CustomEvent('ll:mo-tui-truot', { detail: { nutKichHoat: nutKichHoat ?? null } }));
 }
 /** Nút thêm nhanh chỉ chuyển trang để chọn màu/size rõ ràng. */
-export function ganNutThemNhanh() { document.addEventListener('click', (e) => { const nut = (e.target as HTMLElement).closest<HTMLElement>('[data-them-gio]'); if (!nut) return; e.preventDefault(); const d = JSON.parse(nut.dataset.themGio!) as { url: string }; location.href = d.url; }); }
+export function ganNutThemNhanh() {
+  document.addEventListener('click', (e) => {
+    const nut = (e.target as HTMLElement).closest<HTMLElement>('[data-them-gio]');
+    if (!nut) return;
+    e.preventDefault();
+    const d = JSON.parse(nut.dataset.themGio!) as { url: string; mau?: string };
+    location.href = d.mau ? taoUrlTheoMau(d.url, d.mau, true) : d.url;
+  });
+}

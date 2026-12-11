@@ -1,5 +1,5 @@
 // Form đặt hàng: kiểm tra dữ liệu, tính tiền từ dữ liệu chuẩn, gửi đơn về Google Apps Script.
-import { docGio, luuGio, layDuLieuSp, giaVN, MIEN_SHIP_TU } from './gio-hang';
+import { docGio, luuGio, layDuLieuSp, giaVN, MIEN_SHIP_TU, tonKhoCuaBienThe } from './gio-hang';
 import { veSanPhamBoSung } from './sp-bo-sung';
 import { PHI_DICH_VU, tinhPhiDichVu, tinhGiamTheoSoLuong } from '../lib/phi-dich-vu';
 
@@ -60,11 +60,14 @@ export async function khoiTaoDatHang() {
   };
 
   const veTomTatDon = (lanDau = false) => {
-    const gio = docGio().filter((d) => bang.get(d.sku)?.tonKho);
+    const gio = docGio().filter((d) => {
+      const p = bang.get(d.sku);
+      return Boolean(p && tonKhoCuaBienThe(p, d.mau) > 0);
+    });
     if (!gio.length) { location.replace('/gio-hang'); return false; }
     dong = gio.map((d) => {
       const p = bang.get(d.sku)!;
-      const sl = Math.min(d.sl, p.tonKho);
+      const sl = Math.min(d.sl, tonKhoCuaBienThe(p, d.mau));
       return { sku: p.sku, ten: p.ten, mau: d.mau, size: d.size, sl, gia: p.gia, thanhTien: p.gia * sl };
     });
     soSp = dong.reduce((t, d) => t + d.sl, 0);
