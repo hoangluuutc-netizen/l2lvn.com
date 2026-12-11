@@ -1,6 +1,6 @@
 # L&L LUXURY AND LIFESTYLE — Website l2lvn.com
 
-> Tách từ bản nền 2Dragon Leather (04/12/2026), nay là thương hiệu riêng. Không đưa tên, logo, màu 2Dragon vào nội dung cho khách, **trừ** khẩu hiệu "Sự kết hợp hoàn hảo của 2Dragon Leather & Đồ da La Pelle" (chủ shop chốt giữ 10/12/2026, cả hai thương hiệu là của chủ shop; chỉnh trong `giao-dien.json`).
+> Tách từ bản nền 2Dragon Leather (04/12/2026), nay là thương hiệu riêng. Không đưa tên, logo, màu 2Dragon vào nội dung cho khách, kể cả khẩu hiệu "Sự kết hợp… La Pelle" (chủ shop bỏ 11/12/2026). Chủ shop chốt 11/12: các dòng chữ nhỏ ghi "LUXURY AND LIFESTYLE" (không lặp "L&L" vì logo đã có); tiêu đề trang, SEO, mục pháp lý vẫn ghi đủ "L&L LUXURY AND LIFESTYLE".
 
 ## Thẻ dự án
 - Mục tiêu: website bán đồ da L&L (ví da nam, ví da nữ, túi đựng tài liệu), phong cách Luxury Editorial tối giản. `docs/DU_AN.md` là bản mô tả cũ của 2Dragon, chỉ tham khảo tính năng.

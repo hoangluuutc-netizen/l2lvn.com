@@ -149,7 +149,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',
-        dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất và bảo hành 12 tháng đồng nhất cho các sản phẩm đồ da cao cấp (không áp dụng hư hỏng do tác động từ phía khách hàng). Quý khách có thể ghé địa chỉ kho hàng và trưng bày: B1.1 BT3-03 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội (8h00 – 18h00 hằng ngày).',
+        dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất và bảo hành 12 tháng đồng nhất cho các sản phẩm đồ da cao cấp (không áp dụng hư hỏng do tác động từ phía khách hàng). Quý khách có thể ghé địa chỉ kho hàng và trưng bày: B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội (8h00 – 18h00 hằng ngày).',
       },
     ],
     faqMua: [
@@ -171,7 +171,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',
-        dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất hoặc giao nhầm mẫu, hoàn tiền chuyển khoản trong 3 ngày làm việc và bảo hành 12 tháng đồ da cho dòng ví da nguyên khối (không áp dụng hư hỏng do tác động từ phía khách hàng). Quý khách có thể ghé địa chỉ kho hàng và trưng bày: B1.1 BT3-03 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội (8h00 – 18h00 hằng ngày).',
+        dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất hoặc giao nhầm mẫu, hoàn tiền chuyển khoản trong 3 ngày làm việc và bảo hành 12 tháng đồ da cho dòng ví da nguyên khối (không áp dụng hư hỏng do tác động từ phía khách hàng). Quý khách có thể ghé địa chỉ kho hàng và trưng bày: B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội (8h00 – 18h00 hằng ngày).',
       },
     ],
     danhGia: [],

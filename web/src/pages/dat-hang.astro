@@ -22,6 +22,10 @@ const cheDoThu = !import.meta.env.PUBLIC_ORDER_ENDPOINT;
   <form data-form-dat class="mx-auto grid w-full max-w-[1440px] gap-4 px-4 pb-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px_250px] lg:items-start lg:pr-20 xl:grid-cols-[minmax(0,1fr)_350px_275px] xl:gap-5" novalidate>
     <!-- Cột trái: gộp gọn thành 1 khối thống nhất, chỉ 2 bước rõ ràng -->
     <div class="divide-y divide-than/10 border border-than/15 bg-white">
+      <p data-thong-bao-bao-mat class="flex items-start gap-2 bg-kem/60 px-4 py-2.5 text-[12px] leading-snug text-than/80 sm:px-5">
+        <span class="mt-px text-trang" aria-hidden="true">✦</span>
+        <span>LUXURY AND LIFESTYLE dùng họ tên, số điện thoại, địa chỉ để giao hàng và liên hệ về đơn hàng, tuân thủ đầy đủ <a href="/chinh-sach/bao-mat" target="_blank" rel="noopener" class="font-semibold underline hover:text-ngoc">Chính sách bảo mật thông tin</a>.</span>
+      </p>
       <!-- Phần 1: Người nhận & Địa chỉ -->
       <fieldset class="p-4 sm:p-5">
         <legend class="sr-only">Thông tin nhận hàng</legend>
@@ -140,11 +144,8 @@ const cheDoThu = !import.meta.env.PUBLIC_ORDER_ENDPOINT;
       </div>
       <p data-dong-coc class="hidden mt-2 text-right text-xs font-semibold">Cọc trước qua QR: <span data-tien-coc></span> · Thu khi nhận (COD): <span data-cod-con-lai></span></p>
 
-      <label class="mt-3 flex cursor-pointer items-start gap-2.5 text-[11px] leading-snug text-than/80">
-        <input type="checkbox" name="dongY" class="mt-0.5 h-4 w-4 shrink-0 accent-ngoc" />
-        <span>Tôi đồng ý để L&amp;L LUXURY AND LIFESTYLE dùng họ tên, số điện thoại, địa chỉ để giao hàng và liên hệ về đơn hàng theo <a href="/chinh-sach/bao-mat" target="_blank" rel="noopener" class="font-semibold underline hover:text-ngoc">Chính sách bảo mật thông tin</a>.</span>
-      </label>
-      <span data-loi="dongY" class="mt-1 hidden text-xs text-red-700"></span>
+      <input type="hidden" name="dongY" value="on" />
+      <span data-loi="dongY" class="hidden"></span>
 
       <button type="submit" class="nut-chinh mt-3.5 w-full" data-nut-dat>Đặt hàng</button>
       <p data-loi-chung class="mt-2.5 hidden border border-red-300 bg-red-50 p-2.5 text-xs text-red-700" role="alert"></p>

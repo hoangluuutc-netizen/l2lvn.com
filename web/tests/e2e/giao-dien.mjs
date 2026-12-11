@@ -112,17 +112,18 @@ try {
       await page.waitForFunction(() => document.querySelectorAll('select[name="xa"] option').length > 1);
       await page.locator('select[name="xa"]').selectOption({ index: 1 });
       await page.locator('input[name="diaChi"]').fill('12 Đường Kiểm Thử');
-      await page.locator('[data-nut-dat]').click();
-      const consentRequired = await page.locator('[data-loi="dongY"]').evaluate((el) => !el.classList.contains('hidden') && Boolean(el.textContent?.trim()));
+      const consentRequired = await page.evaluate(() => {
+        const tb = document.querySelector('[data-thong-bao-bao-mat]');
+        return Boolean(tb && tb.getBoundingClientRect().height > 0 && /Chính sách bảo mật/.test(tb.textContent || '') && !document.querySelector('input[type="checkbox"][name="dongY"]'));
+      });
       const stillOnCheckout = new URL(page.url()).pathname === '/dat-hang';
-      await page.locator('input[name="dongY"]').check();
       await page.locator('[data-nut-dat]').click();
       await page.waitForURL('**/cam-on', { timeout: 10000 });
       const fakeOrderSaved = await page.evaluate(() => {
         const raw = sessionStorage.getItem('2dragon-don-cuoi');
         return raw ? JSON.parse(raw).hoTen === 'Khách kiểm thử' : false;
       });
-      kt(`${width}px form bắt buộc đồng ý, báo lỗi thiếu dữ liệu và nhận phản hồi giả`, checkoutReady && validationShown && consentRequired && stillOnCheckout && fakeOrderSaved, `form=${checkoutReady}; lỗi=${validationShown}; đồng ý=${consentRequired}; ở lại form=${stillOnCheckout}; đơn giả=${fakeOrderSaved}`);
+      kt(`${width}px form có thông báo bảo mật đầu trang (không ô tích), báo lỗi thiếu dữ liệu và nhận phản hồi giả`, checkoutReady && validationShown && consentRequired && stillOnCheckout && fakeOrderSaved, `form=${checkoutReady}; lỗi=${validationShown}; thông báo bảo mật=${consentRequired}; ở lại form=${stillOnCheckout}; đơn giả=${fakeOrderSaved}`);
     }
     if (width === 390) {
       await page.goto(new URL('/lp/vi-da-nguyen-khoi', base).href, { waitUntil: 'domcontentloaded' });
