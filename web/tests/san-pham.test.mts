@@ -51,6 +51,6 @@ describe('Định dạng & thương hiệu L&L', () => {
     assert.equal(SHOP.dienThoai.replace(/[.\s]/g, ''), SHOP.dienThoaiSo);
     assert.equal(SHOP.nguoiBan, 'Nguyễn Hoàng Lưu');
     assert.equal(SHOP.khauHieuPhu, 'Sự kết hợp hoàn hảo của Iron Dragon');
-    assert.equal(SHOP.diaChi, 'B1.1 BT3-03 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội');
+    assert.equal(SHOP.diaChi, 'B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội');
   });
 });
