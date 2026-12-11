@@ -5,7 +5,7 @@ import { tinhGiamTheoSoLuong } from '../../src/lib/phi-dich-vu.ts';
 
 interface KV { get<T = unknown>(key: string, type?: 'json'): Promise<T | null>; put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void> }
 interface Env { DON_KV?: KV; PANCAKE_API_KEY?: string; PANCAKE_SHOP_ID?: string; PUBLIC_ORDER_ENDPOINT?: string; APPS_SCRIPT_SECRET?: string; DAT_HANG?: string }
-interface YeuCau { orderId?: string; lp?: string; dongY?: boolean; hoTen?: string; sdt?: string; tinh?: string; xa?: string; diaChi?: string; ghiChu?: string; khacTen?: string; thanhToan?: string; hoaToc?: boolean; hopQua?: boolean; dong?: { sku?: string; mau?: string; size?: string; sl?: number }[] }
+interface YeuCau { orderId?: string; lp?: string; dongY?: boolean; hoTen?: string; sdt?: string; tinh?: string; xa?: string; diaChi?: string; ghiChu?: string; khacTen?: string; maGiamGia?: string; thanhToan?: string; hoaToc?: boolean; hopQua?: boolean; dong?: { sku?: string; mau?: string; size?: string; sl?: number }[] }
 const SDT = /^0(3|5|7|8|9)\d{8}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const hai = (n: number) => String(n).padStart(2, '0');
@@ -78,13 +78,14 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const soSp = items.reduce((n, d) => n + d.sl, 0);
   const thanhToan = yc.thanhToan as 'COD' | 'CK';
   const giamCombo = tinhGiamTheoSoLuong(soSp);
-  const phi = tinhPhiDichVu({ tamTinh, soSp, khacTen, hopQua: yc.hopQua === true, thanhToan });
+  const phi = tinhPhiDichVu({ tamTinh, soSp, khacTen, hopQua: yc.hopQua === true, thanhToan, maGiamGia: yc.maGiamGia, thoiDiem: now });
+  const maLoi = yc.maGiamGia?.trim() && !phi.maApDung ? 'Mã giảm giá không hợp lệ hoặc đã hết hạn.' : '';
   const ghiChu = [String(yc.ghiChu ?? '').trim(), khacTen ? `Khắc tên: "${khacTen}"` : ''].filter(Boolean).join(' | ');
   const don: DonPancake & Record<string, any> = retryDon ?? {
     orderId: yc.orderId, maDon: taoMaDon(now), thoiGian: `${hai(now.getDate())}/${hai(now.getMonth() + 1)}/${now.getFullYear()} ${hai(now.getHours())}:${hai(now.getMinutes())}`,
     hoTen, sdt, tinh, xa, diaChi, ghiChu, khacTen, thanhToan,
     hoaToc: yc.hoaToc === true, hopQua: yc.hopQua === true, dong: items.map((d) => ({ ...d, thanhTien: d.gia * d.sl })),
-    soSp, tamTinh, giamCombo, phiShip: 'Miễn phí', tong: phi.tong, phiKhac: phi.phiKhac, phiHopQua: phi.phiHopQua, tienCoc: phi.tienCoc, codConLai: phi.codConLai, cheDoThu: !env.PUBLIC_ORDER_ENDPOINT, daGui: false,
+    soSp, tamTinh, giamCombo, phiShip: 'Miễn phí', tong: phi.tong, phiKhac: phi.phiKhac, phiHopQua: phi.phiHopQua, tienCoc: phi.tienCoc, codConLai: phi.codConLai, maGiamGia: phi.maApDung, giamMa: phi.giamMa, cheDoThu: !env.PUBLIC_ORDER_ENDPOINT, daGui: false,
     dongYLuc: now.toISOString(),
   };
   if (!retryDon) {
@@ -103,7 +104,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     }
     const ketQua = { ok: true, maDon: don.maDon, don, maPancake: don.maPancake || null, dayPos: don.dayPos };
     if (env.DON_KV) await env.DON_KV.put(kvKey, JSON.stringify({ trangThai: 'xong', ketQua, maDon: don.maDon, sdtCuoi: sdt.slice(-4), luc: Date.now() }), { expirationTtl: 7 * 24 * 60 * 60 });
-    return json(ketQua);
+    return json({ ...ketQua, ...(maLoi ? { maLoi } : {}) });
   } catch {
     if (env.DON_KV) await env.DON_KV.put(kvKey, JSON.stringify({ trangThai: 'sheet-loi', don, luc: Date.now() }), { expirationTtl: 7 * 24 * 60 * 60 });
     return json({ ok: false, loi: 'Chưa ghi được đơn. Anh/chị thử lại sau ít phút.', truong: 'don' }, 502);

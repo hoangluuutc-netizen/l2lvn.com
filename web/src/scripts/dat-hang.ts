@@ -2,6 +2,7 @@
 import { docGio, luuGio, layDuLieuSp, giaVN, MIEN_SHIP_TU, tonKhoCuaBienThe } from './gio-hang';
 import { veSanPhamBoSung } from './sp-bo-sung';
 import { PHI_DICH_VU, tinhPhiDichVu, tinhGiamTheoSoLuong } from '../lib/phi-dich-vu';
+import { kiemTraMa } from '../lib/ma-giam-gia';
 
 export interface DongDon { sku: string; ten: string; mau: string; size: string; sl: number; gia: number; thanhTien: number }
 export interface Don {
@@ -10,6 +11,7 @@ export interface Don {
   tong: number; cheDoThu: boolean; daGui: boolean;
   phiKhac?: number; phiHopQua?: number; tienCoc?: number; codConLai?: number;
   khacTen?: string;
+  maGiamGia?: string; giamMa?: number;
   dongY?: boolean;
   /** Mã đơn payOS (orderCode) — có khi đơn chuyển khoản tạo link payOS thành công */
   maPayos?: number;
@@ -47,15 +49,25 @@ export async function khoiTaoDatHang() {
   let soSp = 0;
   let tamTinh = 0;
   let giamCombo = 0;
+  let maGiamGia = '';
+  const dongGiamMa = form.querySelector<HTMLElement>('[data-dong-giam-ma]');
+  const oMaGiamGia = form.querySelector<HTMLInputElement>('[data-ma-giam-gia]');
+  const loiMaGiamGia = form.querySelector<HTMLElement>('[data-loi-ma-giam-gia]');
+  const trangThaiMa = form.querySelector<HTMLElement>('[data-trang-thai-ma]');
 
   const capNhatPhi = () => {
-    const phi = tinhPhiDichVu({ tamTinh, soSp, hopQua: Boolean(form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked), thanhToan: form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK' ? 'CK' : 'COD' });
+    const phi = tinhPhiDichVu({ tamTinh, soSp, maGiamGia, hopQua: Boolean(form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked), thanhToan: form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK' ? 'CK' : 'COD' });
     $('[data-tong-tien]').textContent = giaVN(phi.tong);
     $('[data-phi-hop-qua-so]').textContent = giaVN(phi.phiHopQua);
     $('[data-dong-phi-hop-qua]').classList.toggle('hidden', phi.phiHopQua <= 0);
     $('[data-dong-coc]').classList.toggle('hidden', phi.tienCoc <= 0);
     $('[data-tien-coc]').textContent = giaVN(phi.tienCoc);
     $('[data-cod-con-lai]').textContent = giaVN(phi.codConLai);
+    dongGiamMa?.classList.toggle('hidden', phi.giamMa <= 0);
+    if (dongGiamMa) dongGiamMa.querySelector('dd')!.textContent = `-${giaVN(phi.giamMa)}`;
+    if (trangThaiMa) trangThaiMa.textContent = maGiamGia ? `${maGiamGia} · −5%` : '';
+    form.querySelector<HTMLElement>('[data-ap-dung-ma]')?.classList.toggle('hidden', Boolean(maGiamGia));
+    form.querySelector<HTMLElement>('[data-bo-ma]')?.classList.toggle('hidden', !maGiamGia);
     return phi;
   };
 
@@ -98,6 +110,15 @@ export async function khoiTaoDatHang() {
   };
 
   if (!veTomTatDon(true)) return;
+  form.querySelector('[data-ap-dung-ma]')?.addEventListener('click', () => {
+    const kq = kiemTraMa(oMaGiamGia?.value ?? '');
+    if (!kq.hopLe) { if (loiMaGiamGia) { loiMaGiamGia.textContent = 'Mã giảm giá không hợp lệ hoặc đã hết hạn.'; loiMaGiamGia.classList.remove('hidden'); } return; }
+    maGiamGia = kq.ma;
+    if (loiMaGiamGia) loiMaGiamGia.classList.add('hidden');
+    const phi = capNhatPhi();
+    window.twoDragonPixel?.('InitiateCheckout', { content_ids: dong.map((d) => d.sku), content_type: 'product', num_items: soSp, value: phi.tong, currency: 'VND' });
+  });
+  form.querySelector('[data-bo-ma]')?.addEventListener('click', () => { maGiamGia = ''; if (oMaGiamGia) oMaGiamGia.value = ''; capNhatPhi(); });
   form.addEventListener('change', (e) => { if (['hopQua', 'thanhToan'].includes((e.target as HTMLInputElement).name)) capNhatPhi(); });
 
   // --- Tỉnh/thành – phường/xã ---
@@ -177,7 +198,7 @@ export async function khoiTaoDatHang() {
       ghiChu: String(f.get('ghiChu') ?? '').trim(),
       thanhToan: f.get('thanhToan') === 'CK' ? 'CK' : 'COD',
       hoaToc: f.get('hoaToc') === 'on', hopQua: f.get('hopQua') === 'on',
-      dong, soSp, tamTinh, phiShip, tong: phi.tong, phiKhac: phi.phiKhac, phiHopQua: phi.phiHopQua, tienCoc: phi.tienCoc, codConLai: phi.codConLai,
+      dong, soSp, tamTinh, phiShip, tong: phi.tong, phiKhac: phi.phiKhac, phiHopQua: phi.phiHopQua, tienCoc: phi.tienCoc, codConLai: phi.codConLai, maGiamGia: phi.maApDung, giamMa: phi.giamMa,
       cheDoThu: !ENDPOINT,
       daGui: false,
       dongY: f.get('dongY') === 'on',
@@ -187,7 +208,7 @@ export async function khoiTaoDatHang() {
     try {
       // Chuyển khoản: thử tạo link payOS (máy chủ tự tính tiền). Chưa cấu hình / lỗi → dùng QR VietQR tĩnh như cũ.
       // API mới tạo mã đơn phía máy chủ; giữ payOS ở luồng cũ để mã không lệch mã đơn trong Sheet.
-      if (don.thanhToan === 'CK' && !DUNG_API_DON && giamCombo === 0 && phi.phiKhac === 0 && phi.phiHopQua === 0) {
+      if (don.thanhToan === 'CK' && !DUNG_API_DON && !maGiamGia && giamCombo === 0 && phi.phiKhac === 0 && phi.phiHopQua === 0) {
         try {
           const r = await fetch('/api/payos/tao-link', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -205,7 +226,7 @@ export async function khoiTaoDatHang() {
         if (!orderId) { orderId = crypto.randomUUID(); sessionStorage.setItem(KHOA_ORDER_ID, orderId); }
         const r = await fetch('/api/create-order', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orderId, dongY: f.get('dongY') === 'on', hoTen: don.hoTen, sdt: don.sdt, tinh: don.tinh, xa: don.xa, diaChi: don.diaChi, ghiChu: don.ghiChu, thanhToan: don.thanhToan, hoaToc: don.hoaToc, hopQua: don.hopQua, khacTen: '', dong: dong.map((d) => ({ sku: d.sku, mau: d.mau, size: d.size, sl: d.sl })) }),
+          body: JSON.stringify({ orderId, dongY: f.get('dongY') === 'on', hoTen: don.hoTen, sdt: don.sdt, tinh: don.tinh, xa: don.xa, diaChi: don.diaChi, ghiChu: don.ghiChu, thanhToan: don.thanhToan, hoaToc: don.hoaToc, hopQua: don.hopQua, khacTen: '', maGiamGia, dong: dong.map((d) => ({ sku: d.sku, mau: d.mau, size: d.size, sl: d.sl })) }),
         });
         const kq = await r.json().catch(() => null);
         if (!r.ok || !kq?.ok || !kq.don) throw new Error(kq?.loi || `HTTP ${r.status}`);

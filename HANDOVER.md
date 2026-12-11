@@ -611,3 +611,30 @@
 - 3 sản phẩm mua kèm hiện có trong `products/products.csv` (`TD.D01`, `VNU.D01`, `VNU.D02`) hiện đều có 1 màu nên nhánh hiển thị `<select data-mua-kem-mau>` (khi sản phẩm ≥ 2 màu) mới được kiểm tra qua unit test (`doiMauMuaKem`) và mã nguồn `veSanPhamMuaKemLP`; khi chủ shop bổ sung thêm màu qua bảng V2 nên kiểm nhanh hiển thị ô chọn màu trên thẻ mua kèm ở 390px và 1280px.
 - Lưu ý đồng bộ với `web/functions/api/create-order.ts` (không sửa theo phạm vi TASK): nếu tương lai chuyển landing từ gửi thẳng `PUBLIC_ORDER_ENDPOINT` sang gọi `/api/create-order`, dòng 60 của `create-order.ts` đang kiểm tra mọi dòng trong `dong` đều phải có `p.khacTen === true` khi đơn có `khacTen` (trong CSV hiện tại chỉ `VN.UW.N01` có `khac_ten=co`, 3 sản phẩm còn lại `khong`). Cần lưu ý điểm này khi bật API `create-order` cho landing nhiều dòng.
 - Chưa chạy bộ E2E cũ `npm run test:e2e` (gồm `giao-dien.mjs`, `san-pham-di-dong.mjs`); theo phân công của TASK, thợ chỉ chạy `npm test`, `npm run build` và `node tests/e2e/mua-lp.mjs`, Claude sẽ chạy cả bộ khi nghiệm thu.
+
+## LL-M14 · Mã giảm giá 5% LL838 (11/12/2026)
+- **Agent:** Codex · nhánh `task/LL-M14` · phiếu `D:\AI\_DIEU_PHOI\TASK_LL-M14.md`
+- **Trạng thái:** hoàn tất trên nhánh task, chưa push/merge.
+
+### Đã làm
+
+- Thêm cấu hình một chỗ `web/src/lib/ma-giam-gia.ts` cho LL838, hiệu lực 11/12/2026–10/03/2027 theo UTC+7; kiểm tra không phân biệt hoa thường, bỏ khoảng trắng, làm tròn mức giảm xuống bội số 1.000đ.
+- Mở rộng `tinhPhiDichVu`: giảm 5% trên tiền hàng sau giảm combo 50.000đ, không giảm phí khắc tên/hộp quà; tính lại tổng, cọc và COD. Landing `/mua/` và `/lp/` dùng cùng logic, khung mã thu gọn để giữ chiều cao form.
+- `/dat-hang` có ô nhập/áp dụng/bỏ mã, dòng giảm trong bảng tiền, gửi mã và mức giảm qua cả API và endpoint trực tiếp; payOS không được gọi khi có mã để tránh thu số tiền cũ. `/cam-on` hiển thị mức giảm.
+- `create-order.ts` tự xác thực và tính lại mã; mã sai/hết hạn không chặn đơn, không giảm tiền và trả `maLoi`; đơn gửi sheet có thêm `maGiamGia`, `giamMa`.
+- Thêm unit test mã và API, cập nhật E2E `/dat-hang`, thêm E2E áp mã/kiểm payload landing và lưu ảnh 390/1280px tại `docs/kiem-thu/2026-12-11/LL-M14/`.
+
+### Lệnh đã chạy & kết quả
+
+- `npm.cmd test`: đạt **130/130** (25 suites).
+- `npm.cmd run build`: đạt, **29/29 trang**, `16/16` ảnh có biến thể WebP.
+- `node tests/e2e/mua-lp.mjs --chup`: đạt **23/23**; 390px không tràn ngang và 1280px form cao 636px (+139px so với mốc 497px), dưới ngưỡng +140px.
+- `node tests/e2e/giao-dien.mjs`: đạt **21/21** ở 390/1280px; mã sai báo lỗi, LL838 đổi tổng từ 1.499.000đ xuống 1.425.000đ, payload có `maGiamGia` và `giamMa`; không có POST ngoại miền.
+- `node tests/e2e/ma-giam-gia.mjs`: đạt; kiểm tra tổng đổi sau áp mã trên `/dat-hang` và `/mua/`, payload landing chứa LL838; lưu 4 ảnh `dat-hang-390.png`, `dat-hang-1280.png`, `mua-390.png`, `mua-1280.png`.
+- `git diff --check`: đạt.
+
+### Còn lại / giới hạn môi trường
+
+- Chưa commit được: Git không tạo được `.git/index.lock` (`Permission denied`) cho `git checkout`, `git add` và `git commit`. File `web/src/data/anh-sp-kich-thuoc.json` chỉ bị build đổi xuống dòng; đã khôi phục byte theo HEAD và `git diff` xác nhận không còn nội dung khác. Cần môi trường có quyền ghi `.git` để stage/commit.
+- Bốn ảnh nghiệm thu đã lưu tại `docs/kiem-thu/2026-12-11/LL-M14/`; thư mục `docs/kiem-thu/` đang bị `.gitignore` bỏ qua nên ảnh chỉ có trong working directory.
+- Chưa chạy nghiệm thu thủ công ngoài E2E; chưa xác nhận ghi vào Google Sheets thật. Không sửa Apps Script, `products/*`, `giao-dien.json` hay `.env`.
