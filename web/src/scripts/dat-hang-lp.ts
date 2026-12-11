@@ -1,9 +1,17 @@
 // Logic tương tác cho Landing Page 1 sản phẩm: đổi ảnh, thử khắc tên, tính combo tự động, bắt UTM, gửi đơn 1 bước & Meta Pixel.
 import { KHOA_DON, chuanHoaSdt, sdtHopLe, type Don } from './dat-hang';
-import { giaVN } from './gio-hang';
+import { giaVN, layDuLieuSp, type SpRutGon } from './gio-hang';
 import { timBienTheTheoMau } from './bien-the-mau';
-import { tinhGiaComboLP, type QuyTacComboLP } from '../lib/landing-pages';
-import { tinhPhiDichVu } from '../lib/phi-dich-vu';
+import { veSanPhamMuaKemLP } from './sp-bo-sung';
+import { type QuyTacComboLP } from '../lib/landing-pages';
+import {
+  boMuaKem,
+  datSoLuongMuaKem,
+  doiMauMuaKem,
+  themMuaKem,
+  tinhTongDonLP,
+  type DongMuaKem,
+} from '../lib/don-lp';
 
 const ENDPOINT = import.meta.env.PUBLIC_ORDER_ENDPOINT ?? '';
 const KHOA_UTM = 'l2l-utm-v1';
@@ -160,31 +168,129 @@ export async function khoiTaoLandingPage() {
   const elDongCoc = $('[data-lp-dong-coc]');
   const elThanhToanCopy = $('[data-lp-thanh-toan-copy]');
   const elNutDat = $<HTMLButtonElement>('[data-lp-nut-dat]');
+  const elTomTatDong = form.querySelector<HTMLElement>('[data-lp-tom-tat-dong]');
+  const elKhungMuaKem = form.querySelector<HTMLElement>('[data-lp-mua-kem]');
+  const elDsMuaKem = form.querySelector<HTMLElement>('[data-lp-mua-kem-ds]');
+  const elLoiMoiMuaThem = form.querySelector<HTMLElement>('[data-lp-loi-moi-mua-them]');
   const stickyGia = document.querySelector<HTMLElement>('[data-sticky-gia]');
+
+  let muaKem: DongMuaKem[] = [];
+  let bangSp: Map<string, SpRutGon> | null = null;
+  const mauMuaKemChon = new Map<string, string>();
+
+  const layMauChinh = () =>
+    form.querySelector<HTMLInputElement>('input[name="mau"]:checked')?.value.trim() || cfg.mauMacDinh;
+
+  const layThanhToan = (): 'COD' | 'CK' =>
+    form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK' ? 'CK' : 'COD';
+
+  const tinhTrangThaiDon = (slOverride?: number) => {
+    const sl = typeof slOverride === 'number' ? slOverride : Number(oSl.value);
+    return tinhTongDonLP({
+      dongChinh: {
+        sku: cfg.sku,
+        ten: cfg.ten,
+        mau: layMauChinh(),
+        giaBan: cfg.giaBan,
+        sl,
+      },
+      muaKem,
+      combo: cfg.combo,
+      khacTen: oKhacForm?.value ?? '',
+      hopQua: Boolean(form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked),
+      thanhToan: layThanhToan(),
+    });
+  };
 
   let daBanInitiate = false;
   const banInitiate = () => {
     if (daBanInitiate) return;
     daBanInitiate = true;
-    const kq = tinhGiaComboLP(cfg.giaBan, Number(oSl.value), cfg.combo);
+    const kq = tinhTrangThaiDon();
     window.twoDragonPixel?.('InitiateCheckout', {
-      content_ids: [cfg.sku],
+      content_ids: kq.dong.map((d) => d.sku),
       content_type: 'product',
-      num_items: kq.soLuong,
-      value: kq.tongThanhToan,
+      num_items: kq.soSp,
+      value: kq.phi.tong,
       currency: 'VND',
     });
   };
 
+  function veTomTatDong(kq: ReturnType<typeof tinhTrangThaiDon>) {
+    if (!elTomTatDong) return;
+    elTomTatDong.replaceChildren();
+    for (const d of kq.dong) {
+      const li = document.createElement('li');
+      li.className = 'flex items-baseline justify-between gap-2';
+      const trai = document.createElement('span');
+      trai.className = 'flex min-w-0 items-baseline gap-1';
+      const tenMau = document.createElement('span');
+      tenMau.className = 'truncate';
+      tenMau.textContent = `${d.ten}${d.mau ? ` · ${d.mau}` : ''}`;
+      const slNhan = document.createElement('span');
+      slNhan.className = 'shrink-0 whitespace-nowrap font-semibold';
+      slNhan.textContent = `× ${d.sl}`;
+      trai.append(tenMau, slNhan);
+      const phai = document.createElement('b');
+      phai.className = 'shrink-0 tabular-nums';
+      phai.textContent = giaVN(d.thanhTien);
+      li.append(trai, phai);
+      elTomTatDong.append(li);
+    }
+  }
+
+  function veLaiMuaKem() {
+    if (!bangSp || !elDsMuaKem) return;
+    veSanPhamMuaKemLP({
+      khungEl: elKhungMuaKem,
+      dsEl: elDsMuaKem,
+      bang: bangSp,
+      skuChinh: cfg.sku,
+      muaKem,
+      mauDangChon: mauMuaKemChon,
+      onThem: (sp, mau, tonKho) => {
+        muaKem = themMuaKem(muaKem, { sku: sp.sku, ten: sp.ten, mau, gia: sp.gia, tonKho });
+        capNhatGia();
+        veLaiMuaKem();
+        window.twoDragonPixel?.('AddToCart', {
+          content_ids: [sp.sku],
+          content_name: sp.ten,
+          content_type: 'product',
+          num_items: 1,
+          value: sp.gia,
+          currency: 'VND',
+        });
+        banInitiate();
+      },
+      onDoiSoLuong: (sku, slMoi) => {
+        muaKem = datSoLuongMuaKem(muaKem, sku, slMoi);
+        capNhatGia();
+        veLaiMuaKem();
+        banInitiate();
+      },
+      onBo: (sku) => {
+        muaKem = boMuaKem(muaKem, sku);
+        capNhatGia();
+        veLaiMuaKem();
+      },
+      onDoiMau: (sp, mauMoi, tonKhoMoi) => {
+        muaKem = doiMauMuaKem(muaKem, sp.sku, mauMoi, tonKhoMoi);
+        capNhatGia();
+        veLaiMuaKem();
+      },
+    });
+  }
+
   function capNhatGia(slMoi?: number) {
     if (typeof slMoi === 'number') oSl.value = String(Math.max(1, Math.min(99, slMoi)));
-    const kq = tinhGiaComboLP(cfg.giaBan, Number(oSl.value), cfg.combo);
-    const phi = tinhPhiDichVu({ tamTinh: kq.tamTinhGoc, soSp: kq.soLuong, khacTen: oKhacForm?.value ?? '', hopQua: form.querySelector<HTMLInputElement>('input[name="hopQua"]')?.checked, thanhToan: form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK' ? 'CK' : 'COD' });
-    elThanhToanCopy.textContent = form.querySelector<HTMLInputElement>('input[name="thanhToan"]:checked')?.value === 'CK'
+    const kq = tinhTrangThaiDon();
+    const { phi } = kq;
+    elThanhToanCopy.textContent = layThanhToan() === 'CK'
       ? 'Chuyển khoản qua QR toàn bộ tổng đơn; không thu cọc riêng.'
       : 'COD có khắc tên cần thanh toán cọc trước qua QR.';
-    oSl.value = String(kq.soLuong);
-    elTamTinh.textContent = giaVN(kq.tamTinhGoc);
+    oSl.value = String(kq.slChinh);
+    veTomTatDong(kq);
+    elTamTinh.textContent = giaVN(kq.tamTinh);
     elTamTinh.classList.toggle('hidden', kq.giamCombo <= 0);
     elDongGiam.classList.toggle('hidden', kq.giamCombo <= 0);
     elGiamSo.textContent = `-${giaVN(kq.giamCombo)}`;
@@ -196,6 +302,11 @@ export async function khoiTaoLandingPage() {
     elDongCoc.classList.toggle('hidden', phi.tienCoc <= 0);
     elCoc.textContent = giaVN(phi.tienCoc);
     elCodConLai.textContent = giaVN(phi.codConLai);
+    if (elLoiMoiMuaThem) {
+      elLoiMoiMuaThem.textContent = kq.loiMoiMuaThem;
+      elLoiMoiMuaThem.classList.toggle('text-than', kq.daDatGiam);
+      elLoiMoiMuaThem.classList.toggle('text-dasang', !kq.daDatGiam);
+    }
     if (bienTheDangChon && bienTheDangChon.tonKho <= 0) {
       elNutDat.disabled = true;
       elNutDat.textContent = 'Hết màu này';
@@ -206,7 +317,7 @@ export async function khoiTaoLandingPage() {
     if (stickyGia) stickyGia.textContent = giaVN(phi.tong);
 
     dsGoi.forEach((b) => {
-      const chon = Number(b.dataset.goiSl) === kq.soLuong;
+      const chon = Number(b.dataset.goiSl) === kq.slChinh;
       b.setAttribute('aria-pressed', String(chon));
       b.classList.toggle('border-than', chon);
       b.classList.toggle('bg-than', chon);
@@ -230,7 +341,7 @@ export async function khoiTaoLandingPage() {
   form.addEventListener('change', (e) => {
     const ten = (e.target as HTMLInputElement).name;
     if (['hopQua', 'thanhToan'].includes(ten)) capNhatGia();
-    if (ten === 'mau') apDungMauLp((e.target as HTMLInputElement).value);
+    if (ten === 'mau') { apDungMauLp((e.target as HTMLInputElement).value); capNhatGia(); }
   });
 
   // Đồng bộ đổi màu giữa Hero LP và form đặt hàng (đổi toàn bộ dải ảnh và trạng thái còn/hết màu)
@@ -312,6 +423,16 @@ export async function khoiTaoLandingPage() {
   if (bienTheDangChon && bienTheDangChon.tonKho <= 0) {
     elNutDat.disabled = true;
     elNutDat.textContent = 'Hết màu này';
+  }
+
+  // Nạp danh sách sản phẩm từ /du-lieu-sp.json để vẽ khối "Thường được mua kèm"
+  if (elDsMuaKem) {
+    layDuLieuSp()
+      .then((bang) => {
+        bangSp = bang;
+        veLaiMuaKem();
+      })
+      .catch(() => {});
   }
 
   form.addEventListener('focusin', banInitiate, { once: true });
@@ -415,13 +536,26 @@ export async function khoiTaoLandingPage() {
     banInitiate();
 
     const f = new FormData(form);
-    const kqGia = tinhGiaComboLP(cfg.giaBan, Number(f.get('soLuong')), cfg.combo);
     const khacTen = String(f.get('khacTen') ?? '').trim();
-    const phi = tinhPhiDichVu({ tamTinh: kqGia.tamTinhGoc, soSp: kqGia.soLuong, khacTen, hopQua: f.get('hopQua') === 'on', thanhToan: f.get('thanhToan') === 'CK' ? 'CK' : 'COD' });
+    const thanhToan = f.get('thanhToan') === 'CK' ? 'CK' : 'COD';
+    const kqDon = tinhTongDonLP({
+      dongChinh: {
+        sku: cfg.sku,
+        ten: cfg.ten,
+        mau: String(f.get('mau') ?? cfg.mauMacDinh).trim() || cfg.mauMacDinh,
+        giaBan: cfg.giaBan,
+        sl: Number(f.get('soLuong')),
+      },
+      muaKem,
+      combo: cfg.combo,
+      khacTen,
+      hopQua: f.get('hopQua') === 'on',
+      thanhToan,
+    });
+    const { phi } = kqDon;
     const ghiChuKhach = String(f.get('ghiChu') ?? '').trim();
-    const mau = String(f.get('mau') ?? cfg.mauMacDinh).trim() || cfg.mauMacDinh;
     const ghiChuDayDu = [
-      `[LP ${cfg.slug}] ${kqGia.moTaUuDai}`,
+      `[LP ${cfg.slug}] ${kqDon.moTaUuDai}`,
       khacTen ? `Khắc tên: "${khacTen}"` : '',
       ghiChuKhach,
     ].filter(Boolean).join(' | ');
@@ -435,20 +569,12 @@ export async function khoiTaoLandingPage() {
       xa: chonXa.selectedOptions[0].text,
       diaChi: String(f.get('diaChi')).trim(),
       ghiChu: ghiChuDayDu,
-      thanhToan: f.get('thanhToan') === 'CK' ? 'CK' : 'COD',
+      thanhToan,
       hoaToc: f.get('hoaToc') === 'on',
       hopQua: f.get('hopQua') === 'on',
-      dong: [{
-        sku: cfg.sku,
-        ten: cfg.ten,
-        mau,
-        size: '',
-        sl: kqGia.soLuong,
-        gia: cfg.giaBan,
-        thanhTien: kqGia.tamTinhGoc,
-      }],
-      soSp: kqGia.soLuong,
-      tamTinh: kqGia.tamTinhGoc,
+      dong: kqDon.dong,
+      soSp: kqDon.soSp,
+      tamTinh: kqDon.tamTinh,
       phiShip: 'Miễn phí',
       tong: phi.tong,
       phiKhac: phi.phiKhac,
@@ -461,8 +587,8 @@ export async function khoiTaoLandingPage() {
       daGui: false,
       dongY: f.get('dongY') === 'on',
       nguon: nguonUtm,
-      uuDai: kqGia.moTaUuDai,
-      giamCombo: kqGia.giamCombo,
+      uuDai: kqDon.moTaUuDai,
+      giamCombo: kqDon.giamCombo,
     };
 
     elNutDat.disabled = true;

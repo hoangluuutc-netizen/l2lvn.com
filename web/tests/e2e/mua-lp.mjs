@@ -14,15 +14,21 @@ catch { console.error('Chưa cài Playwright: chạy `npm run test:e2e:cai` tron
 
 const webDir = path.resolve(dir, '../..');
 const chupAnh = process.argv.includes('--chup') || process.env.CHUP_ANH === '1';
-const thuMucAnh = path.resolve(webDir, '../docs/kiem-thu/2026-12-10/LL-M9');
+const thuMucAnh = path.resolve(webDir, '../docs/kiem-thu/2026-12-11/LL-M12');
 const cheDoTatDatHang = process.env.PUBLIC_DAT_HANG === '0';
+const CHIEU_CAO_FORM_1280_TRUOC = 497;
+const NGUONG_TANG_1280 = 140;
 
 let base = process.argv.find((a) => /^https?:\/\//.test(a));
 let preview;
 if (!base) {
   const port = 4331;
   base = `http://127.0.0.1:${port}`;
-  preview = spawn(process.execPath, [path.join(webDir, 'node_modules/astro/bin/astro.mjs'), 'preview', '--port', String(port), '--host', '127.0.0.1'], { cwd: webDir, stdio: 'ignore' });
+  preview = spawn(process.execPath, [path.join(webDir, 'node_modules/astro/bin/astro.mjs'), 'preview', '--port', String(port), '--host', '127.0.0.1'], {
+    cwd: webDir,
+    stdio: 'ignore',
+    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
+  });
   let ready = false;
   for (let i = 0; i < 60 && !ready; i++) {
     try { ready = (await fetch(base)).ok; } catch {}
@@ -106,6 +112,7 @@ try {
         coNoindex: Boolean(document.querySelector('meta[name="robots"][content*="noindex"]')),
         coDanhGia: Boolean(document.querySelector('[data-mua-danh-gia]')),
         coForm: Boolean(document.querySelector('[data-lp-form]')),
+        coMuaKem: Boolean(document.querySelector('[data-lp-mua-kem]')),
         coNutDat: Boolean(document.querySelector('[data-mua-hero-cta], [data-lp-nut-dat], [data-mua-sticky]')),
         navLinks,
         coTuCam: /100%|tốt nhất|số 1|cao cấp nhất|rẻ nhất|bền vĩnh viễn|bán chạy|chỉ còn\s+\d/i.test(mainText),
@@ -129,9 +136,9 @@ try {
 
     if (cheDoTatDatHang) {
       kt(
-        `${width}×${height} PUBLIC_DAT_HANG=0 không còn nút đặt hàng và form`,
-        !doDac.coForm && !doDac.coNutDat && Boolean(doDac.lienHe),
-        `form=${doDac.coForm}, nutDat=${doDac.coNutDat}, lienHe=${Boolean(doDac.lienHe)}`
+        `${width}×${height} PUBLIC_DAT_HANG=0 không còn nút đặt hàng, form và khối mua kèm`,
+        !doDac.coForm && !doDac.coMuaKem && !doDac.coNutDat && Boolean(doDac.lienHe),
+        `form=${doDac.coForm}, muaKem=${doDac.coMuaKem}, nutDat=${doDac.coNutDat}, lienHe=${Boolean(doDac.lienHe)}`
       );
     } else {
       if (width === 390) {
@@ -148,7 +155,10 @@ try {
         );
       }
 
-      // Kiểm tra vùng form gọn trong 1 màn hình sau khi cuộn tới #dat-hang-ngay
+      // Chờ khối "Thường được mua kèm" nạp xong từ /du-lieu-sp.json
+      await page.waitForFunction(() => document.querySelectorAll('[data-mua-kem-the]').length >= 3, { timeout: 5000 });
+
+      // Kiểm tra vùng form sau khi cuộn tới #dat-hang-ngay
       await page.evaluate(() => {
         document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'instant', block: 'start' });
       });
@@ -161,6 +171,8 @@ try {
         const nutDat = form?.querySelector('[data-lp-nut-dat]');
         const dongY = form?.querySelector('input[name="dongY"]');
         const tuyChon = form?.querySelector('[data-lp-tuy-chon]');
+        const dsMuaKem = form?.querySelector('[data-lp-mua-kem-ds]');
+        const theMuaKem = [...(form?.querySelectorAll('[data-mua-kem-the]') ?? [])];
         const oNhapHien = [...(form?.querySelectorAll('input[type="text"], input[type="tel"], input[type="number"], select') ?? [])]
           .filter((el) => el.offsetParent !== null && !el.closest('details:not([open])'));
         const minCaoO = Math.min(...oNhapHien.map((el) => Math.round(el.getBoundingClientRect().height)));
@@ -177,6 +189,11 @@ try {
           tieuDeToNut: tr && br ? Math.round(br.bottom - tr.top) : 9999,
           dongYChecked: Boolean(dongY?.checked),
           tuyChonMo: Boolean(tuyChon?.open),
+          soTheMuaKem: theMuaKem.length,
+          skusMuaKem: theMuaKem.map((el) => el.getAttribute('data-mua-kem-the')),
+          rongTheDau: theMuaKem[0] ? Math.round(theMuaKem[0].getBoundingClientRect().width) : 0,
+          cuonNgangMuaKem: dsMuaKem ? dsMuaKem.scrollWidth > dsMuaKem.clientWidth : false,
+          loiMoi: form?.querySelector('[data-lp-loi-moi-mua-them]')?.textContent?.trim() ?? '',
           minCaoO,
           minCoChu,
           scrollWidth: document.documentElement.scrollWidth,
@@ -184,31 +201,133 @@ try {
         };
       });
 
-      if (width === 390 || width === 1280) {
-        soDoBaoCao[`form_${width}`] = doForm;
-        const gon1ManHinh =
+      if (width === 1280) {
+        soDoBaoCao['form_1280'] = doForm;
+        const tang1280 = doForm.formHeight - CHIEU_CAO_FORM_1280_TRUOC;
+        const gon1280 =
           doForm.tieuDeTop >= doForm.headerBottom &&
           doForm.nutDatBottom <= height &&
+          tang1280 <= NGUONG_TANG_1280 &&
+          doForm.soTheMuaKem === 3 &&
           doForm.dongYChecked &&
           !doForm.tuyChonMo &&
           doForm.minCaoO >= 44 &&
           doForm.minCoChu >= 16 &&
           doForm.scrollWidth <= doForm.innerWidth;
         kt(
-          `${width}×${height} vùng form gọn trong 1 màn hình, dongY tích sẵn, <details> đóng mặc định, ô ≥ 44px/16px`,
-          gon1ManHinh,
-          `header=${doForm.headerBottom}, tiêu đề top=${doForm.tieuDeTop}, nút bottom=${doForm.nutDatBottom}/${height}, form cao=${doForm.formHeight}px (tiêu đề→nút=${doForm.tieuDeToNut}px), dongY=${doForm.dongYChecked}, details=${doForm.tuyChonMo}, ô min=${doForm.minCaoO}px/${doForm.minCoChu}px`
+          `1280×${height} form giữ gọn (tăng ≤ ${NGUONG_TANG_1280}px), 3 thẻ mua kèm, dongY tích sẵn, <details> đóng`,
+          gon1280,
+          `form=${doForm.formHeight}px (+${tang1280}px so với ${CHIEU_CAO_FORM_1280_TRUOC}px), nút bottom=${doForm.nutDatBottom}/${height}, muaKem=${doForm.skusMuaKem.join(',')}`
         );
+
+        if (chupAnh) {
+          await page.screenshot({ path: path.join(thuMucAnh, 'sau-mua-1280-chua-them.png'), fullPage: false });
+        }
+
+        // Kiểm thử tương tác mua kèm trên 1280px: thêm VNU.D01 -> giảm 50k -> bật khắc tên -> bỏ món
+        await page.locator('[data-mua-kem-them="VNU.D01"]').click();
+        const sauThem1280 = await page.evaluate(() => ({
+          trangThai: document.querySelector('[data-mua-kem-trang-thai="VNU.D01"]')?.textContent?.trim(),
+          loiMoi: document.querySelector('[data-lp-loi-moi-mua-them]')?.textContent?.trim(),
+          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
+          nutDat: document.querySelector('[data-lp-nut-dat]')?.textContent?.trim(),
+          soDongTomTat: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
+          giamAn: document.querySelector('[data-lp-dong-giam]')?.classList.contains('hidden'),
+        }));
+        kt(
+          '1280px thêm VNU.D01 → giảm 50.000đ, tổng 730.000đ, tóm tắt 2 dòng, nút cập nhật',
+          sauThem1280.trangThai === 'Đã thêm ✓' &&
+            sauThem1280.loiMoi === 'Đơn đã được giảm 50.000đ' &&
+            sauThem1280.tong === '730.000đ' &&
+            sauThem1280.nutDat === 'Đặt hàng · 730.000đ' &&
+            sauThem1280.soDongTomTat === 2 &&
+            !sauThem1280.giamAn,
+          JSON.stringify(sauThem1280)
+        );
+        if (chupAnh) {
+          await page.screenshot({ path: path.join(thuMucAnh, 'sau-mua-1280-da-them.png'), fullPage: false });
+        }
+
+        // Bật khắc tên khi đang có 2 sản phẩm -> phí khắc 100k, cọc 400k, COD 430k
+        await page.locator('[data-lp-tuy-chon] summary').click();
+        await page.locator('[data-lp-form] input[name="khacTen"]').fill('Minh');
+        const khac2Sp = await page.evaluate(() => ({
+          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
+          phiKhac: document.querySelector('[data-lp-phi-khac]')?.textContent?.trim(),
+          coc: document.querySelector('[data-lp-coc]')?.textContent?.trim(),
+          cod: document.querySelector('[data-lp-cod-con-lai]')?.textContent?.trim(),
+        }));
+        kt(
+          '1280px 2 SP bật khắc tên → phí khắc 100.000đ, cọc 400.000đ, COD 430.000đ, tổng 830.000đ',
+          khac2Sp.phiKhac === '100.000đ' && khac2Sp.coc === '400.000đ' && khac2Sp.cod === '430.000đ' && khac2Sp.tong === '830.000đ',
+          JSON.stringify(khac2Sp)
+        );
+
+        // Xóa khắc tên & bỏ món VNU.D01 -> quay về 390.000đ, 1 dòng
+        await page.locator('[data-lp-form] input[name="khacTen"]').fill('');
+        await page.locator('[data-mua-kem-bo="VNU.D01"]').click();
+        const sauBo1280 = await page.evaluate(() => ({
+          coNutThem: Boolean(document.querySelector('[data-mua-kem-them="VNU.D01"]')),
+          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
+          nutDat: document.querySelector('[data-lp-nut-dat]')?.textContent?.trim(),
+          soDongTomTat: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
+          loiMoi: document.querySelector('[data-lp-loi-moi-mua-them]')?.textContent?.trim(),
+        }));
+        kt(
+          '1280px bỏ món mua kèm → quay về 1 dòng, tổng 390.000đ, hiện lại lời mời',
+          sauBo1280.coNutThem && sauBo1280.tong === '390.000đ' && sauBo1280.nutDat === 'Đặt hàng · 390.000đ' && sauBo1280.soDongTomTat === 1 && /50\.000đ/.test(sauBo1280.loiMoi ?? ''),
+          JSON.stringify(sauBo1280)
+        );
+
+        // Kiểm tra /lp/vi-da-nguyen-khoi trên 1280px (chụp trước/sau thêm món)
+        await page.goto(new URL('/lp/vi-da-nguyen-khoi', base).href, { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => document.querySelectorAll('[data-mua-kem-the]').length >= 3, { timeout: 5000 });
+        await page.evaluate(() => document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
+        await page.waitForTimeout(250);
+        if (chupAnh) {
+          await page.screenshot({ path: path.join(thuMucAnh, 'sau-lp-1280-chua-them.png'), fullPage: false });
+        }
+        await page.locator('[data-mua-kem-them="VNU.D01"]').click();
+        const lp1280 = await page.evaluate(() => ({
+          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
+          nutDat: document.querySelector('[data-lp-nut-dat]')?.textContent?.trim(),
+          soDong: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        }));
+        kt(
+          '1280px /lp/vi-da-nguyen-khoi thêm VNU.D01 → tổng 730.000đ, 2 dòng, không tràn ngang',
+          lp1280.tong === '730.000đ' && lp1280.nutDat === 'Đặt hàng · 730.000đ' && lp1280.soDong === 2 && lp1280.overflow <= 0,
+          JSON.stringify(lp1280)
+        );
+        if (chupAnh) {
+          await page.screenshot({ path: path.join(thuMucAnh, 'sau-lp-1280-da-them.png'), fullPage: false });
+        }
+      } else if (width === 390) {
+        soDoBaoCao['form_390'] = doForm;
+        const ok390 =
+          doForm.tieuDeTop >= doForm.headerBottom &&
+          doForm.soTheMuaKem === 3 &&
+          doForm.cuonNgangMuaKem &&
+          doForm.rongTheDau >= 130 && doForm.rongTheDau <= 165 &&
+          doForm.dongYChecked &&
+          !doForm.tuyChonMo &&
+          doForm.minCaoO >= 44 &&
+          doForm.minCoChu >= 16 &&
+          doForm.scrollWidth <= doForm.innerWidth;
+        kt(
+          `390×${height} form có dải thẻ mua kèm vuốt ngang (~140px), không tràn trang, dongY tích sẵn, ô ≥ 44px/16px`,
+          ok390,
+          `form cao=${doForm.formHeight}px, thẻ=${doForm.soTheMuaKem} (${doForm.rongTheDau}px, cuộn ngang=${doForm.cuonNgangMuaKem}), rộng=${doForm.scrollWidth}/${doForm.innerWidth}, ô min=${doForm.minCaoO}px/${doForm.minCoChu}px`
+        );
+        if (chupAnh) {
+          await page.screenshot({ path: path.join(thuMucAnh, 'sau-mua-390-chua-them.png'), fullPage: false });
+        }
       } else {
         kt(
           `${width}×${height} form không tràn ngang, ô ≥ 44px/16px`,
-          doForm.scrollWidth <= doForm.innerWidth && doForm.minCaoO >= 44 && doForm.minCoChu >= 16,
-          `rộng ${doForm.scrollWidth}/${doForm.innerWidth}, tiêu đề top=${doForm.tieuDeTop}, nút bottom=${doForm.nutDatBottom}/${height}, ô min=${doForm.minCaoO}px/${doForm.minCoChu}px`
+          doForm.scrollWidth <= doForm.innerWidth && doForm.minCaoO >= 44 && doForm.minCoChu >= 16 && doForm.soTheMuaKem === 3,
+          `rộng ${doForm.scrollWidth}/${doForm.innerWidth}, muaKem=${doForm.soTheMuaKem}, ô min=${doForm.minCaoO}px/${doForm.minCoChu}px`
         );
-      }
-
-      if (chupAnh && (width === 390 || width === 1280)) {
-        await page.screenshot({ path: path.join(thuMucAnh, `form-${width}x${height}.png`), fullPage: false });
       }
 
       if (width === 390) {
@@ -276,21 +395,76 @@ try {
         const conTrangMua = new URL(page.url()).pathname.startsWith('/mua/');
         kt('390px ô đồng ý tích sẵn; bỏ tích rồi bấm gửi không gửi và báo lỗi rõ', macDinhTich && loiDongY && conTrangMua, `mặc định=${macDinhTich}, lỗi=${loiDongY}, ở lại=${conTrangMua}`);
 
+        // Kiểm tra thêm 1 sản phẩm mua kèm trên 390px, chụp ảnh đã thêm, rồi gửi đơn thử 2 dòng
+        await page.evaluate(() => document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
+        await page.waitForTimeout(200);
+        await page.locator('[data-mua-kem-them="VNU.D01"]').click();
+        const muaKem390 = await page.evaluate(() => ({
+          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
+          nutDat: document.querySelector('[data-lp-nut-dat]')?.textContent?.trim(),
+          soDong: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
+          coc: document.querySelector('[data-lp-coc]')?.textContent?.trim(),
+          codConLai: document.querySelector('[data-lp-cod-con-lai]')?.textContent?.trim(),
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        }));
+        // Đang có 2 ví chính (780k) + 1 ví nữ (390k) = 1.170k - 50k + 150k khắc + 90k hộp quà = 1.360k; cọc 600k, COD 760k
+        kt(
+          '390px cộng dồn gói 2 ví chính + 1 ví mua kèm (3 SP, giảm 50k 1 lần, không tràn ngang)',
+          muaKem390.soDong === 2 && muaKem390.tong === '1.360.000đ' && muaKem390.nutDat === 'Đặt hàng · 1.360.000đ' && muaKem390.coc === '600.000đ' && muaKem390.codConLai === '760.000đ' && muaKem390.overflow <= 0,
+          JSON.stringify(muaKem390)
+        );
+        if (chupAnh) {
+          await page.screenshot({ path: path.join(thuMucAnh, 'sau-mua-390-da-them.png'), fullPage: false });
+        }
+
+        // Bỏ món rồi thêm lại ở gói 1 ví để kiểm tra hành vi bỏ món & gửi đơn 2 dòng gọn
+        await page.locator('[data-mua-kem-bo="VNU.D01"]').click();
+        const sauBo390 = await page.evaluate(() => document.querySelector('[data-lp-tong]')?.textContent?.trim());
+        await page.locator('[data-mua-kem-them="VNU.D01"]').click();
+
         await page.locator('[data-lp-form] input[name="dongY"]').check();
         await page.locator('[data-lp-nut-dat]').click();
         await page.waitForURL('**/cam-on', { timeout: 10000 });
         const donTam = await page.evaluate(() => JSON.parse(sessionStorage.getItem('2dragon-don-cuoi') ?? 'null'));
         kt(
-          '390px gửi đơn thử thành công với đúng combo 2 ví, khắc tên và hộp quà',
-          Boolean(donTam) && donTam.soSp === 2 && donTam.tong === 890000 && donTam.phiKhac === 100000 && donTam.phiHopQua === 60000 && donTam.tienCoc === 400000 && donTam.codConLai === 490000 && donTam.hopQua === true && String(donTam.ghiChu).includes('Hoàng Anh'),
-          donTam ? `soSp=${donTam.soSp}, tong=${donTam.tong}, hopQua=${donTam.hopQua}` : 'không có đơn'
+          '390px gửi đơn thử thành công với payload dong có 2 dòng, combo + mua kèm, khắc tên và hộp quà',
+          sauBo390 === '890.000đ' &&
+            Boolean(donTam) &&
+            Array.isArray(donTam.dong) &&
+            donTam.dong.length === 2 &&
+            donTam.dong[0].sku === 'VN.UW.N01' &&
+            donTam.dong[1].sku === 'VNU.D01' &&
+            donTam.soSp === 3 &&
+            donTam.giamCombo === 50000 &&
+            donTam.tong === 1360000 &&
+            donTam.phiKhac === 150000 &&
+            donTam.phiHopQua === 90000 &&
+            donTam.tienCoc === 600000 &&
+            donTam.codConLai === 760000 &&
+            donTam.hopQua === true &&
+            String(donTam.ghiChu).includes('Hoàng Anh'),
+          donTam ? `dong=${donTam.dong?.length}, soSp=${donTam.soSp}, tong=${donTam.tong}, giam=${donTam.giamCombo}` : 'không có đơn'
         );
 
-        // Kiểm tra trang cũ /lp/vi-da-nguyen-khoi vẫn hoạt động, gọn hơn trước, dongY tích sẵn và chặn khi bỏ tích
+        // Kiểm tra trang cũ /lp/vi-da-nguyen-khoi: có khối mua kèm, thêm/bỏ món, không tràn ngang, bỏ tích đồng ý bị chặn
         const resLp = await page.goto(new URL('/lp/vi-da-nguyen-khoi', base).href, { waitUntil: 'domcontentloaded' });
-        await page.locator('[data-lp-form]').waitFor();
+        await page.waitForFunction(() => document.querySelectorAll('[data-mua-kem-the]').length >= 3, { timeout: 5000 });
+        await page.evaluate(() => document.querySelector('[data-lp-form]')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
+        await page.waitForTimeout(200);
+        if (chupAnh) {
+          await page.screenshot({ path: path.join(thuMucAnh, 'sau-lp-390-chua-them.png'), fullPage: false });
+        }
         const lpFormCao = await page.locator('[data-lp-form]').evaluate((el) => Math.round(el.getBoundingClientRect().height));
         const lpMacDinhTich = await page.locator('[data-lp-form] input[name="dongY"]').isChecked();
+        await page.locator('[data-mua-kem-them="VNU.D01"]').click();
+        const lpMuaKem390 = await page.evaluate(() => ({
+          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
+          soDong: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        }));
+        if (chupAnh) {
+          await page.screenshot({ path: path.join(thuMucAnh, 'sau-lp-390-da-them.png'), fullPage: false });
+        }
         await page.locator('[data-lp-form] input[name="hoTen"]').fill('Khách kiểm thử LP');
         await page.locator('[data-lp-form] input[name="sdt"]').fill('0353458838');
         await page.locator('[data-lp-form] select[name="tinh"]').selectOption({ index: 1 });
@@ -301,7 +475,11 @@ try {
         await page.locator('[data-lp-nut-dat]').click();
         const lpLoiDongY = await page.locator('[data-loi="dongY"]').evaluate((el) => !el.classList.contains('hidden'));
         const lpConOTrang = new URL(page.url()).pathname.startsWith('/lp/');
-        kt('390px trang cũ /lp/vi-da-nguyen-khoi giữ hành vi, gọn hơn trước, bỏ tích đồng ý bị chặn', Boolean(resLp?.ok()) && lpFormCao < 1782 && lpMacDinhTich && lpLoiDongY && lpConOTrang, `HTTP ${resLp?.status()}, form cao=${lpFormCao}px, mặc định=${lpMacDinhTich}, lỗi=${lpLoiDongY}`);
+        kt(
+          '390px trang /lp/vi-da-nguyen-khoi có mua kèm (730.000đ, 2 dòng), không tràn ngang, bỏ tích đồng ý bị chặn',
+          Boolean(resLp?.ok()) && lpFormCao < 1782 && lpMacDinhTich && lpMuaKem390.tong === '730.000đ' && lpMuaKem390.soDong === 2 && lpMuaKem390.overflow <= 0 && lpLoiDongY && lpConOTrang,
+          `HTTP ${resLp?.status()}, form cao=${lpFormCao}px, muaKem=${JSON.stringify(lpMuaKem390)}, lỗi=${lpLoiDongY}`
+        );
       }
     }
 
