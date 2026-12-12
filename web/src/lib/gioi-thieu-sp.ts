@@ -125,6 +125,86 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
       { nhan: 'Màu sắc', giaTri: 'Nâu bò · Xanh Navy · Đen' },
     ],
   },
+  'VN-SB': {
+    nhan: 'Ví Ngang Slim Bifold',
+    diem: [
+      {
+        anh: 0,
+        tieuDe: 'Phom dáng ngang thanh lịch phong cách Ý',
+        tenVong: 'Phom ngang phong cách Ý',
+        moTa: 'Toàn bộ ví chế tác từ da bò cao cấp đồng bộ trong ngoài, bề mặt dập nổi huy hiệu vương miện L&L tinh tế và sắc nét.',
+        thongSo: [
+          { nhan: 'Chất liệu', giaTri: 'Da bò cao cấp' },
+          { nhan: 'Màu sắc', giaTri: 'Xanh Navy · Nâu sẫm · Đen' },
+        ],
+      },
+      {
+        anh: 1,
+        tieuDe: 'Kích thước gọn gàng, ôm túi',
+        moTa: 'Kích thước Ngang 11 × Cao 8,2 cm mỏng gọn vừa túi quần âu và túi áo vest, mang nhẹ tay suốt cả ngày dài.',
+        thongSo: [{ nhan: 'Kích thước', giaTri: 'Ngang 11 × Cao 8,2 cm' }],
+      },
+      {
+        anh: 2,
+        tieuDe: 'Gia công tỉ mỉ từ tấm da tuyển chọn',
+        tenVong: 'Gia công da bò tỉ mỉ',
+        moTa: 'Từng mép da được lạng mỏng đều tay, đường chỉ may chắc chắn giúp phom ví đứng dáng và bền đẹp theo thời gian sử dụng.',
+        thongSo: [{ nhan: 'Xuất xứ', giaTri: 'Việt Nam' }],
+      },
+      {
+        anh: 3,
+        tieuDe: '2 ngăn lớn + 6 ngăn thẻ khoa học',
+        moTa: 'Thiết kế 2 ngăn tiền rộng rãi kết hợp 6 ngăn thẻ sắp xếp gọn gàng cho CCCD, thẻ ngân hàng và danh thiếp.',
+        thongSo: [{ nhan: 'Ngăn chứa', giaTri: '2 ngăn rộng + 6 ngăn thẻ' }],
+      },
+    ],
+    dai: [
+      { nhan: 'Kích thước', giaTri: 'Ngang 11 × Cao 8,2 cm' },
+      { nhan: 'Cấu trúc ngăn', giaTri: '2 ngăn rộng rãi + 6 ngăn thẻ' },
+      { nhan: 'Chất liệu', giaTri: 'Da bò cao cấp' },
+      { nhan: 'Màu sắc', giaTri: 'Xanh Navy · Nâu sẫm · Đen' },
+    ],
+  },
+  'VD-SV': {
+    nhan: 'Ví Đứng Slim Vertical',
+    diem: [
+      {
+        anh: 0,
+        tieuDe: 'Dáng đứng hiện đại & huy hiệu L&L',
+        tenVong: 'Dáng đứng hiện đại',
+        moTa: 'Chất liệu toàn bộ ví là da bò cao cấp tuyển chọn, dập nổi biểu tượng L&L thanh lịch phù hợp cả công sở lẫn dạo phố.',
+        thongSo: [
+          { nhan: 'Chất liệu', giaTri: 'Da bò cao cấp' },
+          { nhan: 'Màu sắc', giaTri: 'Xanh Navy · Nâu sẫm · Đen' },
+        ],
+      },
+      {
+        anh: 1,
+        tieuDe: 'Tỷ lệ thanh thoát, cầm đầm tay',
+        moTa: 'Kích thước Cao 10,5 × Ngang 9,0 cm cân đối, dễ dàng rút thẻ và tiền mặt gọn gàng bằng một tay.',
+        thongSo: [{ nhan: 'Kích thước', giaTri: 'Cao 10,5 × Ngang 9,0 cm' }],
+      },
+      {
+        anh: 2,
+        tieuDe: 'Hoàn thiện tinh tế từng chi tiết',
+        tenVong: 'Hoàn thiện tinh tế',
+        moTa: 'Cắt từ tấm da bò chọn lọc, viền cạnh xử lý mượt mà giúp ví giữ phom vững chãi trong quá trình sử dụng hằng ngày.',
+        thongSo: [{ nhan: 'Bảo hành', giaTri: '12 tháng đồ da cao cấp' }],
+      },
+      {
+        anh: 3,
+        tieuDe: '2 ngăn rộng + 6 ngăn thẻ tiện dụng',
+        moTa: 'Không gian chứa thông minh gồm 2 ngăn tiền lớn cùng 6 khe thẻ gọn gàng, đáp ứng đủ nhu cầu thẻ và tiền mặt mỗi ngày.',
+        thongSo: [{ nhan: 'Ngăn chứa', giaTri: '2 ngăn rộng + 6 ngăn thẻ' }],
+      },
+    ],
+    dai: [
+      { nhan: 'Kích thước', giaTri: 'Cao 10,5 × Ngang 9,0 cm' },
+      { nhan: 'Cấu trúc ngăn', giaTri: '2 ngăn rộng rãi + 6 ngăn thẻ' },
+      { nhan: 'Chất liệu', giaTri: 'Da bò cao cấp' },
+      { nhan: 'Màu sắc', giaTri: 'Xanh Navy · Nâu sẫm · Đen' },
+    ],
+  },
 };
 
 /**

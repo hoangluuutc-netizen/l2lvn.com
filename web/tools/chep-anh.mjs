@@ -1,12 +1,19 @@
-// Chép ảnh sản phẩm từ products/anh/ sang public/anh-sp/ trước khi chạy dev/build.
+// Chép ảnh sản phẩm (và video đang dùng trong products.csv) từ products/anh/ sang public/anh-sp/ trước khi chạy dev/build.
 import fs from 'node:fs';
 import path from 'node:path';
 const nguon = path.resolve('../products/anh');
+const csvPath = path.resolve('../products/products.csv');
 const dich = path.resolve('public/anh-sp');
 const manifest = path.resolve('src/data/anh-sp-kich-thuoc.json');
 fs.rmSync(dich, { recursive: true, force: true });
 fs.mkdirSync(dich, { recursive: true });
+const videoDangDung = new Set();
+if (fs.existsSync(csvPath)) {
+  const txt = fs.readFileSync(csvPath, 'utf8');
+  for (const m of txt.matchAll(/\b[\w.-]+\.(?:mp4|webm)\b/gi)) videoDangDung.add(m[0].toLowerCase());
+}
 let n = 0;
+let nVideo = 0;
 const bienThe = {};
 let sharp;
 try {
@@ -17,8 +24,15 @@ try {
 }
 if (fs.existsSync(nguon)) {
   for (const f of fs.readdirSync(nguon)) {
-    if (!/\.(jpe?g|png|webp|avif|gif)$/i.test(f)) continue;
     const src = path.join(nguon, f);
+    if (/\.(mp4|webm)$/i.test(f)) {
+      if (videoDangDung.has(f.toLowerCase())) {
+        fs.copyFileSync(src, path.join(dich, f));
+        nVideo++;
+      }
+      continue;
+    }
+    if (!/\.(jpe?g|png|webp|avif|gif)$/i.test(f)) continue;
     fs.copyFileSync(src, path.join(dich, f));
     n++;
     if (sharp) {
@@ -43,4 +57,4 @@ if (fs.existsSync(nguon)) {
 }
 fs.mkdirSync(path.dirname(manifest), { recursive: true });
 fs.writeFileSync(manifest, `${JSON.stringify(bienThe, null, 2)}\n`, 'utf8');
-console.log(`[chep-anh] Đã chép ${n} ảnh sản phẩm; ảnh có biến thể: ${Object.keys(bienThe).length}.`);
+console.log(`[chep-anh] Đã chép ${n} ảnh sản phẩm (${Object.keys(bienThe).length} ảnh có biến thể) và ${nVideo} video.`);

@@ -146,15 +146,24 @@ describe('Khối giới thiệu sản phẩm (gioi-thieu-sp)', () => {
       return;
     }
 
-    for (const file of [muaFile, lpFile, spCoFile]) {
+    for (const file of [
+      muaFile,
+      lpFile,
+      spCoFile,
+      path.join(dist, 'san-pham', 'vd-nm.html'),
+      path.join(dist, 'san-pham', 'vd-sv.html'),
+      path.join(dist, 'san-pham', 'vn-sb.html'),
+    ]) {
       const html = fs.readFileSync(file, 'utf8');
       assert.match(html, /data-gioi-thieu-sp/, `${path.basename(file)} thiếu khối giới thiệu`);
       assert.match(html, /L&amp;L Nâng tầm trải nghiệm/, `${path.basename(file)} thiếu tiêu đề dòng 1`);
       assert.match(html, /&amp; đẳng cấp trong phong cách/, `${path.basename(file)} thiếu tiêu đề dòng 2`);
-      assert.match(html, /Video giới thiệu · đang cập nhật/, `${path.basename(file)} thiếu trạng thái chưa có video`);
+      assert.match(html, /data-gt-video-loai="mp4"/, `${path.basename(file)} thiếu trình phát video mp4`);
+      assert.match(html, /\/anh-sp\/vi-da-gioi-thieu\.mp4/, `${path.basename(file)} thiếu nguồn /anh-sp/vi-da-gioi-thieu.mp4`);
       assert.doesNotMatch(html, /Bốn điểm tạo nên sự khác biệt/i, `${path.basename(file)} còn chữ tiêu đề cũ`);
       assert.doesNotMatch(html, /youtube\.com\/iframe_api/i, `${path.basename(file)} không được nhúng sẵn script YouTube`);
     }
+    assert.ok(fs.existsSync(path.join(dist, 'anh-sp', 'vi-da-gioi-thieu.mp4')), 'thiếu tệp video trong dist/anh-sp');
 
     for (const sku of ['td.d01', 'vnu.d01', 'vnu.d02']) {
       const f = path.join(dist, 'san-pham', `${sku}.html`);
