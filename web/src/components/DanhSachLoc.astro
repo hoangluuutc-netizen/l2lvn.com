@@ -137,6 +137,43 @@ if (goc) {
   const q = (u.searchParams.get('q') ?? '').toLowerCase();
   const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
+  function capNhatAnhTheoMau(t: HTMLElement, mauDaChon: string[] | undefined) {
+    const img = t.querySelector<HTMLImageElement>('[data-anh-the]');
+    if (!img) return;
+    const chams = [...t.querySelectorAll<HTMLAnchorElement>('[data-cham-mau]')];
+    const links = [...t.querySelectorAll<HTMLAnchorElement>('[data-link-sp]')];
+    const khop = mauDaChon?.length
+      ? chams.find((c) => mauDaChon.includes(c.dataset.chamMau ?? ''))
+      : undefined;
+
+    if (khop && khop.dataset.anhMau) {
+      const src = khop.dataset.anhMau;
+      const srcset = khop.dataset.srcsetMau ?? '';
+      img.dataset.anhLoc = src;
+      img.dataset.srcsetLoc = srcset;
+      if (img.getAttribute('src') !== src) img.src = src;
+      if (srcset) img.srcset = srcset;
+      else img.removeAttribute('srcset');
+      const hrefMau = khop.getAttribute('href');
+      if (hrefMau) links.forEach((a) => a.setAttribute('href', hrefMau));
+      chams.forEach((c) => c.classList.toggle('border-than/60', c === khop));
+      return;
+    }
+
+    delete img.dataset.anhLoc;
+    delete img.dataset.srcsetLoc;
+    const gocSrc = img.dataset.anhGoc;
+    const gocSrcset = img.dataset.srcsetGoc ?? '';
+    if (gocSrc && img.getAttribute('src') !== gocSrc) img.src = gocSrc;
+    if (gocSrcset) img.srcset = gocSrcset;
+    else img.removeAttribute('srcset');
+    links.forEach((a) => {
+      const gocHref = a.dataset.hrefGoc;
+      if (gocHref) a.setAttribute('href', gocHref);
+    });
+    chams.forEach((c) => c.classList.toggle('border-than/60', c.dataset.mauMacDinh === '1'));
+  }
+
   function apDung() {
     const chon: Record<string, string[]> = {};
     for (const c of chks()) if (c.checked) (chon[c.name] ??= []).push(c.value);
@@ -155,7 +192,10 @@ if (goc) {
                 : chon[k]!.includes(d[k === 'loai' ? 'danhMuc' : k] ?? ''))
         );
       t.hidden = !ok;
-      if (ok) n++;
+      if (ok) {
+        capNhatAnhTheoMau(t, chon.mau);
+        n++;
+      }
     }
     const ds = [...gocThe];
     if (sap.value === 'gia-tang') ds.sort((a, b) => +a.dataset.giaSo! - +b.dataset.giaSo!);

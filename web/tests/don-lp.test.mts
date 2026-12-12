@@ -14,7 +14,7 @@ import { PHI_DICH_VU } from '../src/lib/phi-dich-vu.ts';
 import { laySanPham } from '../src/lib/san-pham.ts';
 
 describe('don-lp — gộp dòng và tính tổng đơn Landing Page', () => {
-  const lp = LANDING_PAGES.find((x) => x.slug === 'vi-da-nguyen-khoi')!;
+  const lp = LANDING_PAGES.find((x) => x.slug === 'vi-da-nguyen-mieng')!;
   const dsSp = laySanPham();
   const spChinh = dsSp.find((s) => s.sku === lp.sku)!;
   const spViNu = dsSp.find((s) => s.sku === 'VNU.D01')!;

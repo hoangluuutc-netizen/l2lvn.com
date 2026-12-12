@@ -82,7 +82,47 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
       { nhan: 'Kích thước', giaTri: 'Ngang 12 × Cao 10 cm' },
       { nhan: 'Cấu trúc ngăn', giaTri: '01 ngăn lớn + 2 khe đựng thẻ' },
       { nhan: 'Chất liệu', giaTri: 'Da bò cao cấp nguyên miếng' },
-      { nhan: 'Màu sắc', giaTri: 'Nâu sẫm · Có nhận khắc tên' },
+      { nhan: 'Màu sắc', giaTri: 'Nâu sẫm · Bảo hành 12 tháng' },
+    ],
+  },
+  'VD-NM': {
+    nhan: 'Ví Đứng Nguyên Miếng',
+    diem: [
+      {
+        anh: 0,
+        tieuDe: 'Diện mạo tối giản & logo L&L sắc nét',
+        tenVong: 'Diện mạo & logo L&L',
+        moTa: 'Chế tác từ da bò cao cấp nguyên miếng, bề mặt lì mịn sang trọng kết hợp huy hiệu vương miện L&L dập chìm tinh tế.',
+        thongSo: [
+          { nhan: 'Chất liệu', giaTri: 'Da bò cao cấp' },
+          { nhan: 'Màu sắc', giaTri: 'Nâu bò · Xanh Navy · Đen' },
+        ],
+      },
+      {
+        anh: 1,
+        tieuDe: 'Dáng đứng gọn gàng, cứng cáp',
+        moTa: 'Kích thước Cao 10 × Ngang 8,5 cm vừa vặn túi quần trước và túi áo vest; càng dùng lâu da càng mềm tay và lên màu bóng đẹp tự nhiên.',
+        thongSo: [{ nhan: 'Kích thước', giaTri: 'Cao 10 × Ngang 8,5 cm' }],
+      },
+      {
+        anh: 2,
+        tieuDe: 'Nguyên miếng, không cắt ghép, không chỉ may',
+        tenVong: 'Nguyên miếng, không chỉ may',
+        moTa: 'Cắt liền mạch từ một mảnh da bò duy nhất và gấp khóa cấu trúc vững chãi — loại bỏ hoàn toàn nỗi lo đứt chỉ, bong mép viền.',
+        thongSo: [{ nhan: 'Kết cấu', giaTri: 'Không đường may' }],
+      },
+      {
+        anh: 3,
+        tieuDe: 'Bố cục bên trong thông minh',
+        moTa: '01 ngăn lớn rộng rãi để thẳng tiền mặt kết hợp 2 khe đựng thẻ ngân hàng, CCCD — lấy ra cất vào nhanh gọn, phẳng phiu.',
+        thongSo: [{ nhan: 'Ngăn', giaTri: '01 ngăn lớn + 2 khe thẻ' }],
+      },
+    ],
+    dai: [
+      { nhan: 'Kích thước', giaTri: 'Cao 10 × Ngang 8,5 cm' },
+      { nhan: 'Cấu trúc ngăn', giaTri: '01 ngăn lớn + 2 khe đựng thẻ' },
+      { nhan: 'Chất liệu', giaTri: 'Da bò cao cấp nguyên miếng' },
+      { nhan: 'Màu sắc', giaTri: 'Nâu bò · Xanh Navy · Đen' },
     ],
   },
 };

@@ -3,7 +3,7 @@ import LandingLayout from '../../layouts/LandingLayout.astro';
 import FormDatHangLP from '../../components/FormDatHangLP.astro';
 import GioiThieuSanPham from '../../components/GioiThieuSanPham.astro';
 import { LANDING_PAGES, tinhGiaComboLP, type CauHinhLP } from '../../lib/landing-pages';
-import { laySanPham, giaVN, maMau } from '../../lib/san-pham';
+import { laySanPham, giaVN, maMau, taoUrlTheoMau } from '../../lib/san-pham';
 import { layGioiThieuSp } from '../../lib/gioi-thieu-sp';
 import { SHOP } from '../../lib/shop';
 import { thuocTinhAnh } from '../../lib/anh-nhieu-co';
@@ -17,7 +17,16 @@ export function getStaticPaths() {
 const { lp } = Astro.props as { lp: CauHinhLP };
 const sp = laySanPham().find((s) => s.sku === lp.sku);
 if (!sp) throw new Error(`Không tìm thấy sản phẩm SKU "${lp.sku}" trong products.csv cho trang /mua/${lp.slug}`);
-const gioiThieu = layGioiThieuSp(sp);
+const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.mauMacDinh!.toLowerCase())) || sp.mau[0] || '';
+const bienTheMacDinh = sp.bienThe.find((b) => b.mau.toLowerCase() === mauMacDinh.toLowerCase()) ?? sp.bienThe[0];
+const anhMauMacDinh = bienTheMacDinh?.anh?.length ? bienTheMacDinh.anh : sp.anh;
+const anhTrinhChieu = [
+  ...(lp.anhBia ? [lp.anhBia] : []),
+  ...anhMauMacDinh.filter((src) => src !== lp.anhBia),
+].slice(0, 4);
+const linkChiTietMacDinh = taoUrlTheoMau(sp.url, mauMacDinh, sp.bienThe.length > 1);
+const spGioiThieu = { ...sp, anh: anhMauMacDinh };
+const gioiThieu = layGioiThieuSp(spGioiThieu);
 
 const laAnhVuong = (duongDan?: string) => {
   if (!duongDan) return false;
@@ -40,7 +49,7 @@ const lpConfig = {
   sku: sp.sku,
   ten: sp.ten,
   giaBan: sp.giaBan,
-  mauMacDinh: sp.mau[0] ?? '',
+  mauMacDinh,
   slug: lp.slug,
   combo: lp.combo,
 };
@@ -48,7 +57,7 @@ const lpConfig = {
 <LandingLayout
   title={lp.tieuDeSeo}
   description={lp.moTaSeo}
-  anhChiaSe={sp.anh[0] ?? '/og-mac-dinh.png'}
+  anhChiaSe={lp.anhBia ?? anhTrinhChieu[0] ?? '/og-mac-dinh.png'}
   noindex
   anThongBaoDauTrang
   anNutHeader
@@ -78,7 +87,7 @@ const lpConfig = {
               aria-label={`Thư viện ảnh ${sp.ten}`}
               class="flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth motion-reduce:scroll-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              {sp.anh.slice(0, 4).map((src, i) => {
+              {anhTrinhChieu.map((src, i) => {
                 const vuong = laAnhVuong(src);
                 return (
                   <div
@@ -88,7 +97,7 @@ const lpConfig = {
                     <img
                       src={src}
                       {...thuocTinhAnh(src, 640, 800, '(max-width: 768px) 100vw, 48vw')}
-                      alt={i === 0 ? `${tieuDeHero} — ${sp.ten}` : `${sp.ten} — góc nhìn ${i + 1}`}
+                      alt={i === 0 ? `${tieuDeHero} — ${sp.ten}` : `${sp.ten} (${mauMacDinh}) — góc nhìn ${i}`}
                       loading={i === 0 ? 'eager' : 'lazy'}
                       fetchpriority={i === 0 ? 'high' : undefined}
                       class:list={[
@@ -107,10 +116,10 @@ const lpConfig = {
               </span>
             )}
 
-            {sp.anh.length > 1 && (
+            {anhTrinhChieu.length > 1 && (
               <div class="pointer-events-none absolute inset-x-3 bottom-2.5 z-10 flex items-center justify-between gap-2">
                 <div class="pointer-events-auto flex items-center gap-0.5 bg-than/75 px-2 py-1 backdrop-blur-xs" role="tablist" aria-label="Chọn ảnh sản phẩm">
-                  {sp.anh.slice(0, 4).map((_, i) => (
+                  {anhTrinhChieu.map((_, i) => (
                     <button
                       type="button"
                       data-mua-dot={i}
@@ -132,16 +141,16 @@ const lpConfig = {
                   data-mua-so-anh
                   class="bg-than/80 px-2.5 py-1 text-xs font-semibold tabular-nums text-[#F5F0E6]"
                 >
-                  1 / {Math.min(4, sp.anh.length)}
+                  1 / {anhTrinhChieu.length}
                 </span>
               </div>
             )}
           </div>
 
           <!-- Dải ảnh nhỏ cho máy tính -->
-          {sp.anh.length > 1 && (
+          {anhTrinhChieu.length > 1 && (
             <div class="mt-3 hidden grid-cols-4 gap-2.5 md:grid">
-              {sp.anh.slice(0, 4).map((src, i) => {
+              {anhTrinhChieu.map((src, i) => {
                 const vuong = laAnhVuong(src);
                 return (
                   <button
@@ -238,10 +247,13 @@ const lpConfig = {
 
           <!-- Tóm tắt ưu đãi trên máy tính -->
           <div class="mt-5 hidden border border-[#D4CEC3] bg-white p-4 text-[15px] leading-relaxed text-than/85 md:block">
-            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Ưu đãi kèm đơn</p>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Ưu đãi chào đón sản phẩm mới</p>
+              <a href={linkChiTietMacDinh} class="text-xs font-semibold text-than underline underline-offset-4 hover:text-dasang">Xem chi tiết {mauMacDinh} →</a>
+            </div>
             <ul class="mt-2 space-y-1.5">
-              <li>• Tặng kèm <strong class="text-than">{lp.combo.quaTang}</strong> cho mọi đơn hàng.</li>
-              <li>• Mua từ {lp.combo.giamTuSoLuong} sản phẩm bất kỳ của L&amp;L giảm <strong class="text-than">{giaVN(lp.combo.soTienGiam)}/đơn</strong>.</li>
+              <li>• Nhập mã quà tặng chào đón sản phẩm mới <strong class="text-than">"LL838"</strong> để được khuyến mãi giảm <strong class="text-than">5% tổng đơn hàng thanh toán</strong>.</li>
+              <li>• Mua từ {lp.combo.giamTuSoLuong} sản phẩm bất kỳ của L&amp;L giảm thêm <strong class="text-than">{giaVN(lp.combo.soTienGiam)}/đơn</strong>.</li>
               <li>• Miễn phí giao toàn quốc · Mở kiểm tra hàng trước khi trả tiền (COD).</li>
             </ul>
           </div>
@@ -249,18 +261,18 @@ const lpConfig = {
       </div>
     </section>
 
-    <!-- c. Chọn gói & Khắc tên / Hộp quà (đồng bộ 2 chiều với form đặt hàng) -->
+    <!-- c. Chọn gói & Hộp quà (đồng bộ 2 chiều với form đặt hàng) -->
     <section id="chon-goi" class="border-b border-[#D4CEC3] bg-white py-5 md:py-12">
       <div class="khung">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4CEC3] pb-2">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Chọn gói &amp; cá nhân hóa</p>
-            <h2 class="tieu-de mt-0.5">Chọn số lượng và khắc tên</h2>
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Chọn gói ưu đãi</p>
+            <h2 class="tieu-de mt-0.5">{sp.khacTen ? 'Chọn số lượng và khắc tên' : 'Chọn số lượng và hộp quà'}</h2>
           </div>
           <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-than/85 sm:text-sm">
             <span>Màu:</span>
             {sp.mau.map((m) => (
-              <span class="inline-flex items-center gap-1 text-than">
+              <span class:list={['inline-flex items-center gap-1 text-than', m.toLowerCase() === mauMacDinh.toLowerCase() && 'font-bold underline decoration-trang underline-offset-4']}>
                 <i class="h-3 w-3 border border-than/35" style={`background:${maMau(m)}`} aria-hidden="true"></i>
                 {m}
               </span>
@@ -269,7 +281,7 @@ const lpConfig = {
         </div>
 
         <p class="mt-2 text-[15px] leading-snug text-than/85">
-          Mọi đơn đều <strong class="text-than">tặng {lp.combo.quaTang}</strong> và miễn phí giao toàn quốc.
+          Nhập mã quà tặng chào đón sản phẩm mới <strong class="text-than">"LL838"</strong> để nhận ưu đãi giảm <strong class="text-than">5% tổng đơn hàng thanh toán</strong> · Miễn phí giao toàn quốc.
         </p>
 
         <div class="mt-3 grid gap-3 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
@@ -377,13 +389,13 @@ const lpConfig = {
     </section>
 
     <!-- d. Khối giới thiệu sản phẩm "vòng tròn + video" (mẫu v6) -->
-    {gioiThieu && <GioiThieuSanPham sp={sp} duLieu={gioiThieu} />}
+    {gioiThieu && <GioiThieuSanPham sp={spGioiThieu} duLieu={gioiThieu} />}
 
     <!-- e. Bảng so sánh: 2 cột gọn không tràn ngang trên điện thoại, 3 cột trên máy tính -->
     <section class="border-y border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
       <div class="khung">
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">So sánh thực tế</p>
-        <h2 class="tieu-de mt-0.5">Ví nguyên khối L&amp;L và ví khâu thường</h2>
+        <h2 class="tieu-de mt-0.5">Ví nguyên miếng L&amp;L và ví khâu thường</h2>
 
         <!-- Điện thoại: bảng gọn 2 cột, không cuộn ngang -->
         <div class="mt-3 border border-[#D4CEC3] bg-white md:hidden" data-mua-so-sanh-mobile>
@@ -414,7 +426,7 @@ const lpConfig = {
             <thead>
               <tr class="border-b border-[#D4CEC3]">
                 <th class="w-1/4 bg-kem px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-than">Tiêu chí</th>
-                <th class="w-2/5 bg-than px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-trang">Ví Nguyên Khối L&amp;L ({sp.sku})</th>
+                <th class="w-2/5 bg-than px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-trang">Ví Nguyên Miếng L&amp;L ({sp.sku})</th>
                 <th class="bg-kem px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-than/80">Ví khâu thông thường</th>
               </tr>
             </thead>

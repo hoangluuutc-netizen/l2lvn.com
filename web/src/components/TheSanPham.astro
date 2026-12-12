@@ -3,13 +3,19 @@ import HinhMinhHoa from './HinhMinhHoa.astro';
 import { giaVN, maMau, khoangGiaCua, nhanSize, taoUrlTheoMau, type SanPham } from '../lib/san-pham';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
 import { chu } from '../lib/sua-chu-toan-trang';
-interface Props { sp: SanPham; uuTien?: boolean; chuyenTrang?: boolean }
-const { sp, uuTien = false, chuyenTrang = true } = Astro.props;
+interface Props { sp: SanPham; uuTien?: boolean; chuyenTrang?: boolean; mauUuTien?: string }
+const { sp, uuTien = false, chuyenTrang = true, mauUuTien } = Astro.props;
 const hetHang = sp.tonKho <= 0;
 const sizeText = nhanSize(sp);
 const bienThe = sp.bienThe.length ? sp.bienThe : [];
 const coNhieuMau = bienThe.length > 1;
-const anhDau = bienThe[0]?.anh[0] ?? sp.anh[0];
+const chiSoMauTim = mauUuTien
+  ? bienThe.findIndex((b) => b.mau.toLowerCase() === mauUuTien.trim().toLowerCase())
+  : -1;
+const chiSoMau = chiSoMauTim >= 0 ? chiSoMauTim : 0;
+const bienTheChon = bienThe[chiSoMau];
+const linkSp = bienTheChon && chiSoMauTim >= 0 ? taoUrlTheoMau(sp.url, bienTheChon.mau, coNhieuMau) : sp.url;
+const anhDau = bienTheChon?.anh[0] ?? sp.anh[0];
 const anhThuocTinh = anhDau ? thuocTinhAnh(anhDau, 480, 600, '(max-width: 640px) 50vw, 25vw') : {};
 const tenChuyenTrang = chuyenTrang ? `sp-anh-${sp.sku.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : undefined;
 const mauHienThi = bienThe.slice(0, 4);
@@ -25,7 +31,7 @@ const soMauThem = Math.max(0, bienThe.length - 4);
   data-mau={sp.mau.join('|')}
   data-size={sp.size.join('|')}
 >
-  <a href={sp.url} class="the-sp-anh relative block aspect-[4/5] overflow-hidden border-b border-[#D4CEC3] bg-kemdam">
+  <a href={linkSp} data-link-sp data-href-goc={linkSp} class="the-sp-anh relative block aspect-[4/5] overflow-hidden border-b border-[#D4CEC3] bg-kemdam">
     {anhDau ? (
       <img
         data-anh-the
@@ -58,7 +64,7 @@ const soMauThem = Math.max(0, bienThe.length - 4);
   <div class="the-sp-than flex flex-1 flex-col p-3.5 sm:p-4">
     <p data-ll-id={`san-pham.${sp.sku}.danh-muc`} class="text-xs font-semibold uppercase tracking-[0.12em] text-dasang">{chu(`san-pham.${sp.sku}.danh-muc`, sp.danhMuc.ten)}</p>
     <h3 class="the-sp-tieu-de mt-1.5 line-clamp-2 font-sans text-[17px] font-semibold leading-snug text-than">
-      <a data-ll-id={`san-pham.${sp.sku}.ten`} href={sp.url} class="after:absolute after:inset-0 after:content-[''] group-hover:text-dasang">{chu(`san-pham.${sp.sku}.ten`, sp.ten)}</a>
+      <a data-ll-id={`san-pham.${sp.sku}.ten`} data-link-sp data-href-goc={linkSp} href={linkSp} class="after:absolute after:inset-0 after:content-[''] group-hover:text-dasang">{chu(`san-pham.${sp.sku}.ten`, sp.ten)}</a>
     </h3>
     {coNhieuMau && (
       <div
@@ -73,13 +79,14 @@ const soMauThem = Math.max(0, bienThe.length - 4);
             <a
               href={taoUrlTheoMau(sp.url, b.mau, true)}
               data-cham-mau={b.mau}
+              data-mau-mac-dinh={i === chiSoMau ? '1' : undefined}
               data-anh-mau={anhMau}
               data-srcset-mau={metaMau.srcset ?? ''}
               title={b.tonKho <= 0 ? `${b.mau} — Hết màu này` : b.mau}
               aria-label={`${sp.ten} — Màu ${b.mau}`}
               class:list={[
                 'inline-flex h-5 w-5 items-center justify-center rounded-full border border-transparent transition hover:border-than focus-visible:border-than',
-                i === 0 && 'border-than/60',
+                i === chiSoMau && 'border-than/60',
                 b.tonKho <= 0 && 'opacity-50',
               ]}
             >
@@ -133,8 +140,9 @@ const soMauThem = Math.max(0, bienThe.length - 4);
     const khoiPhucAnhThe = (the: Element | null) => {
       const img = the?.querySelector<HTMLImageElement>('[data-anh-the]');
       if (!img) return;
-      const goc = img.dataset.anhGoc;
-      if (goc) doiAnhThe(the, goc, img.dataset.srcsetGoc ?? '');
+      const anhUuTien = img.dataset.anhLoc || img.dataset.anhGoc;
+      const srcsetUuTien = img.dataset.anhLoc ? (img.dataset.srcsetLoc ?? '') : (img.dataset.srcsetGoc ?? '');
+      if (anhUuTien) doiAnhThe(the, anhUuTien, srcsetUuTien);
     };
     document.addEventListener('pointerover', (e) => {
       if ((e as PointerEvent).pointerType === 'touch') return;

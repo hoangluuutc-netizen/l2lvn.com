@@ -12,9 +12,14 @@ import { chu, kieu } from '../lib/sua-chu-toan-trang';
 
 const sp = laySanPham();
 const conHang = sp.filter((s) => s.tonKho > 0);
-const SKU_TUYEN_CHON_MOI = ['VD-NM', 'VD-SV', 'VN-SB'] as const;
+const SKU_TUYEN_CHON_MOI: { sku: string; mauUuTien: string }[] = [
+  { sku: 'VD-NM', mauUuTien: 'Nâu bò' },
+  { sku: 'VD-SV', mauUuTien: 'Xanh Navy' },
+  { sku: 'VN-SB', mauUuTien: 'Đen' },
+];
+const mauUuTienTheoSku = new Map(SKU_TUYEN_CHON_MOI.map((x) => [x.sku, x.mauUuTien]));
 const spMoi = SKU_TUYEN_CHON_MOI
-  .map((ma) => sp.find((s) => s.sku.toUpperCase() === ma && s.tonKho > 0))
+  .map((item) => sp.find((s) => s.sku.toUpperCase() === item.sku && s.tonKho > 0))
   .filter((s): s is (typeof sp)[number] => Boolean(s));
 const noiBat = spMoi.length ? spMoi : (conHang.length ? conHang : sp).slice(0, 8);
 const heroSp = sp.find((s) => s.sku.toUpperCase() === 'VD-NM') ?? noiBat[0];
@@ -168,7 +173,7 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
     </nav>
 
     <div class:list={['mt-6 grid grid-cols-2 gap-4 md:mt-7 md:gap-6', noiBat.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4']}>
-      {noiBat.map((s) => <TheSanPham sp={s} />)}
+      {noiBat.map((s) => <TheSanPham sp={s} mauUuTien={mauUuTienTheoSku.get(s.sku.toUpperCase())} />)}
     </div>
   </section>
 

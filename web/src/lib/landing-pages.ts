@@ -22,7 +22,7 @@ export function tinhGiaComboLP(giaDonVi: number, soLuongRaw: number, quyTac: Quy
   const tamTinhGoc = giaDonVi * soLuong;
   const giamCombo = tinhGiamTheoSoLuong(soLuong);
   const tongThanhToan = Math.max(0, tamTinhGoc - giamCombo);
-  const phan: string[] = [`Tặng ${quyTac.quaTang}`];
+  const phan: string[] = [/^nhập mã/i.test(quyTac.quaTang) ? quyTac.quaTang : `Tặng ${quyTac.quaTang}`];
   if (giamCombo > 0) {
     phan.push(`Giảm ${giamCombo.toLocaleString('vi-VN')}đ (mua từ ${quyTac.giamTuSoLuong} sản phẩm)`);
   }
@@ -46,6 +46,8 @@ export interface DanhGiaKhachLP {
 export interface CauHinhLP {
   slug: string;
   sku: string;
+  mauMacDinh?: string;
+  anhBia?: string;
   tieuDeSeo: string;
   moTaSeo: string;
   nhanTren: string;
@@ -64,43 +66,45 @@ export interface CauHinhLP {
 
 export const LANDING_PAGES: CauHinhLP[] = [
   {
-    slug: 'vi-da-nguyen-khoi',
-    sku: 'VN.UW.N01',
-    tieuDeSeo: 'Ví Da Nguyên Miếng Unibody Wallet — LUXURY AND LIFESTYLE',
+    slug: 'vi-da-nguyen-mieng',
+    sku: 'VD-NM',
+    mauMacDinh: 'Nâu bò',
+    anhBia: '/lp-vd-nm-bia.webp',
+    tieuDeSeo: 'Ví Đứng Nguyên Miếng VD-NM — LUXURY AND LIFESTYLE',
     moTaSeo:
-      'Ví da bò cao cấp nguyên miếng VN.UW.N01, kích thước 12 × 10 cm, giá 490.000đ. Miễn phí giao hàng toàn quốc.',
-    nhanTren: 'VÍ DA NGUYÊN MIẾNG · MÃ VN.UW.N01',
+      'Ví Đứng Nguyên Miếng VD-NM màu Nâu bò, kích thước Cao 10cm × Ngang 8,5cm, giá 490.000đ. Nhập mã LL838 giảm ngay 5% tổng đơn, miễn phí giao hàng toàn quốc.',
+    nhanTren: 'VÍ ĐỨNG NGUYÊN MIẾNG · MÃ VD-NM · MÀU NÂU BÒ',
     tieuDeChinh: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
     tieuDeMua: 'Ví da bò nguyên miếng, không đường may',
-    nhanTinhNangMua: ['12 × 10 cm', '1 ngăn tiền + 2 khe thẻ', 'Nhận khắc tên'],
+    nhanTinhNangMua: ['Cao 10 × Ngang 8,5 cm', '1 ngăn lớn + 2 khe thẻ', '3 màu: Nâu bò · Xanh Navy · Đen'],
     cauChuyen:
       'Chế tác từ một tấm da bò cao cấp, cắt liền mạch, gấp nếp nguyên miếng vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
     diemNoiBatHero: [
       'Một tấm da bò cao cấp nguyên miếng — không chắp vá, không đường may, không lo bung chỉ',
-      'Kích thước gọn 12 × 10 cm — 01 ngăn tiền lớn + 2 khe đựng thẻ tiện lợi bỏ túi quần',
-      'Hỗ trợ khắc tên cá nhân hóa — kiểm hàng trước khi thanh toán (COD)',
+      'Dáng đứng gọn gàng Cao 10cm × Ngang 8,5cm — 01 ngăn lớn rộng rãi + 2 khe thẻ tiện lợi',
+      'Nhập mã quà tặng chào đón sản phẩm mới "LL838" giảm ngay 5% tổng đơn · Kiểm hàng COD',
     ],
     combo: {
-      quaTang: '01 túi đựng phong bao lì xì cho bé bằng da chất lượng cao',
+      quaTang: 'Nhập mã quà tặng chào đón sản phẩm mới "LL838" để được khuyến mãi giảm 5% tổng đơn hàng thanh toán',
       giamTuSoLuong: PHI_DICH_VU.giamTuSoLuong,
       soTienGiam: PHI_DICH_VU.soTienGiamDon,
     },
     goiChonNhanh: [
       {
         sl: 1,
-        nhan: '1 Ví Nguyên Miếng',
-        phuDe: 'Tặng 01 túi lì xì da · Miễn phí ship',
+        nhan: '1 Ví Đứng Nguyên Miếng',
+        phuDe: 'Nhập mã LL838 giảm 5% tổng đơn · Miễn phí ship toàn quốc',
       },
       {
         sl: 2,
         nhan: 'Combo 2 Ví (Tiết kiệm 50.000đ)',
-        phuDe: 'Mua từ 2 sản phẩm bất kỳ của L&L giảm 50.000đ/đơn · Tặng túi lì xì da',
+        phuDe: 'Giảm 50.000đ từ 2 sản phẩm + nhập mã LL838 giảm thêm 5% · Miễn phí ship',
         noiBat: true,
       },
       {
         sl: 3,
         nhan: 'Combo 3 Ví (Tiết kiệm 50.000đ)',
-        phuDe: 'Mua từ 2 sản phẩm bất kỳ của L&L giảm 50.000đ/đơn · Tặng túi lì xì da',
+        phuDe: 'Giảm 50.000đ từ 2 sản phẩm + nhập mã LL838 giảm thêm 5% · Miễn phí ship',
       },
     ],
     soSanh: [
@@ -116,13 +120,13 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         tieuChi: 'Độ gọn khi bỏ túi',
-        ll: 'Tối giản 12 × 10 cm, phẳng gọn túi quần trước/sau',
+        ll: 'Dáng đứng tối giản Cao 10 × Ngang 8,5 cm, phẳng gọn túi quần trước/sau',
         thongThuong: 'Dày cộm nhiều lớp lót vải, nhanh mất phom',
       },
       {
-        tieuChi: 'Cá nhân hóa & Quà tặng',
-        ll: 'Nhận khắc tên theo yêu cầu · Có hộp quà + thiệp',
-        thongThuong: 'Hàng đại trà, ít hỗ trợ khắc tên riêng',
+        tieuChi: 'Màu sắc & Quà tặng',
+        ll: '3 màu thời thượng (Nâu bò · Xanh Navy · Đen) · Có hộp quà + thiệp',
+        thongThuong: 'Ít lựa chọn màu sắc, đóng gói sơ sài',
       },
       {
         tieuChi: 'Chính sách mua hàng',
@@ -133,19 +137,19 @@ export const LANDING_PAGES: CauHinhLP[] = [
     faq: [
       {
         hoi: 'Tôi có được kiểm tra ví trước khi thanh toán không?',
-        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Da Nguyên Miếng VN.UW.N01, đúng màu nâu sẫm và chất da bò cao cấp rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
+        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Đứng Nguyên Miếng VD-NM, đúng màu đã chọn (Nâu bò, Xanh Navy hoặc Đen) và chất da bò cao cấp rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
       },
       {
-        hoi: 'Ưu đãi tặng túi lì xì da và giảm 50.000đ áp dụng thế nào?',
-        dap: 'Đơn trên trang này được tặng kèm 01 túi đựng phong bao lì xì cho bé bằng da và miễn phí giao hàng toàn quốc. Mua từ 2 sản phẩm bất kỳ của L&L giảm 50.000đ một lần cho cả đơn; khoản giảm trừ vào tiền hàng trước phí khắc tên và hộp quà.',
+        hoi: 'Ưu đãi nhập mã LL838 giảm 5% và giảm 50.000đ từ 2 sản phẩm áp dụng thế nào?',
+        dap: 'Mọi đơn đặt sản phẩm mới đều được nhập mã "LL838" tại ô mã giảm giá để giảm ngay 5% tổng đơn hàng thanh toán và miễn phí giao hàng toàn quốc. Khi mua từ 2 sản phẩm bất kỳ của L&L, hệ thống giảm trước 50.000đ cho cả đơn, sau đó áp dụng thêm mã LL838 giảm 5% trên phần tiền hàng còn lại.',
       },
       {
         hoi: 'Ví không có đường may thì có bị bung khi đựng nhiều tiền và thẻ không?',
         dap: 'Không. Ví được cắt liền mạch từ một tấm da bò cao cấp nguyên tấm và khóa nếp gấp theo kết cấu nguyên miếng (Unibody), giữ phom chắc chắn khi sử dụng hằng ngày.',
       },
       {
-        hoi: 'Tôi muốn khắc tên lên ví hoặc đặt hộp quà tặng thì làm thế nào?',
-        dap: 'Anh/chị nhập tên muốn khắc (tối đa 20 ký tự) và chọn hộp quà trong form. Phí khắc là 50.000đ/sản phẩm, hộp quà là 30.000đ/hộp. Đơn COD có khắc tên cần cọc 200.000đ/sản phẩm khắc qua QR; khoản cọc được trừ vào tổng đơn, phần còn lại thu khi nhận hàng. Chuyển khoản toàn bộ thì không thu cọc riêng.',
+        hoi: 'Tôi có thể chọn màu khác hoặc đặt thêm hộp quà tặng không?',
+        dap: 'Có. Trang đang chọn sẵn màu Nâu bò, anh/chị có thể đổi nhanh sang Xanh Navy hoặc Đen ngay trong form đặt hàng, đồng thời tích chọn thêm hộp quà + thiệp L&L (30.000đ/hộp) nếu mua làm quà tặng.',
       },
       {
         hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',
@@ -155,19 +159,19 @@ export const LANDING_PAGES: CauHinhLP[] = [
     faqMua: [
       {
         hoi: 'Tôi có được kiểm tra ví trước khi thanh toán không?',
-        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Da Nguyên Miếng VN.UW.N01, đúng màu nâu sẫm và chất da bò cao cấp rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
+        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Đứng Nguyên Miếng VD-NM, đúng màu đã chọn (Nâu bò, Xanh Navy hoặc Đen) và chất da bò cao cấp rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
       },
       {
-        hoi: 'Ưu đãi tặng túi lì xì da và giảm 50.000đ áp dụng thế nào?',
-        dap: 'Đơn trên trang này được tặng kèm 01 túi đựng phong bao lì xì cho bé bằng da và miễn phí giao hàng toàn quốc. Mua từ 2 sản phẩm bất kỳ của L&L giảm 50.000đ một lần cho cả đơn; khoản giảm trừ vào tiền hàng trước phí khắc tên và hộp quà.',
+        hoi: 'Ưu đãi nhập mã LL838 giảm 5% và giảm 50.000đ từ 2 sản phẩm áp dụng thế nào?',
+        dap: 'Mọi đơn đặt sản phẩm mới đều được nhập mã "LL838" tại ô mã giảm giá để giảm ngay 5% tổng đơn hàng thanh toán và miễn phí giao hàng toàn quốc. Khi mua từ 2 sản phẩm bất kỳ của L&L, hệ thống giảm trước 50.000đ cho cả đơn, sau đó áp dụng thêm mã LL838 giảm 5% trên phần tiền hàng còn lại.',
       },
       {
         hoi: 'Ví không có đường may thì có bị bung khi đựng nhiều tiền và thẻ không?',
         dap: 'Không. Ví được cắt liền mạch từ một tấm da bò cao cấp nguyên tấm và khóa nếp gấp theo kết cấu nguyên miếng (Unibody), giữ phom chắc chắn khi sử dụng hằng ngày.',
       },
       {
-        hoi: 'Tôi muốn khắc tên lên ví hoặc đặt hộp quà tặng thì làm thế nào?',
-        dap: 'Anh/chị nhập tên muốn khắc (tối đa 20 ký tự) và chọn hộp quà ở phần chọn gói hoặc trong form. Phí khắc là 50.000đ/sản phẩm, hộp quà là 30.000đ/hộp. Đơn COD có khắc tên cần cọc 200.000đ/sản phẩm khắc qua QR; khoản cọc được trừ vào tổng đơn, phần còn lại thu khi nhận hàng. Chuyển khoản toàn bộ thì không thu cọc riêng.',
+        hoi: 'Tôi có thể chọn màu khác hoặc đặt thêm hộp quà tặng không?',
+        dap: 'Có. Trang đang chọn sẵn màu Nâu bò, anh/chị có thể đổi nhanh sang Xanh Navy hoặc Đen ngay trong form đặt hàng, đồng thời tích chọn thêm hộp quà + thiệp L&L (30.000đ/hộp) nếu mua làm quà tặng.',
       },
       {
         hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',

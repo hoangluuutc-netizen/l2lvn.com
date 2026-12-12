@@ -27,6 +27,7 @@ const {
 const nhanTuyChon = sp.khacTen
   ? 'Thêm yêu cầu (khắc tên, hộp quà, hỏa tốc, ghi chú)'
   : 'Thêm yêu cầu (hộp quà, hỏa tốc, ghi chú)';
+const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.mauMacDinh!.toLowerCase())) || sp.mau[0] || '';
 ---
 {CO_DAT_HANG ? (
   <form
@@ -239,9 +240,9 @@ const nhanTuyChon = sp.khacTen
         <div class="flex flex-wrap items-center justify-between gap-2 border border-[#D4CEC3] bg-[#F8F6F1] px-2.5 py-0.5 text-xs sm:text-sm lg:bg-white">
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-semibold text-than/75">Màu:</span>
-            {sp.mau.map((m, idx) => (
+            {sp.mau.map((m) => (
               <label class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-semibold text-than">
-                <input type="radio" name="mau" value={m} checked={idx === 0} class="accent-than" />
+                <input type="radio" name="mau" value={m} checked={m.toLowerCase() === mauMacDinh.toLowerCase()} class="accent-than" />
                 <i class="h-3 w-3 border border-than/30" style={`background:${maMau(m)}`}></i>
                 <span>{m}</span>
               </label>
@@ -294,7 +295,7 @@ const nhanTuyChon = sp.khacTen
           <ul data-lp-tom-tat-dong class="mb-1.5 space-y-0.5 border-b border-[#D4CEC3]/70 pb-1.5 text-xs text-than/90">
             <li class="flex items-baseline justify-between gap-2">
               <span class="flex min-w-0 items-baseline gap-1">
-                <span class="truncate">{sp.ten}{sp.mau[0] ? ` · ${sp.mau[0]}` : ''}</span>
+                <span class="truncate">{sp.ten}{mauMacDinh ? ` · ${mauMacDinh}` : ''}</span>
                 <span class="shrink-0 whitespace-nowrap font-semibold">× 1</span>
               </span>
               <b class="shrink-0 tabular-nums">{giaVN(sp.giaBan)}</b>
@@ -316,7 +317,7 @@ const nhanTuyChon = sp.khacTen
             </span>
           </div>
           <p class="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 text-xs leading-snug text-than/80">
-            <span>Tặng <strong class="font-semibold text-dasang">01 túi lì xì da</strong></span>
+            <span>Nhập mã <strong class="font-semibold text-dasang">LL838</strong> giảm 5% tổng đơn</span>
             <span class="font-semibold text-than">Miễn phí giao hàng</span>
           </p>
           <p data-lp-dong-coc class="hidden mt-1 text-xs font-semibold leading-snug text-than">Cọc trước qua QR: <span data-lp-coc>0đ</span> · Thu khi nhận (COD): <span data-lp-cod-con-lai>0đ</span></p>
@@ -340,10 +341,10 @@ const nhanTuyChon = sp.khacTen
 
         <p data-loi-chung class="hidden border border-red-300 bg-red-50 p-2.5 text-xs text-red-800"></p>
 
-        <details>
-          <summary class="min-h-0 cursor-pointer py-0 text-[11px] font-semibold leading-none text-than">Có mã giảm giá?</summary>
-          <div class="flex gap-2">
-            <input data-lp-ma-giam-gia autocomplete="off" class="o-nhap-gon min-w-0 flex-1 uppercase" placeholder="Nhập mã" aria-label="Mã giảm giá" />
+        <details open>
+          <summary class="min-h-0 cursor-pointer py-0 text-[11px] font-semibold leading-none text-than">Mã quà tặng chào đón SP mới (LL838 — giảm 5%)</summary>
+          <div class="mt-1 flex gap-2">
+            <input data-lp-ma-giam-gia autocomplete="off" class="o-nhap-gon min-w-0 flex-1 uppercase" placeholder="Nhập mã LL838" aria-label="Mã giảm giá" />
             <button type="button" data-lp-ap-ma class="nut-phu min-h-11 px-3">Áp dụng</button>
             <button type="button" data-lp-bo-ma class="nut-phu hidden min-h-11 px-3">Bỏ</button>
           </div>

@@ -156,7 +156,7 @@ export function tinhTongDonLP(input: TinhTongDonLPInput): KetQuaDonLP {
   });
 
   const soTienGiamChu = dinhDangVND(PHI_DICH_VU.soTienGiamDon);
-  const phanUuDai: string[] = [`Tặng ${input.combo.quaTang}`];
+  const phanUuDai: string[] = [/^nhập mã/i.test(input.combo.quaTang) ? input.combo.quaTang : `Tặng ${input.combo.quaTang}`];
   if (giamCombo > 0) {
     phanUuDai.push(`Giảm ${dinhDangVND(giamCombo)} (mua từ ${PHI_DICH_VU.giamTuSoLuong} sản phẩm)`);
   }

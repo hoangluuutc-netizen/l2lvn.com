@@ -136,8 +136,8 @@ describe('Khối giới thiệu sản phẩm (gioi-thieu-sp)', () => {
 
   test('HTML build gắn khối mới đúng ở /mua, /lp, /san-pham/vn.uw.n01 và ẩn ở 3 SKU khác', (t) => {
     const dist = path.join(process.cwd(), 'dist');
-    const muaFile = path.join(dist, 'mua', 'vi-da-nguyen-khoi.html');
-    const lpFile = path.join(dist, 'lp', 'vi-da-nguyen-khoi.html');
+    const muaFile = path.join(dist, 'mua', 'vi-da-nguyen-mieng.html');
+    const lpFile = path.join(dist, 'lp', 'vi-da-nguyen-mieng.html');
     const spCoFile = path.join(dist, 'san-pham', 'vn.uw.n01.html');
     const spKhongFile = path.join(dist, 'san-pham', 'td.d01.html');
 
