@@ -41,16 +41,21 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     }
   }
   if (type === 'variations_warehouses' || (!type && data)) {
+    let coCapNhat = false;
     const scan = async (node: any, inheritedCustom = ''): Promise<void> => {
       if (Array.isArray(node)) { for (const child of node) await scan(child, inheritedCustom); return; }
       if (!node || typeof node !== 'object') return;
-      const custom = String(node.custom_id ?? node.variation?.custom_id ?? inheritedCustom);
+      const custom = String(node.display_id ?? node.custom_id ?? node.variation?.display_id ?? node.variation?.custom_id ?? inheritedCustom);
       const v = skuTuMaBienThe(custom);
       const qty = Number(node.remain_quantity ?? node.available_quantity ?? node.actual_remain_quantity);
-      if (v && Number.isInteger(qty)) await env.DON_KV!.put(`ton:${v.sku}|${v.mau}|${v.size}`, JSON.stringify(Math.max(0, qty)));
+      if (v && Number.isInteger(qty)) {
+        await env.DON_KV!.put(`ton:${v.sku}|${v.mau}|${v.size}`, JSON.stringify(Math.max(0, qty)));
+        coCapNhat = true;
+      }
       for (const child of Object.values(node)) await scan(child, custom);
     };
     await scan(data);
+    if (coCapNhat) await env.DON_KV.put('_ton_dong_bo_luc', JSON.stringify(Date.now()));
     return json({ ok: true });
   }
   console.info('Pancake webhook: bỏ qua loại sự kiện không hỗ trợ');

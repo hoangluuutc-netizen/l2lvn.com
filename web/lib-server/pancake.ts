@@ -21,6 +21,72 @@ const API = 'https://pos.pages.fm/api/v1';
 const chuanMa = (s: string) => s.trim().toLocaleLowerCase('vi').replace(/\s+/g, ' ');
 export const maBienThe = (d: Pick<DongDat, 'sku' | 'mau' | 'size'>) => `${d.sku}|${d.mau || 'MAC-DINH'}|${d.size || 'MAC-DINH'}`;
 
+export function phanTichMaBienThe(ma: string): { sku: string; mau: string; size: string; khoaTon: string } | null {
+  const p = String(ma ?? '').trim().split('|');
+  if (p.length !== 3 || !p.every(Boolean)) return null;
+  const sku = p[0].trim();
+  const mau = p[1].trim() === 'MAC-DINH' ? '' : p[1].trim();
+  const size = p[2].trim() === 'MAC-DINH' ? '' : p[2].trim();
+  return { sku, mau, size, khoaTon: `${sku}|${mau}|${size}` };
+}
+
+function docDanhSachBienThe(data: any[]): any[] {
+  const out: any[] = [];
+  for (const item of data ?? []) {
+    if (!item || typeof item !== 'object') continue;
+    if (Array.isArray(item.variations)) {
+      for (const v of item.variations) if (v && typeof v === 'object') out.push(v);
+    } else if (typeof item.id === 'string' && (typeof item.display_id === 'string' || typeof item.custom_id === 'string')) {
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+function docTonBienThe(v: any): number | null {
+  if (typeof v?.remain_quantity === 'number' && Number.isFinite(v.remain_quantity)) {
+    return Math.max(0, Math.floor(v.remain_quantity));
+  }
+  if (Array.isArray(v?.variations_warehouses) && v.variations_warehouses.length) {
+    let tong = 0;
+    let co = false;
+    for (const wh of v.variations_warehouses) {
+      const q = Number(wh?.remain_quantity ?? wh?.available_quantity ?? wh?.actual_remain_quantity);
+      if (Number.isFinite(q)) { tong += Math.max(0, Math.floor(q)); co = true; }
+    }
+    if (co) return tong;
+  }
+  return null;
+}
+
+/** Đọc trực tiếp tồn kho thực tế từ Pancake POS (nguồn gốc tồn kho). */
+export async function layTonKhoPancake(env: MoiTruongPancake): Promise<{ ok: true; ton: Record<string, number> } | { ok: false }> {
+  if (!env.PANCAKE_API_KEY || !env.PANCAKE_SHOP_ID) return { ok: false };
+  try {
+    const ton: Record<string, number> = {};
+    for (let page = 1; page <= 10; page++) {
+      const url = new URL(`${API}/shops/${encodeURIComponent(env.PANCAKE_SHOP_ID)}/products/variations`);
+      url.searchParams.set('api_key', env.PANCAKE_API_KEY);
+      url.searchParams.set('page_size', '100');
+      if (page > 1) url.searchParams.set('page_number', String(page));
+      const r = await fetch(url, { headers: { Accept: 'application/json' } });
+      const kq = await r.json().catch(() => null) as any;
+      if (!r.ok || !Array.isArray(kq?.data)) return page === 1 ? { ok: false } : { ok: true, ton };
+      const ds = docDanhSachBienThe(kq.data);
+      for (const v of ds) {
+        const ma = String(v.display_id ?? v.custom_id ?? '').trim();
+        const parsed = phanTichMaBienThe(ma);
+        const qty = docTonBienThe(v);
+        if (parsed && qty !== null) ton[parsed.khoaTon] = qty;
+      }
+      if (kq.data.length < 100) break;
+    }
+    return { ok: true, ton };
+  } catch {
+    return { ok: false };
+  }
+}
+
 export function chuyenDonSangPancake(don: DonPancake, variations: Map<string, string>): DonDaChuyen {
   const tongGiam = Math.max(0, (don.giamCombo ?? 0) + (don.giamMa ?? 0));
   const ghiChu = [
@@ -64,10 +130,11 @@ export async function taoDonPancake(don: DonPancake, env: MoiTruongPancake): Pro
       const r = await fetch(url, { headers: { Accept: 'application/json' } });
       const kq = await r.json().catch(() => null) as any;
       if (!r.ok || !Array.isArray(kq?.data)) return { ok: false };
-      for (const p of kq.data) for (const v of p.variations ?? []) {
-        if (typeof v.custom_id === 'string' && typeof v.id === 'string') {
-          variations.set(v.custom_id, v.id);
-          variations.set(chuanMa(v.custom_id), v.id);
+      for (const v of docDanhSachBienThe(kq.data)) {
+        const ma = typeof v.display_id === 'string' && v.display_id ? v.display_id : v.custom_id;
+        if (typeof ma === 'string' && typeof v.id === 'string') {
+          variations.set(ma, v.id);
+          variations.set(chuanMa(ma), v.id);
         }
       }
     }

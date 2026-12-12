@@ -232,11 +232,62 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
     assert.equal((await webhook({ request: req('/api/pancake-webhook?khoa=dung', orderCu), env: { DON_KV: kv, PANCAKE_WEBHOOK_SECRET: 'dung' } })).status, 200);
     assert.equal((await kv.get<any>('trangthai:2D031226-123', 'json'))?.trangThai, 'Đã nhận hàng');
     const custom = `${itemSp.sku}|${mau || 'MAC-DINH'}|${size || 'MAC-DINH'}`;
-    const stock = { type: 'variations_warehouses', data: { variation: { custom_id: custom }, variations_warehouses: [{ remain_quantity: 4 }] } };
+    const stock = { type: 'variations_warehouses', data: { variation: { display_id: custom }, variations_warehouses: [{ remain_quantity: 4 }] } };
     await webhook({ request: req('/api/pancake-webhook?khoa=dung', stock), env: { DON_KV: kv, PANCAKE_WEBHOOK_SECRET: 'dung' } });
     assert.equal(await kv.get<number>(`ton:${itemSp.sku}|${mau}|${size}`, 'json'), 4);
     const map = await (await tonKho({ env: { DON_KV: kv } })).json() as any;
     assert.equal(map.ton[`${itemSp.sku}|${mau}|${size}`], 4);
+  });
+  test('lấy Pancake làm gốc tồn kho: /api/ton-kho đọc trực tiếp display_id và create-order ưu tiên tồn Pancake hơn CSV', async () => {
+    const fetchCuTest = globalThis.fetch;
+    const spIt = products.find((p) => p.sku === 'TD.D01')!;
+    const customTd = `${spIt.sku}|${spIt.mau[0] || 'MAC-DINH'}|MAC-DINH`;
+    globalThis.fetch = (async (input: any, init?: any) => {
+      const url = String(input);
+      if (url.includes('/products/variations')) {
+        return new Response(JSON.stringify({
+          success: true,
+          data: [{ id: 'var-td-live', display_id: customTd, remain_quantity: 12 }],
+        }));
+      }
+      return fetchCuTest(input, init);
+    }) as typeof fetch;
+    try {
+      // 1. /api/ton-kho khi KV rỗng tự gọi trực tiếp Pancake (dạng mảng phẳng display_id thực tế) và lưu vào DON_KV
+      const rTon = await (await tonKho({ request: new Request('https://l2lvn.com/api/ton-kho'), env: env() })).json() as any;
+      assert.equal(rTon.ok, true);
+      assert.equal(rTon.nguon, 'pancake');
+      assert.equal(rTon.ton[`${spIt.sku}|${spIt.mau[0]}|`], 12);
+
+      // 2. Khách đặt sl = 8 (lớn hơn CSV tonKhoTest=5 nhưng <= tồn Pancake 12) → ĐƯỢC PHÉP vì Pancake là gốc!
+      const rDat = await read(await createOrder({
+        request: req('/api/create-order', body({
+          orderId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+          khacTen: '', hopQua: false,
+          dong: [{ sku: spIt.sku, mau: spIt.mau[0], size: '', sl: 8 }],
+        })),
+        env: env(),
+      }));
+      assert.equal(rDat.status, 200);
+      assert.equal(rDat.data.ok, true);
+      assert.equal(rDat.data.maPancake, '987');
+      // Sau khi đặt 8 sản phẩm, tồn kho đệm trong DON_KV tự giảm còn 4
+      assert.equal(await kv.get<number>(`ton:${spIt.sku}|${spIt.mau[0]}|`, 'json'), 4);
+
+      // 3. Đặt tiếp 5 sản phẩm (> tồn còn 4 trên Pancake) → BỊ CHẶN
+      const rVuot = await read(await createOrder({
+        request: req('/api/create-order', body({
+          orderId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+          khacTen: '', hopQua: false,
+          dong: [{ sku: spIt.sku, mau: spIt.mau[0], size: '', sl: 5 }],
+        })),
+        env: env(),
+      }));
+      assert.equal(rVuot.status, 400);
+      assert.equal(rVuot.data.truong, 'dong.0.sl');
+    } finally {
+      globalThis.fetch = fetchCuTest;
+    }
   });
   test('đồng bộ tồn kho POS vào giỏ hàng và xuất bảng thống kê gian hàng chuẩn 7 SP / 13 mẫu mã', () => {
     const bang = new Map([

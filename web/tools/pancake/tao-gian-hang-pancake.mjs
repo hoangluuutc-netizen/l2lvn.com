@@ -257,6 +257,22 @@ async function dayLenPancake(duLieu, { shopId, apiKey, dryRun = false }) {
   const dmTheoTen = new Map((dsDm?.data ?? []).map((c) => [String(c.name ?? '').trim().toLocaleLowerCase('vi'), c.id]));
   const warehouseId = dsKho?.data?.[0]?.id ?? null;
 
+  // Tạo tự động các danh mục còn thiếu trên Pancake (Ví da nam, Ví da nữ, Túi đựng tài liệu)
+  for (const tenDm of [...new Set(duLieu.sanPham.map((s) => s.danhMuc).filter(Boolean))]) {
+    const k = tenDm.trim().toLocaleLowerCase('vi');
+    if (dmTheoTen.has(k)) continue;
+    try {
+      const kqDm = await goi('/categories', { method: 'POST', body: JSON.stringify({ name: tenDm }) });
+      const newId = kqDm?.data?.id ?? kqDm?.id;
+      if (newId) {
+        dmTheoTen.set(k, newId);
+        console.log(`  📁 Đã tạo danh mục "${tenDm}" (ID: ${newId})`);
+      }
+    } catch {
+      console.log(`  ℹ️ Bỏ qua tạo danh mục "${tenDm}" qua API (có thể gán thủ công trên POS nếu cần).`);
+    }
+  }
+
   let daTao = 0;
   let boQua = 0;
   for (const sp of duLieu.sanPham) {
@@ -270,22 +286,79 @@ async function dayLenPancake(duLieu, { shopId, apiKey, dryRun = false }) {
       categoryIds: catId ? [catId] : [],
       warehouseId,
     });
-    await goi('/products', { method: 'POST', body: JSON.stringify(payload) });
-    console.log(`  ✅ Đã tạo ${sp.sku} — ${sp.ten} (${sp.bienThe.length} mẫu mã)`);
+    const kqSp = await goi('/products', { method: 'POST', body: JSON.stringify(payload) });
+    const idSp = kqSp?.data?.id ?? kqSp?.id ?? '';
+    console.log(`  ✅ Đã tạo ${sp.sku} — ${sp.ten} (${sp.bienThe.length} mẫu màu${idSp ? `, ID: ${idSp}` : ''})`);
     daTao++;
   }
   console.log(`Hoàn tất đồng bộ gian hàng Shop ${shopId}: tạo mới ${daTao}, bỏ qua đã có ${boQua}.`);
 }
 
+const csvEsc = (v) => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
+function ghiCsv(filePath, headers, rows) {
+  const out = `${headers.join(',')}\r\n${rows.map((r) => headers.map((h) => csvEsc(r[h])).join(',')).join('\r\n')}\r\n`;
+  fs.writeFileSync(filePath, out, 'utf8');
+}
+
+async function dongBoTonTuPancake({ shopId, apiKey, root = rootDir }) {
+  if (!apiKey) {
+    throw new Error('Thiếu biến môi trường PANCAKE_API_KEY. Đặt $env:PANCAKE_API_KEY="..." trước khi chạy --dong-bo-ton.');
+  }
+  const tonTheoMa = new Map();
+  for (let page = 1; page <= 10; page++) {
+    const u = new URL(`${API_BASE}/shops/${encodeURIComponent(shopId)}/products/variations`);
+    u.searchParams.set('api_key', apiKey);
+    u.searchParams.set('page_size', '100');
+    if (page > 1) u.searchParams.set('page_number', String(page));
+    const r = await fetch(u, { headers: { Accept: 'application/json' } });
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !Array.isArray(d?.data)) throw new Error(`Không đọc được tồn kho Pancake (HTTP ${r.status}).`);
+    for (const v of d.data) {
+      const ma = String(v.display_id ?? v.custom_id ?? '').trim();
+      const qty = typeof v.remain_quantity === 'number' ? Math.max(0, Math.floor(v.remain_quantity)) : null;
+      if (ma && qty !== null) tonTheoMa.set(ma.toLocaleLowerCase('vi'), qty);
+    }
+    if (d.data.length < 100) break;
+  }
+
+  const mauPath = path.join(root, 'products/mau-anh.csv');
+  const spPath = path.join(root, 'products/products.csv');
+  const mauRows = parse(fs.readFileSync(mauPath, 'utf8'), { columns: true, skip_empty_lines: true, trim: true, bom: true });
+  const spRows = parse(fs.readFileSync(spPath, 'utf8'), { columns: true, skip_empty_lines: true, trim: true, bom: true });
+
+  const tongTheoSku = new Map();
+  let soCapNhat = 0;
+  for (const row of mauRows) {
+    const ma = `${row.sku}|${row.mau || 'MAC-DINH'}|MAC-DINH`.toLocaleLowerCase('vi');
+    if (tonTheoMa.has(ma)) {
+      const moi = tonTheoMa.get(ma);
+      if (String(moi) !== String(row.ton_kho)) soCapNhat++;
+      row.ton_kho = String(moi);
+    }
+    tongTheoSku.set(row.sku, (tongTheoSku.get(row.sku) ?? 0) + toNum(row.ton_kho));
+  }
+  for (const row of spRows) {
+    if (tongTheoSku.has(row.sku)) row.ton_kho = String(tongTheoSku.get(row.sku));
+  }
+  ghiCsv(mauPath, ['sku', 'mau', 'thu_tu', 'ton_kho', 'anh'], mauRows);
+  ghiCsv(spPath, ['sku', 'ten', 'danh_muc', 'gia_ban', 'gia_goc', 'mau', 'size', 'chat_lieu', 'ton_kho', 'khac_ten', 'anh', 'video', 'mo_ta_ngan', 'xuat_xu'], spRows);
+  console.log(`✅ Đã đồng bộ tồn kho từ Pancake Shop ${shopId} về CSV (cập nhật ${soCapNhat} mẫu mã).`);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = new Set(process.argv.slice(2));
+  const shopId = process.env.PANCAKE_SHOP_ID || SHOP_ID_MAC_DINH;
+  const apiKey = process.env.PANCAKE_API_KEY || '';
+  if (args.has('--dong-bo-ton')) {
+    await dongBoTonTuPancake({ shopId, apiKey });
+  }
   const duLieu = docDuLieuGianHang();
   const outPath = await xuatExcelThongKe(duLieu);
   console.log(`✅ Đã xuất thống kê gian hàng Pancake: ${path.relative(rootDir, outPath)}`);
   console.log(`   Số SP: ${duLieu.tongHop.soSanPham} | Mẫu mã: ${duLieu.tongHop.soMauMa} | Tổng có thể bán: ${duLieu.tongHop.tongCoTheBan} | Tổng tiền có thể bán: ${duLieu.tongHop.tongTienCoTheBan.toLocaleString('vi-VN')}đ`);
   if (args.has('--thu')) {
-    await dayLenPancake(duLieu, { shopId: process.env.PANCAKE_SHOP_ID || SHOP_ID_MAC_DINH, apiKey: '', dryRun: true });
+    await dayLenPancake(duLieu, { shopId, apiKey: '', dryRun: true });
   } else if (args.has('--day')) {
-    await dayLenPancake(duLieu, { shopId: process.env.PANCAKE_SHOP_ID || SHOP_ID_MAC_DINH, apiKey: process.env.PANCAKE_API_KEY || '', dryRun: false });
+    await dayLenPancake(duLieu, { shopId, apiKey, dryRun: false });
   }
 }

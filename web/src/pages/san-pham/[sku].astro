@@ -630,7 +630,7 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
 </Base>
 
 <script>
-  import { themVaoGio, moTuiTruot } from '../../scripts/gio-hang';
+  import { themVaoGio, moTuiTruot, layDuLieuSp } from '../../scripts/gio-hang';
   import { timBienTheTheoMau } from '../../scripts/bien-the-mau';
   import { chuyenSangMm, dinhDangCm, goiYSize, tinhSizeTheoCongThucVN } from '../../lib/goi-y-size';
 
@@ -1024,6 +1024,49 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
     } else if (btChon) {
       capNhatTrangThaiMau(btChon);
     }
+  }
+
+  // Đồng bộ tồn kho thực tế từ Pancake POS (/api/ton-kho) làm nguồn gốc hiển thị
+  if (duLieuSp) {
+    layDuLieuSp()
+      .then((bang) => {
+        const spPos = bang.get(duLieuSp.sku);
+        if (!spPos) return;
+        let coDoi = false;
+        if (spPos.bienThe?.length && duLieuSp.bienThe.length) {
+          for (const bt of duLieuSp.bienThe) {
+            const khop = spPos.bienThe.find((b) => b.mau.trim().toLowerCase() === bt.mau.trim().toLowerCase());
+            if (khop && typeof khop.tonKho === 'number' && khop.tonKho !== bt.tonKho) {
+              bt.tonKho = khop.tonKho;
+              coDoi = true;
+            }
+          }
+          const hetMoi = duLieuSp.bienThe.every((b) => b.tonKho <= 0);
+          if (hetMoi !== duLieuSp.hetHang) { duLieuSp.hetHang = hetMoi; coDoi = true; }
+        } else if (typeof spPos.tonKho === 'number') {
+          const hetMoi = spPos.tonKho <= 0;
+          if (hetMoi !== duLieuSp.hetHang) { duLieuSp.hetHang = hetMoi; coDoi = true; }
+          if (duLieuSp.bienThe[0] && duLieuSp.bienThe[0].tonKho !== spPos.tonKho) {
+            duLieuSp.bienThe[0].tonKho = spPos.tonKho;
+            coDoi = true;
+          }
+        }
+        if (coDoi) {
+          dsRadioMau.forEach((r) => {
+            const bt = duLieuSp.bienThe.find((b) => b.mau === r.value);
+            if (!bt) return;
+            r.dataset.tonMau = String(bt.tonKho);
+            const chip = r.nextElementSibling;
+            if (chip) {
+              const het = bt.tonKho <= 0;
+              chip.classList.toggle('opacity-65', het);
+              chip.classList.toggle('line-through', het);
+            }
+          });
+          if (bienTheHienTai) capNhatTrangThaiMau(bienTheHienTai);
+        }
+      })
+      .catch(() => {});
   }
 
   // Gợi ý size theo chiều dài bàn chân & tỷ lệ người Việt (chỉ có trên giày/dép)

@@ -72,7 +72,7 @@ let boNhoSp: Promise<Map<string, SpRutGon>> | null = null;
 export function layDuLieuSp() {
   boNhoSp ??= Promise.all([
     fetch('/du-lieu-sp.json').then((r) => r.json() as Promise<SpRutGon[]>),
-    DUNG_API_DON ? fetch('/api/ton-kho').then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null),
+    fetch('/api/ton-kho').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]).then(([ds, tonResp]) => {
     const bang = new Map(ds.map((s) => [s.sku, s]));
     if (tonResp?.ok && tonResp.ton) apDungTonKhoTuPos(bang, tonResp.ton);

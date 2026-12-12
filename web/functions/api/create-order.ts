@@ -1,5 +1,5 @@
 import { json } from '../../lib-server/payos.ts';
-import { taoDonPancake, type DonPancake } from '../../lib-server/pancake.ts';
+import { layTonKhoPancake, taoDonPancake, type DonPancake } from '../../lib-server/pancake.ts';
 import { tinhPhiDichVu } from '../../src/lib/phi-dich-vu.ts';
 import { tinhGiamTheoSoLuong } from '../../src/lib/phi-dich-vu.ts';
 
@@ -53,6 +53,19 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const map = new Map(products.map((p) => [p.sku, p]));
   const items: DonPancake['dong'] = [];
   let tamTinh = 0;
+  let tonPancakeLive: Record<string, number> | null = null;
+  const layTonTuPancakeNeuCan = async () => {
+    if (tonPancakeLive !== null) return tonPancakeLive;
+    const kq = await layTonKhoPancake(env);
+    tonPancakeLive = kq.ok ? kq.ton : {};
+    if (kq.ok && env.DON_KV) {
+      await Promise.all([
+        ...Object.entries(kq.ton).map(([k, q]) => env.DON_KV!.put(`ton:${k}`, JSON.stringify(q))),
+        env.DON_KV.put('_ton_dong_bo_luc', JSON.stringify(Date.now())),
+      ]);
+    }
+    return tonPancakeLive;
+  };
   for (let i = 0; i < yc.dong.length; i++) {
     const d = yc.dong[i];
     const p = map.get(String(d?.sku ?? ''));
@@ -63,11 +76,23 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     if (p.size.length ? !p.size.some((x: string) => norm(x) === norm(size)) : !!size) return fail('Size sản phẩm không hợp lệ.', `dong.${i}.size`);
     if (['giày', 'dép', 'giay', 'dep'].includes(String(p.danhMuc ?? '').toLocaleLowerCase('vi')) && !size) return fail('Anh/chị chọn size cho sản phẩm này.', `dong.${i}.size`);
     const sl = Number(d.sl);
-    const bienTheMau = Array.isArray(p.bienThe) ? p.bienThe.find((b: any) => norm(String(b?.mau ?? '')) === norm(mau)) : null;
-    const tonToiDa = typeof bienTheMau?.tonKho === 'number' ? bienTheMau.tonKho : p.tonKho;
-    if (!Number.isInteger(sl) || sl < 1 || (!retryDon && sl > tonToiDa)) return fail('Số lượng vượt tồn kho hiện có.', `dong.${i}.sl`);
-    const tonKV = !retryDon && env.DON_KV ? await env.DON_KV.get<number>(dongKey(p.sku, mau, size), 'json') : null;
-    if (!retryDon && tonKV !== null && (!Number.isInteger(tonKV) || sl > tonKV)) return fail('Mẫu/size này hiện không đủ tồn kho.', `dong.${i}.sl`);
+    if (!Number.isInteger(sl) || sl < 1) return fail('Số lượng vượt tồn kho hiện có.', `dong.${i}.sl`);
+    if (!retryDon) {
+      // Lấy Pancake POS làm gốc tồn kho (DON_KV từ webhook hoặc gọi trực tiếp Pancake); chỉ dùng CSV khi POS chưa cấu hình.
+      const khoa = `${p.sku}|${mau}|${size}`;
+      let tonPos: number | null = env.DON_KV ? await env.DON_KV.get<number>(dongKey(p.sku, mau, size), 'json') : null;
+      if (tonPos === null && env.PANCAKE_API_KEY && env.PANCAKE_SHOP_ID) {
+        const live = await layTonTuPancakeNeuCan();
+        if (typeof live[khoa] === 'number' && Number.isInteger(live[khoa])) tonPos = live[khoa];
+      }
+      if (tonPos !== null) {
+        if (!Number.isInteger(tonPos) || sl > tonPos) return fail('Mẫu/size này hiện không đủ tồn kho.', `dong.${i}.sl`);
+      } else {
+        const bienTheMau = Array.isArray(p.bienThe) ? p.bienThe.find((b: any) => norm(String(b?.mau ?? '')) === norm(mau)) : null;
+        const tonToiDa = typeof bienTheMau?.tonKho === 'number' ? bienTheMau.tonKho : p.tonKho;
+        if (sl > tonToiDa) return fail('Số lượng vượt tồn kho hiện có.', `dong.${i}.sl`);
+      }
+    }
     items.push({ sku: p.sku, ten: p.ten, mau, size, sl, gia: p.gia });
     tamTinh += p.gia * sl;
   }
@@ -129,6 +154,14 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     await env.DON_KV.put(kvKey, JSON.stringify({ trangThai: 'xong', ketQua, maDon: don.maDon, sdtCuoi: sdt.slice(-4), luc: Date.now() }), { expirationTtl: 7 * 24 * 60 * 60 });
     if (posOk) {
       await env.DON_KV.put(`trangthai:${don.maDon}`, JSON.stringify({ maDon: don.maDon, sdtCuoi: sdt.slice(-4), trangThai: 'Mới', thoiGian: don.thoiGian }), { expirationTtl: 90 * 24 * 60 * 60 });
+      // Giảm ngay tồn kho đệm trong DON_KV trước khi webhook Pancake gửi về
+      for (const d of items) {
+        const k = dongKey(d.sku, d.mau, d.size);
+        const cu = await env.DON_KV.get<number>(k, 'json');
+        if (typeof cu === 'number' && Number.isInteger(cu)) {
+          await env.DON_KV.put(k, JSON.stringify(Math.max(0, cu - d.sl)));
+        }
+      }
     }
   }
   return json({ ...ketQua, ...(maLoi ? { maLoi } : {}) });

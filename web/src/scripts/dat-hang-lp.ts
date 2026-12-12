@@ -447,15 +447,33 @@ export async function khoiTaoLandingPage() {
     elNutDat.textContent = 'Hết màu này';
   }
 
-  // Nạp danh sách sản phẩm từ /du-lieu-sp.json để vẽ khối "Thường được mua kèm"
-  if (elDsMuaKem) {
-    layDuLieuSp()
-      .then((bang) => {
-        bangSp = bang;
-        veLaiMuaKem();
-      })
-      .catch(() => {});
-  }
+  // Nạp danh sách sản phẩm + tồn kho thực tế từ Pancake POS (/api/ton-kho) cho sản phẩm chính và khối "Thường được mua kèm"
+  layDuLieuSp()
+    .then((bang) => {
+      bangSp = bang;
+      const spPos = bang.get(cfg.sku);
+      if (spPos?.bienThe?.length && cfg.bienThe?.length) {
+        let thayDoi = false;
+        for (const bt of cfg.bienThe) {
+          const khop = spPos.bienThe.find((b) => b.mau.trim().toLowerCase() === bt.mau.trim().toLowerCase());
+          if (khop && typeof khop.tonKho === 'number' && khop.tonKho !== bt.tonKho) {
+            bt.tonKho = khop.tonKho;
+            thayDoi = true;
+          }
+        }
+        if (thayDoi && bienTheDangChon) {
+          if (bienTheDangChon.tonKho <= 0) {
+            elNutDat.disabled = true;
+            elNutDat.textContent = 'Hết màu này';
+          } else {
+            elNutDat.disabled = false;
+            capNhatGia();
+          }
+        }
+      }
+      if (elDsMuaKem) veLaiMuaKem();
+    })
+    .catch(() => {});
 
   form.addEventListener('focusin', banInitiate, { once: true });
 

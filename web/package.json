@@ -15,7 +15,8 @@
     "nhap-san-pham": "node tools/san-pham/nhap-bang.mjs",
     "tao-bang-mau": "node tools/san-pham/tao-bang-mau.mjs",
     "pancake:thong-ke": "node tools/pancake/tao-gian-hang-pancake.mjs",
-    "pancake:day-san-pham": "node tools/pancake/tao-gian-hang-pancake.mjs --day"
+    "pancake:day-san-pham": "node tools/pancake/tao-gian-hang-pancake.mjs --day",
+    "pancake:dong-bo-ton": "node tools/pancake/tao-gian-hang-pancake.mjs --dong-bo-ton"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
