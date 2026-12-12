@@ -12,8 +12,27 @@ import { chu, kieu } from '../lib/sua-chu-toan-trang';
 
 const sp = laySanPham();
 const conHang = sp.filter((s) => s.tonKho > 0);
-const noiBat = conHang.length ? conHang.slice(0, 8) : sp.slice(0, 8);
-const heroSp = noiBat[0];
+const SKU_TUYEN_CHON_MOI = ['VD-NM', 'VD-SV', 'VN-SB'] as const;
+const spMoi = SKU_TUYEN_CHON_MOI
+  .map((ma) => sp.find((s) => s.sku.toUpperCase() === ma && s.tonKho > 0))
+  .filter((s): s is (typeof sp)[number] => Boolean(s));
+const noiBat = spMoi.length ? spMoi : (conHang.length ? conHang : sp).slice(0, 8);
+const heroSp = sp.find((s) => s.sku.toUpperCase() === 'VD-NM') ?? noiBat[0];
+const taoDanhSachAnhHero = (item: typeof heroSp) => {
+  if (!item) return [];
+  const ds: { src: string; mau: string }[] = [];
+  const them = (src: string | undefined, mau: string) => {
+    if (src && !ds.some((x) => x.src === src)) ds.push({ src, mau });
+  };
+  for (const bt of item.bienThe) them(bt.anh[0], bt.mau);
+  const btDen = item.bienThe.find((b) => b.mau.toLowerCase() === 'đen');
+  const btNauBo = item.bienThe.find((b) => b.mau.toLowerCase() === 'nâu bò');
+  them(btDen?.anh[5], btDen?.mau ?? 'Đen');
+  them(btNauBo?.anh[4], btNauBo?.mau ?? 'Nâu bò');
+  if (!ds.length && item.anh[0]) them(item.anh[0], item.mau[0] ?? '');
+  return ds;
+};
+const anhHeroSlides = taoDanhSachAnhHero(heroSp);
 const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.phapLy.diaChiDayDu)}`;
 
 const dmHienThi = layDanhMucCoSanPham();
@@ -61,16 +80,39 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
 
       {heroSp && (
         <a href={heroSp.url} class="group block min-w-0 max-w-full border border-trang/35 bg-da p-2.5 transition duration-300 hover:border-trang md:p-3">
-          <div class="anh-nang-da aspect-[4/3.2] overflow-hidden bg-than md:aspect-[4/4.5]" data-anh-nang>
-            {heroSp.anh[0] ? (
-              <img
-                src={heroSp.anh[0]}
-                {...thuocTinhAnh(heroSp.anh[0], 540, 608, '(max-width: 768px) 90vw, 42vw')}
-                alt={heroSp.ten}
-                loading="eager"
-                fetchpriority="high"
-                class="h-full w-full object-cover object-[50%_58%] transition duration-500 ease-out group-hover:scale-[1.03] md:object-center"
-              />
+          <div class="anh-nang-da relative aspect-[4/3.2] overflow-hidden bg-than md:aspect-[4/4.5]" data-anh-nang data-hero-slide>
+            {anhHeroSlides.length ? (
+              <>
+                {anhHeroSlides.map((slide, idx) => (
+                  <img
+                    src={slide.src}
+                    {...thuocTinhAnh(slide.src, 540, 608, '(max-width: 768px) 90vw, 42vw')}
+                    alt={`${heroSp.ten} — màu ${slide.mau}`}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    fetchpriority={idx === 0 ? 'high' : undefined}
+                    data-hero-slide-item={idx}
+                    data-hero-mau={slide.mau}
+                    class:list={[
+                      'absolute inset-0 h-full w-full object-cover object-[50%_58%] transition-all duration-700 ease-in-out group-hover:scale-[1.03] md:object-center',
+                      idx === 0 ? 'z-10 opacity-100' : 'z-0 opacity-0',
+                    ]}
+                  />
+                ))}
+                {anhHeroSlides.length > 1 && (
+                  <div class="pointer-events-none absolute inset-x-0 bottom-2.5 z-20 flex items-center justify-center gap-1.5" aria-hidden="true">
+                    {anhHeroSlides.map((_, idx) => (
+                      <span
+                        data-hero-dot={idx}
+                        class:list={[
+                          'h-1 rounded-full transition-all duration-500',
+                          idx === 0 ? 'w-5 bg-[#F2CE74]' : 'w-1.5 bg-[#F5F0E6]/50',
+                        ]}
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
             ) : (
               <span class="grid h-full place-items-center">
                 <HinhMinhHoa hinh={heroSp.danhMuc.hinh} mau="#B8935A" class="h-1/2 w-1/2" nhan={heroSp.ten} />
@@ -79,7 +121,12 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
           </div>
           <div class="flex items-center justify-between gap-3 px-1.5 pb-0.5 pt-2.5 md:pb-1 md:pt-3.5">
             <div class="min-w-0">
-              <p class="text-xs font-semibold uppercase tracking-[0.12em] text-trang">{heroSp.danhMuc.ten} · {heroSp.sku}</p>
+              <p class="text-xs font-semibold uppercase tracking-[0.12em] text-trang">
+                {heroSp.danhMuc.ten} · {heroSp.sku}
+                {anhHeroSlides[0]?.mau && (
+                  <span data-hero-ten-mau class="text-[#F5F0E6]/75"> · {anhHeroSlides[0].mau}</span>
+                )}
+              </p>
               <p class="mt-0.5 truncate text-sm font-semibold text-[#F5F0E6]">{heroSp.ten}</p>
             </div>
             <span class="shrink-0 text-sm font-semibold text-[#F5F0E6]">{giaVN(heroSp.giaBan)}</span>
@@ -120,7 +167,7 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
       </a>
     </nav>
 
-    <div class="mt-6 grid grid-cols-2 gap-4 md:mt-7 md:grid-cols-4 md:gap-6">
+    <div class:list={['mt-6 grid grid-cols-2 gap-4 md:mt-7 md:gap-6', noiBat.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4']}>
       {noiBat.map((s) => <TheSanPham sp={s} />)}
     </div>
   </section>
@@ -332,5 +379,43 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
       anhNang.style.setProperty('--ny', '-14%');
       delete anhNang.dataset.nangActive;
     });
+  }
+
+  // Tự động chuyển ảnh sản phẩm chủ đạo VD-NM mỗi 5 giây (3 màu chính + ảnh 6 Đen + ảnh 5 Nâu bò)
+  const khungSlide = document.querySelector<HTMLElement>('[data-hero-slide]');
+  if (khungSlide && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const slides = [...khungSlide.querySelectorAll<HTMLImageElement>('[data-hero-slide-item]')];
+    const dots = [...khungSlide.querySelectorAll<HTMLElement>('[data-hero-dot]')];
+    const nhanMau = khungSlide.closest('a')?.querySelector<HTMLElement>('[data-hero-ten-mau]') ?? null;
+    if (slides.length > 1) {
+      let hien = 0;
+      const chon = (idx: number) => {
+        hien = idx % slides.length;
+        slides.forEach((img, i) => {
+          const active = i === hien;
+          img.classList.toggle('opacity-100', active);
+          img.classList.toggle('z-10', active);
+          img.classList.toggle('opacity-0', !active);
+          img.classList.toggle('z-0', !active);
+        });
+        dots.forEach((dot, i) => {
+          const active = i === hien;
+          dot.classList.toggle('w-5', active);
+          dot.classList.toggle('bg-[#F2CE74]', active);
+          dot.classList.toggle('w-1.5', !active);
+          dot.classList.toggle('bg-[#F5F0E6]/50', !active);
+        });
+        const mau = slides[hien]?.dataset.heroMau;
+        if (nhanMau && mau) nhanMau.textContent = ` · ${mau}`;
+      };
+      // Tải sẵn nhẹ các ảnh kế tiếp sau khi trang ổn định để chuyển cảnh không bị nháy
+      setTimeout(() => {
+        slides.slice(1).forEach((img) => { img.loading = 'eager'; });
+      }, 1500);
+      const boDem = window.setInterval(() => {
+        if (!document.hidden) chon(hien + 1);
+      }, 5000);
+      document.addEventListener('astro:before-swap', () => window.clearInterval(boDem), { once: true });
+    }
   }
 </script>

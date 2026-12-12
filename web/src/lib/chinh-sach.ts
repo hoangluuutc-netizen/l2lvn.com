@@ -70,7 +70,7 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
         tieuDe: 'Chính sách bảo hành 12 tháng',
         y: [
           SHOP.sloganTruongTon,
-          'Bảo hành 12 tháng đồng nhất cho tất cả các sản phẩm đồ da cao cấp của L&L, bao gồm ví da nam nguyên khối, ví da nữ và túi đựng tài liệu.',
+          'Bảo hành 12 tháng đồng nhất cho tất cả các sản phẩm đồ da cao cấp của L&L, bao gồm ví da nam nguyên miếng, ví da nữ và túi đựng tài liệu.',
           'Phạm vi bảo hành bao gồm: lỗi kỹ thuật từ nhà sản xuất, đường chỉ may, kết cấu sản phẩm, khóa kéo và các lỗi bề mặt da phát sinh trong quá trình sử dụng thông thường.',
         ],
       },

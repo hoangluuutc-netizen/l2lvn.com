@@ -66,17 +66,17 @@ export const LANDING_PAGES: CauHinhLP[] = [
   {
     slug: 'vi-da-nguyen-khoi',
     sku: 'VN.UW.N01',
-    tieuDeSeo: 'Ví Da Nguyên Khối Unibody Wallet — LUXURY AND LIFESTYLE',
+    tieuDeSeo: 'Ví Da Nguyên Miếng Unibody Wallet — LUXURY AND LIFESTYLE',
     moTaSeo:
-      'Ví da bò thật nguyên khối VN.UW.N01, kích thước 12 × 10 cm, giá 390.000đ. Miễn phí giao hàng toàn quốc.',
-    nhanTren: 'VÍ DA NGUYÊN KHỐI · MÃ VN.UW.N01',
+      'Ví da bò cao cấp nguyên miếng VN.UW.N01, kích thước 12 × 10 cm, giá 390.000đ. Miễn phí giao hàng toàn quốc.',
+    nhanTren: 'VÍ DA NGUYÊN MIẾNG · MÃ VN.UW.N01',
     tieuDeChinh: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
-    tieuDeMua: 'Ví da bò nguyên khối, không đường may',
+    tieuDeMua: 'Ví da bò nguyên miếng, không đường may',
     nhanTinhNangMua: ['12 × 10 cm', '1 ngăn tiền + 2 khe thẻ', 'Nhận khắc tên'],
     cauChuyen:
-      'Chế tác từ một tấm da bò thật, cắt liền mạch, gấp nếp nguyên khối vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
+      'Chế tác từ một tấm da bò cao cấp, cắt liền mạch, gấp nếp nguyên miếng vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
     diemNoiBatHero: [
-      'Một tấm da bò thật nguyên khối — không chắp vá, không đường may, không lo bung chỉ',
+      'Một tấm da bò cao cấp nguyên miếng — không chắp vá, không đường may, không lo bung chỉ',
       'Kích thước gọn 12 × 10 cm — 01 ngăn tiền lớn + 2 khe đựng thẻ tiện lợi bỏ túi quần',
       'Hỗ trợ khắc tên cá nhân hóa — kiểm hàng trước khi thanh toán (COD)',
     ],
@@ -88,7 +88,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     goiChonNhanh: [
       {
         sl: 1,
-        nhan: '1 Ví Nguyên Khối',
+        nhan: '1 Ví Nguyên Miếng',
         phuDe: 'Tặng 01 túi lì xì da · Miễn phí ship',
       },
       {
@@ -106,7 +106,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     soSanh: [
       {
         tieuChi: 'Kết cấu thân ví',
-        ll: 'Cắt từ 1 tấm da bò thật nguyên khối, không đường may',
+        ll: 'Cắt từ 1 tấm da bò cao cấp nguyên miếng, không đường may',
         thongThuong: 'Ghép nhiều mảnh nhỏ, dán keo & khâu nhiều đường chỉ',
       },
       {
@@ -133,7 +133,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     faq: [
       {
         hoi: 'Tôi có được kiểm tra ví trước khi thanh toán không?',
-        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Da Nguyên Khối VN.UW.N01, đúng màu nâu sẫm và chất da bò thật rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
+        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Da Nguyên Miếng VN.UW.N01, đúng màu nâu sẫm và chất da bò cao cấp rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
       },
       {
         hoi: 'Ưu đãi tặng túi lì xì da và giảm 50.000đ áp dụng thế nào?',
@@ -141,7 +141,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Ví không có đường may thì có bị bung khi đựng nhiều tiền và thẻ không?',
-        dap: 'Không. Ví được cắt liền mạch từ một tấm da bò thật nguyên tấm và khóa nếp gấp theo kết cấu nguyên khối (Unibody), giữ phom chắc chắn khi sử dụng hằng ngày.',
+        dap: 'Không. Ví được cắt liền mạch từ một tấm da bò cao cấp nguyên tấm và khóa nếp gấp theo kết cấu nguyên miếng (Unibody), giữ phom chắc chắn khi sử dụng hằng ngày.',
       },
       {
         hoi: 'Tôi muốn khắc tên lên ví hoặc đặt hộp quà tặng thì làm thế nào?',
@@ -155,7 +155,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     faqMua: [
       {
         hoi: 'Tôi có được kiểm tra ví trước khi thanh toán không?',
-        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Da Nguyên Khối VN.UW.N01, đúng màu nâu sẫm và chất da bò thật rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
+        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Da Nguyên Miếng VN.UW.N01, đúng màu nâu sẫm và chất da bò cao cấp rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
       },
       {
         hoi: 'Ưu đãi tặng túi lì xì da và giảm 50.000đ áp dụng thế nào?',
@@ -163,7 +163,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Ví không có đường may thì có bị bung khi đựng nhiều tiền và thẻ không?',
-        dap: 'Không. Ví được cắt liền mạch từ một tấm da bò thật nguyên tấm và khóa nếp gấp theo kết cấu nguyên khối (Unibody), giữ phom chắc chắn khi sử dụng hằng ngày.',
+        dap: 'Không. Ví được cắt liền mạch từ một tấm da bò cao cấp nguyên tấm và khóa nếp gấp theo kết cấu nguyên miếng (Unibody), giữ phom chắc chắn khi sử dụng hằng ngày.',
       },
       {
         hoi: 'Tôi muốn khắc tên lên ví hoặc đặt hộp quà tặng thì làm thế nào?',
@@ -171,7 +171,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',
-        dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất hoặc giao nhầm mẫu, hoàn tiền chuyển khoản trong 3 ngày làm việc và bảo hành 12 tháng đồ da cho dòng ví da nguyên khối (không áp dụng hư hỏng do tác động từ phía khách hàng). Quý khách có thể ghé địa chỉ kho hàng và trưng bày: B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội (8h00 – 18h00 hằng ngày).',
+        dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất hoặc giao nhầm mẫu, hoàn tiền chuyển khoản trong 3 ngày làm việc và bảo hành 12 tháng đồ da cho dòng ví da nguyên miếng (không áp dụng hư hỏng do tác động từ phía khách hàng). Quý khách có thể ghé địa chỉ kho hàng và trưng bày: B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội (8h00 – 18h00 hằng ngày).',
       },
     ],
     danhGia: [],

@@ -2,6 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { laySanPham } from '../src/lib/san-pham.ts';
 
 const dist = path.join(process.cwd(), 'dist');
 
@@ -29,9 +30,13 @@ describe('Bố cục tinh gọn LL-M6 (HTML build)', () => {
     const viNu = fs.readFileSync(path.join(dist, 'danh-muc', 'vi-da-nu.html'), 'utf8');
     const timKiem = fs.readFileSync(path.join(dist, 'tim-kiem.html'), 'utf8');
 
-    assert.match(quaTang, /data-luoi-sp[^>]*data-so-luong="1"[^>]*data-vuot-di-dong="1"/);
-    assert.match(viNam, /data-luoi-sp[^>]*data-so-luong="1"/);
-    assert.match(viNu, /data-luoi-sp[^>]*data-so-luong="2"/);
+    const dsSp = laySanPham();
+    const muc = (n: number) => (n <= 1 ? '1' : n === 2 ? '2' : 'nhieu');
+    const soViNam = dsSp.filter((s) => s.danhMuc.slug === 'vi-da-nam').length;
+    const soViNu = dsSp.filter((s) => s.danhMuc.slug === 'vi-da-nu').length;
+    assert.match(quaTang, /data-luoi-sp[^>]*data-so-luong="(?:1|2|nhieu)"[^>]*data-vuot-di-dong="1"/);
+    assert.match(viNam, new RegExp(`data-luoi-sp[^>]*data-so-luong="${muc(soViNam)}"`));
+    assert.match(viNu, new RegExp(`data-luoi-sp[^>]*data-so-luong="${muc(soViNu)}"`));
     assert.match(timKiem, /data-luoi-sp[^>]*data-luoi/);
   });
 

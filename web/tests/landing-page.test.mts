@@ -50,7 +50,7 @@ describe('Landing Page Hướng C (VN.UW.N01)', () => {
     const muaHtml = fs.readFileSync(muaFile, 'utf8');
     const muaMain = muaHtml.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
     assert.match(muaHtml, /<meta name="robots" content="noindex, nofollow"/);
-    assert.match(muaMain, /<h1[^>]*>[\s\S]*?Ví da bò nguyên khối, không đường may[\s\S]*?<\/h1>/);
+    assert.match(muaMain, /<h1[^>]*>[\s\S]*?Ví da bò nguyên miếng, không đường may[\s\S]*?<\/h1>/);
     assert.ok(muaMain.includes(giaVN(sp.giaBan)), `thiếu giá bán ${giaVN(sp.giaBan)}`);
     if (sp.giaGoc && sp.giaGoc > sp.giaBan) {
       assert.ok(muaMain.includes(giaVN(sp.giaGoc)), `thiếu giá gốc ${giaVN(sp.giaGoc)}`);

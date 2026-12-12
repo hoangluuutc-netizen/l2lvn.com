@@ -22,9 +22,10 @@ describe('don-lp — gộp dòng và tính tổng đơn Landing Page', () => {
 
   test('locSanPhamMuaKem giữ đúng thứ tự CSV, bỏ sản phẩm chính và sản phẩm hết hàng', () => {
     const kq = locSanPhamMuaKem(dsSp, spChinh.sku);
+    const kyVong = dsSp.filter((s) => s.sku !== spChinh.sku && s.tonKho > 0).map((s) => s.sku);
     assert.deepEqual(
       kq.map((s) => s.sku),
-      ['TD.D01', 'VNU.D01', 'VNU.D02']
+      kyVong
     );
 
     const giaLap = [

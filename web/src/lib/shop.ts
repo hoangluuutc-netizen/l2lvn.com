@@ -6,7 +6,7 @@ export const SHOP = {
   slogan: 'Đồ Da Cao Cấp · Tinh Tế & Bền Bỉ',
   sloganTruongTon: GIAO_DIEN.noiDung.sloganTruongTon,
   thongBaoDauTrang: `${GIAO_DIEN.noiDung.thongBaoVe1} ${GIAO_DIEN.noiDung.thongBaoVe2}`,
-  moTa: 'Đồ da cao cấp chế tác tinh xảo: ví da nam nguyên khối, ví da nữ và túi đựng tài liệu. Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc.',
+  moTa: 'Đồ da cao cấp chế tác tinh xảo: ví da nam nguyên miếng, ví da nữ và túi đựng tài liệu. Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc.',
   nguoiBan: 'Nguyễn Hoàng Lưu',
   khauHieuPhu: 'Sự kết hợp hoàn hảo của Iron Dragon',
   diaChi: 'B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội',
@@ -55,7 +55,7 @@ export const CHINH_SACH = {
 export const MIEN_SHIP_TU = 1;
 
 export const GOI_Y_TIM = [
-  { ten: 'Ví da nguyên khối', url: '/danh-muc/vi-da-nam' },
+  { ten: 'Ví da nguyên miếng', url: '/danh-muc/vi-da-nam' },
   { ten: 'Túi đựng tài liệu', url: '/danh-muc/tui-dung-tai-lieu' },
   { ten: 'Ví da nữ', url: '/danh-muc/vi-da-nu' },
   { ten: 'Dưới 700.000đ', url: '/tim-kiem?gia=duoi-700' },

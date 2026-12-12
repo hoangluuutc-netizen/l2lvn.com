@@ -24,10 +24,10 @@ export const DANH_MUC: DanhMuc[] = [
     slug: 'vi-da-nam',
     ten: 'Ví da nam',
     hinh: 'vi',
-    moTa: 'Chế tác từ một tấm da bò thật, cắt liền mạch, gấp nếp nguyên khối vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
+    moTa: 'Chế tác từ một tấm da bò cao cấp, cắt liền mạch, gấp nếp nguyên miếng vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
     coSize: false,
     tieuDeCauChuyen: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
-    cauChuyen: 'Chế tác từ một tấm da bò thật, cắt liền mạch, gấp nếp nguyên khối vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
+    cauChuyen: 'Chế tác từ một tấm da bò cao cấp, cắt liền mạch, gấp nếp nguyên miếng vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
   },
   { slug: 'vi-da-nu', ten: 'Ví da nữ', hinh: 'vinu', moTa: 'Ví dài, ví gập, ví cầm tay đồ da cao cấp — nhỏ gọn, thanh lịch.', coSize: false },
   { slug: 'that-lung', ten: 'Thắt lưng', hinh: 'thatlung', moTa: 'Thắt lưng khóa kim, khóa tự động, bản nhỏ — cắt vừa vòng eo theo yêu cầu.', coSize: false },
@@ -45,7 +45,7 @@ export const KHOANG_GIA = [
 
 const MA_MAU: Record<string, string> = {
   'đen': '#1C1410', 'nâu bò': '#8A5A2B', 'nâu sẫm': '#4A2E1A', 'bò sáng': '#B98352', 'kem': '#E9DCC0',
-  'xanh rêu': '#1E6B3A', 'đỏ rượu': '#6E1F2A', 'hồng đất': '#B97765', 'xám': '#8A8A86', 'trắng': '#FFFFFF', 'vàng bò': '#C79A4E',
+  'xanh navy': '#1B2A4A', 'xanh rêu': '#1E6B3A', 'đỏ rượu': '#6E1F2A', 'hồng đất': '#B97765', 'xám': '#8A8A86', 'trắng': '#FFFFFF', 'vàng bò': '#C79A4E',
 };
 export const maMau = (ten: string) => MA_MAU[ten.trim().toLowerCase()] ?? '#B8A88E';
 

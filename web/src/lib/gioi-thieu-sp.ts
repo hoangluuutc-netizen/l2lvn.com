@@ -46,15 +46,15 @@ export const SO_LA_MA = ['I', 'II', 'III', 'IV'] as const;
 
 export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
   'VN.UW.N01': {
-    nhan: 'Ví Da Nguyên Khối',
+    nhan: 'Ví Da Nguyên Miếng',
     diem: [
       {
         anh: 0,
         tieuDe: 'Diện mạo vân da dập nổi & logo L&L',
         tenVong: 'Diện mạo vân da & logo L&L',
-        moTa: 'Bề mặt da bò thật màu nâu sẫm trầm tĩnh, dập chìm huy hiệu vương miện L&L LUXURY & LIFESTYLE sắc nét ở góc dưới.',
+        moTa: 'Bề mặt da bò cao cấp màu nâu sẫm trầm tĩnh, dập chìm huy hiệu vương miện L&L LUXURY & LIFESTYLE sắc nét ở góc dưới.',
         thongSo: [
-          { nhan: 'Chất liệu', giaTri: 'Da bò thật' },
+          { nhan: 'Chất liệu', giaTri: 'Da bò cao cấp' },
           { nhan: 'Màu', giaTri: 'Nâu sẫm' },
         ],
       },
@@ -81,7 +81,7 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
     dai: [
       { nhan: 'Kích thước', giaTri: 'Ngang 12 × Cao 10 cm' },
       { nhan: 'Cấu trúc ngăn', giaTri: '01 ngăn lớn + 2 khe đựng thẻ' },
-      { nhan: 'Chất liệu', giaTri: 'Da bò thật nguyên tấm, nguyên khối' },
+      { nhan: 'Chất liệu', giaTri: 'Da bò cao cấp nguyên miếng' },
       { nhan: 'Màu sắc', giaTri: 'Nâu sẫm · Có nhận khắc tên' },
     ],
   },

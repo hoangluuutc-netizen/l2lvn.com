@@ -29,7 +29,7 @@
     "thongBaoVe2": "Miễn phí giao hàng CPN Toàn Quốc",
     "tieuDeHero1": "LUXURY AND LIFESTYLE",
     "tieuDeHero2": "Đồ Da Cao Cấp · Phong Cách Độc Đáo",
-    "moTaHero": "Chế tác đồ da cao cấp nguyên khối và thủ công — phom dáng cứng cáp, đường nét tinh giản chuẩn mực quốc tế. Đồng hành bền bỉ từ phong thái thường ngày đến món quà tặng đẳng cấp.",
+    "moTaHero": "Chế tác đồ da cao cấp nguyên miếng và thủ công — phom dáng cứng cáp, đường nét tinh giản chuẩn mực quốc tế. Đồng hành bền bỉ từ phong thái thường ngày đến món quà tặng đẳng cấp.",
     "sloganTruongTon": "Hãy tận hưởng chất lượng và phong cách sống trường tồn. Đừng bao giờ nghĩ tới bảo hành bởi vì bạn sẽ chẳng cần tới. Yên tâm, TRÁCH NHIỆM của chúng tôi luôn đi theo bạn và sản phẩm đến trọn đời.",
     "noelTieuDe": "Mùa lễ hội tinh tế Quà tặng Giáng Sinh đặc biệt từ L&L",
     "noelMoTa": "Tặng món đồ da cao cấp khắc tên riêng trong hộp quà chỉn chu, đi kèm đặc quyền quà tặng mùa Noel dành riêng cho quý khách đặt hàng trong dịp lễ.",
@@ -45,7 +45,7 @@
     "/::main::section[3]>div[0]>div[0]>p[1]": "LUXURY AND LIFESTYLE",
     "global::footer::div[1]>p[1]>span[2]": "Địa chỉ chủ sở hữu: Thôn Bình Hà, Thanh Bình Thịnh, Đức Thọ, Hà Tĩnh",
     "global::footer::div[0]>div[1]>p[2]": "Địa chỉ kho hàng và trưng bày: B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội",
-    "global::footer::div[0]>div[0]>p[0]": "Đồ da cao cấp chế tác tinh xảo: ví da nam nguyên khối, ví da nữ và túi đựng tài liệu. Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng CPN toàn quốc.",
+    "global::footer::div[0]>div[0]>p[0]": "Đồ da cao cấp chế tác tinh xảo: ví da nam nguyên miếng, ví da nữ và túi đựng tài liệu. Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng CPN toàn quốc.",
     "/::main::section[0]>div[0]>div[0]>div[0]>div[1]>strong[0]": "Bảo hành 12 tháng cho sản phẩm đồ da",
     "/::main::section[0]>div[0]>div[0]>div[0]>div[0]>strong[0]": "Da cao cấp, nhiều mẫu mã, thiết kế đa dạng",
     "/::main::section[3]>div[0]>div[1]>div[1]>h3[0]": "Bảo hành đồ da 12 tháng",
@@ -72,6 +72,16 @@
     "/::main::section[0]>div[0]>div[0]>div[0]>div[2]": {
       "paddingY": 14,
       "paddingX": 22
+    },
+    "noiDung::thongBaoVe1": {
+      "fontSize": 28,
+      "letterSpacing": -0.02,
+      "paddingX": 0,
+      "paddingY": 0
+    },
+    "noiDung::thongBaoVe2": {
+      "fontSize": 14,
+      "letterSpacing": -0.01
     }
   }
 }
