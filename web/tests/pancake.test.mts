@@ -6,6 +6,8 @@ import { onRequestPost as createOrder } from '../functions/api/create-order.ts';
 import { onRequestPost as webhook } from '../functions/api/pancake-webhook.ts';
 import { onRequestGet as tonKho } from '../functions/api/ton-kho.ts';
 import { onRequestPost as traCuu } from '../functions/api/tra-cuu-don.ts';
+import { apDungTonKhoTuPos } from '../src/scripts/gio-hang.ts';
+import { docDuLieuGianHang, taoPayloadSanPhamPancake } from '../tools/pancake/tao-gian-hang-pancake.mjs';
 
 class FakeKV {
   values = new Map<string, string>();
@@ -89,7 +91,7 @@ describe('POST /api/create-order', () => {
     assert.equal(r.status, 200); assert.equal(r.data.don.tamTinh, itemSp.giaBan);
     assert.equal(r.data.don.phiKhac, 50_000); assert.equal(r.data.don.phiHopQua, 30_000);
     assert.equal(r.data.don.tienCoc, 200_000); assert.equal(r.data.don.codConLai, itemSp.giaBan - 120_000);
-    assert.match(r.data.maDon, /^2D\d{6}-\d{3}$/);
+    assert.match(r.data.maDon, /^LL\d{6}-\d{3}$/);
     assert.equal(r.data.maPancake, '987');
     assert.ok(calls.some((x) => x.url.includes('/orders?api_key=api-test')));
     const sheet = calls.find((x) => x.url.includes('script.google'))!;
@@ -119,6 +121,25 @@ describe('POST /api/create-order', () => {
     assert.equal(r.data.don.codConLai, cod);
     const pancake = calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body;
     assert.equal(pancake.cod, cod);
+    assert.equal(pancake.total_discount, lp.combo.soTienGiam);
+  });
+  test('đơn LP kèm mã LL838 và UTM gửi đủ total_discount và ghi chú lên Pancake', async () => {
+    const lp = LANDING_PAGES[0];
+    const sp = products.find((p) => p.sku === lp.sku)!;
+    const dong = [{ sku: sp.sku, mau: sp.mau[0] ?? '', size: '', sl: 2 }];
+    const r = await read(await createOrder({
+      request: req('/api/create-order', body({
+        lp: lp.slug, khacTen: '', hopQua: false, maGiamGia: 'LL838',
+        nguon: 'utm_source=facebook&utm_campaign=vd-nm', uuDai: 'Giảm 5% mã LL838', dong,
+      })),
+      env: env(),
+    }));
+    assert.equal(r.status, 200);
+    assert.equal(r.data.don.maGiamGia, 'LL838');
+    const pancake = calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body;
+    assert.equal(pancake.total_discount, r.data.don.giamCombo + r.data.don.giamMa);
+    assert.match(pancake.note, /Mã giảm giá LL838/);
+    assert.match(pancake.note, /utm_source=facebook/);
   });
   test('2 ví khác mã và không gửi slug landing vẫn được giảm một lần; 1 sản phẩm không giảm', async () => {
     const vi1 = products.find((p) => p.sku === 'VN.UW.N01')!;
@@ -183,33 +204,58 @@ describe('POST /api/create-order', () => {
     assert.equal(fallback.data.ok, true); assert.equal(fallback.data.dayPos, 'Chưa đẩy POS');
     assert.ok(calls.some((x) => x.url.includes('script.google')));
   });
-  test('Sheet lỗi sau khi đã tạo POS: lần gửi lại cùng orderId không tạo đơn POS thứ hai', async () => {
+  test('Sheet chỉ theo dõi: Sheet lỗi sau khi đã tạo POS vẫn thành công 200, không làm hỏng hay nhân đôi đơn POS', async () => {
     const fetchMock = globalThis.fetch;
-    let sheetFails = true;
     globalThis.fetch = (async (input: any, init?: any) => {
-      if (String(input).includes('script.google') && sheetFails) { sheetFails = false; return new Response('{"ok":false}', { status: 503 }); }
+      if (String(input).includes('script.google')) return new Response('{"ok":false}', { status: 503 });
       return fetchMock(input, init);
     }) as typeof fetch;
     const first = await read(await createOrder({ request: req('/api/create-order', body()), env: env() }));
-    assert.equal(first.status, 502);
+    assert.equal(first.status, 200);
+    assert.equal(first.data.ok, true);
+    assert.equal(first.data.maPancake, '987');
+    assert.equal(first.data.daGuiSheet, false);
     const retry = await read(await createOrder({ request: req('/api/create-order', body()), env: env() }));
     assert.equal(retry.status, 200);
+    assert.equal(retry.data.trung, true);
     assert.equal(calls.filter((x) => x.url.includes('/orders?api_key=api-test')).length, 1);
   });
 });
 
 describe('Webhook Pancake, tồn kho và tra cứu', () => {
-  test('bí mật webhook sai bị 401; đơn và tồn kho đúng được lưu KV', async () => {
+  test('bí mật webhook sai bị 401; đơn LL/2D và tồn kho đúng được lưu KV', async () => {
     assert.equal((await webhook({ request: req('/api/pancake-webhook?khoa=sai', {}), env: { DON_KV: kv, PANCAKE_WEBHOOK_SECRET: 'dung' } })).status, 401);
-    const order = { type: 'orders', data: { custom_id: '2D031226-123', status: 2, bill_phone_number: '0353458838', updated_at: '2026-12-03T01:00:00Z' } };
+    const order = { type: 'orders', data: { custom_id: 'LL121226-123', status: 2, bill_phone_number: '0353458838', updated_at: '2026-12-12T01:00:00Z' } };
     assert.equal((await webhook({ request: req('/api/pancake-webhook?khoa=dung', order), env: { DON_KV: kv, PANCAKE_WEBHOOK_SECRET: 'dung' } })).status, 200);
-    assert.equal((await kv.get<any>('trangthai:2D031226-123', 'json'))?.trangThai, 'Đang giao hàng');
+    assert.equal((await kv.get<any>('trangthai:LL121226-123', 'json'))?.trangThai, 'Đang giao hàng');
+    const orderCu = { type: 'orders', data: { custom_id: '2D031226-123', status: 3, bill_phone_number: '0353458838', updated_at: '2026-12-03T01:00:00Z' } };
+    assert.equal((await webhook({ request: req('/api/pancake-webhook?khoa=dung', orderCu), env: { DON_KV: kv, PANCAKE_WEBHOOK_SECRET: 'dung' } })).status, 200);
+    assert.equal((await kv.get<any>('trangthai:2D031226-123', 'json'))?.trangThai, 'Đã nhận hàng');
     const custom = `${itemSp.sku}|${mau || 'MAC-DINH'}|${size || 'MAC-DINH'}`;
     const stock = { type: 'variations_warehouses', data: { variation: { custom_id: custom }, variations_warehouses: [{ remain_quantity: 4 }] } };
     await webhook({ request: req('/api/pancake-webhook?khoa=dung', stock), env: { DON_KV: kv, PANCAKE_WEBHOOK_SECRET: 'dung' } });
     assert.equal(await kv.get<number>(`ton:${itemSp.sku}|${mau}|${size}`, 'json'), 4);
     const map = await (await tonKho({ env: { DON_KV: kv } })).json() as any;
     assert.equal(map.ton[`${itemSp.sku}|${mau}|${size}`], 4);
+  });
+  test('đồng bộ tồn kho POS vào giỏ hàng và xuất bảng thống kê gian hàng chuẩn 7 SP / 13 mẫu mã', () => {
+    const bang = new Map([
+      ['VD-NM', {
+        sku: 'VD-NM', ten: 'Ví Đứng', gia: 490_000, giaGoc: null, mau: ['Xanh Navy', 'Nâu bò'], size: [],
+        khacTen: false, tonKho: 120, url: '/san-pham/vd-nm', anh: null, hinh: 'vi' as const, danhMuc: 'Ví da nam',
+        bienThe: [{ mau: 'Xanh Navy', maMau: '#1B2A4A', tonKho: 70, anh: null }, { mau: 'Nâu bò', maMau: '#8A5A2B', tonKho: 50, anh: null }],
+      }],
+    ]);
+    apDungTonKhoTuPos(bang, { 'VD-NM|Nâu bò|': 3 });
+    assert.equal(bang.get('VD-NM')!.bienThe![1].tonKho, 3);
+    assert.equal(bang.get('VD-NM')!.tonKho, 73);
+
+    const gianHang = docDuLieuGianHang();
+    assert.equal(gianHang.tongHop.soSanPham, 7);
+    assert.equal(gianHang.tongHop.soMauMa, 13);
+    const payloadDau = taoPayloadSanPhamPancake(gianHang.sanPham[0]);
+    assert.equal(payloadDau.product.custom_id, 'VD-NM');
+    assert.equal(payloadDau.product.variations[0].custom_id, 'VD-NM|Xanh Navy|MAC-DINH');
   });
   test('tra cứu khớp 4 số cuối, không khớp thì Apps Script; chặn quá 10 lần/IP', async () => {
     await kv.put('trangthai:2D031226-123', JSON.stringify({ maDon: '2D031226-123', sdtCuoi: '8838', trangThai: 'Đã xác nhận', thoiGian: '03/12/2026' }));

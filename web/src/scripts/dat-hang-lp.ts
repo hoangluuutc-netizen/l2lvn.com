@@ -15,7 +15,9 @@ import {
 } from '../lib/don-lp';
 
 const ENDPOINT = import.meta.env.PUBLIC_ORDER_ENDPOINT ?? '';
+const DUNG_API_DON = (import.meta.env as ImportMetaEnv & { PUBLIC_DUNG_API_DON?: string }).PUBLIC_DUNG_API_DON === '1';
 const KHOA_UTM = 'l2l-utm-v1';
+const KHOA_ORDER_ID_LP = 'l2l-lp-order-id-dang-gui';
 
 type DuLieuDvhc = { tinh: [number, string, [number, string][]][] };
 
@@ -606,7 +608,7 @@ export async function khoiTaoLandingPage() {
       giamMa: phi.giamMa,
       khacTen,
       lp: cfg.slug,
-      cheDoThu: !ENDPOINT,
+      cheDoThu: !DUNG_API_DON && !ENDPOINT,
       daGui: false,
       dongY: f.get('dongY') === 'on',
       nguon: nguonUtm,
@@ -617,7 +619,38 @@ export async function khoiTaoLandingPage() {
     elNutDat.disabled = true;
     elNutDat.textContent = 'Đang gửi đơn hàng…';
     try {
-      if (ENDPOINT) {
+      if (DUNG_API_DON) {
+        let orderId = sessionStorage.getItem(KHOA_ORDER_ID_LP);
+        if (!orderId) { orderId = crypto.randomUUID(); sessionStorage.setItem(KHOA_ORDER_ID_LP, orderId); }
+        const r = await fetch('/api/create-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId,
+            lp: cfg.slug,
+            nguon: nguonUtm,
+            uuDai: kqDon.moTaUuDai,
+            dongY: f.get('dongY') === 'on',
+            hoTen: don.hoTen,
+            sdt: don.sdt,
+            tinh: don.tinh,
+            xa: don.xa,
+            diaChi: don.diaChi,
+            ghiChu: ghiChuDayDu,
+            khacTen,
+            maGiamGia,
+            thanhToan,
+            hoaToc: don.hoaToc,
+            hopQua: don.hopQua,
+            dong: don.dong.map((d) => ({ sku: d.sku, mau: d.mau, size: d.size, sl: d.sl })),
+          }),
+        });
+        const kq = await r.json().catch(() => null);
+        if (!r.ok || !kq?.ok || !kq.don) throw new Error(kq?.loi || `HTTP ${r.status}`);
+        Object.assign(don, kq.don);
+        don.daGui = true;
+        sessionStorage.removeItem(KHOA_ORDER_ID_LP);
+      } else if (ENDPOINT) {
         const r = await fetch(ENDPOINT, {
           method: 'POST',
           body: JSON.stringify(don),

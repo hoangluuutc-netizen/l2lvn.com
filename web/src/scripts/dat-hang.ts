@@ -25,7 +25,7 @@ const KHOA_ORDER_ID = '2dragon-order-id-dang-gui';
 
 const hai = (n: number) => String(n).padStart(2, '0');
 function taoMaDon(d = new Date()) {
-  return `2D${hai(d.getDate())}${hai(d.getMonth() + 1)}${String(d.getFullYear()).slice(2)}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
+  return `LL${hai(d.getDate())}${hai(d.getMonth() + 1)}${String(d.getFullYear()).slice(2)}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
 }
 const thoiGianVN = (d = new Date()) => `${hai(d.getDate())}/${hai(d.getMonth() + 1)}/${d.getFullYear()} ${hai(d.getHours())}:${hai(d.getMinutes())}`;
 export const chuanHoaSdt = (s: string) => s.replace(/[\s.\-()]/g, '').replace(/^\+?84/, '0');
@@ -199,7 +199,7 @@ export async function khoiTaoDatHang() {
       thanhToan: f.get('thanhToan') === 'CK' ? 'CK' : 'COD',
       hoaToc: f.get('hoaToc') === 'on', hopQua: f.get('hopQua') === 'on',
       dong, soSp, tamTinh, phiShip, tong: phi.tong, phiKhac: phi.phiKhac, phiHopQua: phi.phiHopQua, tienCoc: phi.tienCoc, codConLai: phi.codConLai, maGiamGia: phi.maApDung, giamMa: phi.giamMa,
-      cheDoThu: !ENDPOINT,
+      cheDoThu: !DUNG_API_DON && !ENDPOINT,
       daGui: false,
       dongY: f.get('dongY') === 'on',
     };

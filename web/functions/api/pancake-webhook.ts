@@ -34,7 +34,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     const order = objects(data).find((o) => o?.custom_id && o?.status !== undefined) ?? data;
     const maDon = String(order?.custom_id ?? '').trim().toUpperCase();
     const ma = Number(order?.status);
-    if (/^2D\d{6}-\d{3}$/.test(maDon) && trangThai.has(ma)) {
+    if (/^(LL|2D)\d{6}-\d{3}$/.test(maDon) && trangThai.has(ma)) {
       const phone = String(order?.bill_phone_number ?? order?.shipping_address?.phone_number ?? '').replace(/\D/g, '');
       await env.DON_KV.put(`trangthai:${maDon}`, JSON.stringify({ maDon, sdtCuoi: phone.slice(-4), trangThai: trangThai.get(ma), thoiGian: String(order?.updated_at ?? new Date().toISOString()) }));
       return json({ ok: true });

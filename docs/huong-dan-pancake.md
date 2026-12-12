@@ -1,71 +1,82 @@
-# Kết nối website 2Dragon với Pancake POS
+# Kết nối 2 chiều website LUXURY AND LIFESTYLE (`l2lvn.com`) ↔ Pancake POS (Gói B)
 
-> Hướng dẫn dành cho chủ shop. Chỉ bật sau khi đã xác nhận các mục **CẦN XÁC NHẬN** ở cuối.
+- **Pancake Shop mục tiêu:** `https://pos.pancake.vn/shop/101133660/overview` (**Shop ID: `101133660`**)
+- **Nguyên tắc vận hành:**
+  - **Website ↔ Pancake POS (2 chiều):** Đơn hàng từ cả **Landing Page** (`/mua/vi-da-nguyen-mieng`, `/lp/vi-da-nguyen-mieng`) lẫn **Giỏ hàng / Đặt hàng** (`/dat-hang`) đi qua `/api/create-order` để đẩy thẳng lên **Pancake POS (`101133660`)**. Chiều ngược lại, **Webhook Pancake** cập nhật trạng thái đơn và tồn kho thực tế về **Cloudflare KV (`DON_KV`)** để web tự cập nhật tồn kho & tra cứu đơn.
+  - **Google Sheet (chỉ theo dõi 1 chiều):** Nhận bản sao mỗi đơn hàng để bạn dễ xem báo cáo/đối chiếu. Sửa, xóa hoặc thay đổi trên Google Sheet **tuyệt đối không tác động ngược** lên Website hay Pancake POS; ngay cả khi Google Sheet lỗi tạm thời, đơn đã lên Pancake POS vẫn hoàn tất bình thường.
 
-## 1. Lấy API key và Shop ID
+---
 
-1. Trong Pancake POS, mở **Cài đặt → Ứng dụng → Webhook/API → API Key**.
-2. Tạo **Shop API key** dành riêng cho website, sao chép và cất an toàn. Không gửi khóa qua chat, không dán vào mã nguồn hoặc nơi khách có thể xem.
-3. Shop ID là mã số shop trong Open API. Tài liệu Pancake xác nhận có thể gọi `GET https://pos.pages.fm/api/v1/shops?api_key=<API_KEY>` để lấy danh sách shop và ID. Nhờ người phụ trách kỹ thuật thực hiện bước này; không đăng API key công khai.
+## Bước 1 — Tạo gian hàng & 13 mẫu mã chuẩn trên Pancake Shop `101133660`
 
-## 2. Đặt mã sản phẩm và mẫu mã
+Để Pancake nhận đúng sản phẩm khi khách đặt, **Mã mẫu mã (`Custom ID`)** của từng biến thể màu phải khớp theo chuẩn `SKU|MÀU|MAC-DINH`.
 
-Website lấy SKU, màu, size, giá và tồn kho gốc từ `products/products.csv`. Để nối đúng từng lựa chọn, trong Pancake tạo các mẫu mã (variation) tương ứng và điền **Custom ID** của từng mẫu theo mẫu:
+### Danh sách 7 sản phẩm / 13 mẫu mã (từ `products/products.csv` & `products/mau-anh.csv`)
+| Mã SP | Tên sản phẩm | Danh mục | Giá bán | Các mã mẫu mã (`Custom ID`) |
+|---|---|---|---:|---|
+| `VD-NM` | Ví Đứng Nguyên Miếng - Unibody Wallet | Ví da nam | 490.000đ | `VD-NM|Xanh Navy|MAC-DINH` · `VD-NM|Nâu bò|MAC-DINH` · `VD-NM|Đen|MAC-DINH` |
+| `VD-SV` | Ví Đứng Slim Vertical - Da Bò Cao Cấp | Ví da nam | 490.000đ | `VD-SV|Xanh Navy|MAC-DINH` · `VD-SV|Nâu sẫm|MAC-DINH` · `VD-SV|Đen|MAC-DINH` |
+| `VN-SB` | Ví Ngang Slim Bifold - Da Bò Cao Cấp | Ví da nam | 490.000đ | `VN-SB|Xanh Navy|MAC-DINH` · `VN-SB|Nâu sẫm|MAC-DINH` · `VN-SB|Đen|MAC-DINH` |
+| `TD.D01` | Túi Da Nam - Da bò cao cấp - Túi đựng tài liệu | Túi đựng tài liệu | 1.499.000đ | `TD.D01|Đen|MAC-DINH` |
+| `VNU.D01` | Ví Da Nữ - Có ngăn khóa riêng tiện lợi | Ví da nữ | 390.000đ | `VNU.D01|Đen|MAC-DINH` |
+| `VNU.D02` | Ví Da Nữ - Ví thẳng ngăn dài | Ví da nữ | 390.000đ | `VNU.D02|Đen|MAC-DINH` |
+| `VN.UW.N01` | Ví Da Nguyên Miếng - Unibody Wallet | Ví da nam | 490.000đ | `VN.UW.N01|Nâu sẫm|MAC-DINH` |
 
-```text
-SKU|MÀU|SIZE
-```
+### Cách tạo nhanh (chọn 1 trong 2)
+- **Cách 1 (Khuyến nghị — Đẩy tự động qua Open API):**
+  1. Lấy **Shop API Key** trong Pancake POS (`101133660`) → **Cài đặt → Ứng dụng → Webhook/API → API Key**.
+  2. Chạy lệnh trên máy (tuyệt đối không lưu khóa vào Git):
+     ```powershell
+     $env:PANCAKE_API_KEY="DAN_SHOP_API_KEY_CUA_BAN_VAO_DAY"
+     npm --prefix web run pancake:day-san-pham
+     ```
+     Lệnh sẽ tự tạo các sản phẩm chưa có trên Shop `101133660` (đủ thuộc tính `Màu sắc`, 13 `Custom ID`, giá bán, mô tả, ảnh `l2lvn.com` và tồn kho) và tự bỏ qua sản phẩm đã tồn tại.
+- **Cách 2 (Xem bảng thống kê Excel):** Chạy `npm --prefix web run pancake:thong-ke` để xuất bảng `products/THONG-KE-GIAN-HANG-PANCAKE-L2LVN.xlsx` (3 sheet: `SanPham`, `MauMa_Variations`, `CauHinh_GoiB_2Chieu`).
 
-Ví dụ: `VIBO01|Nâu bò|MAC-DINH` cho sản phẩm không chọn size, hoặc `GIAY01|Đen|40` cho giày. Nếu sản phẩm không có màu hay size, dùng `MAC-DINH` ở vị trí đó, ví dụ `VIBO02|MAC-DINH|MAC-DINH`. Giữ nguyên chữ hoa/thường, dấu tiếng Việt, khoảng trắng và dấu `|` như SKU, màu, size trong CSV.
+---
 
-Mỗi tổ hợp SKU + màu + size phải có đúng một variation Custom ID. Giá bán variation trong Pancake cần trùng giá website; API tạo đơn tham chiếu variation ID và số lượng, còn giá dòng hàng lấy từ cấu hình variation POS. Ghi chú đơn cũng kèm giá website để shop đối chiếu.
+## Bước 2 — Tạo Cloudflare KV (`DON_KV`) cho đồng bộ 2 chiều
 
-## 3. Khai báo biến trên Cloudflare Pages
+1. Vào **Cloudflare Dashboard → Storage & Databases → KV** → bấm **Create a namespace** → đặt tên `l2l-don-kv`.
+2. Mở dự án Cloudflare Pages của **`l2lvn.com`** → **Settings → Functions → KV namespace bindings** → bấm **Add binding**:
+   - **Variable name:** `DON_KV` *(viết hoa chính xác)*
+   - **KV namespace:** chọn `l2l-don-kv` → **Save**.
 
-Trong Cloudflare, mở dự án Pages → **Settings → Variables and Secrets**. Thêm các biến ở môi trường Production (và Preview nếu cần kiểm tra riêng):
+---
 
-| Tên | Giá trị |
-|---|---|
-| `PANCAKE_API_KEY` | Shop API key vừa tạo, loại Secret |
-| `PANCAKE_SHOP_ID` | ID số của shop |
-| `PANCAKE_WEBHOOK_SECRET` | Chuỗi bí mật tự tạo dài, khó đoán |
-| `PUBLIC_DUNG_API_DON` | Đặt `1` để bật luồng API; để trống để tắt |
+## Bước 3 — Khai báo biến môi trường trên Cloudflare Pages
 
-Giữ `PUBLIC_ORDER_ENDPOINT` hiện tại để đơn tiếp tục được ghi vào Google Sheets. Sau khi sửa biến, chạy lại build/deploy Pages để biến `PUBLIC_` được đưa vào giao diện. Tắt khẩn cấp: xóa hoặc để trống `PUBLIC_DUNG_API_DON`, sau đó build/deploy lại. Khi chưa có `PANCAKE_API_KEY` hoặc `PANCAKE_SHOP_ID`, API vẫn ghi Google Sheets và không gửi Pancake.
+Mở dự án Pages của **`l2lvn.com`** → **Settings → Variables and Secrets** (môi trường **Production**):
 
-## 4. Tạo KV cho chống trùng, tra cứu và tồn kho
+| Tên biến | Giá trị | Loại |
+|---|---|---|
+| `PANCAKE_SHOP_ID` | `101133660` | Text |
+| `PANCAKE_API_KEY` | *(Shop API Key lấy ở Bước 1)* | **Secret (Encrypt)** |
+| `PANCAKE_WEBHOOK_SECRET` | *(Chuỗi bí mật dài tự đặt, ví dụ 32 ký tự ngẫu nhiên)* | **Secret (Encrypt)** |
+| `PUBLIC_DUNG_API_DON` | `1` | Text |
 
-1. Trong Cloudflare, mở **Workers & Pages → KV** và tạo namespace, ví dụ `2dragon-don`.
-2. Mở dự án Pages → **Settings → Functions → KV namespace bindings**.
-3. Thêm binding có tên chính xác `DON_KV`, chọn namespace vừa tạo và lưu.
-4. Build/deploy lại Pages để binding có hiệu lực.
+- Giữ nguyên `PUBLIC_ORDER_ENDPOINT` hiện tại nếu muốn đơn tiếp tục ghi thêm 1 dòng theo dõi sang Google Sheet.
+- Sau khi lưu đủ biến và binding `DON_KV`, vào tab **Deployments** → bấm **Retry deployment** ở bản mới nhất để biến `PUBLIC_DUNG_API_DON=1` có hiệu lực trên toàn bộ giao diện web.
 
-Không có binding này, API vẫn xử lý đơn và ghi Sheet/Pancake, nhưng chống trùng phía máy chủ, tra cứu trạng thái và tồn kho từ webhook sẽ không hoạt động. KV có thể phát sinh chi phí theo hạn mức/sử dụng Cloudflare; chủ shop kiểm tra bảng giá Cloudflare trước khi dùng.
+---
 
-## 5. Bật webhook Pancake
+## Bước 4 — Bật Webhook 2 chiều trên Pancake POS
 
-Trong Pancake POS mở **Cài đặt → Ứng dụng → Webhook/API → Webhook URL**. Khai báo URL:
+Trong Pancake POS (`https://pos.pancake.vn/shop/101133660/overview`) → **Cài đặt → Ứng dụng → Webhook/API → Webhook URL**:
+- **URL:**
+  ```text
+  https://l2lvn.com/api/pancake-webhook?khoa=<PANCAKE_WEBHOOK_SECRET>
+  ```
+- **Loại sự kiện cần chọn:**
+  - `orders` (đồng bộ trạng thái đơn mới/xác nhận/đang giao/đã nhận/hủy về `/tra-cuu-don`)
+  - `variations_warehouses` (đồng bộ tồn kho từng mẫu mã về `/api/ton-kho` để web cập nhật tự động)
 
-```text
-https://2dragon.pages.dev/api/pancake-webhook?khoa=<PANCAKE_WEBHOOK_SECRET>
-```
+---
 
-Thêm request header `X-API-KEY` cùng giá trị bí mật nếu giao diện hỗ trợ; máy chủ chấp nhận bí mật ở tham số `khoa` hoặc header này. Chọn loại dữ liệu `orders` và `variations_warehouses`. Website lưu trạng thái đơn theo mã đơn ngoài `custom_id` và tồn kho theo mã mẫu mã.
+## Bước 5 — Kiểm tra 1 đơn thử & tắt khẩn cấp
 
-## 6. Kiểm tra và tắt khẩn cấp
-
-- Trước khi bật cho khách, cần một đơn thử được chủ shop cho phép, xác nhận Pancake nhận đúng người nhận, địa chỉ, variation, số lượng, giá, thanh toán, ghi chú và mã đơn ngoài.
-- Nếu POS báo lỗi, API vẫn gửi đơn tới Google Sheets, đánh dấu `Chưa đẩy POS` trong dữ liệu gửi đi và trả kết quả thành công cho khách. Shop cần lên đơn Pancake thủ công từ Sheet.
-- Để ngừng đẩy POS ngay, xóa `PANCAKE_API_KEY` hoặc `PANCAKE_SHOP_ID`; để tắt toàn bộ API mới, xóa `PUBLIC_DUNG_API_DON` rồi build/deploy lại.
-- Pancake POS có thể tính phí theo gói; chủ shop tự kiểm tra gói và chi phí hiện hành với Pancake.
-
-## CẦN XÁC NHẬN với Pancake trước khi bật
-
-1. Shop API key có quyền tạo đơn và đọc danh sách sản phẩm/variation; Shop ID đã xác định đúng.
-2. Custom ID của variation có thể dùng ổn định làm mã nối `SKU|MÀU|SIZE` và mã được trả trong webhook dữ liệu tồn kho.
-3. Tạo đơn API có chấp nhận `shipping_address` chỉ có tên, SĐT, địa chỉ và `full_address` không có `province_id`/`commune_id` không. Website dùng địa giới mới cấp phường/xã, còn tài liệu mẫu Pancake minh họa ID riêng; không tự ánh xạ ID.
-4. Ý nghĩa chính xác của `cod` và `cash` khi tạo đơn trực tiếp qua API; cần xác nhận phép gán COD/CK đang dùng.
-5. `custom_id` ở đơn tạo bởi API có được gửi lại ở webhook `orders` để gắn trạng thái với mã đơn web không.
-6. Giao diện webhook cho phép URL có query `khoa` và header `X-API-KEY` như hướng dẫn.
-
-Tài liệu chính thức: [Authentication](https://pos.pancake.vn/developers/api/en/authentication), [Orders](https://pos.pancake.vn/developers/api/en/order), [Products & inventory](https://pos.pancake.vn/developers/api/en/product), [Receiving webhooks](https://pos.pancake.vn/developers/api/en/webhooks).
+1. Vào `https://l2lvn.com/mua/vi-da-nguyen-mieng`, đặt 1 đơn thử (ghi chú `[DON THU]`), kiểm tra:
+   - Đơn xuất hiện ngay trong **Pancake POS Shop `101133660` → Đơn hàng**, đủ tên, SĐT, địa chỉ 34 tỉnh/xã mới, mẫu màu, giảm combo/mã `LL838` (`total_discount`), `cod` và mã đơn `LL...`.
+   - Đổi trạng thái đơn trên Pancake → kiểm tra tại `https://l2lvn.com/tra-cuu-don` thấy cập nhật trạng thái mới.
+   - Đổi tồn kho thử 1 mẫu màu trên Pancake → kiểm tra `https://l2lvn.com/api/ton-kho` thấy số tồn kho mới.
+2. **Tắt khẩn cấp:** Xóa `PANCAKE_API_KEY` nếu muốn ngừng đẩy POS ngay, hoặc xóa `PUBLIC_DUNG_API_DON` rồi redeploy để quay về chế độ cũ.

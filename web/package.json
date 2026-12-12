@@ -13,7 +13,9 @@
     "test:e2e": "node tests/e2e/giao-dien.mjs && node tests/e2e/san-pham-di-dong.mjs",
     "test:e2e:cai": "npm install --prefix tests/e2e",
     "nhap-san-pham": "node tools/san-pham/nhap-bang.mjs",
-    "tao-bang-mau": "node tools/san-pham/tao-bang-mau.mjs"
+    "tao-bang-mau": "node tools/san-pham/tao-bang-mau.mjs",
+    "pancake:thong-ke": "node tools/pancake/tao-gian-hang-pancake.mjs",
+    "pancake:day-san-pham": "node tools/pancake/tao-gian-hang-pancake.mjs --day"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

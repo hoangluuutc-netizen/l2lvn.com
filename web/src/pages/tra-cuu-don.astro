@@ -127,8 +127,8 @@ const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
 
     const maDon = maInput.value.trim().toUpperCase();
     const sdt = chuanHoaSdt(sdtInput.value);
-    if (!/^2D\d{6}-\d{3}$/.test(maDon)) {
-      hienLoi('Mã đơn chưa đúng định dạng (ví dụ 2D031226-123).');
+    if (!/^(LL|2D)\d{6}-\d{3}$/.test(maDon)) {
+      hienLoi('Mã đơn chưa đúng định dạng (ví dụ LL121226-123).');
       maInput.focus();
       return;
     }

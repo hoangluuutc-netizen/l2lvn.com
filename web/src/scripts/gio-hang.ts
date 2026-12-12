@@ -43,8 +43,43 @@ export function themVaoGio(sku: string, mau: string, size: string, sl = 1) {
   layDuLieuSp().then((bang) => { const p = bang.get(sku); if (p) window.twoDragonPixel?.('AddToCart', { content_ids: [sku], content_type: 'product', content_name: p.ten, value: p.gia * sl, currency: 'VND' }); }).catch(() => {});
 }
 export function capNhatSoGio() { const n = tongSoLuong(); document.querySelectorAll<HTMLElement>('[data-so-gio]').forEach((el) => { el.textContent = String(n); el.classList.toggle('hidden', n === 0); el.classList.toggle('grid', n > 0); }); }
+const DUNG_API_DON = (import.meta as { env?: Record<string, string | undefined> }).env?.PUBLIC_DUNG_API_DON === '1';
+
+export function apDungTonKhoTuPos(bang: Map<string, SpRutGon>, tonPos: Record<string, number>) {
+  if (!tonPos || typeof tonPos !== 'object') return bang;
+  for (const sp of bang.values()) {
+    if (sp.bienThe?.length) {
+      let coCapNhat = false;
+      for (const bt of sp.bienThe) {
+        const khoa = `${sp.sku}|${bt.mau}|`;
+        if (typeof tonPos[khoa] === 'number' && Number.isInteger(tonPos[khoa])) {
+          bt.tonKho = Math.max(0, tonPos[khoa]);
+          coCapNhat = true;
+        }
+      }
+      if (coCapNhat) sp.tonKho = sp.bienThe.reduce((s, b) => s + Math.max(0, b.tonKho), 0);
+    } else {
+      const khoa = `${sp.sku}|${sp.mau[0] ?? ''}|`;
+      if (typeof tonPos[khoa] === 'number' && Number.isInteger(tonPos[khoa])) {
+        sp.tonKho = Math.max(0, tonPos[khoa]);
+      }
+    }
+  }
+  return bang;
+}
+
 let boNhoSp: Promise<Map<string, SpRutGon>> | null = null;
-export function layDuLieuSp() { boNhoSp ??= fetch('/du-lieu-sp.json').then((r) => r.json()).then((ds: SpRutGon[]) => new Map(ds.map((s) => [s.sku, s]))); return boNhoSp; }
+export function layDuLieuSp() {
+  boNhoSp ??= Promise.all([
+    fetch('/du-lieu-sp.json').then((r) => r.json() as Promise<SpRutGon[]>),
+    DUNG_API_DON ? fetch('/api/ton-kho').then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null),
+  ]).then(([ds, tonResp]) => {
+    const bang = new Map(ds.map((s) => [s.sku, s]));
+    if (tonResp?.ok && tonResp.ton) apDungTonKhoTuPos(bang, tonResp.ton);
+    return bang;
+  });
+  return boNhoSp;
+}
 export const giaVN = (n: number) => `${n.toLocaleString('vi-VN')}đ`;
 export function ghiVuaXem(sku: string) { const ds = doc<string[]>(KHOA_XEM, []).filter((s) => s !== sku); ds.unshift(sku); localStorage.setItem(KHOA_XEM, JSON.stringify(ds.slice(0, 8))); }
 export const docVuaXem = () => doc<string[]>(KHOA_XEM, []);
