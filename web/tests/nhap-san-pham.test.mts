@@ -100,8 +100,13 @@ test('--thu không ghi báo cáo, Excel, CSV, ảnh hay bản sao lưu', async (
 test('san-pham.ts đọc màu-ảnh hiện có và fallback khi thiếu tệp biến thể', async () => {
   const { laySanPham } = await import('../src/lib/san-pham.ts');
   const current = laySanPham();
-  assert.equal(current[0].bienThe.length, 1);
-  assert.equal(current[0].bienThe[0].anh.length, 4);
+  assert.equal(current[0].sku, 'VD-NM');
+  assert.equal(current[0].bienThe.length, 3);
+  assert.ok(current[0].bienThe[0].anh.length >= 4);
+  const vnUw = current.find((s) => s.sku === 'VN.UW.N01')!;
+  assert.equal(current.at(-1)?.sku, 'VN.UW.N01');
+  assert.equal(vnUw.bienThe.length, 1);
+  assert.equal(vnUw.bienThe[0].anh.length, 4);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'll-m8-fallback-'));
   fs.mkdirSync(path.join(root, 'products'), { recursive: true });
   fs.mkdirSync(path.join(root, 'web'), { recursive: true });

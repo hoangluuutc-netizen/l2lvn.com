@@ -1,8 +1,4 @@
 sku,mau,thu_tu,ton_kho,anh
-VN.UW.N01,Nâu sẫm,1,1,vn-uw-n01-1.webp|vn-uw-n01-2.webp|vn-uw-n01-3.webp|vn-uw-n01-4.webp
-TD.D01,Đen,1,1,td-d01-1.webp|td-d01-2.webp|td-d01-3.webp|td-d01-4.webp
-VNU.D01,Đen,1,1,vnu-d01-1.webp|vnu-d01-2.webp|vnu-d01-3.webp|vnu-d01-4.webp
-VNU.D02,Đen,1,1,vnu-d02-1.webp|vnu-d02-2.webp|vnu-d02-3.webp|vnu-d02-4.webp
 VD-NM,Xanh Navy,1,70,vd-nm-xanh-navy-1.webp|vd-nm-xanh-navy-2.webp|vd-nm-xanh-navy-3.webp|vd-nm-xanh-navy-4.webp|vd-nm-xanh-navy-5.webp|vd-nm-xanh-navy-6.webp|vd-nm-xanh-navy-7.webp|vd-nm-xanh-navy-8.webp|vd-nm-xanh-navy-9.webp
 VD-NM,Nâu bò,2,50,vd-nm-nau-bo-1.webp|vd-nm-nau-bo-2.webp|vd-nm-nau-bo-3.webp|vd-nm-nau-bo-4.webp|vd-nm-nau-bo-5.webp|vd-nm-nau-bo-6.webp|vd-nm-nau-bo-7.webp|vd-nm-nau-bo-8.webp
 VD-NM,Đen,3,50,vd-nm-den-1.webp|vd-nm-den-2.webp|vd-nm-den-3.webp|vd-nm-den-4.webp|vd-nm-den-5.webp|vd-nm-den-6.webp
@@ -12,3 +8,7 @@ VD-SV,Đen,3,50,vd-sv-den-1.webp|vd-sv-den-2.webp|vd-sv-den-3.webp|vd-sv-den-4.w
 VN-SB,Xanh Navy,1,70,vn-sb-xanh-navy-1.webp|vn-sb-xanh-navy-2.webp|vn-sb-xanh-navy-3.webp|vn-sb-xanh-navy-4.webp|vn-sb-xanh-navy-5.webp|vn-sb-xanh-navy-6.webp|vn-sb-xanh-navy-7.webp|vn-sb-xanh-navy-8.webp
 VN-SB,Nâu sẫm,2,50,vn-sb-nau-sam-1.webp|vn-sb-nau-sam-2.webp|vn-sb-nau-sam-3.webp|vn-sb-nau-sam-4.webp|vn-sb-nau-sam-5.webp|vn-sb-nau-sam-6.webp|vn-sb-nau-sam-7.webp|vn-sb-nau-sam-8.webp
 VN-SB,Đen,3,50,vn-sb-den-1.webp|vn-sb-den-2.webp|vn-sb-den-3.webp|vn-sb-den-4.webp|vn-sb-den-5.webp|vn-sb-den-6.webp|vn-sb-den-7.webp
+TD.D01,Đen,1,1,td-d01-1.webp|td-d01-2.webp|td-d01-3.webp|td-d01-4.webp
+VNU.D01,Đen,1,1,vnu-d01-1.webp|vnu-d01-2.webp|vnu-d01-3.webp|vnu-d01-4.webp
+VNU.D02,Đen,1,1,vnu-d02-1.webp|vnu-d02-2.webp|vnu-d02-3.webp|vnu-d02-4.webp
+VN.UW.N01,Nâu sẫm,1,1,vn-uw-n01-1.webp|vn-uw-n01-2.webp|vn-uw-n01-3.webp|vn-uw-n01-4.webp
