@@ -68,7 +68,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     sku: 'VN.UW.N01',
     tieuDeSeo: 'Ví Da Nguyên Miếng Unibody Wallet — LUXURY AND LIFESTYLE',
     moTaSeo:
-      'Ví da bò cao cấp nguyên miếng VN.UW.N01, kích thước 12 × 10 cm, giá 390.000đ. Miễn phí giao hàng toàn quốc.',
+      'Ví da bò cao cấp nguyên miếng VN.UW.N01, kích thước 12 × 10 cm, giá 490.000đ. Miễn phí giao hàng toàn quốc.',
     nhanTren: 'VÍ DA NGUYÊN MIẾNG · MÃ VN.UW.N01',
     tieuDeChinh: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
     tieuDeMua: 'Ví da bò nguyên miếng, không đường may',

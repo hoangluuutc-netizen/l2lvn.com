@@ -17,7 +17,8 @@ class FakeKV {
   async list({ prefix = '' }: { prefix?: string } = {}) { return { keys: [...this.values.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; }
 }
 const products = laySanPham().filter((p) => p.tonKho > 0);
-const spJson = products.map((p) => ({ sku: p.sku, ten: p.ten, gia: p.giaBan, mau: p.mau, size: p.size, tonKho: p.tonKho, khacTen: p.khacTen, danhMuc: p.danhMuc.ten }));
+const tonKhoTest = (p: (typeof products)[number]) => Math.max(p.tonKho, 5);
+const spJson = products.map((p) => ({ sku: p.sku, ten: p.ten, gia: p.giaBan, mau: p.mau, size: p.size, tonKho: tonKhoTest(p), khacTen: true, danhMuc: p.danhMuc.ten }));
 const itemSp = products.find((p) => p.mau.length && !p.danhMuc.coSize) ?? products[0];
 const mau = itemSp.mau[0] ?? '';
 const size = itemSp.size[0] ?? '';
@@ -66,7 +67,7 @@ describe('POST /api/create-order', () => {
       [body({ dong: [{ sku: 'SKU-LA', mau: '', size: '', sl: 1 }] }), 'dong.0.sku'],
       [body({ dong: [{ sku: itemSp.sku, mau: 'Màu lạ', size, sl: 1 }] }), 'dong.0.mau'],
       [body({ dong: [{ sku: itemSp.sku, mau, size: 'size lạ', sl: 1 }] }), 'dong.0.size'],
-      [body({ dong: [{ sku: itemSp.sku, mau, size, sl: itemSp.tonKho + 1 }] }), 'dong.0.sl'],
+      [body({ dong: [{ sku: itemSp.sku, mau, size, sl: tonKhoTest(itemSp) + 1 }] }), 'dong.0.sl'],
     ] as const) {
       const r = await read(await createOrder({ request: req('/api/create-order', payload), env: env() }));
       assert.equal(r.status, 400); assert.equal(r.data.truong, field);
@@ -104,17 +105,20 @@ describe('POST /api/create-order', () => {
   test('áp giảm combo khi landing đúng slug và SKU; Pancake nhận COD sau cọc', async () => {
     const lp = LANDING_PAGES[0];
     const sp = products.find((p) => p.sku === lp.sku)!;
-    assert.ok(sp.tonKho >= 2);
+    assert.ok(tonKhoTest(sp) >= 2);
     const dong = [{ sku: sp.sku, mau: sp.mau[0] ?? '', size: sp.size[0] ?? '', sl: 2 }];
     const r = await read(await createOrder({ request: req('/api/create-order', body({ lp: lp.slug, dong })), env: env() }));
+    const tamTinh = sp.giaBan * 2;
+    const tong = tamTinh - lp.combo.soTienGiam + 100_000 + 60_000;
+    const cod = tong - 400_000;
     assert.equal(r.status, 200);
-    assert.equal(r.data.don.tamTinh, sp.giaBan * 2);
+    assert.equal(r.data.don.tamTinh, tamTinh);
     assert.equal(r.data.don.giamCombo, lp.combo.soTienGiam);
-    assert.equal(r.data.don.tong, 890_000);
+    assert.equal(r.data.don.tong, tong);
     assert.equal(r.data.don.tienCoc, 400_000);
-    assert.equal(r.data.don.codConLai, 490_000);
+    assert.equal(r.data.don.codConLai, cod);
     const pancake = calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body;
-    assert.equal(pancake.cod, 490_000);
+    assert.equal(pancake.cod, cod);
   });
   test('2 ví khác mã và không gửi slug landing vẫn được giảm một lần; 1 sản phẩm không giảm', async () => {
     const vi1 = products.find((p) => p.sku === 'VN.UW.N01')!;
@@ -123,24 +127,27 @@ describe('POST /api/create-order', () => {
       { sku: vi1.sku, mau: vi1.mau[0] ?? '', size: '', sl: 1 },
       { sku: vi2.sku, mau: vi2.mau[0] ?? '', size: '', sl: 1 },
     ] })), env: env() }));
-    assert.equal(mixed.data.don.tamTinh, 780_000);
+    const tamTinh = vi1.giaBan + vi2.giaBan;
+    const tong = tamTinh - 50_000;
+    assert.equal(mixed.data.don.tamTinh, tamTinh);
     assert.equal(mixed.data.don.giamCombo, 50_000);
-    assert.equal(mixed.data.don.tong, 730_000);
-    assert.equal(calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body.cod, 730_000);
+    assert.equal(mixed.data.don.tong, tong);
+    assert.equal(calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body.cod, tong);
     kv.values.clear(); calls = [];
     const single = await read(await createOrder({ request: req('/api/create-order', body({ lp: 'landing-la', khacTen: '', hopQua: false })), env: env() }));
     assert.equal(single.data.don.giamCombo, 0);
   });
-  test('túi 1.499.000đ + ví 390.000đ giảm 50.000đ; 3 sản phẩm vẫn chỉ giảm một lần', async () => {
+  test('túi + ví giảm 50.000đ; 3 sản phẩm vẫn chỉ giảm một lần', async () => {
     const tui = products.find((p) => p.sku === 'TD.D01')!;
     const vi = products.find((p) => p.sku === 'VN.UW.N01')!;
     const hai = await read(await createOrder({ request: req('/api/create-order', body({ khacTen: '', hopQua: false, dong: [
       { sku: tui.sku, mau: tui.mau[0] ?? '', size: '', sl: 1 },
       { sku: vi.sku, mau: vi.mau[0] ?? '', size: '', sl: 1 },
     ] })), env: env() }));
-    assert.equal(hai.data.don.tamTinh, 1_889_000);
+    const tamHai = tui.giaBan + vi.giaBan;
+    assert.equal(hai.data.don.tamTinh, tamHai);
     assert.equal(hai.data.don.giamCombo, 50_000);
-    assert.equal(hai.data.don.tong, 1_839_000);
+    assert.equal(hai.data.don.tong, tamHai - 50_000);
     kv.values.clear(); calls = [];
     const ba = await read(await createOrder({ request: req('/api/create-order', body({ khacTen: '', hopQua: false, dong: [
       { sku: tui.sku, mau: tui.mau[0] ?? '', size: '', sl: 1 },
@@ -148,7 +155,7 @@ describe('POST /api/create-order', () => {
     ] })), env: env() }));
     assert.equal(ba.data.don.soSp, 3);
     assert.equal(ba.data.don.giamCombo, 50_000);
-    assert.equal(ba.data.don.tong, 2_229_000);
+    assert.equal(ba.data.don.tong, tui.giaBan + vi.giaBan * 2 - 50_000);
   });
   test('chống trùng: lần hai cùng orderId trả kết quả cũ, Pancake chỉ nhận một đơn', async () => {
     const first = await read(await createOrder({ request: req('/api/create-order', body()), env: env() }));

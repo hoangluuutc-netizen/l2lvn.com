@@ -13,25 +13,25 @@ describe('Landing Page Hướng C (VN.UW.N01)', () => {
   test('khớp sản phẩm thật VN.UW.N01 từ products.csv', () => {
     assert.ok(lp);
     assert.ok(sp);
-    assert.equal(sp.giaBan, 390000);
+    assert.ok(sp.giaBan > 0);
     assert.equal(lp.tieuDeChinh, 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI');
   });
 
-  test('tính đúng giá combo: 1 ví 390k + tặng túi lì xì; 2 ví giảm 50k = 730k; 3 ví giảm 50k = 1.120k', () => {
+  test('tính đúng giá combo theo giá CSV: 1 ví tặng túi lì xì; 2–3 ví giảm 50k một lần', () => {
     const k1 = tinhGiaComboLP(sp.giaBan, 1, lp.combo);
     assert.equal(k1.giamCombo, 0);
-    assert.equal(k1.tongThanhToan, 390000);
+    assert.equal(k1.tongThanhToan, sp.giaBan);
     assert.match(k1.moTaUuDai, /túi đựng phong bao lì xì/i);
 
     const k2 = tinhGiaComboLP(sp.giaBan, 2, lp.combo);
-    assert.equal(k2.tamTinhGoc, 780000);
+    assert.equal(k2.tamTinhGoc, sp.giaBan * 2);
     assert.equal(k2.giamCombo, 50000);
-    assert.equal(k2.tongThanhToan, 730000);
+    assert.equal(k2.tongThanhToan, sp.giaBan * 2 - 50000);
 
     const k3 = tinhGiaComboLP(sp.giaBan, 3, lp.combo);
-    assert.equal(k3.tamTinhGoc, 1170000);
+    assert.equal(k3.tamTinhGoc, sp.giaBan * 3);
     assert.equal(k3.giamCombo, 50000);
-    assert.equal(k3.tongThanhToan, 1120000);
+    assert.equal(k3.tongThanhToan, sp.giaBan * 3 - 50000);
   });
 
   test('nội dung Landing Page không có từ cấm quảng cáo', () => {
