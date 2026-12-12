@@ -79,5 +79,14 @@ describe('Landing Page Hướng C (VD-NM)', () => {
     assert.match(muaMain, /autocomplete="tel"/);
     assert.match(muaMain, /autocomplete="street-address"/);
     assert.match(muaMain, /href="\/chinh-sach\/bao-mat"/);
+
+    // Xác nhận Meta Pixel 2042895606402843 nằm trong <head> trên cả Landing Page lẫn trang chính
+    for (const rel of ['index.html', 'mua/vi-da-nguyen-mieng.html', 'lp/vi-da-nguyen-mieng.html', 'san-pham/vd-nm.html']) {
+      const f = path.join(dist, rel);
+      const head = fs.readFileSync(f, 'utf8').match(/<head[\s\S]*?<\/head>/)?.[0] ?? '';
+      assert.ok(head.includes("fbq('init','2042895606402843')"), `${rel} thiếu fbq init Meta Pixel`);
+      assert.ok(head.includes("fbq('track','PageView')"), `${rel} thiếu fbq track PageView`);
+      assert.ok(head.includes('https://www.facebook.com/tr?id=2042895606402843'), `${rel} thiếu thẻ noscript Meta Pixel`);
+    }
   });
 });

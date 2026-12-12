@@ -1,16 +1,20 @@
 ---
-// Meta Pixel — chỉ chạy khi có biến môi trường PUBLIC_META_PIXEL_ID (đặt trên Cloudflare Pages).
+// Meta Pixel — mặc định dùng Pixel ID 2042895606402843 của LUXURY AND LIFESTYLE,
+// có thể ghi đè qua biến môi trường PUBLIC_META_PIXEL_ID trên Cloudflare Pages.
 // Không gửi tên, SĐT, địa chỉ của khách. Sự kiện: PageView, ViewContent, AddToCart, InitiateCheckout, Purchase.
-const id = (import.meta.env.PUBLIC_META_PIXEL_ID ?? '').trim();
+const PIXEL_MAC_DINH = '2042895606402843';
+const envId = import.meta.env.PUBLIC_META_PIXEL_ID;
+const id = (envId !== undefined ? envId : PIXEL_MAC_DINH).trim();
 const hopLe = /^\d{10,20}$/.test(id);
+const maPixel = hopLe
+  ? `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${id}');fbq('track','PageView');window.twoDragonPixel=function(ten,thamSo,tuyChon){try{fbq('track',ten,thamSo||{},tuyChon||{});}catch(e){}};`
+  : '';
 ---
 {hopLe ? (
-  <script is:inline define:vars={{ id }}>
-    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', id);
-    fbq('track', 'PageView');
-    window.twoDragonPixel = function (ten, thamSo, tuyChon) { try { fbq('track', ten, thamSo || {}, tuyChon || {}); } catch (e) {} };
-  </script>
+  <>
+    <script is:inline set:html={maPixel} />
+    <noscript><img height="1" width="1" style="display:none" src={`https://www.facebook.com/tr?id=${id}&ev=PageView&noscript=1`} alt="" /></noscript>
+  </>
 ) : (
   <script is:inline>window.twoDragonPixel = function () {};</script>
 )}

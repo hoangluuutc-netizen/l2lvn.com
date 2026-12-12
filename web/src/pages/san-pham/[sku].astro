@@ -87,6 +87,7 @@ const jsonSanPhamAnToan = JSON.stringify(productJsonLd).replace(/</g, '\\u003c')
 const duLieuBienTheClient = {
   sku: sp.sku,
   ten: sp.ten,
+  giaBan: sp.giaBan,
   hetHang,
   coNhieuMau,
   tenChuyenTrang,
@@ -653,6 +654,7 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
   interface DuLieuSpClient {
     sku: string;
     ten: string;
+    giaBan: number;
     hetHang: boolean;
     coNhieuMau: boolean;
     tenChuyenTrang: string;
@@ -667,6 +669,16 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
       return null;
     }
   })();
+
+  if (duLieuSp) {
+    window.twoDragonPixel?.('ViewContent', {
+      content_ids: [duLieuSp.sku],
+      content_name: duLieuSp.ten,
+      content_type: 'product',
+      value: duLieuSp.giaBan,
+      currency: 'VND',
+    });
+  }
 
   const sku = duLieuSp?.sku ?? decodeURIComponent(location.pathname.split('/').pop() ?? '').toUpperCase();
   const nutThemChinh = document.querySelector<HTMLButtonElement>('[data-them]');

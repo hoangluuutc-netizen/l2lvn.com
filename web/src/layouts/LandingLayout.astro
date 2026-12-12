@@ -56,13 +56,13 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={anhOg} />
   <meta name="twitter:card" content="summary_large_image" />
-  <MetaPixel />
   {tiktokId && (
     <script is:inline define:vars={{ tiktokId }}>
       !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e){var n="https://analytics.tiktok.com/i18n/pixel/events.js";var s=d.createElement("script");s.type="text/javascript";s.async=!0;s.src=n+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(s,a)};ttq.load(tiktokId);ttq.page();}(window,document,'ttq');
     </script>
   )}
   <slot name="head" />
+  <MetaPixel />
 </head>
 <body class="flex min-h-dvh flex-col bg-kem text-than">
   <slot name="truocHeader" />
