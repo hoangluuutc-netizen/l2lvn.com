@@ -143,7 +143,7 @@ try {
 
     if (width === 390) {
       soDoBaoCao['390'] = doDac;
-      kt('390px chiều cao tổng ≤ 6500px', doDac.scrollHeight <= 6500, `${doDac.scrollHeight}px`);
+      kt('390px chiều cao tổng ≤ 6600px (thêm khối mua kèm riêng LL-M17)', doDac.scrollHeight <= 6600, `${doDac.scrollHeight}px`);
     }
     if (width === 1280) {
       soDoBaoCao['1280'] = doDac;
@@ -186,8 +186,8 @@ try {
         const nutDat = form?.querySelector('[data-lp-nut-dat]');
         const dongY = form?.querySelector('input[name="dongY"]');
         const tuyChon = form?.querySelector('[data-lp-tuy-chon]');
-        const dsMuaKem = form?.querySelector('[data-lp-mua-kem-ds]');
-        const theMuaKem = [...(form?.querySelectorAll('[data-mua-kem-the]') ?? [])];
+        const dsMuaKem = document.querySelector('[data-lp-mua-kem-ds]');
+        const theMuaKem = [...(document.querySelectorAll('[data-mua-kem-the]') ?? [])];
         const oNhapHien = [...(form?.querySelectorAll('input[type="text"], input[type="tel"], input[type="number"], select') ?? [])]
           .filter((el) => el.offsetParent !== null && !el.closest('details:not([open])'));
         const minCaoO = Math.min(...oNhapHien.map((el) => Math.round(el.getBoundingClientRect().height)));
