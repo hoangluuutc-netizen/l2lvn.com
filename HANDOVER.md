@@ -682,3 +682,26 @@
 - `node tests/e2e/mua-lp.mjs` — đạt **23/23**.
 - `node tests/e2e/san-pham-di-dong.mjs` — đạt **90/90**.
 - Không cài npm, không dùng mạng, không commit/push/deploy. Thay đổi Vòng 1 vẫn được giữ trong working tree.
+
+## LL-M16 · Đợt 2 rà soát nội dung & pháp lý (14/12/2026)
+
+- **Agent:** Codex · **Nhánh:** `task/LL-M16` · **Trạng thái:** hoàn tất trong working tree; không commit/push.
+
+### Đã làm
+
+- Sửa chính sách bảo mật theo các luồng đang dùng: Meta Pixel, Pancake POS, Google Sheets/email, Cloudflare và đơn vị vận chuyển; nêu dữ liệu sự kiện, cookie Meta và cách hạn chế.
+- Thêm cờ `coKhacTen` theo dữ liệu sản phẩm. Hiện 7/7 sản phẩm tắt khắc tên nên khối trang chủ được giữ trong DOM nhưng ẩn; liên kết menu, chân trang, tìm kiếm, quà tặng và giới thiệu không quảng bá dịch vụ. Trang `/ca-nhan-hoa` hiện thông báo/Zalo, ẩn form, đặt `noindex` và bị loại khỏi sitemap. Nhãn landing chỉ nhắc khắc tên khi SKU bật tính năng.
+- Thay đúng giá trị `noiDung.sloganTruongTon` bằng câu đã duyệt; chính sách bảo hành xác nhận 12 tháng. Gỡ `khauHieuPhu` và các dấu phân cách thừa.
+- Thêm unit test cho cờ false/true và nội dung bảo mật.
+
+### Kiểm tra
+
+- `npm.cmd test` — đạt **142/142** (25 suites).
+- `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm.cmd run build` — đạt **32/32 trang**.
+- `node tests/e2e/giao-dien.mjs` — đạt **21/21**; `node tests/e2e/mua-lp.mjs` — đạt **23/23**. Cần bật `PUBLIC_DUNG_API_DON=1` khi build để E2E kiểm tra payload API giả lập, không đi vào Apps Script.
+- Kiểm tra `dist`: trang chủ giữ **31** `data-ll-id`, section khắc tên có `hidden`; trang cá nhân hóa có `noindex`, ẩn form và không xuất hiện trong sitemap; không còn “Iron Dragon” hoặc “trọn đời”. `git diff --check` đạt.
+
+### Rủi ro / giới hạn
+
+- E2E giả lập API trong trình duyệt; chưa kiểm tra gửi đơn thật tới Apps Script/Google Sheets hay Pancake POS. Không deploy.
+- Tệp `products/anh/Vingang3mau.mp4` chưa theo dõi đã có từ trước; không thuộc thay đổi LL-M16.

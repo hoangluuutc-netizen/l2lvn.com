@@ -173,6 +173,9 @@ export function laySanPham(thuMucTuyChon?: string): SanPham[] {
 
 export const coDuLieuMau = () => laySanPham().some((s) => s.laMau);
 
+/** Cho biết hiện có sản phẩm nào đang bật dịch vụ khắc tên. */
+export const coKhacTen = (sanPham: SanPham[] = laySanPham()) => sanPham.some((s) => s.khacTen);
+
 /** Chỉ trả về danh mục có ít nhất một sản phẩm trong products.csv, kể cả khi đã hết hàng. */
 export function layDanhMucCoSanPham(sanPham = laySanPham()): DanhMuc[] {
   const tap = new Set(sanPham.map((s) => s.danhMuc.slug));

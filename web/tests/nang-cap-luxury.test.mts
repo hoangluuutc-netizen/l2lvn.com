@@ -9,7 +9,7 @@ import { laySanPham } from '../src/lib/san-pham.ts';
 describe('Nâng cấp Luxury Editorial L&L', () => {
   test('slogan trường tồn, thông báo đầu trang, địa chỉ chủ sở hữu Hà Tĩnh và bảo hành 12 tháng', () => {
     assert.match(SHOP.thongBaoDauTrang, /Uy tín và chất lượng của chúng tôi/);
-    assert.match(SHOP.sloganTruongTon, /trách nhiệm của chúng tôi luôn đi theo bạn và sản phẩm đến trọn đời/i);
+    assert.match(SHOP.sloganTruongTon, /Bảo hành 12 tháng, và L&L luôn đồng hành cùng bạn trong suốt quá trình sử dụng sản phẩm/i);
     assert.equal(SHOP.phapLy.diaChiChuSoHuu, 'Thôn Bình Hà, Thanh Bình Thịnh, Đức Thọ, Hà Tĩnh');
     assert.match(CHINH_SACH.baoHanh, /12 tháng/);
     assert.match(CHINH_SACH.baoHanh, /từ phía khách hàng/);

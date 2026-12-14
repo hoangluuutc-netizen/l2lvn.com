@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { CHINH_SACH, SHOP } from '../lib/shop';
+import { coKhacTen } from '../lib/san-pham';
 
 const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.phapLy.diaChiDayDu)}`;
 ---
@@ -19,7 +20,7 @@ const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
         <div>
           <p class="text-xs font-semibold hoa text-trang">Về LUXURY AND LIFESTYLE</p>
           <h1 class="tieu-de mt-3 text-kem">
-            {SHOP.khauHieuPhu}
+            L&L — đồ da đồng hành cùng phong cách sống
           </h1>
           <p class="mt-4 text-sm leading-relaxed text-kem/85 md:text-base">
             <b>{SHOP.ten}</b> hướng tới những thiết kế <b>đồ da cao cấp</b> tối giản, chuẩn mực và trường tồn theo năm tháng: từ ví da nam nguyên miếng cắt liền mạch cho đến ví da nữ thanh lịch và túi đựng tài liệu công sở.
@@ -52,7 +53,7 @@ const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
         <li>✦ <b>Đồ da cao cấp tuyển chọn:</b> tập trung vào phom dáng tinh gọn, đường nét sắc sảo và độ bền thực tế.</li>
         <li>✦ <b>{CHINH_SACH.baoHanhDuongMay}.</b></li>
         <li>✦ <b>{CHINH_SACH.baoHanhDoDa}.</b></li>
-        <li>✦ <b>Cá nhân hóa 4 bước:</b> khắc chữ mang dấu ấn riêng (chọn sản phẩm, chọn chữ, chọn kiểu chữ, chọn vị trí), đặt cọc qua mã QR.</li>
+        {coKhacTen() && <li>✦ <b>Cá nhân hóa 4 bước:</b> khắc chữ mang dấu ấn riêng (chọn sản phẩm, chọn chữ, chọn kiểu chữ, chọn vị trí), đặt cọc qua mã QR.</li>}
         <li>✦ <b>Giao nhận tận tâm:</b> giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc, kiểm tra hàng trước khi thanh toán.</li>
       </ul>
     </div>

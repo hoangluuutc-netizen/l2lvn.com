@@ -15,6 +15,7 @@ const products = parse(fs.readFileSync(path.resolve(process.cwd(), '../products/
 const coHuongDanSize = products.some((p) =>
   /^(giày|dép|thắt lưng)$/i.test((p.danh_muc ?? '').trim()),
 );
+const coKhacTen = products.some((p) => /^(co|có|x|1|yes)$/i.test((p.khac_ten ?? '').trim()));
 
 /** Plugin chỉ chạy ở chế độ dev cục bộ: cho phép Bảng Chỉnh Trực Quan lưu thẳng về src/data/giao-dien.json. */
 function llVisualStudioSavePlugin() {
@@ -78,7 +79,9 @@ export default defineConfig({
   build: { format: 'file' },
   integrations: [
     sitemap({
-      filter: (page) => !/\/(gio-hang|dat-hang|cam-on)\/?$/.test(page) && (coHuongDanSize || !/\/huong-dan-size\/?$/.test(page)),
+      filter: (page) => !/\/(gio-hang|dat-hang|cam-on)\/?$/.test(page)
+        && (coHuongDanSize || !/\/huong-dan-size\/?$/.test(page))
+        && (coKhacTen || !/\/ca-nhan-hoa\/?$/.test(page)),
     }),
   ],
   vite: { plugins: [tailwindcss(), llVisualStudioSavePlugin()] },

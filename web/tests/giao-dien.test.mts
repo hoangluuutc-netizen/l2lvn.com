@@ -17,7 +17,7 @@ describe('Cấu hình giao diện trực quan mở rộng (giao-dien.json)', () 
     assert.ok(GIAO_DIEN.kichThuoc.boGocPx >= 0 && GIAO_DIEN.kichThuoc.boGocPx <= 16);
     assert.equal(typeof GIAO_DIEN.hienThi.bannerNoel, 'boolean');
     assert.equal(typeof GIAO_DIEN.vanBanTuyChinh, 'object');
-    assert.match(GIAO_DIEN.noiDung.sloganTruongTon, /trọn đời/i);
+    assert.match(GIAO_DIEN.noiDung.sloganTruongTon, /Bảo hành 12 tháng/i);
   });
 
   test('maMauHopLe lọc màu sai định dạng về mặc định an toàn', () => {

@@ -1,12 +1,13 @@
 ---
 import { SHOP } from '../lib/shop';
 import { CO_DAT_HANG } from '../lib/che-do-ban';
-import { layDanhMucCoSanPham, coDanhMucCanHuongDanSize } from '../lib/san-pham';
+import { layDanhMucCoSanPham, coDanhMucCanHuongDanSize, coKhacTen } from '../lib/san-pham';
 
 const nam = new Date().getFullYear();
 const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.phapLy.diaChiDayDu)}`;
 const dmCoHang = layDanhMucCoSanPham();
 const coHuongDanSize = coDanhMucCanHuongDanSize();
+const hienKhacTen = coKhacTen();
 const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue || SHOP.phapLy.email);
 ---
 <footer class="mt-10 border-t border-trang/35 bg-than pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] text-[#D4CEC3] md:mt-16 md:pb-10">
@@ -51,7 +52,7 @@ const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue ||
           <li><a class="transition hover:text-trang" href={`/danh-muc/${d.slug}`}>{d.ten}</a></li>
         ))}
         <li class="pt-1"><a class="text-[#F5F0E6] transition hover:text-trang" href="/qua-tang">Bộ sưu tập quà tặng</a></li>
-        <li><a class="text-[#F5F0E6] transition hover:text-trang" href="/ca-nhan-hoa">Khắc chữ 4 bước theo ý</a></li>
+        {hienKhacTen && <li><a class="text-[#F5F0E6] transition hover:text-trang" href="/ca-nhan-hoa">Khắc chữ 4 bước theo ý</a></li>}
         <li><a class="transition hover:text-trang" href="/doanh-nghiep">Quà tặng doanh nghiệp &amp; sỉ</a></li>
       </ul>
     </details>
@@ -86,7 +87,7 @@ const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue ||
   </div>
 
   <div class="khung border-t border-kem/15 pt-3.5 text-xs text-kem/70 md:pt-5">
-    <p>© {nam} {SHOP.ten} · {SHOP.slogan} · {SHOP.khauHieuPhu}</p>
+    <p>© {nam} {SHOP.ten} · {SHOP.slogan}</p>
     {coThongTinPhapLy && (
       <p class="mt-1.5 text-xs text-kem/65">
         {SHOP.phapLy.chuSoHuu && <span>Chủ sở hữu: {SHOP.phapLy.chuSoHuu} ({SHOP.phapLy.loaiChuThe}) · </span>}

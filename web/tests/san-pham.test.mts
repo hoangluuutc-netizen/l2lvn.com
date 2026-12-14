@@ -1,7 +1,8 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { laySanPham, giaVN, DANH_MUC, layDanhMucCoSanPham, khoangGiaCua, coDuLieuMau, docXuatXu } from '../src/lib/san-pham.ts';
-import { SHOP, CHINH_SACH } from '../src/lib/shop.ts';
+import { laySanPham, giaVN, DANH_MUC, layDanhMucCoSanPham, khoangGiaCua, coDuLieuMau, coKhacTen, docXuatXu } from '../src/lib/san-pham.ts';
+import { SHOP, CHINH_SACH, GOI_Y_TIM } from '../src/lib/shop.ts';
+import { CHINH_SACH_TRANG } from '../src/lib/chinh-sach.ts';
 
 const ds = laySanPham();
 
@@ -38,6 +39,16 @@ describe('products.csv', () => {
   test('nội dung chính sách không có từ cấm', () => {
     assert.doesNotMatch(JSON.stringify({ SHOP, CHINH_SACH }), /100%|tốt nhất|số 1|cao cấp nhất|rẻ nhất|bền vĩnh viễn/i);
   });
+
+  test('cờ khắc tên theo dữ liệu sản phẩm và nội dung bảo mật nêu đúng các bên xử lý', () => {
+    assert.equal(coKhacTen(ds), false);
+    assert.equal(coKhacTen([{ ...ds[0], khacTen: true }]), true);
+    assert.equal(GOI_Y_TIM.some((g) => g.url === '/ca-nhan-hoa'), false);
+    const baoMat = JSON.stringify(CHINH_SACH_TRANG.find((m) => m.slug === 'bao-mat'));
+    assert.match(baoMat, /Meta Pixel/i);
+    assert.match(baoMat, /Pancake POS/i);
+    assert.match(baoMat, /Google Sheets/i);
+  });
 });
 
 describe('Định dạng & thương hiệu L&L', () => {
@@ -50,7 +61,6 @@ describe('Định dạng & thương hiệu L&L', () => {
     assert.equal(SHOP.dienThoai, '035.345.8838');
     assert.equal(SHOP.dienThoai.replace(/[.\s]/g, ''), SHOP.dienThoaiSo);
     assert.equal(SHOP.nguoiBan, 'Nguyễn Hoàng Lưu');
-    assert.equal(SHOP.khauHieuPhu, 'Sự kết hợp hoàn hảo của Iron Dragon');
     assert.equal(SHOP.diaChi, 'B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội');
   });
 });

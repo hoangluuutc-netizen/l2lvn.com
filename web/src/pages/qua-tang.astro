@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import LuoiSanPham from '../components/LuoiSanPham.astro';
-import { laySanPham } from '../lib/san-pham';
+import { laySanPham, coKhacTen } from '../lib/san-pham';
 import { CHINH_SACH, SHOP } from '../lib/shop';
 
 const conHang = laySanPham().filter((s) => s.tonKho > 0);
@@ -29,8 +29,8 @@ const quaSinhNhat = [
 const boSuuTap = [
   { id: 'qua-cho-anh', nhan: 'Dành tặng phái mạnh', tieuDe: 'Quà cho anh', moTa: 'Ví da nam nguyên miếng, túi đựng tài liệu đồ da cao cấp — gọn gàng, lịch thiệp.', ds: quaChoAnh },
   { id: 'qua-cho-chi', nhan: 'Thanh lịch & tinh tế', tieuDe: 'Quà cho chị', moTa: 'Ví dáng dài, ví gập gọn, túi đựng tài liệu — sắc màu trang nhã, dễ phối.', ds: quaChoChi },
-  { id: 'tri-an', nhan: 'Đối tác · thầy cô · sếp', tieuDe: 'Quà tri ân', moTa: 'Túi đựng tài liệu và ví da cao cấp nhận khắc chữ 4 bước hoặc kèm thiệp lời cảm ơn.', ds: quaTriAn },
-  { id: 'sinh-nhat', nhan: 'Dấu ấn riêng', tieuDe: 'Quà sinh nhật', moTa: 'Những món đồ da cao cấp nhận khắc chữ, ngày kỷ niệm mang dấu ấn cá nhân.', ds: quaSinhNhat },
+  { id: 'tri-an', nhan: 'Đối tác · thầy cô · sếp', tieuDe: 'Quà tri ân', moTa: `Túi đựng tài liệu và ví da cao cấp${coKhacTen() ? ' nhận khắc chữ 4 bước hoặc' : ''} kèm thiệp lời cảm ơn.`, ds: quaTriAn },
+  { id: 'sinh-nhat', nhan: 'Dấu ấn riêng', tieuDe: 'Quà sinh nhật', moTa: `Những món đồ da cao cấp${coKhacTen() ? ' nhận khắc chữ, ngày kỷ niệm mang dấu ấn cá nhân' : ' phù hợp làm quà tặng'}.`, ds: quaSinhNhat },
 ];
 ---
 <Base
@@ -48,11 +48,11 @@ const boSuuTap = [
           Hộp quà + thiệp kể chuyện chất da
         </h1>
         <p class="mt-3 text-sm leading-relaxed text-kem/85 md:text-base">
-          LUXURY AND LIFESTYLE kính chào quý khách. Mỗi món quà đồ da cao cấp đều có thể đi kèm hộp quà chỉn chu, thiệp câu chuyện – lời cảm ơn và khắc chữ riêng cho người nhận.
+          LUXURY AND LIFESTYLE kính chào quý khách. Mỗi món quà đồ da cao cấp đều có thể đi kèm hộp quà chỉn chu, thiệp câu chuyện – lời cảm ơn{coKhacTen() ? ' và khắc chữ riêng cho người nhận' : ''}.
         </p>
         <div class="mt-6 flex flex-wrap gap-3">
           <a href="#qua-cho-anh" class="nut-chinh">Chọn theo người nhận</a>
-          <a href="/ca-nhan-hoa" class="nut-vien-kem">Khắc tên làm quà</a>
+          {coKhacTen() && <a href="/ca-nhan-hoa" class="nut-vien-kem">Khắc tên làm quà</a>}
         </div>
       </div>
 
@@ -60,7 +60,7 @@ const boSuuTap = [
         <div class="space-y-3 text-sm leading-relaxed text-kem/90">
           <p class="text-xs font-semibold hoa text-trang">Điểm nhấn hộp quà L&L</p>
           <p>✦ {CHINH_SACH.hopQua}.</p>
-          <p>✦ {CHINH_SACH.caNhanHoa}.</p>
+          {coKhacTen() && <p>✦ {CHINH_SACH.caNhanHoa}.</p>}
           <p>✦ Chọn tùy chọn <b>Hộp quà + thiệp</b> ngay tại bước đặt hàng, hoặc nhắn Zalo để shop ghi sẵn lời chúc.</p>
           <p>✦ {CHINH_SACH.giaoHang} · {CHINH_SACH.hoaToc}.</p>
         </div>
@@ -101,7 +101,7 @@ const boSuuTap = [
         <p class="text-xs font-semibold hoa text-dasang">Tư vấn chọn quà</p>
         <h2 class="tieu-de mt-2">Anh/chị chưa chắc chọn món nào phù hợp?</h2>
         <p class="mt-2 text-sm leading-relaxed text-than/75">
-          Nhắn Zalo cho L&L độ tuổi, phong cách và ngân sách dự kiến — shop gợi ý mẫu, màu da và cách khắc tên tinh tế trong giờ làm việc ({SHOP.gioLamViec}).
+          Nhắn Zalo cho L&L độ tuổi, phong cách và ngân sách dự kiến — shop gợi ý mẫu, màu da và cách chọn quà trong giờ làm việc ({SHOP.gioLamViec}).
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-3 md:justify-end">

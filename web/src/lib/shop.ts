@@ -1,5 +1,6 @@
 // Thông tin shop — L&L LUXURY AND LIFESTYLE (l2lvn.com)
 import { GIAO_DIEN } from './giao-dien.ts';
+import { coKhacTen } from './san-pham.ts';
 
 export const SHOP = {
   ten: 'LUXURY AND LIFESTYLE',
@@ -8,7 +9,6 @@ export const SHOP = {
   thongBaoDauTrang: `${GIAO_DIEN.noiDung.thongBaoVe1} ${GIAO_DIEN.noiDung.thongBaoVe2}`,
   moTa: 'Đồ da cao cấp chế tác tinh xảo: ví da nam nguyên miếng, ví da nữ và túi đựng tài liệu. Giao hàng hỏa tốc Hà Nội, miễn phí giao hàng toàn quốc.',
   nguoiBan: 'Nguyễn Hoàng Lưu',
-  khauHieuPhu: 'Sự kết hợp hoàn hảo của Iron Dragon',
   diaChi: 'B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội',
   diaChiNgan: 'B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội',
   dienThoai: '035.345.8838',
@@ -59,6 +59,6 @@ export const GOI_Y_TIM = [
   { ten: 'Túi đựng tài liệu', url: '/danh-muc/tui-dung-tai-lieu' },
   { ten: 'Ví da nữ', url: '/danh-muc/vi-da-nu' },
   { ten: 'Dưới 700.000đ', url: '/tim-kiem?gia=duoi-700' },
-  { ten: 'Khắc chữ theo ý', url: '/ca-nhan-hoa' },
+  ...(coKhacTen() ? [{ ten: 'Khắc chữ theo ý', url: '/ca-nhan-hoa' }] : []),
   { ten: 'Quà tặng doanh nghiệp', url: '/doanh-nghiep' },
 ];

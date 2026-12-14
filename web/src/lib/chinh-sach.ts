@@ -1,5 +1,5 @@
 // Nội dung trang chính sách — L&L LUXURY AND LIFESTYLE
-import { SHOP } from './shop';
+import { SHOP } from './shop.ts';
 
 export interface TrangChinhSach {
   slug: string;
@@ -126,7 +126,10 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
         y: [
           'Quý khách có thể yêu cầu xem, sửa thông tin, rút lại sự đồng ý hoặc yêu cầu xóa thông tin cá nhân.',
           `Để thực hiện yêu cầu, quý khách vui lòng gọi hoặc nhắn Zalo ${SHOP.dienThoai}, hoặc gửi yêu cầu tại cửa hàng: ${SHOP.phapLy.diaChiDayDu}.`,
-          'L&L không bán hoặc chia sẻ thông tin cá nhân cho bên khác, ngoài đơn vị vận chuyển cần thông tin để giao hàng.',
+          'L&L không bán thông tin cá nhân. L&L chia sẻ thông tin cần thiết với Meta qua Pixel để đo hiệu quả quảng cáo; với Pancake POS để xử lý đơn hàng và kho; với Google Sheets và email thông báo do chủ shop quản lý để tiếp nhận, theo dõi đơn; với Cloudflare để vận hành website; và với đơn vị vận chuyển để giao hàng.',
+          'Meta Pixel ghi nhận lượt xem trang và thao tác mua như xem sản phẩm, thêm vào giỏ và bắt đầu thanh toán, cùng mã và tên sản phẩm hoặc giá trị đơn hàng. Pixel có thể sử dụng cookie của Meta. L&L không gửi tên người mua, số điện thoại hoặc địa chỉ cho Meta.',
+          'Quý khách có thể hạn chế cookie bên thứ ba hoặc dùng trình chặn quảng cáo trong trình duyệt, đồng thời điều chỉnh cài đặt quảng cáo của Facebook.',
+          'Thông tin đơn hàng gồm họ tên, số điện thoại, địa chỉ, sản phẩm và ghi chú được chuyển tới Pancake POS để xử lý đơn và kho.',
         ],
       },
     ],

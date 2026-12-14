@@ -1,12 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
-import { laySanPham } from '../lib/san-pham';
+import { laySanPham, coKhacTen } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
 
 const dsSanPham = laySanPham();
 const spKhacDuoc = dsSanPham.filter((s) => s.khacTen);
 const dsChon = spKhacDuoc.length ? spKhacDuoc : dsSanPham;
+const hienKhacTen = coKhacTen(dsSanPham);
 
 const bonBuoc = [
   { so: '01', tieuDe: 'Chọn sản phẩm', moTa: 'Chọn dòng đồ da cao cấp quý khách muốn cá nhân hóa (ví da nam nguyên miếng, ví nữ, túi tài liệu...).' },
@@ -16,9 +17,12 @@ const bonBuoc = [
 ];
 ---
 <Base
+  noindex={!hienKhacTen}
   title="Khắc chữ cá nhân hóa 4 bước trên đồ da cao cấp"
   description="Khắc chữ cá nhân hóa trên đồ da L&L qua bốn bước: chọn sản phẩm, nội dung, kiểu chữ và vị trí khắc. Đặt cọc qua mã QR."
 >
+  {!hienKhacTen && <p class="khung mt-4 border border-[#D4CEC3] bg-white p-4 text-sm leading-relaxed">Hiện L&amp;L tạm chưa nhận khắc tên khi đặt online. Anh/chị nhắn <a class="font-semibold underline" href={SHOP.zalo} target="_blank" rel="noopener">Zalo</a> để được tư vấn.</p>}
+  <div hidden={!hienKhacTen}>
   <Breadcrumb muc={[{ ten: 'Khắc chữ cá nhân hóa' }]} />
 
   <!-- Đầu trang -->
@@ -214,6 +218,7 @@ const bonBuoc = [
       </form>
     </div>
   </section>
+</div>
 </Base>
 
 <script>

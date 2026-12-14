@@ -4,7 +4,7 @@ import CamKet from '../components/CamKet.astro';
 import BannerNoel from '../components/BannerNoel.astro';
 import TheSanPham from '../components/TheSanPham.astro';
 import HinhMinhHoa from '../components/HinhMinhHoa.astro';
-import { layDanhMucCoSanPham, laySanPham, giaVN, coDanhMucCanHuongDanSize } from '../lib/san-pham';
+import { layDanhMucCoSanPham, laySanPham, giaVN, coDanhMucCanHuongDanSize, coKhacTen } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
 import { GIAO_DIEN } from '../lib/giao-dien';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
@@ -45,7 +45,7 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
 ---
 <Base
   title="LUXURY AND LIFESTYLE — Đồ Da Cao Cấp"
-  description="L&L chế tác ví da nam, ví da nữ và túi đựng tài liệu; hỗ trợ khắc chữ cá nhân hóa. Bảo hành đồ da 12 tháng."
+  description={`L&L chế tác ví da nam, ví da nữ và túi đựng tài liệu${coKhacTen(sp) ? '; hỗ trợ khắc chữ cá nhân hóa' : ''}. Bảo hành đồ da 12 tháng.`}
 >
   <!-- Hero · Travertine & Brushed Brass -->
   <section class="overflow-x-clip bg-than text-[#F5F0E6]">
@@ -197,7 +197,7 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
         </blockquote>
         <div class="mx-auto mt-3.5 h-px w-16 bg-trang/60 md:mt-5 md:w-20" aria-hidden="true"></div>
         <p class="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#C7C0B4] md:mt-3 md:tracking-[0.14em]">
-          {SHOP.ten} · {SHOP.khauHieuPhu}
+          {SHOP.ten}
         </p>
       </div>
 
@@ -226,6 +226,7 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
   <!-- Ô thử khắc chữ tương tác nhanh -->
   <section
     data-khoi-hien="khoiKhacChu"
+    hidden={!coKhacTen(sp)}
     class:list={['border-y border-trang/30 bg-than text-[#F5F0E6]', !GIAO_DIEN.hienThi.khoiKhacChu && 'hidden']}
     data-hien-len
   >
