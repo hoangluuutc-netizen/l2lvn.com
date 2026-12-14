@@ -8,4 +8,6 @@
 
 Ở cột **Video/ghi chú**, để trống sẽ giữ video đang có trong `products.csv`. Nếu muốn xóa video, nhập chính xác `XOA`.
 
+Video quay dọc: đặt tên tệp kết thúc bằng `-doc.mp4` và để ảnh bìa `.webp` cùng tên trong `products/anh/`; web tự dùng khung dọc.
+
 Giá và tồn tổng nằm trong `products/products.csv`; màu, tồn từng màu và toàn bộ ảnh nằm trong `products/mau-anh.csv`. Bản sao dữ liệu trước cập nhật được giữ trong `products/sao-luu/` (10 bản gần nhất).

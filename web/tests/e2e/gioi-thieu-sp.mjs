@@ -151,7 +151,8 @@ try {
         kiemTraDau.soVong === 4 &&
         !kiemTraDau.coChong &&
         (kiemTraDau.coTrangThaiCho || kiemTraDau.coNutPhat) &&
-        kiemTraDau.anhBia.includes(anhDau) &&
+        // VD-NM (/mua, /lp) dùng video dọc nên ảnh bìa là ảnh riêng của video
+        kiemTraDau.anhBia.includes(laLandingNguyenMieng ? 'vi-nguyen-mieng-doc.webp' : anhDau) &&
         anhDiem.every((anh, i) => kiemTraDau.anhVong[i]?.includes(anh));
 
       kt(

@@ -22,6 +22,10 @@ kiemTraGioiThieuSp(sp.sku, duLieu, sp.anh);
 const tenNgan = duLieu.nhan?.trim() || sp.ten.split(' - ')[0].trim() || sp.ten;
 const nguonVideo = phanLoaiNguonVideo(sp.video);
 const anhBiaMacDinh = sp.anh[0];
+// Video quay dọc: đặt tên tệp kết thúc bằng "-doc.mp4", ảnh bìa là tệp .webp cùng tên.
+const videoDoc = nguonVideo.loai === 'mp4' && /-doc\.(mp4|webm)$/i.test(nguonVideo.src);
+const anhBiaVideo =
+  nguonVideo.loai === 'mp4' && videoDoc ? nguonVideo.src.replace(/\.(mp4|webm)$/i, '.webp') : anhBiaMacDinh;
 
 const dsDiem = duLieu.diem.map((d, idx) => ({
   idx,
@@ -85,7 +89,7 @@ const duLieuJsonAnToan = JSON.stringify(
       ))}
 
       <div class="gt-giua">
-        <div class="gt-goc-video" data-gt-khung-video>
+        <div class:list={['gt-goc-video', videoDoc && 'doc']} data-gt-khung-video>
           <i class="g3" aria-hidden="true"></i>
           <i class="g4" aria-hidden="true"></i>
 
@@ -129,7 +133,7 @@ const duLieuJsonAnToan = JSON.stringify(
                   <video
                     data-gt-video-el
                     src={nguonVideo.src}
-                    poster={anhBiaMacDinh}
+                    poster={anhBiaVideo}
                     playsinline
                     preload="none"
                   />
@@ -528,6 +532,22 @@ const duLieuJsonAnToan = JSON.stringify(
     overflow: hidden;
     cursor: pointer;
     box-shadow: 0 40px 70px -40px rgba(28, 23, 20, 0.75);
+  }
+
+  .gt-goc-video.doc {
+    width: 100%;
+    max-width: 384px;
+    margin-inline: auto;
+    justify-self: center;
+  }
+
+  .gt-goc-video.doc .gt-video {
+    aspect-ratio: 9 / 16;
+  }
+
+  /* Video dọc đã có chữ ở đầu khung, không phủ thêm chữ của web lên */
+  .gt-goc-video.doc .gt-chu-v {
+    display: none;
   }
 
   .gt-video.gt-video-cho {
@@ -963,6 +983,11 @@ const duLieuJsonAnToan = JSON.stringify(
     .gt-goc-video .g4 {
       width: 18px;
       height: 18px;
+    }
+
+    /* Video dọc trên điện thoại: thu gọn để trang không dài thêm quá nhiều */
+    .gt-goc-video.doc {
+      max-width: 248px;
     }
 
     .gt-nut-phat {
