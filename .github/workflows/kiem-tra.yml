@@ -1,0 +1,44 @@
+name: Kiểm tra web
+
+on:
+  push:
+    branches:
+      - main
+      - task/**
+  pull_request:
+    branches:
+      - main
+      - task/**
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+      - name: Cài Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Cài dependency đúng lockfile
+        run: npm ci
+      - name: Unit test
+        run: npm test
+      - name: Build tĩnh
+        run: npm run build
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+          PUBLIC_DUNG_API_DON: '1'
+
+# Không chạy Playwright E2E trong CI: bộ này nặng và cần cài browser riêng.
+# Chạy E2E thủ công sau khi build PUBLIC_DUNG_API_DON=1 để tránh gửi đơn thật.
