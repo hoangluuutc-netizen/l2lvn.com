@@ -308,15 +308,16 @@ const duLieuJsonAnToan = JSON.stringify(
       linear-gradient(180deg, #F7F2EA 0%, var(--gt-nga) 100%);
   }
 
-  /* Thớ giấy mỹ thuật nhẹ */
+  /* Ánh giấy mỹ thuật nhẹ bằng CSS thuần (tránh SVG feTurbulence tốn CPU trên di động) */
   .gt-khoi::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.35;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.45;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(168, 133, 79, 0.08) 0%, transparent 46%),
+      radial-gradient(circle at 84% 88%, rgba(125, 95, 49, 0.07) 0%, transparent 48%);
   }
 
   /* Khung viền đôi mảnh */

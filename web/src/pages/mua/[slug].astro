@@ -442,7 +442,7 @@ const lpConfig = {
     {gioiThieu && <GioiThieuSanPham sp={spGioiThieu} duLieu={gioiThieu} />}
 
     <!-- e. Bảng so sánh: 2 cột gọn không tràn ngang trên điện thoại, 3 cột trên máy tính -->
-    <section class="border-y border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
+    <section class="mua-cv-so-sanh border-y border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
       <div class="khung">
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">So sánh thực tế</p>
         <h2 class="tieu-de mt-0.5">Ví nguyên miếng L&amp;L và ví khâu thường</h2>
@@ -497,7 +497,7 @@ const lpConfig = {
     </section>
 
     <!-- f. Cam kết bảo hành 12 tháng đồ da, đổi trả, kiểm hàng COD & Kho hàng trưng bày Hà Nội (dải tối duy nhất) -->
-    <section class="bg-than py-6 text-[#F5F0E6] md:py-14">
+    <section class="mua-cv-cam-ket bg-than py-6 text-[#F5F0E6] md:py-14">
       <div class="khung">
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-trang">Cam kết minh bạch từ L&amp;L</p>
         <h2 class="tieu-de mt-0.5 text-[#F5F0E6]">Bảo hành 12 tháng đồ da &amp; Kho hàng trưng bày xem tận tay</h2>
@@ -585,7 +585,7 @@ const lpConfig = {
     <KhoiMuaKemLP chiaHaiCotMayTinh />
 
     <!-- h. FAQ dạng <details> -->
-    <section class="border-t border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
+    <section class="mua-cv-faq border-t border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
       <div class="khung max-w-3xl">
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Giải đáp nhanh</p>
         <h2 class="tieu-de mt-0.5">Câu hỏi thường gặp</h2>
@@ -627,6 +627,28 @@ const lpConfig = {
 </LandingLayout>
 
 <style>
+  [data-mua-root] :global(.gt-khoi) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1160px;
+  }
+  .mua-cv-so-sanh {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 700px;
+  }
+  .mua-cv-cam-ket {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 870px;
+  }
+  .mua-cv-faq {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 360px;
+  }
+  @media (min-width: 768px) {
+    [data-mua-root] :global(.gt-khoi) { contain-intrinsic-size: auto 720px; }
+    .mua-cv-so-sanh { contain-intrinsic-size: auto 410px; }
+    .mua-cv-cam-ket { contain-intrinsic-size: auto 500px; }
+    .mua-cv-faq { contain-intrinsic-size: auto 380px; }
+  }
   @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
     [data-mua-dai-cam-ket] .mua-dai-chu-chinh {
       white-space: nowrap !important;
