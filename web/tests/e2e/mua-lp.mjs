@@ -1,7 +1,7 @@
-// E2E riêng cho Landing Page quảng cáo Facebook /mua/vi-da-nguyen-mieng và kiểm tra /lp/vi-da-nguyen-mieng.
+// E2E riêng cho Landing Page chính /mua/vi-da-nguyen-mieng và chuyển hướng 301 từ /lp/*.
 // Chạy sau `npm run build`. Mọi POST ngoại miền bị chặn & giả lập trước khi rời trình duyệt.
 import { createRequire } from 'node:module';
-import { spawn } from 'node:child_process';
+import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,26 +13,94 @@ try { ({ chromium } = require('playwright')); }
 catch { console.error('Chưa cài Playwright: chạy `npm run test:e2e:cai` trong web/.'); process.exit(1); }
 
 const webDir = path.resolve(dir, '../..');
+const distDir = path.join(webDir, 'dist');
 const chupAnh = process.argv.includes('--chup') || process.env.CHUP_ANH === '1';
 const thuMucAnh = path.resolve(webDir, '../docs/kiem-thu/2026-12-11/LL-M12');
 const cheDoTatDatHang = process.env.PUBLIC_DAT_HANG === '0';
 
-let base = process.argv.find((a) => /^https?:\/\//.test(a));
-let preview;
-if (!base) {
-  const port = 4331;
-  base = `http://127.0.0.1:${port}`;
-  preview = spawn(process.execPath, [path.join(webDir, 'node_modules/astro/bin/astro.mjs'), 'preview', '--port', String(port), '--host', '127.0.0.1'], {
-    cwd: webDir,
-    stdio: 'ignore',
-    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
-  });
-  let ready = false;
-  for (let i = 0; i < 60 && !ready; i++) {
-    try { ready = (await fetch(base)).ok; } catch {}
-    if (!ready) await new Promise((resolve) => setTimeout(resolve, 500));
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.mp4': 'video/mp4',
+  '.xml': 'application/xml; charset=utf-8',
+};
+
+function docRedirects() {
+  const f = path.join(distDir, '_redirects');
+  if (!fs.existsSync(f)) return [];
+  return fs.readFileSync(f, 'utf8')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'))
+    .map((l) => {
+      const [from, to, code] = l.split(/\s+/);
+      return { from, to, code: Number(code) || 301 };
+    });
+}
+
+function khopRedirect(rules, pathname, search) {
+  for (const r of rules) {
+    if (r.from.endsWith('/*')) {
+      const prefix = r.from.slice(0, -1);
+      if (pathname.startsWith(prefix)) {
+        const splat = pathname.slice(prefix.length);
+        const dest = r.to.replace(':splat', splat);
+        return { location: dest.includes('?') ? dest : `${dest}${search}`, code: r.code };
+      }
+    } else if (pathname === r.from) {
+      return { location: r.to.includes('?') ? r.to : `${r.to}${search}`, code: r.code };
+    }
   }
-  if (!ready) { preview.kill(); console.error('Không khởi động được astro preview; hãy chạy npm run build trước.'); process.exit(1); }
+  return null;
+}
+
+let base = process.argv.find((a) => /^https?:\/\//.test(a));
+let server;
+if (!base) {
+  if (!fs.existsSync(distDir)) {
+    console.error('Chưa có thư mục web/dist; hãy chạy npm run build trước.');
+    process.exit(1);
+  }
+  const rules = docRedirects();
+  server = http.createServer((req, res) => {
+    const u = new URL(req.url || '/', 'http://127.0.0.1');
+    const pathname = decodeURIComponent(u.pathname);
+    const clean = pathname.replace(/\/+$/, '') || '/index';
+    const candidates = [
+      path.join(distDir, pathname),
+      path.join(distDir, `${clean}.html`),
+      path.join(distDir, clean, 'index.html'),
+    ];
+    let file = candidates.find((p) => p.startsWith(distDir) && fs.existsSync(p) && fs.statSync(p).isFile());
+    if (!file) {
+      const hit = khopRedirect(rules, pathname, u.search);
+      if (hit) {
+        res.writeHead(hit.code, { Location: hit.location });
+        res.end();
+        return;
+      }
+      file = path.join(distDir, '404.html');
+      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+      fs.createReadStream(file).pipe(res);
+      return;
+    }
+    const ext = path.extname(file).toLowerCase();
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  base = `http://127.0.0.1:${port}`;
 }
 
 if (chupAnh) fs.mkdirSync(thuMucAnh, { recursive: true });
@@ -295,29 +363,20 @@ try {
           JSON.stringify(sauBo1280)
         );
 
-        // Kiểm tra /lp/vi-da-nguyen-mieng trên 1280px (chụp trước/sau thêm món)
-        await page.goto(new URL('/lp/vi-da-nguyen-mieng', base).href, { waitUntil: 'domcontentloaded' });
-        await page.waitForFunction(() => document.querySelectorAll('[data-mua-kem-the]').length >= 3, { timeout: 5000 });
-        await page.evaluate(() => document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
-        await page.waitForTimeout(250);
-        if (chupAnh) {
-          await page.screenshot({ path: path.join(thuMucAnh, 'sau-lp-1280-chua-them.png'), fullPage: false });
-        }
-        await page.locator('[data-mua-kem-them="VNU.D01"]').click();
-        const lp1280 = await page.evaluate(() => ({
-          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
-          nutDat: document.querySelector('[data-lp-nut-dat]')?.textContent?.trim(),
-          soDong: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
-          overflow: document.documentElement.scrollWidth - window.innerWidth,
-        }));
+        // Kiểm tra chuyển hướng 301 /lp/vi-da-nguyen-mieng?utm_source=fb → /mua/vi-da-nguyen-mieng?utm_source=fb
+        const res301 = await fetch(new URL('/lp/vi-da-nguyen-mieng?utm_source=fb&fbclid=ll18test', base), { redirect: 'manual' });
+        const loc301 = res301.headers.get('location') ?? '';
+        await page.goto(new URL('/lp/vi-da-nguyen-mieng?utm_source=fb&fbclid=ll18test', base).href, { waitUntil: 'domcontentloaded' });
+        const urlSau301 = new URL(page.url());
         kt(
-          '1280px /lp/vi-da-nguyen-mieng thêm VNU.D01 → tổng 830.000đ, 2 dòng, không tràn ngang',
-          lp1280.tong === '830.000đ' && lp1280.nutDat === 'Đặt hàng · 830.000đ' && lp1280.soDong === 2 && lp1280.overflow <= 0,
-          JSON.stringify(lp1280)
+          '1280px /lp/vi-da-nguyen-mieng?utm_source=fb chuyển hướng 301 về /mua/vi-da-nguyen-mieng giữ nguyên query',
+          res301.status === 301 &&
+            loc301 === '/mua/vi-da-nguyen-mieng?utm_source=fb&fbclid=ll18test' &&
+            urlSau301.pathname === '/mua/vi-da-nguyen-mieng' &&
+            urlSau301.searchParams.get('utm_source') === 'fb' &&
+            urlSau301.searchParams.get('fbclid') === 'll18test',
+          `status=${res301.status}, location=${loc301}, url=${urlSau301.pathname}${urlSau301.search}`
         );
-        if (chupAnh) {
-          await page.screenshot({ path: path.join(thuMucAnh, 'sau-lp-1280-da-them.png'), fullPage: false });
-        }
       } else if (width === 390) {
         soDoBaoCao['form_390'] = doForm;
         const ok390 =
@@ -396,8 +455,10 @@ try {
         );
 
         // Kiểm tra dongY mặc định đã tích -> bỏ tích thì không gửi và báo lỗi -> tích lại thì gửi đơn thử sang /cam-on
+        await page.evaluate(() => document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
         await page.locator('[data-lp-form] input[name="hoTen"]').fill('Khách kiểm thử');
         await page.locator('[data-lp-form] input[name="sdt"]').fill('0353458838');
+        await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="tinh"] option').length > 1, { timeout: 5000 });
         await page.locator('[data-lp-form] select[name="tinh"]').selectOption({ index: 1 });
         await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="xa"] option').length > 1);
         await page.locator('[data-lp-form] select[name="xa"]').selectOption({ index: 1 });
@@ -463,43 +524,22 @@ try {
             donTam.codConLai === 1410000 &&
             donTam.hopQua === true &&
             botTrap.tabIndex === -1 && botTrap.ariaHidden && botTrap.offscreen &&
-            payloadGui?.website === '',
+            payloadGui?.website === '' &&
+            String(donTam.nguon ?? '').startsWith('/mua/vi-da-nguyen-mieng'),
           donTam ? `đơn=${JSON.stringify(donTam)}, bẫy=${botTrap.tabIndex}/${botTrap.ariaHidden}/${botTrap.offscreen}, website=${JSON.stringify(payloadGui?.website)}` : 'không có đơn'
         );
 
-        // Kiểm tra trang cũ /lp/vi-da-nguyen-mieng: có khối mua kèm, thêm/bỏ món, không tràn ngang, bỏ tích đồng ý bị chặn
-        const resLp = await page.goto(new URL('/lp/vi-da-nguyen-mieng', base).href, { waitUntil: 'domcontentloaded' });
-        await page.waitForFunction(() => document.querySelectorAll('[data-mua-kem-the]').length >= 3, { timeout: 5000 });
-        await page.evaluate(() => document.querySelector('[data-lp-form]')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
-        await page.waitForTimeout(200);
-        if (chupAnh) {
-          await page.screenshot({ path: path.join(thuMucAnh, 'sau-lp-390-chua-them.png'), fullPage: false });
-        }
-        const lpFormCao = await page.locator('[data-lp-form]').evaluate((el) => Math.round(el.getBoundingClientRect().height));
-        const lpMacDinhTich = await page.locator('[data-lp-form] input[name="dongY"]').isChecked();
-        await page.locator('[data-mua-kem-them="VNU.D01"]').click();
-        const lpMuaKem390 = await page.evaluate(() => ({
-          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
-          soDong: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
+        // Kiểm tra trên 390px: mở /lp/vi-da-nguyen-mieng?utm_source=fb → về /mua/vi-da-nguyen-mieng?utm_source=fb
+        await page.goto(new URL('/lp/vi-da-nguyen-mieng?utm_source=fb', base).href, { waitUntil: 'domcontentloaded' });
+        const url390 = new URL(page.url());
+        const head390 = await page.evaluate(() => ({
+          mainTop: Math.round(document.querySelector('main')?.getBoundingClientRect().top ?? 999),
           overflow: document.documentElement.scrollWidth - window.innerWidth,
         }));
-        if (chupAnh) {
-          await page.screenshot({ path: path.join(thuMucAnh, 'sau-lp-390-da-them.png'), fullPage: false });
-        }
-        await page.locator('[data-lp-form] input[name="hoTen"]').fill('Khách kiểm thử LP');
-        await page.locator('[data-lp-form] input[name="sdt"]').fill('0353458838');
-        await page.locator('[data-lp-form] select[name="tinh"]').selectOption({ index: 1 });
-        await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="xa"] option').length > 1);
-        await page.locator('[data-lp-form] select[name="xa"]').selectOption({ index: 1 });
-        await page.locator('[data-lp-form] input[name="diaChi"]').fill('12 Đường Kiểm Thử');
-        await page.locator('[data-lp-form] input[name="dongY"]').uncheck();
-        await page.locator('[data-lp-nut-dat]').click();
-        const lpLoiDongY = await page.locator('[data-loi="dongY"]').evaluate((el) => !el.classList.contains('hidden'));
-        const lpConOTrang = new URL(page.url()).pathname.startsWith('/lp/');
         kt(
-          '390px trang /lp/vi-da-nguyen-mieng có mua kèm (830.000đ, 2 dòng), không tràn ngang, bỏ tích đồng ý bị chặn',
-          Boolean(resLp?.ok()) && lpFormCao < 1782 && lpMacDinhTich && lpMuaKem390.tong === '830.000đ' && lpMuaKem390.soDong === 2 && lpMuaKem390.overflow <= 0 && lpLoiDongY && lpConOTrang,
-          `HTTP ${resLp?.status()}, form cao=${lpFormCao}px, muaKem=${JSON.stringify(lpMuaKem390)}, lỗi=${lpLoiDongY}`
+          '390px /lp/vi-da-nguyen-mieng?utm_source=fb chuyển về /mua/ giữ query, đầu trang gọn ≤ 100px',
+          url390.pathname === '/mua/vi-da-nguyen-mieng' && url390.searchParams.get('utm_source') === 'fb' && head390.mainTop <= 100 && head390.overflow <= 0,
+          `url=${url390.pathname}${url390.search}, mainTop=${head390.mainTop}px, overflow=${head390.overflow}`
         );
       }
     }
@@ -511,7 +551,7 @@ try {
   kt('không gửi đơn thật ra ngoài (mọi POST ngoại miền được mock)', true, `${mockedPosts.length} POST được chặn/mock`);
 } finally {
   await browser.close();
-  preview?.kill();
+  server?.close();
 }
 
 for (const r of ketQua) console.log(`${r.ok ? '✓' : '✗'} ${r.ten}${r.chiTiet ? ` — ${r.chiTiet}` : ''}`);

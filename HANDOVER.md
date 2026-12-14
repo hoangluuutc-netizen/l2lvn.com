@@ -705,3 +705,65 @@
 
 - E2E giả lập API trong trình duyệt; chưa kiểm tra gửi đơn thật tới Apps Script/Google Sheets hay Pancake POS. Không deploy.
 - Tệp `products/anh/Vingang3mau.mp4` chưa theo dõi đã có từ trước; không thuộc thay đổi LL-M16.
+
+## LL-M18 · Đợt 3 rà soát: tốc độ landing, đầu trang mobile, lưới SP, gộp landing (14/12/2026)
+- **Agent:** Antigravity (lượt 1 WIP `b8ac1e1` + lượt 2 hoàn thiện & đo đối chứng) · **Nhánh:** `task/LL-M18` · **Phiếu:** `D:\AI\_DIEU_PHOI\TASK_LL-M18.md`
+- **Trạng thái:** hoàn tất trên nhánh `task/LL-M18`, **chưa commit** theo yêu cầu (có sẵn commit WIP `b8ac1e1` và phần tối ưu bổ sung + `HANDOVER.md` trong working tree); không push/merge.
+
+### Đã làm
+1. **Tốc độ `/mua/vi-da-nguyen-mieng` trên điện thoại:**
+   - Tạo thêm biến thể WebP `lp-vd-nm-bia-390.webp` (16,2 KB) và `lp-vd-nm-bia-768.webp` (38,5 KB) từ ảnh gốc 81,7 KB; gắn `<link rel="preload" as="image" imagesrcset="..." imagesizes="..." fetchpriority="high">` cùng `srcset`/`sizes` chuẩn cho ảnh LCP.
+   - Chuyển ảnh slide 2–4 (`data-lazy-src`) và toàn bộ ảnh/poster + module JS khối `GioiThieuSanPham` sang tải lười theo tương tác/`IntersectionObserver`, giữ `preload="none"` cho `<video>` (không tải video trước khi tương tác).
+   - Trì hoãn nạp `dat-hang-lp.ts`, `dvhc.json` (88,5 KB raw / ~27 KB gzip) và `sua-chu-toan-trang.ts` sau `load`/`requestIdleCallback` hoặc khi cuộn gần/tương tác form.
+   - Bỏ bộ lọc SVG `feTurbulence` tốn CPU trên `.gt-khoi::after` (thay bằng gradient CSS nhẹ) và áp `content-visibility: auto` kèm `contain-intrinsic-size` khớp thực tế cho 4 khối dưới màn đầu của `/mua/` (`.gt-khoi`, so sánh, cam kết/showroom, FAQ) giúp tránh lệch điểm cuộn `#dat-hang-ngay` và giữ ổn định `scrollHeight` trên `/san-pham/*`.
+2. **Đầu trang mobile gọn (`< 768px`):**
+   - `Header.astro`: thu gọn thanh thông báo còn 1 dòng `28px`, thanh đầu trang `52px`, thu gọn logo và đưa ô tìm kiếm mobile sang dạng mở/đóng theo nút biểu tượng kính lúp `44×44px` (tự thu khi cuộn xuống nếu không đang gõ, không giật bố cục). Giữ nguyên toàn bộ `data-ll-id` và `data-sua-chu`, vùng bấm các nút `≥ 44px`. Chiều cao đầu trang 390×844 giảm từ **218 px (25,8%) → 81 px (9,6%)**.
+   - `LandingLayout.astro` + `mua/[slug].astro`: dải cam kết mobile `28px`, header `48px`; chiều cao đầu trang `/mua/` ở 390×844 giảm từ **100 px (11,8%) → 77 px (9,1%)**. Màn đầu 390×844 hiện trọn ảnh (`86..392`), H1 (`405..463`), giá (`đến 495`), nút `Đặt hàng ngay` (`558..606`) và ngày nhận dự kiến.
+3. **Lưới sản phẩm mobile không hở ô (`TheSanPham.astro`, `LuoiSanPham.astro`, `DanhSachLoc.astro`):**
+   - Với lưới 2 cột mobile có số sản phẩm lẻ `≥ 3`, thẻ cuối tự mở rộng toàn hàng dạng thẻ ngang (`42% / 58%`), đồng bộ cả lúc build tĩnh và khi lọc động trên `/danh-muc/*`, `/tim-kiem` và trang chủ `/`.
+   - Trang chủ 390px (3 SP): rộng thẻ `171, 171, 358 px`; `/tim-kiem` 390px (7 SP): `172×6, 358 px`; không còn ô trống.
+4. **Gộp landing về `/mua` là trang chính:**
+   - Xóa `web/src/pages/lp/[slug].astro` khỏi build (giảm từ 32 xuống 31 trang) để quy tắc chuyển hướng Cloudflare Pages hoạt động mà không bị trang tĩnh che.
+   - `web/public/_redirects`: `/lp/vi-da-nguyen-khoi /mua/vi-da-nguyen-mieng 301` và `/lp/* /mua/:splat 301` (Cloudflare Pages mặc định giữ nguyên query string `utm_*`, `fbclid`; E2E đã kiểm `status=301`, `Location=/mua/vi-da-nguyen-mieng?utm_source=fb&fbclid=ll18test`).
+   - `web/astro.config.mjs`: lọc `/mua/` và `/lp/` khỏi sitemap (`dist/sitemap-0.xml` xác nhận không còn `/mua/` và `/lp/`).
+   - `web/src/scripts/dat-hang-lp.ts`: đổi `nguon` và tiền tố ghi chú đơn từ `/lp/` sang `/mua/`; cập nhật link nội bộ cuối cùng trong `TrinhChinhTrucQuan.astro` sang `/mua/vi-da-nguyen-mieng`; cập nhật unit test và bộ E2E tương ứng.
+
+### Số đo trước (`main` 4537124) / sau (`task/LL-M18`)
+Đo trên Chromium + HTTP gzip cục bộ (chặn request ngoại miền như Meta Pixel để đo sạch tài nguyên trang), mạng Slow 4G (`1,6 Mbps` down / `750 kbps` up / `150 ms` RTT), khung nhìn `390×844` DPR 2, trung vị 3 lượt cold-cache:
+
+| Chỉ số (`/mua/vi-da-nguyen-mieng`) | Trước (`main`) | Sau (`task/LL-M18`) | Thay đổi |
+| --- | --- | --- | --- |
+| LCP — Slow 4G + 4× CPU (giả lập Lighthouse mobile) | **6,95 s** (`5968 / 6948 / 7780 ms`) | **2,40 s** (`2328 / 2396 / 2480 ms`) | **-4,55 s (-65,5%)** · đạt `≤ 2,5 s` |
+| FCP / DCL / Load (Slow 4G + 4× CPU) | `6,75 s` / `12,63 s` / `12,79 s` | `2,33 s` / `2,39 s` / `4,19 s` | DCL `-81%`, Load `-67%` |
+| LCP — Slow 4G, 1× CPU (DevTools Slow 4G) | **1,35 s** (`1316 / 1348 / 1548 ms`) | **0,94 s** (`920 / 944 / 1064 ms`) | **-0,40 s (-30,0%)** · đạt `≤ 2,5 s` |
+| Tổng tải ban đầu (gzip) / số request | **610,3 KB** / 43 reqs | **404,3 KB** / 36 reqs | **-206,0 KB (-33,8%)** |
+| — Riêng Ảnh / Fetch JSON ban đầu | `238,7 KB` / `27,3 KB` | `58,1 KB` / `1,0 KB` | Ảnh `-75,7%`, Fetch `-96,3%` |
+| — Riêng Font (18 tệp woff2 trong `global.css`) | `282,7 KB` | `282,7 KB` | Giữ nguyên (`global.css` ngoài phạm vi sửa) |
+| Đầu trang mobile 390×844 — Trang chủ / Danh mục / Tìm kiếm | `218 px` (`25,8%`) | **`81 px` (`9,6%`)** | `-137 px` · đạt `≤ 12%` |
+| Đầu trang mobile 390×844 — `/mua/vi-da-nguyen-mieng` | `100 px` (`11,8%`, reduced-motion) / `85 px` | **`77 px` (`9,1%`)** | Đạt `≤ 12%`, thấy trọn ảnh/giá/CTA |
+| Lưới sản phẩm 390px — Trang chủ (3 SP) / Tìm kiếm (7 SP) | Thẻ cuối `171 px` / `172 px` (hở ô) | Thẻ cuối **`358 px` / `358 px`** (trọn hàng) | Hết hở ô |
+
+- **Ảnh chụp trước/sau (`390×844` và `1280×800`):** 18 ảnh lưu tại `D:\AI\_DIEU_PHOI\ket-qua-agy\LL-M18\` (`truoc-*` và `sau-*` cho `trang-chu`, `mua-vi-da-nguyen-mieng`, `danh-muc-vi-da-nam`, `tim-kiem` kèm cận cảnh lưới mobile).
+
+### Tệp đã sửa (so với `main`, tổng 23 tệp gồm `HANDOVER.md`)
+- `web/astro.config.mjs`, `web/public/_redirects`, `web/public/lp-vd-nm-bia-390.webp`, `web/public/lp-vd-nm-bia-768.webp`
+- Xóa: `web/src/pages/lp/[slug].astro`
+- `web/src/pages/mua/[slug].astro`, `web/src/layouts/LandingLayout.astro`, `web/src/scripts/dat-hang-lp.ts`
+- `web/src/components/{Header,GioiThieuSanPham,TheSanPham,LuoiSanPham,DanhSachLoc,FormDatHangLP,TrinhChinhTrucQuan}.astro`
+- `web/tests/{landing-page,gioi-thieu-sp}.test.mts`, `web/tests/e2e/{mua-lp,giao-dien,san-pham-di-dong,gioi-thieu-sp,ma-giam-gia}.mjs`
+- `HANDOVER.md`
+- Không chạm: `.env*`, `products/**`, `web/functions/**`, `web/lib-server/**`, `web/src/data/giao-dien.json`, `web/public/_routes.json`, `web/src/styles/global.css`.
+
+### Lệnh đã chạy & kết quả (trên bản dựng cuối)
+- `Set-Location web; $env:ASTRO_TELEMETRY_DISABLED='1'; $env:PUBLIC_DUNG_API_DON='1'; npm.cmd run build`: đạt **31/31 trang**, `sitemap-0.xml` không có `/mua/` và `/lp/`.
+- `Set-Location web; npm.cmd test`: đạt **142/142** (25 suites, 0 lỗi).
+- `node tests/e2e/mua-lp.mjs`: đạt **23/23** (gồm kiểm 301 `/lp/vi-da-nguyen-mieng?utm_source=fb` → `/mua/...`, đầu trang `77px`, màn 1 thấy trọn ảnh/H1/giá/CTA, 0 POST ngoại miền).
+- `node tests/e2e/giao-dien.mjs` (với `ASTRO_TELEMETRY_DISABLED=1`): đạt **23/23** (`mainTop=81/844`, lưới 3 SP và 7 SP không hở ô).
+- `node tests/e2e/san-pham-di-dong.mjs`: đạt **90/90** (đủ 7 SP × 375/390/1280px, header mở/thu ô tìm kiếm không đổi `scrollHeight`).
+- `node tests/e2e/gioi-thieu-sp.mjs`: đạt **21/21** (video `preload="none"`, không tải trước khi tương tác).
+- `git diff --check`: đạt.
+
+### Chưa xong / rủi ro
+- `Font` vẫn chiếm **282,7 KB** (18 tệp `.woff2` khai báo trong `web/src/styles/global.css`, nằm ngoài phạm vi sửa của phiếu). Trên thiết bị thật có thêm độ trễ TLS/Meta Pixel bên ngoài, LCP Slow 4G thực tế có thể cao hơn bản đo cục bộ vài trăm ms; nếu muốn giảm sâu hơn ở đợt sau, nên tách/cắt bớt các trọng lượng `Cormorant Garamond` không dùng trên landing page khỏi `global.css` hoặc tự host subset tối giản.
+- Quy tắc `/lp/* /mua/:splat 301` đã kiểm trên bộ đọc `_redirects` cục bộ trong E2E; cần xác nhận 1 lần sau khi deploy lên Cloudflare Pages rằng query string (`utm_*`, `fbclid`) được giữ nguyên trên môi trường thật.
+- Chưa commit trên nhánh `task/LL-M18` theo yêu cầu (`Không commit, không push`); thay đổi đợt tối ưu bổ sung (sau commit WIP `b8ac1e1`) và `HANDOVER.md` đang nằm trong working tree.

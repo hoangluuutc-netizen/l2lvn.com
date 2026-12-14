@@ -25,6 +25,21 @@ const anhTrinhChieu = [
   ...(lp.anhBia ? [lp.anhBia] : []),
   ...anhMauMacDinh.filter((src) => src !== lp.anhBia),
 ].slice(0, 4);
+const TRANSPARENT_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const LCP_SIZES = '(max-width: 767px) calc(100vw - 32px), (max-width: 1024px) 50vw, 540px';
+const thuocTinhAnhMua = (src: string, sizes: string) => {
+  if (src === '/lp-vd-nm-bia.webp') {
+    return {
+      width: 818,
+      height: 1024,
+      srcset: '/lp-vd-nm-bia-390.webp 390w, /lp-vd-nm-bia-768.webp 768w, /lp-vd-nm-bia.webp 818w',
+      sizes,
+    };
+  }
+  return thuocTinhAnh(src, 640, 800, sizes);
+};
+const anhLcp = anhTrinhChieu[0] ?? '';
+const metaLcp = anhLcp ? thuocTinhAnhMua(anhLcp, LCP_SIZES) : null;
 const linkChiTietMacDinh = taoUrlTheoMau(sp.url, mauMacDinh, sp.bienThe.length > 1);
 const spGioiThieu = { ...sp, anh: anhMauMacDinh };
 const gioiThieu = layGioiThieuSp(spGioiThieu);
@@ -63,13 +78,24 @@ const lpConfig = {
   anThongBaoDauTrang
   anNutHeader
 >
-  <!-- a. Dải cam kết 1 dòng (tôn trọng prefers-reduced-motion) -->
+  {anhLcp && metaLcp && (
+    <link
+      slot="head"
+      rel="preload"
+      as="image"
+      href={anhLcp}
+      imagesrcset={metaLcp.srcset}
+      imagesizes={metaLcp.sizes}
+      fetchpriority="high"
+    />
+  )}
+  <!-- a. Dải cam kết 1 dòng gọn (tôn trọng prefers-reduced-motion) -->
   <div
     slot="truocHeader"
     data-mua-dai-cam-ket
-    class="overflow-hidden border-b border-trang/25 bg-dasam py-1.5 text-xs font-medium leading-tight tracking-[0.02em] text-[#EAE4D9]"
+    class="h-7 overflow-hidden border-b border-trang/25 bg-dasam text-xs font-medium leading-7 tracking-[0.02em] text-[#EAE4D9] md:h-auto md:py-1.5 md:leading-tight"
   >
-    <div class="mua-dai-chay flex w-max items-center md:mx-auto md:w-full md:justify-center md:px-4">
+    <div class="mua-dai-chay flex h-full w-max items-center md:mx-auto md:w-full md:justify-center md:px-4">
       <span class="mua-dai-chu-chinh shrink-0 whitespace-nowrap px-3 md:whitespace-normal md:text-center">{daiCamKet}</span>
       <span class="mua-dai-ban-sao shrink-0 whitespace-nowrap px-3 md:hidden" aria-hidden="true">{daiCamKet}</span>
     </div>
@@ -90,22 +116,43 @@ const lpConfig = {
             >
               {anhTrinhChieu.map((src, i) => {
                 const vuong = laAnhVuong(src);
+                const meta = thuocTinhAnhMua(src, LCP_SIZES);
                 return (
                   <div
                     data-mua-slide={i}
                     class="relative h-[306px] w-full shrink-0 snap-start snap-always bg-white sm:h-[380px] md:aspect-[4/5] md:h-auto"
                   >
-                    <img
-                      src={src}
-                      {...thuocTinhAnh(src, 640, 800, '(max-width: 768px) 100vw, 48vw')}
-                      alt={i === 0 ? `${tieuDeHero} — ${sp.ten}` : `${sp.ten} (${mauMacDinh}) — góc nhìn ${i}`}
-                      loading={i === 0 ? 'eager' : 'lazy'}
-                      fetchpriority={i === 0 ? 'high' : undefined}
-                      class:list={[
-                        'absolute inset-0 h-full w-full',
-                        vuong ? 'bg-white object-contain' : 'object-cover object-[50%_54%]',
-                      ]}
-                    />
+                    {i === 0 ? (
+                      <img
+                        src={src}
+                        {...meta}
+                        alt={`${tieuDeHero} — ${sp.ten}`}
+                        loading="eager"
+                        fetchpriority="high"
+                        decoding="async"
+                        class:list={[
+                          'absolute inset-0 h-full w-full',
+                          vuong ? 'bg-white object-contain' : 'object-cover object-[50%_54%]',
+                        ]}
+                      />
+                    ) : (
+                      <img
+                        src={TRANSPARENT_PX}
+                        data-lazy-src={src}
+                        data-lazy-srcset={meta.srcset}
+                        data-lazy-sizes={meta.sizes}
+                        width={meta.width}
+                        height={meta.height}
+                        alt={`${sp.ten} (${mauMacDinh}) — góc nhìn ${i}`}
+                        loading="lazy"
+                        fetchpriority="low"
+                        decoding="async"
+                        class:list={[
+                          'absolute inset-0 h-full w-full',
+                          vuong ? 'bg-white object-contain' : 'object-cover object-[50%_54%]',
+                        ]}
+                      />
+                    )}
                   </div>
                 );
               })}
@@ -166,9 +213,11 @@ const lpConfig = {
                   >
                     <img
                       src={src}
-                      {...thuocTinhAnh(src, 160, 160, '12vw')}
+                      {...thuocTinhAnhMua(src, '12vw')}
                       alt=""
                       loading="lazy"
+                      decoding="async"
+                      fetchpriority="low"
                       class:list={['h-full w-full', vuong ? 'bg-white object-contain' : 'object-cover']}
                     />
                   </button>
@@ -393,7 +442,7 @@ const lpConfig = {
     {gioiThieu && <GioiThieuSanPham sp={spGioiThieu} duLieu={gioiThieu} />}
 
     <!-- e. Bảng so sánh: 2 cột gọn không tràn ngang trên điện thoại, 3 cột trên máy tính -->
-    <section class="border-y border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
+    <section class="mua-cv-so-sanh border-y border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
       <div class="khung">
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">So sánh thực tế</p>
         <h2 class="tieu-de mt-0.5">Ví nguyên miếng L&amp;L và ví khâu thường</h2>
@@ -448,7 +497,7 @@ const lpConfig = {
     </section>
 
     <!-- f. Cam kết bảo hành 12 tháng đồ da, đổi trả, kiểm hàng COD & Kho hàng trưng bày Hà Nội (dải tối duy nhất) -->
-    <section class="bg-than py-6 text-[#F5F0E6] md:py-14">
+    <section class="mua-cv-cam-ket bg-than py-6 text-[#F5F0E6] md:py-14">
       <div class="khung">
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-trang">Cam kết minh bạch từ L&amp;L</p>
         <h2 class="tieu-de mt-0.5 text-[#F5F0E6]">Bảo hành 12 tháng đồ da &amp; Kho hàng trưng bày xem tận tay</h2>
@@ -536,7 +585,7 @@ const lpConfig = {
     <KhoiMuaKemLP chiaHaiCotMayTinh />
 
     <!-- h. FAQ dạng <details> -->
-    <section class="border-t border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
+    <section class="mua-cv-faq border-t border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
       <div class="khung max-w-3xl">
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Giải đáp nhanh</p>
         <h2 class="tieu-de mt-0.5">Câu hỏi thường gặp</h2>
@@ -577,8 +626,40 @@ const lpConfig = {
   </div>
 </LandingLayout>
 
+<style>
+  [data-mua-root] :global(.gt-khoi) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1160px;
+  }
+  .mua-cv-so-sanh {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 700px;
+  }
+  .mua-cv-cam-ket {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 870px;
+  }
+  .mua-cv-faq {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 360px;
+  }
+  @media (min-width: 768px) {
+    [data-mua-root] :global(.gt-khoi) { contain-intrinsic-size: auto 720px; }
+    .mua-cv-so-sanh { contain-intrinsic-size: auto 410px; }
+    .mua-cv-cam-ket { contain-intrinsic-size: auto 500px; }
+    .mua-cv-faq { contain-intrinsic-size: auto 380px; }
+  }
+  @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+    [data-mua-dai-cam-ket] .mua-dai-chu-chinh {
+      white-space: nowrap !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+  }
+</style>
+
 <script>
-  import { khoiTaoLandingPage } from '../../scripts/dat-hang-lp';
   import { CO_DAT_HANG } from '../../lib/che-do-ban';
   import { tinhNgayGiaoDuKien } from '../../lib/ngay-giao';
   import { tinhGiaComboLP } from '../../lib/landing-pages';
@@ -594,9 +675,43 @@ const lpConfig = {
     });
   } catch {}
 
-  // 2. Khởi tạo logic form đặt hàng dùng chung (ViewContent, InitiateCheckout, combo, DVHC, submit)
+  // 2. Nạp logic form đặt hàng sau khi màn đầu ổn định (hoặc ngay khi khách tương tác / cuộn tới)
+  let lpInitPromise: Promise<void> | null = null;
+  const baoDamKhoiTaoLP = () => {
+    if (!CO_DAT_HANG) return Promise.resolve();
+    if (!lpInitPromise) {
+      lpInitPromise = import('../../scripts/dat-hang-lp')
+        .then(({ khoiTaoLandingPage }) => khoiTaoLandingPage())
+        .catch(() => {});
+    }
+    return lpInitPromise;
+  };
+
   if (CO_DAT_HANG) {
-    khoiTaoLandingPage();
+    const lenLichLP = () => {
+      if ('requestIdleCallback' in window) {
+        (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number })
+          .requestIdleCallback(() => { baoDamKhoiTaoLP(); }, { timeout: 600 });
+      } else {
+        setTimeout(() => { baoDamKhoiTaoLP(); }, 150);
+      }
+    };
+    if (document.readyState === 'complete') lenLichLP();
+    else window.addEventListener('load', lenLichLP, { once: true });
+
+    const formSecObserve = document.getElementById('dat-hang-ngay');
+    if (formSecObserve && 'IntersectionObserver' in window) {
+      const obsLP = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            obsLP.disconnect();
+            baoDamKhoiTaoLP();
+          }
+        },
+        { rootMargin: '400px 0px' }
+      );
+      obsLP.observe(formSecObserve);
+    }
   } else if (cfg) {
     window.twoDragonPixel?.('ViewContent', {
       content_ids: [cfg.sku],
@@ -607,16 +722,38 @@ const lpConfig = {
     });
   }
 
-  // 3. Thư viện ảnh vuốt ngang đồng bộ chấm, số ảnh và dải ảnh nhỏ máy tính
+  // 3. Thư viện ảnh vuốt ngang đồng bộ chấm, số ảnh, ảnh nạp lười slide 2-4 và dải ảnh nhỏ máy tính
   const rayAnh = document.querySelector<HTMLElement>('[data-mua-ray-anh]');
   const dsDot = [...document.querySelectorAll<HTMLButtonElement>('[data-mua-dot]')];
   const dsThumb = [...document.querySelectorAll<HTMLButtonElement>('[data-mua-thumb]')];
   const soAnh = document.querySelector<HTMLElement>('[data-mua-so-anh]');
   const tongAnh = dsDot.length;
 
+  let daNapSlidePhu = false;
+  const napSlidePhu = () => {
+    if (daNapSlidePhu || !rayAnh) return;
+    daNapSlidePhu = true;
+    rayAnh.querySelectorAll<HTMLImageElement>('img[data-lazy-src]').forEach((img) => {
+      const src = img.dataset.lazySrc;
+      if (src) {
+        img.src = src;
+        delete img.dataset.lazySrc;
+      }
+      if (img.dataset.lazySrcset) {
+        img.srcset = img.dataset.lazySrcset;
+        delete img.dataset.lazySrcset;
+      }
+      if (img.dataset.lazySizes) {
+        img.sizes = img.dataset.lazySizes;
+        delete img.dataset.lazySizes;
+      }
+    });
+  };
+
   if (rayAnh && tongAnh > 0) {
     const danhDau = (idx: number) => {
       const chuan = Math.max(0, Math.min(tongAnh - 1, idx));
+      if (chuan > 0) napSlidePhu();
       if (soAnh) soAnh.textContent = `${chuan + 1} / ${tongAnh}`;
       dsDot.forEach((btn, i) => {
         const active = i === chuan;
@@ -638,16 +775,20 @@ const lpConfig = {
     };
 
     const denAnh = (idx: number) => {
+      if (idx > 0) napSlidePhu();
       const slide = rayAnh.querySelector<HTMLElement>(`[data-mua-slide="${idx}"]`);
       if (slide) rayAnh.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
       danhDau(idx);
     };
 
+    rayAnh.addEventListener('pointerdown', napSlidePhu, { once: true, passive: true });
+    rayAnh.addEventListener('touchstart', napSlidePhu, { once: true, passive: true });
     dsDot.forEach((btn) => btn.addEventListener('click', () => denAnh(Number(btn.dataset.muaDot))));
     dsThumb.forEach((btn) => btn.addEventListener('click', () => denAnh(Number(btn.dataset.muaThumb))));
 
     let henCuon = 0;
     rayAnh.addEventListener('scroll', () => {
+      napSlidePhu();
       window.clearTimeout(henCuon);
       henCuon = window.setTimeout(() => {
         const w = rayAnh.clientWidth || 1;
@@ -695,7 +836,8 @@ const lpConfig = {
     const hopQuaForm = form.querySelector<HTMLInputElement>('input[name="hopQua"]');
 
     dsGoiNgoai.forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
+        await baoDamKhoiTaoLP();
         const sl = Number(btn.dataset.muaGoiSl) || 1;
         const nutForm = form.querySelector<HTMLButtonElement>(`[data-goi-sl="${sl}"]`);
         if (nutForm) {
@@ -717,7 +859,8 @@ const lpConfig = {
     });
     oSlForm?.addEventListener('change', dongBoTuForm);
 
-    oKhacNgoai?.addEventListener('input', () => {
+    oKhacNgoai?.addEventListener('input', async () => {
+      await baoDamKhoiTaoLP();
       const v = oKhacNgoai.value.trim();
       if (xemKhacNgoai) xemKhacNgoai.textContent = v || 'Minh Anh';
       if (oKhacForm) {
@@ -731,7 +874,8 @@ const lpConfig = {
       if (xemKhacNgoai) xemKhacNgoai.textContent = v || 'Minh Anh';
     });
 
-    hopQuaNgoai?.addEventListener('change', () => {
+    hopQuaNgoai?.addEventListener('change', async () => {
+      await baoDamKhoiTaoLP();
       if (hopQuaForm) {
         hopQuaForm.checked = hopQuaNgoai.checked;
         hopQuaForm.dispatchEvent(new Event('change', { bubbles: true }));
@@ -743,9 +887,12 @@ const lpConfig = {
 
     document.querySelectorAll<HTMLElement>('[data-mua-hero-cta], [data-mua-sticky-cta], [data-mua-toi-form]').forEach((cta) => {
       cta.addEventListener('click', () => {
+        baoDamKhoiTaoLP();
         banAddToCart(Number(oSlForm?.value) || 1);
       });
     });
+    form.addEventListener('focusin', () => { baoDamKhoiTaoLP(); }, { once: true });
+    form.addEventListener('pointerdown', () => { baoDamKhoiTaoLP(); }, { once: true });
   }
 
   // 5. Thanh mua dính đáy: hiện sau khi lướt qua nút ở màn 1, ẩn khi tới form hoặc chân trang

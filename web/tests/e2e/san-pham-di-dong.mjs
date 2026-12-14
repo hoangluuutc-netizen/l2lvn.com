@@ -179,46 +179,52 @@ try {
       }
 
       if (laDiDong) {
-        // Kiểm tra cuộn xuống thu ô tìm kiếm, cuộn lên hiện lại; không giật bố cục
+        // Kiểm tra đầu trang mobile gọn (<= 12% chiều cao màn), nút mở tìm kiếm >= 44px, mở/thu ô tìm kiếm không giật bố cục
         const docHBefore = await page.evaluate(() => document.documentElement.scrollHeight);
-        // Viền hàng logo phải trong suốt ngay lúc vừa mở trang, không chỉ sau khi đã cuộn
-        const vienLucDau = await page.evaluate(() => getComputedStyle(document.querySelector('.header-hang-tren')).borderBottomColor);
-        await page.evaluate(() => window.scrollTo(0, 420));
-        await page.waitForTimeout(300);
-        const stateDown = await page.evaluate(() => ({
+        const dauTrangLucDau = await page.evaluate(() => ({
+          thu: document.querySelector('[data-tim-di-dong]')?.getAttribute('data-thu'),
+          mainTop: Math.round(document.querySelector('main')?.getBoundingClientRect().top ?? 999),
+          nutTimH: Math.round(document.querySelector('[data-mo-tim]')?.getBoundingClientRect().height ?? 0),
+        }));
+        await page.locator('[data-mo-tim]').click();
+        await page.waitForTimeout(250);
+        const stateOpen = await page.evaluate(() => ({
           thu: document.querySelector('[data-tim-di-dong]')?.getAttribute('data-thu'),
           docH: document.documentElement.scrollHeight,
-          thanhAn: document.querySelector('[data-thanh-mua]')?.getAttribute('data-an'),
-          vienLogoTim: (() => {
-            const style = getComputedStyle(document.querySelector('.header-hang-tren'));
-            return { mau: style.borderBottomColor, rong: style.borderBottomWidth };
-          })(),
+          vienKhiMo: getComputedStyle(document.querySelector('.header-hang-tren')).borderBottomColor,
         }));
-        await page.evaluate(() => window.scrollTo(0, 120));
-        await page.waitForTimeout(300);
-        const stateUp = await page.evaluate(() => ({
-          thu: document.querySelector('[data-tim-di-dong]')?.getAttribute('data-thu'),
-          docH: document.documentElement.scrollHeight,
-          vienThuGon: (() => {
-            const style = getComputedStyle(document.querySelector('.header-hang-tren'));
-            return { mau: style.borderBottomColor, rong: style.borderBottomWidth };
-          })(),
-        }));
-        // Kiểm tra khi đang gõ tìm kiếm hoặc mở menu thì không thu
+        // Khi đang gõ tìm kiếm thì cuộn không thu
         await page.locator('[data-tim-di-dong] input[type="search"]').focus();
         await page.evaluate(() => window.scrollTo(0, 460));
         await page.waitForTimeout(250);
         const thuKhiFocus = await page.evaluate(() => document.querySelector('[data-tim-di-dong]')?.getAttribute('data-thu'));
+        // Rời ô tìm kiếm rồi cuộn xuống -> tự thu gọn, không giật bố cục
         await page.locator('[data-tim-di-dong] input[type="search"]').blur();
+        await page.evaluate(() => window.scrollTo(0, 200));
+        await page.waitForTimeout(100);
+        await page.evaluate(() => window.scrollTo(0, 460));
+        await page.waitForTimeout(250);
+        const stateDown = await page.evaluate(() => ({
+          thu: document.querySelector('[data-tim-di-dong]')?.getAttribute('data-thu'),
+          docH: document.documentElement.scrollHeight,
+          vienKhiThu: getComputedStyle(document.querySelector('.header-hang-tren')).borderBottomColor,
+        }));
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.waitForTimeout(200);
 
         kt(
-          `${width}px ${sp.sku}: header thu/hiện ô tìm kiếm không giật bố cục`,
-          stateDown.thu === '1' && stateUp.thu === '0' && thuKhiFocus === '0' &&
-            Math.abs(stateDown.docH - docHBefore) <= 1 && Math.abs(stateUp.docH - docHBefore) <= 1 &&
-            stateDown.vienLogoTim.mau !== 'rgba(0, 0, 0, 0)' && stateUp.vienThuGon.mau === 'rgba(0, 0, 0, 0)' && vienLucDau === 'rgba(0, 0, 0, 0)',
-          `down=${stateDown.thu}, up=${stateUp.thu}, focus=${thuKhiFocus}, viền đầu=${vienLucDau}, viền=${stateDown.vienLogoTim.rong} ${stateDown.vienLogoTim.mau}/${stateUp.vienThuGon.rong} ${stateUp.vienThuGon.mau}, docH=${docHBefore}/${stateDown.docH}/${stateUp.docH}`
+          `${width}px ${sp.sku}: header gọn mở/thu ô tìm kiếm không giật bố cục`,
+          dauTrangLucDau.thu === '1' &&
+            dauTrangLucDau.mainTop <= Math.round(height * 0.12) &&
+            dauTrangLucDau.nutTimH >= 44 &&
+            stateOpen.thu === '0' &&
+            thuKhiFocus === '0' &&
+            stateDown.thu === '1' &&
+            Math.abs(stateOpen.docH - docHBefore) <= 1 &&
+            Math.abs(stateDown.docH - docHBefore) <= 1 &&
+            stateOpen.vienKhiMo === 'rgba(0, 0, 0, 0)' &&
+            stateDown.vienKhiThu !== 'rgba(0, 0, 0, 0)',
+          `mainTop=${dauTrangLucDau.mainTop}/${height}, nutTim=${dauTrangLucDau.nutTimH}px, open=${stateOpen.thu}, focus=${thuKhiFocus}, down=${stateDown.thu}, docH=${docHBefore}/${stateOpen.docH}/${stateDown.docH}`
         );
 
         // Kiểm tra thanh mua ẩn khi nút mua chính trong màn hình và hiện khi cuộn qua

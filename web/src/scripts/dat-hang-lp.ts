@@ -57,7 +57,7 @@ function docVaLuuUtm(slug: string): string {
     if (v) cap.push(`${k}=${k === 'fbclid' ? v.slice(0, 16) : v}`);
   }
   if (cap.length) {
-    const str = `/lp/${slug} | ${cap.join('&')}`;
+    const str = `/mua/${slug} | ${cap.join('&')}`;
     try { sessionStorage.setItem(KHOA_UTM, str); } catch {}
     return str;
   }
@@ -65,7 +65,7 @@ function docVaLuuUtm(slug: string): string {
     const cu = sessionStorage.getItem(KHOA_UTM);
     if (cu) return cu;
   } catch {}
-  return `/lp/${slug}`;
+  return `/mua/${slug}`;
 }
 
 export async function khoiTaoLandingPage() {
@@ -501,19 +501,47 @@ export async function khoiTaoLandingPage() {
     capNhatSticky();
   }
 
-  // --- 5. Địa giới 34 tỉnh/thành – phường/xã ---
+  // --- 5. Địa giới 34 tỉnh/thành – phường/xã (tải lười khi cuộn gần form hoặc tương tác) ---
   const chonTinh = $<HTMLSelectElement>('select[name="tinh"]');
   const chonXa = $<HTMLSelectElement>('select[name="xa"]');
   const locXa = $<HTMLInputElement>('[data-loc-xa]');
   let dvhc: DuLieuDvhc | null = null;
-  try {
-    dvhc = await fetch('/dvhc.json').then((r) => r.json());
-    chonTinh.innerHTML = '<option value="">Chọn tỉnh/thành</option>';
-    for (const [ma, ten] of dvhc!.tinh) chonTinh.add(new Option(ten, String(ma)));
-    chonTinh.disabled = false;
-  } catch {
-    chonTinh.innerHTML = '<option value="">Không tải được danh sách — tải lại trang</option>';
+  let dangTaiDvhc: Promise<void> | null = null;
+  const taiDvhc = () => {
+    if (dvhc || dangTaiDvhc) return dangTaiDvhc ?? Promise.resolve();
+    dangTaiDvhc = fetch('/dvhc.json')
+      .then((r) => r.json())
+      .then((data: DuLieuDvhc) => {
+        dvhc = data;
+        chonTinh.innerHTML = '<option value="">Chọn tỉnh/thành</option>';
+        for (const [ma, ten] of dvhc.tinh) chonTinh.add(new Option(ten, String(ma)));
+        chonTinh.disabled = false;
+      })
+      .catch(() => {
+        dangTaiDvhc = null;
+        chonTinh.innerHTML = '<option value="">Không tải được danh sách — tải lại trang</option>';
+      });
+    return dangTaiDvhc;
+  };
+  if (formSec && 'IntersectionObserver' in window) {
+    const obsDvhc = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          obsDvhc.disconnect();
+          taiDvhc();
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    obsDvhc.observe(formSec);
+  } else {
+    taiDvhc();
   }
+  form.addEventListener('focusin', () => { taiDvhc(); }, { once: true });
+  form.addEventListener('pointerdown', () => { taiDvhc(); }, { once: true });
+  document.querySelectorAll<HTMLElement>('a[href="#dat-hang-ngay"]').forEach((a) => {
+    a.addEventListener('click', () => { taiDvhc(); }, { once: true });
+  });
   const veXa = () => {
     const t = dvhc?.tinh.find(([ma]) => String(ma) === chonTinh.value);
     const tu = locXa.value.trim().toLowerCase();
@@ -598,7 +626,7 @@ export async function khoiTaoLandingPage() {
     const { phi } = kqDon;
     const ghiChuKhach = String(f.get('ghiChu') ?? '').trim();
     const ghiChuDayDu = [
-      `[LP ${cfg.slug}] ${kqDon.moTaUuDai}`,
+      `[/mua/${cfg.slug}] ${kqDon.moTaUuDai}`,
       khacTen ? `Khắc tên: "${khacTen}"` : '',
       ghiChuKhach,
     ].filter(Boolean).join(' | ');
