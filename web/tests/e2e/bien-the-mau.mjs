@@ -1,6 +1,6 @@
 // E2E kiểm tra hiển thị sản phẩm theo màu (LL-M9): 3 màu × 6 ảnh từ dữ liệu tạm (KHÔNG chạm products/ thật).
 // Kiểm ở 390px và 1280px: bấm màu đổi ảnh, cuộn đủ 6 ảnh nhỏ, tải lại ?mau=, màu hết hàng khóa nút,
-// thêm giỏ đúng màu + ảnh màu đó, thẻ sản phẩm hover/click chấm màu, 4 sản phẩm thật giữ nguyên, không tràn ngang.
+// thêm giỏ đúng màu + ảnh màu đó, thẻ sản phẩm hover/click chấm màu, sản phẩm thật giữ nguyên, không tràn ngang.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import http from 'node:http';
@@ -21,7 +21,7 @@ const chup = process.argv.includes('--chup');
 const chupDir = chup ? path.join(rootDir, 'docs', 'kiem-thu', '2026-12-11') : '';
 if (chupDir) fs.mkdirSync(chupDir, { recursive: true });
 
-// 1. Tạo thư mục fixture tạm gồm 4 sản phẩm thật + 1 sản phẩm thử 3 màu × 6 ảnh (dùng ảnh WebP đã có sẵn)
+// 1. Tạo thư mục fixture tạm gồm dữ liệu CSV thật + 1 sản phẩm thử 3 màu × 6 ảnh (dùng ảnh WebP đã có sẵn)
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'll-m9-e2e-'));
 const fixtureProductsDir = path.join(tmpRoot, 'products');
 // Đặt outDir cùng ổ đĩa với web/.astro để tránh lỗi EXDEV khi Astro rename trên Windows (xóa sạch trong finally).
@@ -30,6 +30,7 @@ fs.mkdirSync(fixtureProductsDir, { recursive: true });
 
 const realProductsCsv = fs.readFileSync(path.join(rootDir, 'products', 'products.csv'), 'utf8').trimEnd();
 const realMauAnhCsv = fs.readFileSync(path.join(rootDir, 'products', 'mau-anh.csv'), 'utf8').trimEnd();
+const soSanPhamThat = realProductsCsv.split(/\r?\n/).length - 1;
 
 const testProductRow =
   'TEST.M9,Ví Da Bò Thủ Công 3 Màu,Ví da nam,490000,690000,Nâu sẫm|Đen|Nâu bò,,Da bò thật gia công thủ công,15,co,vn-uw-n01-1.webp|vn-uw-n01-2.webp|vn-uw-n01-3.webp|vn-uw-n01-4.webp|td-d01-1.webp|td-d01-2.webp,,"Ngang 12 x Cao 10 cm; 02 ngăn tiền + 4 khe đựng thẻ. Thiết kế gập đôi gọn gàng.",Việt Nam';
@@ -98,6 +99,10 @@ try {
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
+  const duLieuFixture = await (await fetch(`${base}/du-lieu-sp.json`)).json();
+  kt('Fixture giữ đủ sản phẩm CSV và thêm sản phẩm thử', duLieuFixture.length === soSanPhamThat + 1, `${duLieuFixture.length}/${soSanPhamThat + 1} sản phẩm`);
+  const tonMock = Object.fromEntries(duLieuFixture.flatMap((sp) => (sp.bienThe?.length ? sp.bienThe : [{ mau: sp.mau?.[0] ?? '', tonKho: sp.tonKho }])
+    .map((bt) => [`${sp.sku}|${bt.mau}|`, bt.tonKho])));
 
   try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser = await chromium.launch(); }
   const localHosts = new Set(['localhost', '127.0.0.1', '::1']);
@@ -110,7 +115,15 @@ try {
     await context.route('**/*', async (route) => {
       const req = route.request();
       const u = new URL(req.url());
+      if (req.method() === 'GET' && u.pathname === '/api/ton-kho') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, nguon: 'e2e', ton: tonMock }) });
+      }
       if (req.method() === 'POST' && !localHosts.has(u.hostname)) return route.abort();
+      if (!localHosts.has(u.hostname)) {
+        const type = req.resourceType();
+        const contentType = type === 'stylesheet' ? 'text/css' : type === 'script' ? 'application/javascript' : type === 'image' ? 'image/gif' : 'application/json';
+        return route.fulfill({ status: 200, contentType, body: type === 'image' ? Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', 'base64') : type === 'script' ? '' : type === 'stylesheet' ? '' : '{}' });
+      }
       return route.continue();
     });
     await context.route('**/favicon.ico', (route) => route.fulfill({ status: 204, body: '' }));
@@ -334,7 +347,7 @@ try {
       `soCham=${soCham}, hoverOk=${hoverOk}, href=${hrefCham2}, url=${page.url()}`
     );
 
-    // 8. 4 sản phẩm thật giữ nguyên (1 màu, không dãy màu thừa dưới giá, không tràn ngang)
+    // 8. Các sản phẩm thật giữ nguyên theo CSV (1 màu, không dãy màu thừa dưới giá, không tràn ngang)
     await page.goto(`${base}/san-pham/vn.uw.n01`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(200);
     const spThat = await page.evaluate(() => ({

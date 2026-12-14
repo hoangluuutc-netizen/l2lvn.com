@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/_astro/*",
+    "/anh-sp/*",
+    "/fonts/*",
+    "/*.webp",
+    "/*.png",
+    "/*.jpg",
+    "/*.svg",
+    "/*.ico",
+    "/*.mp4",
+    "/*.woff2",
+    "/dvhc.json",
+    "/du-lieu-sp.json"
+  ]
+}

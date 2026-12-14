@@ -16,12 +16,34 @@ let ready = false;
 for (let i = 0; i < 60 && !ready; i++) { try { ready = (await fetch(base)).ok; } catch {} if (!ready) await new Promise((r) => setTimeout(r, 500)); }
 if (!ready) { preview.kill(); throw new Error('Không khởi động được astro preview'); }
 const data = await (await fetch(`${base}/du-lieu-sp.json`)).json();
-const sp = data.find((x) => x.sku === 'VN.UW.N01');
+const sp = data.find((x) => x.sku === 'VD-NM');
 const mau = sp.bienThe?.[0]?.mau ?? sp.mau[0] ?? '';
+const tonMock = Object.fromEntries(data.flatMap((item) => (item.bienThe?.length ? item.bienThe : [{ mau: item.mau?.[0] ?? '', tonKho: item.tonKho }])
+  .map((bt) => [`${item.sku}|${bt.mau}|`, bt.tonKho])));
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 try {
   for (const [width, height] of [[390, 844], [1280, 800]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+    const payloadsDon = [];
+    await context.route('**/*', async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (request.method() === 'GET' && url.pathname === '/api/ton-kho') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, nguon: 'e2e', ton: tonMock }) });
+      }
+      if (request.method() === 'POST' && url.pathname === '/api/create-order') {
+        try { payloadsDon.push(request.postDataJSON()); } catch {}
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"don":{"maDon":"LL-E2E-0001","daGui":true}}' });
+      }
+      if (!['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
+        if (request.method() === 'POST') {
+          try { payloadsDon.push(request.postDataJSON()); } catch {}
+          return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+        }
+        return route.fulfill({ status: 204, body: '' });
+      }
+      return route.continue();
+    });
     await context.addInitScript(({ sku, mau }) => localStorage.setItem('2dragon-gio-v1', JSON.stringify([{ sku, mau, size: '', sl: 2 }])), { sku: sp.sku, mau });
     const page = await context.newPage();
     await page.goto(`${base}/dat-hang`, { waitUntil: 'networkidle' });
@@ -34,9 +56,11 @@ try {
     if (tongSau === tongTruoc) throw new Error(`/dat-hang ${width}: tổng không đổi sau khi áp mã`);
     await page.screenshot({ path: path.join(outDir, `dat-hang-${width}.png`), fullPage: true });
 
-    await page.goto(`${base}/mua/vi-da-nguyen-khoi`, { waitUntil: 'networkidle' });
+    await page.goto(`${base}/mua/vi-da-nguyen-mieng`, { waitUntil: 'networkidle' });
     await page.locator('[data-lp-form]').scrollIntoViewIfNeeded();
-    await page.locator('[data-lp-form] summary').filter({ hasText: 'Có mã giảm giá?' }).click();
+    if (!(await page.locator('[data-lp-ma-giam-gia]').isVisible())) {
+      await page.locator('[data-lp-form] summary').filter({ hasText: 'Mã quà tặng chào đón SP mới' }).click();
+    }
     const lpTongTruoc = await page.locator('[data-lp-tong]').innerText();
     await page.locator('[data-lp-ma-giam-gia]').fill('LL838');
     await page.locator('[data-lp-ap-ma]').click();
@@ -55,7 +79,7 @@ try {
       await page.locator('[data-lp-nut-dat]').click();
       await page.waitForURL('**/cam-on', { timeout: 10000 });
       const payload = await page.evaluate(() => JSON.parse(sessionStorage.getItem('2dragon-don-cuoi') ?? 'null'));
-      if (payload?.maGiamGia !== 'LL838' || payload.giamMa <= 0 || payload.tong <= 0) throw new Error('Payload landing thiếu mã hoặc số tiền sau giảm');
+      if (payload?.maGiamGia !== 'LL838' || payload.giamMa <= 0 || payload.tong <= 0 || payloadsDon.at(-1)?.website !== '') throw new Error('Payload landing thiếu mã, số tiền sau giảm hoặc website rỗng');
     }
     console.log(`✓ ${width}px /dat-hang và /mua đã áp LL838; đã lưu ảnh.`);
     await context.close();

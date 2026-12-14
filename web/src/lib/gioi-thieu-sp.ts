@@ -46,7 +46,7 @@ export const SO_LA_MA = ['I', 'II', 'III', 'IV'] as const;
 
 export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
   'VN.UW.N01': {
-    nhan: 'Ví Da Nguyên Miếng',
+    nhan: 'Ví Nguyên Miếng',
     diem: [
       {
         anh: 0,
@@ -86,7 +86,7 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
     ],
   },
   'VD-NM': {
-    nhan: 'Ví Đứng Nguyên Miếng',
+    nhan: 'Ví Nguyên Miếng',
     diem: [
       {
         anh: 0,
@@ -126,7 +126,7 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
     ],
   },
   'VN-SB': {
-    nhan: 'Ví Ngang Slim Bifold',
+    nhan: 'Ví Ngang Slim Bifold - Da Napa',
     diem: [
       {
         anh: 0,
@@ -166,7 +166,7 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
     ],
   },
   'VD-SV': {
-    nhan: 'Ví Đứng Slim Vertical',
+    nhan: 'Ví Đứng Slim Vertical - Da Napa',
     diem: [
       {
         anh: 0,

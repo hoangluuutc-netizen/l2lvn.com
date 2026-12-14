@@ -212,7 +212,7 @@ export function veSanPhamMuaKemLP({
       const selectMau = document.createElement('select');
       selectMau.dataset.muaKemMau = p.sku;
       selectMau.setAttribute('aria-label', `Chọn màu cho ${p.ten}`);
-      selectMau.className = 'h-8 w-full border border-[#D4CEC3] bg-white px-1.5 text-xs text-than outline-none focus:border-than';
+      selectMau.className = 'min-h-11 w-full border border-[#D4CEC3] bg-white px-1.5 text-base text-than outline-none focus:border-than';
       for (const bt of bienTheList) {
         const opt = new Option(bt.tonKho > 0 ? bt.mau : `${bt.mau} (hết)`, bt.mau);
         opt.disabled = bt.tonKho <= 0;

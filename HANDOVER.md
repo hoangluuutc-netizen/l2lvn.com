@@ -638,3 +638,47 @@
 - Chưa commit được: Git không tạo được `.git/index.lock` (`Permission denied`) cho `git checkout`, `git add` và `git commit`. File `web/src/data/anh-sp-kich-thuoc.json` chỉ bị build đổi xuống dòng; đã khôi phục byte theo HEAD và `git diff` xác nhận không còn nội dung khác. Cần môi trường có quyền ghi `.git` để stage/commit.
 - Bốn ảnh nghiệm thu đã lưu tại `docs/kiem-thu/2026-12-11/LL-M14/`; thư mục `docs/kiem-thu/` đang bị `.gitignore` bỏ qua nên ảnh chỉ có trong working directory.
 - Chưa chạy nghiệm thu thủ công ngoài E2E; chưa xác nhận ghi vào Google Sheets thật. Không sửa Apps Script, `products/*`, `giao-dien.json` hay `.env`.
+
+## LL-M15 · Đợt 1 an toàn nhận đơn + cập nhật tên sản phẩm (14/12/2026)
+- **Agent:** Codex · **Nhánh:** `task/LL-M15` · **Phiếu:** `D:\AI\_DIEU_PHOI\TASK_LL-M15.md`
+- **Trạng thái:** hoàn tất thay đổi trong working tree, chưa commit theo yêu cầu; không push/merge.
+
+### Đã làm
+
+- Bọc toàn bộ thao tác KV của `create-order` bằng hàm an toàn, lỗi KV chỉ ghi cảnh báo chung không chứa dữ liệu khách và không chặn luồng đẩy Sheet/Pancake. Chống gửi lại theo `orderId` và giữ chỗ mã `ma:<mã>` TTL 2 ngày, thử tối đa 8 lần.
+- Gộp tồn kho vào `ton:_tat_ca`, đọc tồn cũ theo từng khóa khi chưa có dữ liệu gộp; webhook đọc–sửa–ghi và chỉ ghi snapshot khi số tồn đổi. `create-order` và `/api/ton-kho` dùng snapshot chung; đồng bộ Pancake tối đa mỗi 60 giây, snapshot tồn chỉ ghi khi đổi hoặc quá 10 phút. `/api/ton-kho` có Cache API 60 giây; `lamMoi=1` chỉ ép đồng bộ nếu có `PANCAKE_WEBHOOK_SECRET` và khóa gửi khớp, nếu chưa cấu hình thì tham số không bỏ qua nhịp đồng bộ.
+- Mã đơn và thời gian máy chủ/trình duyệt định dạng `LLddmmyy-NNN` và `dd/mm/yyyy HH:mm` theo `Asia/Ho_Chi_Minh`. Tồn kiểm theo tổng số lượng từng SKU/màu/size đã chuẩn hóa. Thêm giới hạn 5 lần/IP/10 phút (KV lỗi thì cho qua) và bẫy bot vô hình ở hai form; bot nhận `{ok:true}` trước mọi fetch dữ liệu ngoài.
+- Tạo `web/public/_routes.json` với HTML/API vẫn qua middleware, loại trừ tài nguyên tĩnh và dữ liệu JSON; ghi chú trong hướng dẫn Pancake rằng ảnh tiếp tục tải khi `BAO_TRI=1`.
+- Cập nhật tên 4 SKU trong riêng cột `ten` CSV, các nhãn giới thiệu/landing, và tên trong hướng dẫn Pancake. Ô Video/ghi chú trống giữ video cũ, nhập `XOA` để xóa; cập nhật hướng dẫn Excel/Markdown và test.
+- E2E được bổ sung mock cục bộ cho `GET /api/ton-kho`; các POST giả lập vẫn được chặn trước khi gửi ra ngoài.
+
+### Kiểm tra
+
+- `cd web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd test` — đạt **141/141** (25 suites).
+- `cd web; $env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build` — đạt **32/32 trang**; `dist/_routes.json` có danh sách exclude cấu hình, gồm `/dvhc.json` và `/du-lieu-sp.json`.
+- `node tests/e2e/giao-dien.mjs http://127.0.0.1:4355` — **không đạt**: timeout 30 giây chờ `[data-lp-form]` hiển thị.
+- `node tests/e2e/mua-lp.mjs http://127.0.0.1:4355` — **không đạt**: timeout chờ `[data-mua-kem-the]`; kiểm tra riêng preview xác nhận trang có form và thẻ mua kèm. Cần chạy lại E2E trong môi trường nghiệm thu.
+- `git diff --check` — đạt. Không cài npm, không commit. Tệp chưa theo dõi `products/anh/Vingang3mau.mp4` đã có sẵn, không thuộc thay đổi LL-M15.
+
+### Rủi ro / giới hạn
+
+- E2E đặt hàng chưa đạt trong phiên này; lỗi timeout không tái hiện khi mở riêng trang preview. Chưa kiểm tra gửi đơn thật, KV Cloudflare thật hoặc ghi Google Sheets/Pancake; không deploy.
+- Cơ chế giữ chỗ dùng KV với cặp get/put vì KV không có thao tác tạo có điều kiện nguyên tử; hai worker cùng lúc vẫn có thể tranh một mã nếu trùng ngẫu nhiên.
+
+### Vòng 2 — cập nhật E2E theo dữ liệu hiện tại (14/12/2026)
+
+- Điều chỉnh đủ 6 bài E2E theo 7 SKU trong CSV và trang `/mua/vi-da-nguyen-mieng`, giữ mục tiêu kiểm tra. `GET /api/ton-kho` trả tồn dựng từ `/du-lieu-sp.json`; `POST /api/create-order` và endpoint ngoài được giả lập trong trình duyệt. Hai form `/dat-hang` và landing gửi payload giả có `website:""`; ô bẫy được xác nhận khuất, `tabIndex=-1`.
+- Chọn túi `TD.D01` đúng tồn 1; kiểm tra không tăng/giảm vượt tồn. Kiểm tra số sản phẩm động theo CSV, SKU VD-NM hiện hành, giá từ dữ liệu và ảnh theo màu.
+- Hai lỗi giao diện thật phát hiện trong kiểm thử: nút gọi bị tràn 7px ở 375px và ô chọn màu mua kèm chỉ cao 32px. Thu gọn padding nút gọi ở mobile; tăng ô chọn màu lên tối thiểu 44px và chữ 16px. Ở Landing 1280px có 6 sản phẩm mua kèm nên form cao 873px và cuộn theo trang; E2E kiểm tra đủ sản phẩm, kích thước ô và không tràn thay cho ngưỡng form cũ dựa trên 3 sản phẩm.
+
+#### Kiểm tra vòng 2
+
+- `npm.cmd test` — đạt **141/141**.
+- Build với `ASTRO_TELEMETRY_DISABLED=1` và `PUBLIC_DUNG_API_DON=1` — đạt **32/32 trang**.
+- `node tests/e2e/bien-the-mau.mjs` — đạt **22/22**.
+- `node tests/e2e/giao-dien.mjs` — đạt **21/21**.
+- `node tests/e2e/gioi-thieu-sp.mjs` — đạt **24/24**.
+- `node tests/e2e/ma-giam-gia.mjs` — đạt ở **390px và 1280px**.
+- `node tests/e2e/mua-lp.mjs` — đạt **23/23**.
+- `node tests/e2e/san-pham-di-dong.mjs` — đạt **90/90**.
+- Không cài npm, không dùng mạng, không commit/push/deploy. Thay đổi Vòng 1 vẫn được giữ trong working tree.

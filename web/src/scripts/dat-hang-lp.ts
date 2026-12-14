@@ -39,12 +39,14 @@ interface CauHinhFormLP {
   bienThe?: BienTheLP[];
 }
 
-const hai = (n: number) => String(n).padStart(2, '0');
 function taoMaDon(d = new Date()) {
-  return `LL${hai(d.getDate())}${hai(d.getMonth() + 1)}${String(d.getFullYear()).slice(2)}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `LL${p.day}${p.month}${p.year.slice(-2)}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
 }
-const thoiGianVN = (d = new Date()) =>
-  `${hai(d.getDate())}/${hai(d.getMonth() + 1)}/${d.getFullYear()} ${hai(d.getHours())}:${hai(d.getMinutes())}`;
+const thoiGianVN = (d = new Date()) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`;
+};
 
 function docVaLuuUtm(slug: string): string {
   const params = new URLSearchParams(location.search);
@@ -645,6 +647,7 @@ export async function khoiTaoLandingPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             orderId,
+            website: String(f.get('website') ?? ''),
             lp: cfg.slug,
             nguon: nguonUtm,
             uuDai: kqDon.moTaUuDai,

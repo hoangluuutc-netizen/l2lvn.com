@@ -14,13 +14,17 @@
 ### Danh sách 7 sản phẩm / 13 mẫu mã (từ `products/products.csv` & `products/mau-anh.csv`)
 | Mã SP | Tên sản phẩm | Danh mục | Giá bán | Các mã mẫu mã (`Custom ID`) |
 |---|---|---|---:|---|
-| `VD-NM` | Ví Đứng Nguyên Miếng - Unibody Wallet | Ví da nam | 490.000đ | `VD-NM|Xanh Navy|MAC-DINH` · `VD-NM|Nâu bò|MAC-DINH` · `VD-NM|Đen|MAC-DINH` |
-| `VD-SV` | Ví Đứng Slim Vertical - Da Bò Cao Cấp | Ví da nam | 490.000đ | `VD-SV|Xanh Navy|MAC-DINH` · `VD-SV|Nâu sẫm|MAC-DINH` · `VD-SV|Đen|MAC-DINH` |
-| `VN-SB` | Ví Ngang Slim Bifold - Da Bò Cao Cấp | Ví da nam | 490.000đ | `VN-SB|Xanh Navy|MAC-DINH` · `VN-SB|Nâu sẫm|MAC-DINH` · `VN-SB|Đen|MAC-DINH` |
+| `VD-NM` | Ví Nguyên Miếng - Unibody Wallet - Da Bò Sáp, Da Navy | Ví da nam | 490.000đ | `VD-NM|Xanh Navy|MAC-DINH` · `VD-NM|Nâu bò|MAC-DINH` · `VD-NM|Đen|MAC-DINH` |
+| `VD-SV` | Ví Đứng Slim Vertical - Da Napa | Ví da nam | 490.000đ | `VD-SV|Xanh Navy|MAC-DINH` · `VD-SV|Nâu sẫm|MAC-DINH` · `VD-SV|Đen|MAC-DINH` |
+| `VN-SB` | Ví Ngang Slim Bifold - Da Napa | Ví da nam | 490.000đ | `VN-SB|Xanh Navy|MAC-DINH` · `VN-SB|Nâu sẫm|MAC-DINH` · `VN-SB|Đen|MAC-DINH` |
 | `TD.D01` | Túi Da Nam - Da bò cao cấp - Túi đựng tài liệu | Túi đựng tài liệu | 1.499.000đ | `TD.D01|Đen|MAC-DINH` |
 | `VNU.D01` | Ví Da Nữ - Có ngăn khóa riêng tiện lợi | Ví da nữ | 390.000đ | `VNU.D01|Đen|MAC-DINH` |
 | `VNU.D02` | Ví Da Nữ - Ví thẳng ngăn dài | Ví da nữ | 390.000đ | `VNU.D02|Đen|MAC-DINH` |
-| `VN.UW.N01` | Ví Da Nguyên Miếng - Unibody Wallet | Ví da nam | 490.000đ | `VN.UW.N01|Nâu sẫm|MAC-DINH` |
+| `VN.UW.N01` | Ví Nguyên Miếng - Unibody Wallet - Vân Da Cá Sấu | Ví da nam | 490.000đ | `VN.UW.N01|Nâu sẫm|MAC-DINH` |
+
+Tồn kho website được lưu chung trong `DON_KV` tại khóa `ton:_tat_ca`; dữ liệu tồn cũ dạng `ton:<SKU>|<màu>|<size>` vẫn được đọc khi chưa có khóa gộp. Ảnh sản phẩm là tệp tĩnh nên vẫn tải được khi `BAO_TRI=1`; các trang HTML và API vẫn đi qua middleware bảo trì.
+
+`/api/ton-kho?lamMoi=1` chỉ buộc đồng bộ khi `PANCAKE_WEBHOOK_SECRET` đã cấu hình và khóa gửi qua `X-API-KEY` hoặc `khoa` khớp. Nếu chưa cấu hình bí mật, tham số này không bỏ qua nhịp đồng bộ 60 giây.
 
 ### Cách tạo nhanh (chọn 1 trong 2)
 - **Cách 1 (Khuyến nghị — Đẩy tự động qua Open API):**

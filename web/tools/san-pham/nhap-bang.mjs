@@ -164,7 +164,9 @@ export async function nhapBang({ root = ROOT_MAC_DINH, dryRun = false, workbookP
     const row = {
       ...existing, sku: p.sku, ten: p.name, danh_muc: p.category, gia_ban: String(p.price), gia_goc: p.originalPrice === null ? '' : String(p.originalPrice),
       mau: variantRows.map((v) => v.mau).join('|'), size: p.size, chat_lieu: p.material, ton_kho: String(variantRows.reduce((sum, v) => sum + Number(v.ton_kho), 0)),
-      khac_ten: p.engrave.toLowerCase() === 'có' ? 'co' : 'khong', anh: first.anh, video: p.video, mo_ta_ngan: p.description, xuat_xu: p.origin,
+      khac_ten: p.engrave.toLowerCase() === 'có' ? 'co' : 'khong', anh: first.anh,
+      video: p.video ? (p.video.toUpperCase() === 'XOA' ? '' : p.video) : (existingBySku.get(p.sku)?.video ?? ''),
+      mo_ta_ngan: p.description, xuat_xu: p.origin,
     };
     const pos = nextProducts.findIndex((r) => r.sku === p.sku);
     if (pos >= 0) nextProducts[pos] = row; else nextProducts.push(row);

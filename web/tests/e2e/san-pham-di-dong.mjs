@@ -13,6 +13,7 @@ try { ({ chromium } = require('playwright')); }
 catch { console.error('Chưa cài Playwright: chạy `npm run test:e2e:cai` trong web/.'); process.exit(1); }
 
 const webDir = path.resolve(dir, '../..');
+const rootDir = path.resolve(webDir, '..');
 const distDir = path.join(webDir, 'dist');
 const chupDir = process.env.CHUP_ANH_DIR ? path.resolve(process.env.CHUP_ANH_DIR) : '';
 if (chupDir) fs.mkdirSync(chupDir, { recursive: true });
@@ -66,7 +67,10 @@ const ketQua = [];
 const kt = (ten, ok, chiTiet = '') => ketQua.push({ ten, ok, chiTiet });
 const bangRes = await fetch(`${base}/du-lieu-sp.json`);
 const products = bangRes.ok ? await bangRes.json() : [];
-kt('Tải đủ 4 sản phẩm từ /du-lieu-sp.json', bangRes.ok && products.length === 4, `${products.length} sản phẩm`);
+const soSanPhamCsv = fs.readFileSync(path.join(rootDir, 'products', 'products.csv'), 'utf8').trim().split(/\r?\n/).length - 1;
+kt(`Tải đủ sản phẩm từ /du-lieu-sp.json theo CSV (${soSanPhamCsv})`, bangRes.ok && products.length === soSanPhamCsv, `${products.length}/${soSanPhamCsv} sản phẩm`);
+const tonMock = Object.fromEntries(products.flatMap((sp) => (sp.bienThe?.length ? sp.bienThe : [{ mau: sp.mau?.[0] ?? '', tonKho: sp.tonKho }])
+  .map((bt) => [`${sp.sku}|${bt.mau}|`, bt.tonKho])));
 
 let browser;
 try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser = await chromium.launch(); }
@@ -83,8 +87,12 @@ try {
     await context.route('**/*', async (route) => {
       const req = route.request();
       const u = new URL(req.url());
-      if (req.method() === 'POST' && !localHosts.has(u.hostname)) {
-        return route.abort();
+      if (req.method() === 'GET' && u.pathname === '/api/ton-kho') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, nguon: 'e2e', ton: tonMock }) });
+      }
+      if (!localHosts.has(u.hostname)) {
+        if (req.method() === 'POST') return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+        return route.fulfill({ status: 204, body: '' });
       }
       return route.continue();
     });
@@ -254,9 +262,10 @@ try {
       }
     }
 
-    // Luồng thêm túi đầy đủ ở từng độ rộng: cả 2 nút (nếu mobile), tăng/giảm/xóa, Esc, bấm nền, sang /dat-hang
-    const sp1 = products[0];
-    const sp2 = products[1];
+    // Kiểm tra giới hạn tồn của túi TD.D01 còn 1; dùng sản phẩm còn đủ hàng cho bài giá × 10.
+    const sp1 = products.find((sp) => sp.sku === 'TD.D01' && sp.tonKho === 1);
+    const sp2 = products.find((sp) => sp.sku !== 'TD.D01' && sp.tonKho >= 10);
+    if (!sp1 || !sp2) throw new Error('Không tìm thấy túi TD.D01 tồn 1 và sản phẩm còn ít nhất 10 chiếc trong CSV.');
     await page.goto(new URL(sp1.url, base).href, { waitUntil: 'networkidle' });
     await page.evaluate(() => localStorage.clear());
 
@@ -279,13 +288,11 @@ try {
       await page.screenshot({ path: path.join(chupDir, `drawer-${width}.png`) });
     }
 
-    // Tăng -> 2, giảm -> 1, tăng -> 2
-    await page.locator('[data-tui-tang]').first().click();
-    await page.waitForTimeout(100);
+    // Túi TD.D01 chỉ còn 1: không thể tăng vượt tồn, sau đó vẫn có thể xóa.
     const sl2 = await page.locator('[data-tui-sl]').first().textContent();
-    await page.locator('[data-tui-giam]').first().click();
-    await page.waitForTimeout(100);
     const sl1 = await page.locator('[data-tui-sl]').first().textContent();
+    const nutTangKhoa = await page.locator('[data-tui-tang]').first().isDisabled();
+    const nutGiamKhoa = await page.locator('[data-tui-giam]').first().isDisabled();
     // Xóa -> trạng thái trống
     await page.locator('[data-tui-xoa]').first().click();
     await page.waitForTimeout(100);
@@ -301,22 +308,24 @@ try {
     }));
 
     kt(
-      `${width}px luồng nút chính -> ngăn túi -> tăng/giảm/xóa -> Esc trả focus`,
+      `${width}px TD.D01 tồn 1 khóa tăng/giảm, xóa được, Esc trả focus`,
       nhanDaThem === 'Đã thêm' &&
         drawerState1.open &&
         drawerState1.locked &&
         drawerState1.sl === '1' &&
         (laDiDong ? drawerState1.drawerW <= Math.ceil(width * 0.92) + 1 : drawerState1.drawerW === 420) &&
-        sl2 === '2' &&
+        sl2 === '1' &&
+        nutTangKhoa &&
+        nutGiamKhoa &&
         sl1 === '1' &&
         trongHien &&
         !dongBangEsc.open &&
         !dongBangEsc.locked &&
         dongBangEsc.activeAttr,
-      `nhan=${nhanDaThem}, w=${drawerState1.drawerW}, sl=${sl2}->${sl1}, trong=${trongHien}, escOpen=${dongBangEsc.open}, focusBack=${dongBangEsc.activeAttr}`
+      `nhan=${nhanDaThem}, w=${drawerState1.drawerW}, sl=${sl2}->${sl1}, tang/giamKhoa=${nutTangKhoa}/${nutGiamKhoa}, trong=${trongHien}, escOpen=${dongBangEsc.open}, focusBack=${dongBangEsc.activeAttr}`
     );
 
-    // Giá dòng 1.499.000đ × 10 phải nằm gọn trong mép trong của danh sách.
+    // Giá sản phẩm theo CSV × 1 và × 10 phải nằm gọn trong danh sách.
     await page.goto(new URL(sp2.url, base).href, { waitUntil: 'networkidle' });
     await page.evaluate(() => localStorage.clear());
     await page.locator('[data-them]').click();
@@ -337,8 +346,8 @@ try {
       };
     });
     kt(
-      `${width}px giá 1.499.000đ chỉ cao một dòng với 1 túi`,
-      gia1?.text === '1.499.000đ' && gia1.soDong === 1 && (width !== 390 || gia1.cungHangVoiSoLuong),
+      `${width}px giá ${sp2.gia.toLocaleString('vi-VN')}đ chỉ cao một dòng`,
+      gia1?.text === `${sp2.gia.toLocaleString('vi-VN')}đ` && gia1.soDong === 1 && (width !== 390 || gia1.cungHangVoiSoLuong),
       gia1 ? `giá=${gia1.text}, số dòng=${gia1.soDong}, cùng hàng 390=${gia1.cungHangVoiSoLuong}` : 'không tìm thấy giá'
     );
     if (chupDir && width === 390) {
@@ -364,9 +373,9 @@ try {
       };
     });
     kt(
-      `${width}px giá 14.990.000đ nằm trong mép phải danh sách túi`,
-      gia10?.text === '14.990.000đ' && gia10.soDong === 1 && gia10.giaRight <= gia10.leTrongPhai + 1,
-      gia10 ? `phải giá=${gia10.giaRight}, mép trong=${gia10.leTrongPhai}` : 'không tìm thấy giá hoặc danh sách'
+      `${width}px giá ${(sp2.gia * 10).toLocaleString('vi-VN')}đ nằm trong mép phải danh sách túi`,
+      gia10?.text === `${(sp2.gia * 10).toLocaleString('vi-VN')}đ` && gia10.soDong === 1 && gia10.giaRight <= gia10.leTrongPhai + 1,
+      gia10 ? `giá=${gia10.text}, phải giá=${gia10.giaRight}, mép trong=${gia10.leTrongPhai}` : 'không tìm thấy giá hoặc danh sách'
     );
     if (chupDir && laDiDong) {
       await page.waitForTimeout(400);

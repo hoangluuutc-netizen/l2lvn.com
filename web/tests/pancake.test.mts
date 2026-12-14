@@ -234,7 +234,7 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
     const custom = `${itemSp.sku}|${mau || 'MAC-DINH'}|${size || 'MAC-DINH'}`;
     const stock = { type: 'variations_warehouses', data: { variation: { display_id: custom }, variations_warehouses: [{ remain_quantity: 4 }] } };
     await webhook({ request: req('/api/pancake-webhook?khoa=dung', stock), env: { DON_KV: kv, PANCAKE_WEBHOOK_SECRET: 'dung' } });
-    assert.equal(await kv.get<number>(`ton:${itemSp.sku}|${mau}|${size}`, 'json'), 4);
+    assert.equal((await kv.get<any>('ton:_tat_ca', 'json'))?.ton[`${itemSp.sku}|${mau}|${size}`], 4);
     const map = await (await tonKho({ env: { DON_KV: kv } })).json() as any;
     assert.equal(map.ton[`${itemSp.sku}|${mau}|${size}`], 4);
   });
@@ -272,7 +272,7 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
       assert.equal(rDat.data.ok, true);
       assert.equal(rDat.data.maPancake, '987');
       // Sau khi đặt 8 sản phẩm, tồn kho đệm trong DON_KV tự giảm còn 4
-      assert.equal(await kv.get<number>(`ton:${spIt.sku}|${spIt.mau[0]}|`, 'json'), 4);
+      assert.equal((await kv.get<any>('ton:_tat_ca', 'json'))?.ton[`${spIt.sku}|${spIt.mau[0]}|`], 4);
 
       // 3. Đặt tiếp 5 sản phẩm (> tồn còn 4 trên Pancake) → BỊ CHẶN
       const rVuot = await read(await createOrder({

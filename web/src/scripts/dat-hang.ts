@@ -23,11 +23,14 @@ const DUNG_API_DON = (import.meta.env as ImportMetaEnv & { PUBLIC_DUNG_API_DON?:
 export const KHOA_DON = '2dragon-don-cuoi';
 const KHOA_ORDER_ID = '2dragon-order-id-dang-gui';
 
-const hai = (n: number) => String(n).padStart(2, '0');
 function taoMaDon(d = new Date()) {
-  return `LL${hai(d.getDate())}${hai(d.getMonth() + 1)}${String(d.getFullYear()).slice(2)}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `LL${p.day}${p.month}${p.year.slice(-2)}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
 }
-const thoiGianVN = (d = new Date()) => `${hai(d.getDate())}/${hai(d.getMonth() + 1)}/${d.getFullYear()} ${hai(d.getHours())}:${hai(d.getMinutes())}`;
+const thoiGianVN = (d = new Date()) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`;
+};
 export const chuanHoaSdt = (s: string) => s.replace(/[\s.\-()]/g, '').replace(/^\+?84/, '0');
 export const sdtHopLe = (s: string) => /^0(3|5|7|8|9)\d{8}$/.test(chuanHoaSdt(s));
 
@@ -226,7 +229,7 @@ export async function khoiTaoDatHang() {
         if (!orderId) { orderId = crypto.randomUUID(); sessionStorage.setItem(KHOA_ORDER_ID, orderId); }
         const r = await fetch('/api/create-order', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orderId, dongY: f.get('dongY') === 'on', hoTen: don.hoTen, sdt: don.sdt, tinh: don.tinh, xa: don.xa, diaChi: don.diaChi, ghiChu: don.ghiChu, thanhToan: don.thanhToan, hoaToc: don.hoaToc, hopQua: don.hopQua, khacTen: '', maGiamGia, dong: dong.map((d) => ({ sku: d.sku, mau: d.mau, size: d.size, sl: d.sl })) }),
+          body: JSON.stringify({ orderId, website: String(f.get('website') ?? ''), dongY: f.get('dongY') === 'on', hoTen: don.hoTen, sdt: don.sdt, tinh: don.tinh, xa: don.xa, diaChi: don.diaChi, ghiChu: don.ghiChu, thanhToan: don.thanhToan, hoaToc: don.hoaToc, hopQua: don.hopQua, khacTen: '', maGiamGia, dong: dong.map((d) => ({ sku: d.sku, mau: d.mau, size: d.size, sl: d.sl })) }),
         });
         const kq = await r.json().catch(() => null);
         if (!r.ok || !kq?.ok || !kq.don) throw new Error(kq?.loi || `HTTP ${r.status}`);

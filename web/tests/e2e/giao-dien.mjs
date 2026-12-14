@@ -33,10 +33,13 @@ const products = bangRes.ok ? await bangRes.json() : [];
 const product = products.find((s) => s.tonKho > 0 && !s.size?.length && s.danhMucSlug === 'tui-dung-tai-lieu')
   ?? products.find((s) => s.tonKho > 0 && !s.size?.length);
 kt('Dữ liệu sản phẩm tải được và có túi còn hàng', bangRes.ok && Boolean(product), `${products.length} sản phẩm`);
+const tonMock = Object.fromEntries(products.flatMap((sp) => (sp.bienThe?.length ? sp.bienThe : [{ mau: sp.mau?.[0] ?? '', tonKho: sp.tonKho }])
+  .map((bt) => [`${sp.sku}|${bt.mau}|`, bt.tonKho])));
 
 let browser;
 try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser = await chromium.launch(); }
 const mockedExternalPosts = [];
+const payloadsDon = [];
 const localHosts = new Set(['localhost', '127.0.0.1', '::1']);
 try {
   for (const [width, height] of [[390, 844], [1280, 800]]) {
@@ -46,15 +49,25 @@ try {
     await context.route('**/*', async (route) => {
       const request = route.request();
       const url = new URL(request.url());
+      if (request.method() === 'GET' && url.pathname === '/api/ton-kho') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, nguon: 'e2e', ton: tonMock }) });
+      }
       if (request.method() === 'POST' && url.pathname === '/api/payos/tao-link') {
         return route.fulfill({ status: 503, contentType: 'application/json', body: '{"ok":false,"loi":"E2E giả lập"}' });
       }
       if (request.method() === 'POST' && url.pathname === '/api/create-order') {
+        payloadsDon.push(request.postDataJSON());
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, don: { maDon: 'LL-E2E-0001', daGui: true } }) });
       }
       if (request.method() === 'POST' && !localHosts.has(url.hostname)) {
         mockedExternalPosts.push(url.href);
+        try { payloadsDon.push(request.postDataJSON()); } catch {}
         return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+      }
+      if (!localHosts.has(url.hostname)) {
+        const type = request.resourceType();
+        const contentType = type === 'stylesheet' ? 'text/css' : type === 'script' ? 'application/javascript' : type === 'image' ? 'image/gif' : 'application/json';
+        return route.fulfill({ status: 200, contentType, body: type === 'image' ? Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', 'base64') : type === 'stylesheet' || type === 'script' ? '' : '{}' });
       }
       return route.continue();
     });
@@ -101,6 +114,11 @@ try {
       await page.locator('a[href="/dat-hang"]').click();
       await page.locator('[data-form-dat]').waitFor();
       const checkoutReady = await page.locator('[data-nut-dat]').isVisible();
+      const botTrap = await page.locator('[data-form-dat] input[name="website"]').evaluate((el) => ({
+        tabIndex: el.tabIndex,
+        ariaHidden: el.closest('[aria-hidden="true"]') !== null,
+        offscreen: el.getBoundingClientRect().left < -1000,
+      }));
       await page.locator('input[name="hoTen"]').fill('');
       await page.locator('input[name="sdt"]').fill('');
       await page.locator('input[name="diaChi"]').fill('');
@@ -132,10 +150,11 @@ try {
         const don = raw ? JSON.parse(raw) : null;
         return don?.hoTen === 'Khách kiểm thử' && don.maGiamGia === 'LL838' && don.giamMa > 0;
       });
-      kt(`${width}px form bảo mật, kiểm mã giảm giá và gửi đơn`, checkoutReady && validationShown && consentRequired && stillOnCheckout && maSaiBaoLoi && maDaApDung && tongTruocMa !== tongSauMa && fakeOrderSaved, `form=${checkoutReady}; lỗi form=${validationShown}; mã sai=${maSaiBaoLoi}; mã áp dụng=${maDaApDung}; tổng ${tongTruocMa} → ${tongSauMa}; payload=${fakeOrderSaved}`);
+      const payloadCheckout = payloadsDon.at(-1);
+      kt(`${width}px form bảo mật, kiểm mã giảm giá và gửi đơn`, checkoutReady && validationShown && consentRequired && stillOnCheckout && maSaiBaoLoi && maDaApDung && tongTruocMa !== tongSauMa && fakeOrderSaved && botTrap.ariaHidden && botTrap.offscreen && botTrap.tabIndex === -1 && payloadCheckout?.website === '', `form=${checkoutReady}; lỗi form=${validationShown}; mã sai=${maSaiBaoLoi}; mã áp dụng=${maDaApDung}; bẫy ẩn/tab=${botTrap.ariaHidden}/${botTrap.offscreen}/${botTrap.tabIndex}; website=${JSON.stringify(payloadCheckout?.website)}; payload=${fakeOrderSaved}`);
     }
     if (width === 390) {
-      await page.goto(new URL('/lp/vi-da-nguyen-khoi', base).href, { waitUntil: 'domcontentloaded' });
+      await page.goto(new URL('/lp/vi-da-nguyen-mieng', base).href, { waitUntil: 'domcontentloaded' });
       await page.locator('[data-lp-form]').waitFor();
       const lpConsentDefaultChecked = await page.locator('[data-lp-form] input[name="dongY"]').isChecked();
       await page.locator('input[name="hoTen"]').fill('Khách kiểm thử');
@@ -149,7 +168,18 @@ try {
       const lpConsentRequired = await page.locator('[data-loi="dongY"]').evaluate((el) => !el.classList.contains('hidden') && Boolean(el.textContent?.trim()));
       const lpStayedOnForm = new URL(page.url()).pathname.startsWith('/lp/');
       await page.locator('[data-lp-form] input[name="dongY"]').check();
-      kt('LP tích sẵn ô đồng ý; bỏ tích thì không gửi và báo lỗi', lpConsentDefaultChecked && lpConsentRequired && lpStayedOnForm, `mặc định tích=${lpConsentDefaultChecked}; lỗi đồng ý=${lpConsentRequired}; còn ở form=${lpStayedOnForm}`);
+      const lpTrap = page.locator('[data-lp-form] input[name="website"]');
+      const lpBotTrapHidden = await lpTrap.evaluate((el) => el.tabIndex === -1 && el.closest('[aria-hidden="true"]') !== null && el.getBoundingClientRect().left < -1000);
+      await page.locator('[data-lp-form] input[name="hoTen"]').fill('Khách kiểm thử landing');
+      await page.locator('[data-lp-form] input[name="sdt"]').fill('0353458838');
+      await page.locator('select[name="tinh"]').selectOption({ index: 1 });
+      await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="xa"] option').length > 1);
+      await page.locator('select[name="xa"]').selectOption({ index: 1 });
+      await page.locator('[data-lp-form] input[name="diaChi"]').fill('12 Đường Kiểm Thử');
+      await page.locator('[data-lp-nut-dat]').click();
+      await page.waitForURL('**/cam-on', { timeout: 10000 });
+      const payloadLanding = payloadsDon.at(-1);
+      kt('LP tích sẵn đồng ý, kiểm tra lỗi, gửi đơn giả với website rỗng và bẫy không hiện/tab được', lpConsentDefaultChecked && lpConsentRequired && lpStayedOnForm && lpBotTrapHidden && payloadLanding?.website === '', `mặc định=${lpConsentDefaultChecked}; lỗi=${lpConsentRequired}; còn form=${lpStayedOnForm}; bẫy=${lpBotTrapHidden}; website=${JSON.stringify(payloadLanding?.website)}`);
     }
     kt(`${width}px không có lỗi trình duyệt`, consoleErrors.length === 0 && failedResponses.length === 0, [...consoleErrors, ...failedResponses].join(' | '));
     await context.close();

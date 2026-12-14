@@ -3,6 +3,7 @@
 > Cập nhật: 10/12/2026. Giữ ≤ 40 dòng, viết đè phần cũ.
 
 ## Đang ở đâu
+- **14/12: LL-M15 (an toàn nhận đơn + tên mới) đã gộp `main` và đẩy.** Đơn đi qua `/api/create-order` → Pancake POS (+ bản sao Google Sheet).
 - Web L&L đã đẩy GitHub `l2lvn.com` (`main` = 59baa24 trở đi), **đã mở khóa 10/12 (`BAO_TRI=0` trên Cloudflare)** để Bộ Công Thương kiểm tra; đặt hàng vẫn bật. Khóa lại: đặt `BAO_TRI=1` rồi Retry deployment.
 - 4 sản phẩm thật; landing page `/lp/vi-da-nguyen-khoi`; khắc chữ 4 bước; banner + thiệp Noel (`PUBLIC_NOEL_BANNER=0` để tắt).
 - Bảng chỉnh trực quan (Antigravity, 07/12): chủ shop đã chỉnh màu, chữ, cỡ chữ; lưu ở `web/src/data/giao-dien.json`.

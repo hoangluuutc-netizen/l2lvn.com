@@ -70,10 +70,10 @@ export const LANDING_PAGES: CauHinhLP[] = [
     sku: 'VD-NM',
     mauMacDinh: 'Nâu bò',
     anhBia: '/lp-vd-nm-bia.webp',
-    tieuDeSeo: 'Ví Đứng Nguyên Miếng VD-NM — LUXURY AND LIFESTYLE',
+    tieuDeSeo: 'Ví Nguyên Miếng VD-NM — LUXURY AND LIFESTYLE',
     moTaSeo:
-      'Ví Đứng Nguyên Miếng VD-NM màu Nâu bò, kích thước Cao 10cm × Ngang 8,5cm, giá 490.000đ. Nhập mã LL838 giảm ngay 5% tổng đơn, miễn phí giao hàng toàn quốc.',
-    nhanTren: 'VÍ ĐỨNG NGUYÊN MIẾNG · MÃ VD-NM · MÀU NÂU BÒ',
+      'Ví Nguyên Miếng VD-NM màu Nâu bò, kích thước Cao 10cm × Ngang 8,5cm, giá 490.000đ. Nhập mã LL838 giảm ngay 5% tổng đơn, miễn phí giao hàng toàn quốc.',
+    nhanTren: 'VÍ NGUYÊN MIẾNG · MÃ VD-NM · MÀU NÂU BÒ',
     tieuDeChinh: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
     tieuDeMua: 'Ví da bò nguyên miếng, không đường may',
     nhanTinhNangMua: ['Cao 10 × Ngang 8,5 cm', '1 ngăn lớn + 2 khe thẻ', '3 màu: Nâu bò · Xanh Navy · Đen'],
@@ -92,7 +92,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     goiChonNhanh: [
       {
         sl: 1,
-        nhan: '1 Ví Đứng Nguyên Miếng',
+        nhan: '1 Ví Nguyên Miếng',
         phuDe: 'Nhập mã LL838 giảm 5% tổng đơn · Miễn phí ship toàn quốc',
       },
       {
@@ -137,7 +137,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     faq: [
       {
         hoi: 'Tôi có được kiểm tra ví trước khi thanh toán không?',
-        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Đứng Nguyên Miếng VD-NM, đúng màu đã chọn (Nâu bò, Xanh Navy hoặc Đen) và chất da bò cao cấp rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
+        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Nguyên Miếng VD-NM, đúng màu đã chọn (Nâu bò, Xanh Navy hoặc Đen) và chất da bò cao cấp rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
       },
       {
         hoi: 'Ưu đãi nhập mã LL838 giảm 5% và giảm 50.000đ từ 2 sản phẩm áp dụng thế nào?',
@@ -159,7 +159,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     faqMua: [
       {
         hoi: 'Tôi có được kiểm tra ví trước khi thanh toán không?',
-        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Đứng Nguyên Miếng VD-NM, đúng màu đã chọn (Nâu bò, Xanh Navy hoặc Đen) và chất da bò cao cấp rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
+        dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Nguyên Miếng VD-NM, đúng màu đã chọn (Nâu bò, Xanh Navy hoặc Đen) và chất da bò cao cấp rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
       },
       {
         hoi: 'Ưu đãi nhập mã LL838 giảm 5% và giảm 50.000đ từ 2 sản phẩm áp dụng thế nào?',

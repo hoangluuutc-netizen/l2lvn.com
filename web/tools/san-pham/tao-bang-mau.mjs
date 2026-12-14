@@ -93,6 +93,7 @@ guide.addRow(['2. Điền ít nhất 3 dòng màu cho mỗi sản phẩm tại M
 guide.addRow(['3. Kéo ảnh gốc vào thư mục hiển thị ở cột Thư mục ảnh; đặt tên 1.jpg, 2.png… theo thứ tự.']);
 guide.addRow(['4. Bấm CAP-NHAT-SAN-PHAM.bat ở thư mục dự án và chờ hoàn tất.']);
 guide.addRow(['5. Đọc products/BAO-CAO-CAP-NHAT.txt để xem sản phẩm nào được cập nhật hoặc cần bổ sung.']);
+guide.addRow(['6. Cột Video/ghi chú để trống sẽ giữ video hiện có; nhập XOA nếu muốn bỏ video.']);
 guide.addRow(['Mẫu hiện có bốn sản phẩm, mỗi sản phẩm một màu. Hãy bổ sung màu 2–3 trước khi nhập.']);
 guide.getRow(1).font = { bold: true, size: 16, color: { argb: 'FF7A5C22' } };
 for (const row of guide.getRows(2, guide.rowCount - 1) ?? []) row.height = 28;

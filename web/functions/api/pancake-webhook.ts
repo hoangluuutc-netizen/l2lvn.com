@@ -1,5 +1,5 @@
 import { json } from '../../lib-server/payos.ts';
-interface KV { put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void> }
+interface KV { get<T = unknown>(key: string, type?: 'json'): Promise<T | null>; put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>; list(options?: { prefix?: string; cursor?: string }): Promise<{ keys: { name: string }[]; list_complete: boolean; cursor?: string }> }
 interface Env { DON_KV?: KV; PANCAKE_WEBHOOK_SECRET?: string }
 const trangThai = new Map<number, string>([
   [0, 'Mới'], [17, 'Chờ xác nhận'], [11, 'Đang bổ sung hàng'], [12, 'Chờ in'], [13, 'Đã in'], [20, 'Đã mua hàng'],
@@ -42,6 +42,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   }
   if (type === 'variations_warehouses' || (!type && data)) {
     let coCapNhat = false;
+    const updates: Record<string, number> = {};
     const scan = async (node: any, inheritedCustom = ''): Promise<void> => {
       if (Array.isArray(node)) { for (const child of node) await scan(child, inheritedCustom); return; }
       if (!node || typeof node !== 'object') return;
@@ -49,13 +50,39 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       const v = skuTuMaBienThe(custom);
       const qty = Number(node.remain_quantity ?? node.available_quantity ?? node.actual_remain_quantity);
       if (v && Number.isInteger(qty)) {
-        await env.DON_KV!.put(`ton:${v.sku}|${v.mau}|${v.size}`, JSON.stringify(Math.max(0, qty)));
+        updates[`${v.sku}|${v.mau}|${v.size}`] = Math.max(0, qty);
         coCapNhat = true;
       }
       for (const child of Object.values(node)) await scan(child, custom);
     };
     await scan(data);
-    if (coCapNhat) await env.DON_KV.put('_ton_dong_bo_luc', JSON.stringify(Date.now()));
+    if (coCapNhat) {
+      let stock: Record<string, number> = {};
+      try {
+        const grouped = await env.DON_KV.get<{ ton?: Record<string, number> }>('ton:_tat_ca', 'json');
+        if (grouped?.ton) stock = { ...grouped.ton };
+        else {
+          let cursor: string | undefined;
+          do {
+            const page = await env.DON_KV.list({ prefix: 'ton:', cursor });
+            for (const { name } of page.keys) {
+              if (name === 'ton:_tat_ca') continue;
+              const old = await env.DON_KV.get<number>(name, 'json');
+              if (typeof old === 'number' && Number.isInteger(old)) stock[name.slice(4)] = old;
+            }
+            cursor = page.list_complete ? undefined : page.cursor;
+          } while (cursor);
+        }
+      } catch { console.warn('Pancake webhook: không đọc được tồn kho trong DON_KV'); }
+      let changed = false;
+      for (const [key, qty] of Object.entries(updates)) if (stock[key] !== qty) { stock[key] = qty; changed = true; }
+      if (changed) {
+        try {
+          await env.DON_KV.put('ton:_tat_ca', JSON.stringify({ ton: stock, luc: Date.now() }));
+          await env.DON_KV.put('_ton_dong_bo_luc', JSON.stringify(Date.now()));
+        } catch { console.warn('Pancake webhook: không ghi được tồn kho trong DON_KV'); }
+      }
+    }
     return json({ ok: true });
   }
   console.info('Pancake webhook: bỏ qua loại sự kiện không hỗ trợ');

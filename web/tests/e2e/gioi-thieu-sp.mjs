@@ -43,24 +43,38 @@ if (chupAnh) fs.mkdirSync(thuMucAnh, { recursive: true });
 const ketQua = [];
 const kt = (ten, ok, chiTiet = '') => ketQua.push({ ten, ok, chiTiet });
 const localHosts = new Set(['localhost', '127.0.0.1', '::1']);
+const duLieuSp = await (await fetch(`${base}/du-lieu-sp.json`)).json();
+const tonMock = Object.fromEntries(duLieuSp.flatMap((sp) => (sp.bienThe?.length ? sp.bienThe : [{ mau: sp.mau?.[0] ?? '', tonKho: sp.tonKho }])
+  .map((bt) => [`${sp.sku}|${bt.mau}|`, bt.tonKho])));
 const PNG_1X1 = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
   'base64'
 );
 
 function thayKhungVideoTrong(html, taoHtmlMoi) {
-  const re = /<div\b([^>]*\bdata-gt-video-loai="trong"[^>]*)>[\s\S]*?<div\b[^>]*class="[^"]*\bgt-chu-v\b[^"]*"[^>]*>[\s\S]*?<\/div>\s*<\/div>/;
-  const match = html.match(re);
-  if (!match) throw new Error('Không tìm thấy khung video trống (data-gt-video-loai="trong") trong HTML.');
-  const cid = match[1].match(/\bdata-astro-cid-[a-z0-9]+/i)?.[0] ?? '';
-  return html.replace(re, taoHtmlMoi(cid ? ` ${cid}` : ''));
+  const re = /<div\b(?=[^>]*\bdata-gt-video(?:\s|=|>))[^>]*>/i;
+  const match = re.exec(html);
+  if (!match) throw new Error('Không tìm thấy khung video (data-gt-video) trong HTML.');
+  const start = match.index;
+  const cid = match[0].match(/\bdata-astro-cid-[a-z0-9]+/i)?.[0] ?? '';
+  const tags = /<\/?div\b[^>]*>/gi;
+  tags.lastIndex = start;
+  let depth = 0;
+  let end = -1;
+  for (let tag; (tag = tags.exec(html));) {
+    if (/^<\//.test(tag[0])) depth -= 1;
+    else if (!/\/>$/.test(tag[0])) depth += 1;
+    if (depth === 0) { end = tags.lastIndex; break; }
+  }
+  if (end < 0) throw new Error('Khung video (data-gt-video) không có thẻ đóng tương ứng.');
+  return html.slice(0, start) + taoHtmlMoi(cid ? ` ${cid}` : '') + html.slice(end);
 }
 
 let browser;
 try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser = await chromium.launch(); }
 
 try {
-  // 1. Kiểm tra giao diện & tương tác thật trên /mua/vi-da-nguyen-khoi và /san-pham/vn.uw.n01 ở 390, 1024, 1280
+  // 1. Kiểm tra giao diện & tương tác thật trên /mua/vi-da-nguyen-mieng và /san-pham/vn.uw.n01 ở 390, 1024, 1280
   for (const [width, height] of [[390, 844], [1024, 768], [1280, 900]]) {
     const context = await browser.newContext({ viewport: { width, height } });
     const consoleErrors = [];
@@ -70,9 +84,13 @@ try {
       const req = route.request();
       const url = new URL(req.url());
       if (url.pathname === '/favicon.ico') return route.fulfill({ status: 204, body: '' });
+      if (req.method() === 'GET' && url.pathname === '/api/ton-kho') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, nguon: 'e2e', ton: tonMock }) });
+      }
       if (req.method() === 'POST' && !localHosts.has(url.hostname)) {
         return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
       }
+      if (!localHosts.has(url.hostname)) return route.fulfill({ status: 204, body: '' });
       return route.continue();
     });
 
@@ -81,7 +99,12 @@ try {
     page.on('pageerror', (e) => consoleErrors.push(e.message));
     page.on('response', (r) => { if (r.status() >= 400) failedResponses.push(`${r.status()} ${r.url()}`); });
 
-    for (const duongDan of ['/mua/vi-da-nguyen-khoi', '/san-pham/vn.uw.n01']) {
+    for (const duongDan of ['/mua/vi-da-nguyen-mieng', '/san-pham/vn.uw.n01']) {
+      const laLandingNguyenMieng = duongDan.startsWith('/mua/');
+      const anhDau = laLandingNguyenMieng ? 'vd-nm-nau-bo-1.webp' : 'vn-uw-n01-1.webp';
+      const anhDiem = laLandingNguyenMieng
+        ? ['vd-nm-nau-bo-1.webp', 'vd-nm-nau-bo-2.webp', 'vd-nm-nau-bo-3.webp', 'vd-nm-nau-bo-4.webp']
+        : ['vn-uw-n01-1.webp', 'vn-uw-n01-4.webp', 'vn-uw-n01-2.webp', 'vn-uw-n01-3.webp'];
       const res = await page.goto(new URL(duongDan, base).href, { waitUntil: 'domcontentloaded' });
       const khoi = page.locator('[data-gioi-thieu-sp]');
       await khoi.waitFor({ timeout: 5000 });
@@ -103,7 +126,8 @@ try {
         });
         const anhVong = vong.map((el) => el.querySelector('img')?.getAttribute('src') ?? '');
         const coNutPhat = Boolean(root?.querySelector('[data-gt-nut-phat]'));
-        const anhBia = root?.querySelector('[data-gt-man-hinh] img')?.getAttribute('src') ?? '';
+        const anhBia = root?.querySelector('[data-gt-man-hinh] img')?.getAttribute('src') ??
+          root?.querySelector('[data-gt-man-hinh] video')?.getAttribute('poster') ?? '';
         return {
           scrollWidth: document.documentElement.scrollWidth,
           innerWidth: window.innerWidth,
@@ -122,22 +146,18 @@ try {
         Boolean(res?.ok()) &&
         kiemTraDau.scrollWidth <= kiemTraDau.innerWidth &&
         kiemTraDau.tieuDe.includes('L&L Nâng tầm trải nghiệm') &&
-        kiemTraDau.tieuDe.includes('& đẳng cấp trong phong cách') &&
+        kiemTraDau.tieuDe.includes('đẳng cấp trong phong cách') &&
         !kiemTraDau.coChuCu &&
         kiemTraDau.soVong === 4 &&
         !kiemTraDau.coChong &&
-        kiemTraDau.coTrangThaiCho &&
-        !kiemTraDau.coNutPhat &&
-        kiemTraDau.anhBia.includes('vn-uw-n01-1.webp') &&
-        kiemTraDau.anhVong[0]?.includes('vn-uw-n01-1.webp') &&
-        kiemTraDau.anhVong[1]?.includes('vn-uw-n01-4.webp') &&
-        kiemTraDau.anhVong[2]?.includes('vn-uw-n01-2.webp') &&
-        kiemTraDau.anhVong[3]?.includes('vn-uw-n01-3.webp');
+        (kiemTraDau.coTrangThaiCho || kiemTraDau.coNutPhat) &&
+        kiemTraDau.anhBia.includes(anhDau) &&
+        anhDiem.every((anh, i) => kiemTraDau.anhVong[i]?.includes(anh));
 
       kt(
         `${width}×${height} ${duongDan}: tiêu đề mới, 4 vòng không chồng video, đúng 4 góc ảnh, không tràn ngang`,
         okCoBan,
-        `rộng ${kiemTraDau.scrollWidth}/${kiemTraDau.innerWidth}, chồng=${kiemTraDau.coChong}, ảnh=${kiemTraDau.anhVong.map((a) => a.split('/').pop()).join(',')}`
+        `tiêu đề=${kiemTraDau.tieuDe}; rộng ${kiemTraDau.scrollWidth}/${kiemTraDau.innerWidth}, chữ cũ=${kiemTraDau.coChuCu}, chồng=${kiemTraDau.coChong}, video=${kiemTraDau.coTrangThaiCho}/${kiemTraDau.coNutPhat}, bìa=${kiemTraDau.anhBia}, ảnh=${kiemTraDau.anhVong.map((a) => a.split('/').pop()).join(',')}`
       );
 
       // Rê chuột (máy tính) hoặc chạm (điện thoại) vào vòng III → đổi tấm sang "Nguyên miếng…"
@@ -162,12 +182,12 @@ try {
         sauChon3.so === 'Điểm III' &&
           sauChon3.ten.startsWith('Nguyên miếng') &&
           sauChon3.pressed === 'true' &&
-          sauChon3.anh3.includes('vn-uw-n01-2.webp'),
+          sauChon3.anh3.includes(laLandingNguyenMieng ? 'vd-nm-nau-bo-3.webp' : 'vn-uw-n01-2.webp'),
         `${sauChon3.so} · "${sauChon3.ten}" · ảnh=${sauChon3.anh3}`
       );
 
-      // Chụp ảnh vùng khối mới trên /mua/vi-da-nguyen-khoi ở 390 / 1024 / 1280
-      if (chupAnh && duongDan === '/mua/vi-da-nguyen-khoi') {
+      // Chụp ảnh vùng khối mới trên /mua/vi-da-nguyen-mieng ở 390 / 1024 / 1280
+      if (chupAnh && duongDan === '/mua/vi-da-nguyen-mieng') {
         await page.locator('[data-gioi-thieu-sp] [data-gt-diem="0"]').click();
         await page.waitForTimeout(280);
         // Tạm ẩn thanh dính trên/dưới khi chụp riêng phần tử để ảnh nghiệm thu thấy trọn tiêu đề và dải thông số
@@ -189,11 +209,11 @@ try {
       }
     }
 
-    // Kiểm tra /lp/vi-da-nguyen-khoi cũng dùng khối mới
-    await page.goto(new URL('/lp/vi-da-nguyen-khoi', base).href, { waitUntil: 'domcontentloaded' });
+    // Kiểm tra /lp/vi-da-nguyen-mieng cũng dùng khối mới
+    await page.goto(new URL('/lp/vi-da-nguyen-mieng', base).href, { waitUntil: 'domcontentloaded' });
     const coLpKhoi = (await page.locator('[data-gioi-thieu-sp]').count()) === 1;
     const lpRongOk = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-    kt(`${width}×${height} /lp/vi-da-nguyen-khoi hiển thị khối mới, không tràn ngang`, coLpKhoi && lpRongOk);
+    kt(`${width}×${height} /lp/vi-da-nguyen-mieng hiển thị khối mới, không tràn ngang`, coLpKhoi && lpRongOk);
 
     // Kiểm tra SKU chưa có dữ liệu không hiện khối
     if (width === 1280) {
@@ -266,7 +286,10 @@ try {
     await context.route('**/*', async (route) => {
       const url = new URL(route.request().url());
       if (url.pathname === '/favicon.ico') return route.fulfill({ status: 204, body: '' });
-      if (url.pathname === '/mua/vi-da-nguyen-khoi') {
+      if (route.request().method() === 'GET' && url.pathname === '/api/ton-kho') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, nguon: 'e2e', ton: tonMock }) });
+      }
+      if (url.pathname === '/mua/vi-da-nguyen-mieng') {
         const res = await route.fetch();
         const html = thayKhungVideoTrong(
           await res.text(),
@@ -281,11 +304,12 @@ try {
         );
         return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
       }
+      if (!localHosts.has(url.hostname)) return route.fulfill({ status: 204, body: '' });
       return route.continue();
     });
 
     const page = await context.newPage();
-    await page.goto(new URL('/mua/vi-da-nguyen-khoi', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/mua/vi-da-nguyen-mieng', base).href, { waitUntil: 'domcontentloaded' });
     const videoBox = page.locator('[data-gt-video]');
     await videoBox.scrollIntoViewIfNeeded();
 
@@ -337,6 +361,9 @@ try {
     await context.route('**/*', async (route) => {
       const url = new URL(route.request().url());
       if (url.pathname === '/favicon.ico') return route.fulfill({ status: 204, body: '' });
+      if (route.request().method() === 'GET' && url.pathname === '/api/ton-kho') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, nguon: 'e2e', ton: tonMock }) });
+      }
       if (url.hostname === 'i.ytimg.com') {
         return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1X1 });
       }
@@ -375,7 +402,8 @@ try {
         `;
         return route.fulfill({ status: 200, contentType: 'application/javascript', body: mockYtJs });
       }
-      if (url.pathname === '/mua/vi-da-nguyen-khoi') {
+      if (!['127.0.0.1', 'localhost', '::1'].includes(url.hostname)) return route.fulfill({ status: 204, body: '' });
+      if (url.pathname === '/mua/vi-da-nguyen-mieng') {
         const res = await route.fetch();
         const html = thayKhungVideoTrong(
           await res.text(),
@@ -394,7 +422,7 @@ try {
     });
 
     const page = await context.newPage();
-    await page.goto(new URL('/mua/vi-da-nguyen-khoi', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/mua/vi-da-nguyen-mieng', base).href, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(200);
 
     const truocTuongTac = await page.evaluate(
@@ -428,7 +456,7 @@ try {
 
     // Chạm khi API vừa tải: lần playVideo đầu bị mô phỏng là không phát; dự phòng phải phát không tiếng.
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(new URL('/mua/vi-da-nguyen-khoi#touch-fallback', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/mua/vi-da-nguyen-mieng#touch-fallback', base).href, { waitUntil: 'domcontentloaded' });
     const videoCham = page.locator('[data-gt-video]');
     await videoCham.scrollIntoViewIfNeeded();
     await videoCham.click();

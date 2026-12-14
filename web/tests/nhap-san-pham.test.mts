@@ -12,11 +12,11 @@ import { tenMauThuong } from '../tools/san-pham/ten-mau.mjs';
 const sku = 'TEST.A01';
 const colsSp = ['Thao tác', 'Áp dụng web', 'Mã SKU', 'Tên', 'Danh mục', 'Giá bán', 'Giá gốc', 'Size', 'Chất liệu', 'Khắc tên', 'Kích thước & mô tả thật', 'Xuất xứ', 'Video/ghi chú'];
 const colsColor = ['Mã SKU', 'Thứ tự màu', 'Tên màu', 'Tồn kho màu', 'Thư mục ảnh', 'Số ảnh tìm thấy', 'Trạng thái'];
-async function setup({ colors = 3, count = 4, productRows, includeImages = true } = {}) {
+async function setup({ colors = 3, count = 4, productRows, includeImages = true, videoExisting = '' } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'll-m8-'));
   fs.mkdirSync(path.join(root, 'products'), { recursive: true });
   fs.mkdirSync(path.join(root, 'products/anh'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'products/products.csv'), 'sku,ten,danh_muc,gia_ban,gia_goc,mau,size,chat_lieu,ton_kho,khac_ten,anh,video,mo_ta_ngan,xuat_xu\r\nOLD.01,Old,Ví da nam,100,,,,Da,5,khong,old.webp,,Mô tả,VN\r\n');
+  fs.writeFileSync(path.join(root, 'products/products.csv'), `sku,ten,danh_muc,gia_ban,gia_goc,mau,size,chat_lieu,ton_kho,khac_ten,anh,video,mo_ta_ngan,xuat_xu\r\nOLD.01,Old,Ví da nam,100,,,,Da,5,khong,old.webp,,Mô tả,VN\r\n${videoExisting ? `${sku},Tên cũ,Ví da nam,490000,,Đen,,Da,3,khong,old.webp,${videoExisting},Mô tả cũ,VN\r\n` : ''}`);
   fs.writeFileSync(path.join(root, 'products/mau-anh.csv'), 'sku,mau,thu_tu,ton_kho,anh\r\nOLD.01,Đen,1,5,old.webp\r\n');
   const wb = new ExcelJS.Workbook();
   const sp = wb.addWorksheet('SanPham'); sp.addRow(colsSp);
@@ -57,6 +57,16 @@ test('ảnh được sắp theo số, gồm trường hợp 7 ảnh và 10 sau 9
   await nhapBang(ten);
   const tenImgs = readCsv(path.join(ten.root, 'products/mau-anh.csv')).find((p) => p.sku === sku)!.anh.split('|');
   assert.deepEqual(tenImgs.map((name) => Number(name.match(/-(\d+)\.webp$/)?.[1])), [1,2,3,4,5,6,7,8,9,10]);
+});
+
+test('Video/ghi chú để trống giữ video cũ; XOA chủ động xóa video', async () => {
+  const giữ = await setup({ videoExisting: 'video-cu.mp4', productRows: [['Sửa', 'Có', sku, 'Ví thử nghiệm', 'Ví da nam', 490000, null, '', 'Da bò', 'Không', 'Kích thước mẫu', 'Việt Nam', '']] });
+  await nhapBang(giữ);
+  assert.equal(readCsv(path.join(giữ.root, 'products/products.csv')).find((p) => p.sku === sku)?.video, 'video-cu.mp4');
+
+  const xoa = await setup({ videoExisting: 'video-cu.mp4', productRows: [['Sửa', 'Có', sku, 'Ví thử nghiệm', 'Ví da nam', 490000, null, '', 'Da bò', 'Không', 'Kích thước mẫu', 'Việt Nam', 'XOA']] });
+  await nhapBang(xoa);
+  assert.equal(readCsv(path.join(xoa.root, 'products/products.csv')).find((p) => p.sku === sku)?.video, '');
 });
 
 test('2 màu không lên; sản phẩm cũ giữ nguyên và báo thiếu màu', async () => {
