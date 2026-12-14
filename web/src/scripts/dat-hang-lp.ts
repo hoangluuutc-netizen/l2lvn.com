@@ -174,9 +174,9 @@ export async function khoiTaoLandingPage() {
   const elThanhToanCopy = $('[data-lp-thanh-toan-copy]');
   const elNutDat = $<HTMLButtonElement>('[data-lp-nut-dat]');
   const elTomTatDong = form.querySelector<HTMLElement>('[data-lp-tom-tat-dong]');
-  const elKhungMuaKem = form.querySelector<HTMLElement>('[data-lp-mua-kem]');
-  const elDsMuaKem = form.querySelector<HTMLElement>('[data-lp-mua-kem-ds]');
-  const elLoiMoiMuaThem = form.querySelector<HTMLElement>('[data-lp-loi-moi-mua-them]');
+  const elKhungMuaKem = document.querySelector<HTMLElement>('[data-lp-mua-kem]');
+  const elDsMuaKem = document.querySelector<HTMLElement>('[data-lp-mua-kem-ds]');
+  const elLoiMoiMuaThem = document.querySelector<HTMLElement>('[data-lp-loi-moi-mua-them]');
   const stickyGia = document.querySelector<HTMLElement>('[data-sticky-gia]');
   let maGiamGia = '';
   const oMaGiamGia = form.querySelector<HTMLInputElement>('[data-lp-ma-giam-gia]');
