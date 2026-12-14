@@ -63,3 +63,4 @@
 - 14/12/2026 · LL-M15 (Codex): KV hỏng không mất đơn, mã đơn giữ chỗ + giờ Việt Nam, kiểm tồn theo tổng, giới hạn 5 đơn/IP/10 phút, bẫy bot, _routes.json, đổi tên 4 ví, nút gọi và ô chọn màu trên di động. Claude chạy lại: test 141/141, build 32 trang, 6 e2e đạt. Chủ shop duyệt đẩy.
 - 14/12/2026 · LL-M16 (Codex) rà soát nội dung/pháp lý + video dọc riêng cho VD-NM (`vi-nguyen-mieng-doc.mp4`, khung 9:16); test 142/142, build 32 trang, 6 e2e đạt; chủ shop duyệt đẩy cả hai.
 - 14/12/2026 · LL-M17: khối Thường được mua kèm tách khỏi form, đặt dưới phần đặt hàng và trên Câu hỏi thường gặp (/mua/, /lp/). Test 142/142, e2e đạt (build PUBLIC_DUNG_API_DON=1).
+- 14/12/2026 · LL-M19: thêm CI unit test/build, lưu lịch sử HANDOVER và rút gọn hiện trạng; `npm ci --offline` đạt trên bản sao, npm audit/audit fix chờ kết nối registry. Chưa commit/push.
