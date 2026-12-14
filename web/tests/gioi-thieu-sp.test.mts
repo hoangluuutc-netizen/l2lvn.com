@@ -134,21 +134,19 @@ describe('Khối giới thiệu sản phẩm (gioi-thieu-sp)', () => {
     });
   });
 
-  test('HTML build gắn khối mới đúng ở /mua, /lp, /san-pham/vn.uw.n01 và ẩn ở 3 SKU khác', (t) => {
+  test('HTML build gắn khối mới đúng ở /mua, /san-pham/vn.uw.n01 và ẩn ở 3 SKU khác', (t) => {
     const dist = path.join(process.cwd(), 'dist');
     const muaFile = path.join(dist, 'mua', 'vi-da-nguyen-mieng.html');
-    const lpFile = path.join(dist, 'lp', 'vi-da-nguyen-mieng.html');
     const spCoFile = path.join(dist, 'san-pham', 'vn.uw.n01.html');
     const spKhongFile = path.join(dist, 'san-pham', 'td.d01.html');
 
-    if (!fs.existsSync(muaFile) || !fs.existsSync(lpFile) || !fs.existsSync(spCoFile)) {
+    if (!fs.existsSync(muaFile) || !fs.existsSync(spCoFile)) {
       t.skip('Chạy npm run build trước để kiểm tra HTML build.');
       return;
     }
 
     for (const file of [
       muaFile,
-      lpFile,
       spCoFile,
       path.join(dist, 'san-pham', 'vd-nm.html'),
       path.join(dist, 'san-pham', 'vd-sv.html'),

@@ -202,6 +202,11 @@ if (goc) {
     if (sap.value === 'gia-giam') ds.sort((a, b) => +b.dataset.giaSo! - +a.dataset.giaSo!);
     luoi.append(...ds);
     luoi.dataset.soLuong = n <= 1 ? '1' : n === 2 ? '2' : 'nhieu';
+    const hien = ds.filter((t) => !t.hidden);
+    for (const t of ds) delete t.dataset.theCuoiLe;
+    if (hien.length >= 3 && hien.length % 2 === 1) {
+      hien[hien.length - 1]!.dataset.theCuoiLe = '1';
+    }
     goc.querySelectorAll('[data-dem-kq]').forEach((e) => (e.textContent = String(n)));
     goc.querySelector('[data-trong]')?.classList.toggle('hidden', n > 0);
     const count = Object.values(chon).flat().length;

@@ -23,6 +23,7 @@ const {
 } = Astro.props;
 
 const mucSoLuong = ds.length <= 1 ? '1' : ds.length === 2 ? '2' : 'nhieu';
+const coTheCuoiLe = !vuotDiDong && ds.length >= 3 && ds.length % 2 === 1;
 ---
 <div
   data-luoi-sp
@@ -33,6 +34,6 @@ const mucSoLuong = ds.length <= 1 ? '1' : ds.length === 2 ? '2' : 'nhieu';
   class:list={['luoi-sp', lopThem]}
 >
   {ds.map((sp, i) => (
-    <TheSanPham sp={sp} uuTien={i < uuTienDau} chuyenTrang={chuyenTrang} />
+    <TheSanPham sp={sp} uuTien={i < uuTienDau} chuyenTrang={chuyenTrang} theCuoiLe={coTheCuoiLe && i === ds.length - 1} />
   ))}
 </div>

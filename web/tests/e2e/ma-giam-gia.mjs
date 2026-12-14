@@ -72,6 +72,7 @@ try {
     if (width === 390) {
       await page.locator('[data-lp-form] input[name="hoTen"]').fill('Khách kiểm thử');
       await page.locator('[data-lp-form] input[name="sdt"]').fill('0353458838');
+      await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="tinh"] option').length > 1, { timeout: 5000 });
       await page.locator('[data-lp-form] select[name="tinh"]').selectOption({ index: 1 });
       await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="xa"] option').length > 1);
       await page.locator('[data-lp-form] select[name="xa"]').selectOption({ index: 1 });

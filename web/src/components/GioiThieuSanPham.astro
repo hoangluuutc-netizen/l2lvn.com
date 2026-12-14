@@ -27,15 +27,23 @@ const videoDoc = nguonVideo.loai === 'mp4' && /-doc\.(mp4|webm)$/i.test(nguonVid
 const anhBiaVideo =
   nguonVideo.loai === 'mp4' && videoDoc ? nguonVideo.src.replace(/\.(mp4|webm)$/i, '.webp') : anhBiaMacDinh;
 
-const dsDiem = duLieu.diem.map((d, idx) => ({
-  idx,
-  soLaMa: SO_LA_MA[idx],
-  anhSrc: sp.anh[d.anh],
-  tieuDe: d.tieuDe,
-  tenVong: d.tenVong ?? d.tieuDe,
-  moTa: d.moTa,
-  thongSo: d.thongSo ?? [],
-}));
+const TRANSPARENT_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+const dsDiem = duLieu.diem.map((d, idx) => {
+  const anhSrc = sp.anh[d.anh];
+  const meta = thuocTinhAnh(anhSrc, 384, 384, '(max-width: 820px) 22vw, 200px');
+  return {
+    idx,
+    soLaMa: SO_LA_MA[idx],
+    anhSrc,
+    anhMeta: meta,
+    tieuDe: d.tieuDe,
+    tenVong: d.tenVong ?? d.tieuDe,
+    moTa: d.moTa,
+    thongSo: d.thongSo ?? [],
+  };
+});
+const metaBiaMacDinh = thuocTinhAnh(anhBiaMacDinh, 800, 450, '(max-width: 820px) 92vw, 600px');
 
 const diemDau = dsDiem[0];
 const duLieuJsonAnToan = JSON.stringify(
@@ -76,10 +84,16 @@ const duLieuJsonAnToan = JSON.stringify(
           <span class="gt-tron">
             <span class="gt-anh-tron">
               <img
-                src={d.anhSrc}
-                {...thuocTinhAnh(d.anhSrc, 384, 384, '(max-width: 820px) 22vw, 200px')}
+                src={TRANSPARENT_PX}
+                data-gt-src={d.anhSrc}
+                data-gt-srcset={d.anhMeta.srcset}
+                data-gt-sizes={d.anhMeta.sizes}
+                width={d.anhMeta.width}
+                height={d.anhMeta.height}
                 alt={`${tenNgan} — ${d.tieuDe}`}
                 loading="lazy"
+                decoding="async"
+                fetchpriority="low"
               />
             </span>
             <span class="gt-so">{d.soLaMa}</span>
@@ -102,10 +116,16 @@ const duLieuJsonAnToan = JSON.stringify(
             >
               <div class="gt-man-hinh" data-gt-man-hinh>
                 <img
-                  src={anhBiaMacDinh}
-                  {...thuocTinhAnh(anhBiaMacDinh, 800, 450, '(max-width: 820px) 92vw, 600px')}
+                  src={TRANSPARENT_PX}
+                  data-gt-src={anhBiaMacDinh}
+                  data-gt-srcset={metaBiaMacDinh.srcset}
+                  data-gt-sizes={metaBiaMacDinh.sizes}
+                  width={metaBiaMacDinh.width}
+                  height={metaBiaMacDinh.height}
                   alt={`${tenNgan} — ảnh giới thiệu`}
                   loading="lazy"
+                  decoding="async"
+                  fetchpriority="low"
                   class="gt-anh-troi"
                 />
               </div>
@@ -133,7 +153,7 @@ const duLieuJsonAnToan = JSON.stringify(
                   <video
                     data-gt-video-el
                     src={nguonVideo.src}
-                    poster={anhBiaVideo}
+                    data-gt-poster={anhBiaVideo}
                     playsinline
                     preload="none"
                   />
@@ -203,8 +223,57 @@ const duLieuJsonAnToan = JSON.stringify(
 </section>
 
 <script>
-  import { khoiTaoTatCaGioiThieuSp } from '../scripts/gioi-thieu-sp';
-  khoiTaoTatCaGioiThieuSp();
+  const napTaiNguyenGt = (root: HTMLElement) => {
+    root.querySelectorAll<HTMLImageElement>('img[data-gt-src]').forEach((img) => {
+      const src = img.dataset.gtSrc;
+      if (src) {
+        img.src = src;
+        delete img.dataset.gtSrc;
+      }
+      if (img.dataset.gtSrcset) {
+        img.srcset = img.dataset.gtSrcset;
+        delete img.dataset.gtSrcset;
+      }
+      if (img.dataset.gtSizes) {
+        img.sizes = img.dataset.gtSizes;
+        delete img.dataset.gtSizes;
+      }
+    });
+    root.querySelectorAll<HTMLVideoElement>('video[data-gt-poster]').forEach((v) => {
+      const poster = v.dataset.gtPoster;
+      if (poster) {
+        v.poster = poster;
+        delete v.dataset.gtPoster;
+      }
+    });
+  };
+
+  let gtModPromise: Promise<typeof import('../scripts/gioi-thieu-sp')> | null = null;
+  const kichHoatGt = (root: HTMLElement) => {
+    napTaiNguyenGt(root);
+    gtModPromise ??= import('../scripts/gioi-thieu-sp');
+    gtModPromise.then((m) => m.khoiTaoGioiThieuSp(root)).catch(() => {});
+  };
+
+  const dsGt = [...document.querySelectorAll<HTMLElement>('[data-gioi-thieu-sp]')];
+  if (dsGt.length) {
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            const el = e.target as HTMLElement;
+            obs.unobserve(el);
+            kichHoatGt(el);
+          }
+        },
+        { rootMargin: '100px 0px' }
+      );
+      dsGt.forEach((el) => obs.observe(el));
+    } else {
+      dsGt.forEach(kichHoatGt);
+    }
+  }
 </script>
 
 <style>

@@ -39,18 +39,24 @@ describe('Landing Page Hướng C (VD-NM)', () => {
     assert.doesNotMatch(JSON.stringify(lp), /100%|tốt nhất|số 1|cao cấp nhất|rẻ nhất|bền vĩnh viễn/i);
   });
 
-  test('HTML build /mua/vi-da-nguyen-mieng và /lp/vi-da-nguyen-mieng đạt cấu trúc và luật nội dung', (t) => {
+  test('HTML build /mua/vi-da-nguyen-mieng đạt cấu trúc, tốc độ LCP, chuyển hướng /lp/ và lọc sitemap', (t) => {
     const dist = path.join(process.cwd(), 'dist');
     const muaFile = path.join(dist, 'mua', 'vi-da-nguyen-mieng.html');
     const lpFile = path.join(dist, 'lp', 'vi-da-nguyen-mieng.html');
-    if (!fs.existsSync(muaFile) || !fs.existsSync(lpFile)) {
+    if (!fs.existsSync(muaFile)) {
       t.skip('Chạy npm run build để kiểm tra HTML Landing Page.');
       return;
     }
 
+    assert.equal(fs.existsSync(lpFile), false, 'không được sinh trang tĩnh /lp/ để _redirects 301 sang /mua/ hoạt động');
+
     const muaHtml = fs.readFileSync(muaFile, 'utf8');
+    const muaHead = muaHtml.match(/<head[\s\S]*?<\/head>/)?.[0] ?? '';
     const muaMain = muaHtml.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
     assert.match(muaHtml, /<meta name="robots" content="noindex, nofollow"/);
+    assert.match(muaHead, /rel="preload"[^>]*as="image"[^>]*lp-vd-nm-bia\.webp/);
+    assert.ok(muaMain.includes('lp-vd-nm-bia-390.webp 390w'), 'thiếu srcset 390w cho ảnh LCP');
+    assert.ok(muaMain.includes('lp-vd-nm-bia-768.webp 768w'), 'thiếu srcset 768w cho ảnh LCP');
     assert.match(muaMain, /<h1[^>]*>[\s\S]*?Ví da bò nguyên miếng, không đường may[\s\S]*?<\/h1>/);
     assert.ok(muaMain.includes(giaVN(sp.giaBan)), `thiếu giá bán ${giaVN(sp.giaBan)}`);
     if (sp.giaGoc && sp.giaGoc > sp.giaBan) {
@@ -68,20 +74,28 @@ describe('Landing Page Hướng C (VD-NM)', () => {
       assert.ok(muaMain.includes(`vd-nm-nau-bo-${n}.webp`), `thiếu ảnh vd-nm-nau-bo-${n}.webp`);
     }
 
-    const lpHtml = fs.readFileSync(lpFile, 'utf8');
-    assert.doesNotMatch(lpHtml, /name="robots" content="noindex/);
-    assert.match(lpHtml, /data-lp-form/);
-    assert.match(lpHtml, /name="dongY"[^>]*checked|checked[^>]*name="dongY"/);
     assert.match(muaMain, /name="dongY"[^>]*checked|checked[^>]*name="dongY"/);
     assert.match(muaMain, /<details[^>]*data-lp-tuy-chon(?![^>]*\bopen\b)/);
-    assert.match(lpHtml, /<details[^>]*data-lp-tuy-chon(?![^>]*\bopen\b)/);
     assert.match(muaMain, /autocomplete="name"/);
     assert.match(muaMain, /autocomplete="tel"/);
     assert.match(muaMain, /autocomplete="street-address"/);
     assert.match(muaMain, /href="\/chinh-sach\/bao-mat"/);
 
+    // Kiểm tra _redirects chuyển /lp/* sang /mua/:splat 301 và sitemap không chứa /mua/ hoặc /lp/
+    const redirects = fs.readFileSync(path.join(dist, '_redirects'), 'utf8');
+    assert.match(redirects, /^\/lp\/vi-da-nguyen-khoi\s+\/mua\/vi-da-nguyen-mieng\s+301$/m);
+    assert.match(redirects, /^\/lp\/\*\s+\/mua\/:splat\s+301$/m);
+
+    const xmlFiles = fs.readdirSync(dist).filter((name) => /^sitemap.*\.xml$/i.test(name));
+    assert.ok(xmlFiles.length > 0, 'thiếu sitemap');
+    for (const name of xmlFiles) {
+      const xml = fs.readFileSync(path.join(dist, name), 'utf8');
+      assert.doesNotMatch(xml, /\/mua\//, `${name} không được chứa /mua/`);
+      assert.doesNotMatch(xml, /\/lp\//, `${name} không được chứa /lp/`);
+    }
+
     // Xác nhận Meta Pixel 2042895606402843 nằm trong <head> trên cả Landing Page lẫn trang chính
-    for (const rel of ['index.html', 'mua/vi-da-nguyen-mieng.html', 'lp/vi-da-nguyen-mieng.html', 'san-pham/vd-nm.html']) {
+    for (const rel of ['index.html', 'mua/vi-da-nguyen-mieng.html', 'san-pham/vd-nm.html']) {
       const f = path.join(dist, rel);
       const head = fs.readFileSync(f, 'utf8').match(/<head[\s\S]*?<\/head>/)?.[0] ?? '';
       assert.ok(head.includes("fbq('init','2042895606402843')"), `${rel} thiếu fbq init Meta Pixel`);

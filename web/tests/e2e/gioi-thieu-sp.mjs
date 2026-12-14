@@ -210,11 +210,7 @@ try {
       }
     }
 
-    // Kiểm tra /lp/vi-da-nguyen-mieng cũng dùng khối mới
-    await page.goto(new URL('/lp/vi-da-nguyen-mieng', base).href, { waitUntil: 'domcontentloaded' });
-    const coLpKhoi = (await page.locator('[data-gioi-thieu-sp]').count()) === 1;
-    const lpRongOk = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-    kt(`${width}×${height} /lp/vi-da-nguyen-mieng hiển thị khối mới, không tràn ngang`, coLpKhoi && lpRongOk);
+    // /lp/ đã gộp về /mua/ bằng chuyển hướng 301 trong _redirects (không sinh trang riêng)
 
     // Kiểm tra SKU chưa có dữ liệu không hiện khối
     if (width === 1280) {

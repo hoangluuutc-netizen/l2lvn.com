@@ -154,11 +154,34 @@ try {
       kt(`${width}px form bảo mật, kiểm mã giảm giá và gửi đơn`, checkoutReady && validationShown && consentRequired && stillOnCheckout && maSaiBaoLoi && maDaApDung && tongTruocMa !== tongSauMa && fakeOrderSaved && botTrap.ariaHidden && botTrap.offscreen && botTrap.tabIndex === -1 && payloadCheckout?.website === '', `form=${checkoutReady}; lỗi form=${validationShown}; mã sai=${maSaiBaoLoi}; mã áp dụng=${maDaApDung}; bẫy ẩn/tab=${botTrap.ariaHidden}/${botTrap.offscreen}/${botTrap.tabIndex}; website=${JSON.stringify(payloadCheckout?.website)}; payload=${fakeOrderSaved}`);
     }
     if (width === 390) {
-      await page.goto(new URL('/lp/vi-da-nguyen-mieng', base).href, { waitUntil: 'domcontentloaded' });
+      // Kiểm tra đầu trang gọn (<= 12% chiều cao màn) và lưới sản phẩm lẻ không hở ô trên trang chủ & tìm kiếm
+      for (const gridUrl of ['/', '/tim-kiem']) {
+        await page.goto(new URL(gridUrl, base).href, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(250);
+        const gridInfo = await page.evaluate(() => {
+          const mainTop = Math.round(document.querySelector('main')?.getBoundingClientRect().top ?? 999);
+          const cards = [...document.querySelectorAll('[data-the-sp]')].filter((el) => !el.hidden);
+          const widths = cards.map((el) => Math.round(el.getBoundingClientRect().width));
+          const containerW = cards[0]?.parentElement ? Math.round(cards[0].parentElement.getBoundingClientRect().width) : 0;
+          return { mainTop, count: cards.length, widths, containerW };
+        });
+        const leKhongHo = gridInfo.count % 2 === 1 && gridInfo.count >= 3
+          ? gridInfo.widths.at(-1) >= gridInfo.containerW - 4
+          : true;
+        kt(
+          `390px ${gridUrl}: đầu trang gọn ≤ 12% màn hình và lưới ${gridInfo.count} SP không hở ô`,
+          gridInfo.mainTop <= Math.round(height * 0.12) && leKhongHo,
+          `mainTop=${gridInfo.mainTop}/${height}, widths=${gridInfo.widths.join(',')}/${gridInfo.containerW}`
+        );
+      }
+
+      await page.goto(new URL('/mua/vi-da-nguyen-mieng', base).href, { waitUntil: 'domcontentloaded' });
       await page.locator('[data-lp-form]').waitFor();
+      await page.evaluate(() => document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
       const lpConsentDefaultChecked = await page.locator('[data-lp-form] input[name="dongY"]').isChecked();
       await page.locator('input[name="hoTen"]').fill('Khách kiểm thử');
       await page.locator('input[name="sdt"]').fill('0353458838');
+      await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="tinh"] option').length > 1, { timeout: 5000 });
       await page.locator('select[name="tinh"]').selectOption({ index: 1 });
       await page.waitForFunction(() => document.querySelectorAll('select[name="xa"] option').length > 1);
       await page.locator('select[name="xa"]').selectOption({ index: 1 });
@@ -166,7 +189,7 @@ try {
       await page.locator('[data-lp-form] input[name="dongY"]').uncheck();
       await page.locator('[data-lp-nut-dat]').click();
       const lpConsentRequired = await page.locator('[data-loi="dongY"]').evaluate((el) => !el.classList.contains('hidden') && Boolean(el.textContent?.trim()));
-      const lpStayedOnForm = new URL(page.url()).pathname.startsWith('/lp/');
+      const lpStayedOnForm = new URL(page.url()).pathname.startsWith('/mua/');
       await page.locator('[data-lp-form] input[name="dongY"]').check();
       const lpTrap = page.locator('[data-lp-form] input[name="website"]');
       const lpBotTrapHidden = await lpTrap.evaluate((el) => el.tabIndex === -1 && el.closest('[aria-hidden="true"]') !== null && el.getBoundingClientRect().left < -1000);
@@ -179,7 +202,7 @@ try {
       await page.locator('[data-lp-nut-dat]').click();
       await page.waitForURL('**/cam-on', { timeout: 10000 });
       const payloadLanding = payloadsDon.at(-1);
-      kt('LP tích sẵn đồng ý, kiểm tra lỗi, gửi đơn giả với website rỗng và bẫy không hiện/tab được', lpConsentDefaultChecked && lpConsentRequired && lpStayedOnForm && lpBotTrapHidden && payloadLanding?.website === '', `mặc định=${lpConsentDefaultChecked}; lỗi=${lpConsentRequired}; còn form=${lpStayedOnForm}; bẫy=${lpBotTrapHidden}; website=${JSON.stringify(payloadLanding?.website)}`);
+      kt('LP /mua tích sẵn đồng ý, kiểm tra lỗi, gửi đơn giả với website rỗng và bẫy không hiện/tab được', lpConsentDefaultChecked && lpConsentRequired && lpStayedOnForm && lpBotTrapHidden && payloadLanding?.website === '', `mặc định=${lpConsentDefaultChecked}; lỗi=${lpConsentRequired}; còn form=${lpStayedOnForm}; bẫy=${lpBotTrapHidden}; website=${JSON.stringify(payloadLanding?.website)}`);
     }
     kt(`${width}px không có lỗi trình duyệt`, consoleErrors.length === 0 && failedResponses.length === 0, [...consoleErrors, ...failedResponses].join(' | '));
     await context.close();

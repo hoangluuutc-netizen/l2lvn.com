@@ -3,8 +3,8 @@ import HinhMinhHoa from './HinhMinhHoa.astro';
 import { giaVN, maMau, khoangGiaCua, nhanSize, taoUrlTheoMau, type SanPham } from '../lib/san-pham';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
 import { chu } from '../lib/sua-chu-toan-trang';
-interface Props { sp: SanPham; uuTien?: boolean; chuyenTrang?: boolean; mauUuTien?: string }
-const { sp, uuTien = false, chuyenTrang = true, mauUuTien } = Astro.props;
+interface Props { sp: SanPham; uuTien?: boolean; chuyenTrang?: boolean; mauUuTien?: string; theCuoiLe?: boolean }
+const { sp, uuTien = false, chuyenTrang = true, mauUuTien, theCuoiLe = false } = Astro.props;
 const hetHang = sp.tonKho <= 0;
 const sizeText = nhanSize(sp);
 const bienThe = sp.bienThe.length ? sp.bienThe : [];
@@ -24,6 +24,7 @@ const soMauThem = Math.max(0, bienThe.length - 4);
 <article
   class="the-sang group relative flex flex-col border border-[#D4CEC3] bg-[#F8F6F1]"
   data-the-sp
+  data-the-cuoi-le={theCuoiLe ? '1' : undefined}
   data-ten={sp.ten.toLowerCase()}
   data-danh-muc={sp.danhMuc.slug}
   data-gia={khoangGiaCua(sp)}
@@ -166,3 +167,29 @@ const soMauThem = Math.max(0, bienThe.length - 4);
     });
   }
 </script>
+
+<style is:global>
+  @media (max-width: 767px) {
+    /* Lưới 2 cột mobile với số thẻ lẻ (>= 3): thẻ cuối chiếm trọn hàng dạng thẻ ngang gọn, không để ô trống */
+    .grid-cols-2 > article[data-the-sp]:nth-of-type(odd):last-of-type:not(:first-of-type),
+    .luoi-sp:not([data-vuot-di-dong="1"]):not([data-so-luong="1"]) > article[data-the-sp][data-the-cuoi-le="1"] {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    }
+    .grid-cols-2 > article[data-the-sp]:nth-of-type(odd):last-of-type:not(:first-of-type) .the-sp-anh,
+    .luoi-sp:not([data-vuot-di-dong="1"]):not([data-so-luong="1"]) > article[data-the-sp][data-the-cuoi-le="1"] .the-sp-anh {
+      width: 100%;
+      height: 100%;
+      min-height: 148px;
+      aspect-ratio: auto;
+      border-bottom: 0;
+      border-right: 1px solid #D4CEC3;
+    }
+    .grid-cols-2 > article[data-the-sp]:nth-of-type(odd):last-of-type:not(:first-of-type) .the-sp-than,
+    .luoi-sp:not([data-vuot-di-dong="1"]):not([data-so-luong="1"]) > article[data-the-sp][data-the-cuoi-le="1"] .the-sp-than {
+      justify-content: center;
+      padding: 0.875rem 1rem;
+    }
+  }
+</style>

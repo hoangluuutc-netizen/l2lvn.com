@@ -1,5 +1,5 @@
 ---
-// Form đặt hàng 1 bước dùng chung cho Landing Page (/lp/[slug] và /mua/[slug]).
+// Form đặt hàng 1 bước cho trang Landing Page (/mua/[slug]).
 // Gọn trong 1 màn hình (390×700 và 1280×800), ô đồng ý tích sẵn (vẫn bỏ tích được),
 // gom tùy chọn vào <details> tự mở khi đã có giá trị, giữ nguyên tính combo/Pixel/UTM/CO_DAT_HANG.
 import { tinhGiaComboLP, type CauHinhLP } from '../lib/landing-pages';
@@ -46,7 +46,7 @@ const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.m
       <p class="shrink-0 text-xs font-semibold text-dasang">Nhanh 30 giây</p>
     </div>
 
-    <!-- Khối chọn gói ưu đãi (hiện ở /lp/, ẩn ở /mua/ nhưng giữ DOM để đồng bộ 2 chiều) -->
+    <!-- Khối chọn gói ưu đãi (ẩn ở /mua/ nhưng giữ DOM để đồng bộ 2 chiều với khối chọn gói phía trên) -->
     <div class:list={[anGoiChonNhanh ? 'hidden' : 'mt-2.5']}>
       <p class="text-xs font-semibold uppercase tracking-[0.12em] text-than">1. Chọn gói ưu đãi</p>
       <div class="mt-1.5 space-y-1.5">

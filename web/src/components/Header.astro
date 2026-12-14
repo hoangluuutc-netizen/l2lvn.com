@@ -52,17 +52,17 @@ if (mucTuiCap.length > 1) {
 )}
 
 <!-- Thanh thông báo đầu trang chuẩn thông điệp L&L -->
-<div class="border-b border-trang/20 bg-dasam px-3 py-2 text-center text-xs leading-snug text-[#DDD6C8] sm:px-4 sm:py-2.5">
-  <div class="khung flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 px-0 tracking-normal sm:px-4 xl:flex-nowrap">
-    <span class="font-serif text-[14px] font-bold leading-tight text-[#D9B872] sm:text-base xl:whitespace-nowrap" data-sua-chu="thongBaoVe1">{GIAO_DIEN.noiDung.thongBaoVe1}</span>
+<div class="header-thong-bao border-b border-trang/20 bg-dasam px-3 py-1 text-center text-xs leading-tight text-[#DDD6C8] md:px-4 md:py-2.5 md:leading-snug">
+  <div class="khung flex items-center justify-center gap-x-2.5 gap-y-0.5 px-0 tracking-normal md:flex-wrap md:px-4 xl:flex-nowrap">
+    <span class="header-tb-ve1 font-serif text-[14px] font-bold leading-tight text-[#D9B872] sm:text-base xl:whitespace-nowrap" data-sua-chu="thongBaoVe1">{GIAO_DIEN.noiDung.thongBaoVe1}</span>
     <span class="hidden shrink-0 text-trang xl:inline" aria-hidden="true">✦</span>
-    <span class="shrink-0 font-medium leading-tight text-[#F5F0E6] xl:whitespace-nowrap" data-sua-chu="thongBaoVe2">{GIAO_DIEN.noiDung.thongBaoVe2}</span>
+    <span class="header-tb-ve2 shrink-0 font-medium leading-tight text-[#F5F0E6] xl:whitespace-nowrap" data-sua-chu="thongBaoVe2">{GIAO_DIEN.noiDung.thongBaoVe2}</span>
   </div>
 </div>
 
-<header data-dau-trang class="sticky top-0 z-30 text-[#F5F0E6]">
+<header data-dau-trang data-thu="1" class="sticky top-0 z-30 text-[#F5F0E6]">
   <div class="header-hang-tren relative z-20 border-b border-trang/35 bg-than/98 backdrop-blur-md">
-  <div class="khung flex h-[74px] items-center gap-2 sm:h-20 xl:gap-4">
+  <div class="khung flex h-[52px] items-center gap-1.5 md:h-20 md:gap-2 xl:gap-4">
     <Logo />
 
     <nav aria-label="Điều hướng chính" class="ml-1 hidden shrink-0 items-center gap-0.5 xl:ml-3 xl:gap-1.5 lg:flex">
@@ -142,7 +142,7 @@ if (mucTuiCap.length > 1) {
       </a>
     </nav>
 
-    <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+    <div class="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5 md:gap-2">
       <form action="/tim-kiem" method="get" role="search" class="hidden md:block">
         <label class="relative block w-28 xl:w-36 2xl:w-44">
           <span class="sr-only">Tìm sản phẩm đồ da cao cấp</span>
@@ -157,14 +157,25 @@ if (mucTuiCap.length > 1) {
         </label>
       </form>
 
+      <button
+        type="button"
+        data-mo-tim
+        aria-expanded="false"
+        aria-controls="tim-di-dong"
+        aria-label="Mở tìm kiếm"
+        class="grid h-11 w-11 place-items-center text-[#F5F0E6] transition hover:text-trang md:hidden"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      </button>
+
       <!-- Biểu tượng Giỏ hàng kích thước lớn, sắc nét chuẩn boutique -->
       {CO_DAT_HANG && <a
         href="/gio-hang"
-        class="group relative grid h-12 w-12 place-items-center text-[#F5F0E6] transition hover:text-trang"
+        class="group relative grid h-11 w-11 place-items-center text-[#F5F0E6] transition hover:text-trang md:h-12 md:w-12"
         aria-label="Giỏ hàng"
       >
         <svg
-          class="h-7 w-7 transition duration-200 group-hover:scale-105"
+          class="h-6 w-6 transition duration-200 group-hover:scale-105 md:h-7 md:w-7"
           fill="none"
           stroke="currentColor"
           stroke-width="1.6"
@@ -191,7 +202,7 @@ if (mucTuiCap.length > 1) {
         aria-expanded="false"
         aria-controls="menu-di-dong"
         aria-label="Mở thực đơn"
-        class="grid h-12 w-12 place-items-center text-kem transition hover:text-trang lg:hidden"
+        class="grid h-11 w-11 place-items-center text-kem transition hover:text-trang md:h-12 md:w-12 lg:hidden"
       >
         <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h11" /></svg>
       </button>
@@ -199,13 +210,16 @@ if (mucTuiCap.length > 1) {
   </div>
   </div>
 
-  <!-- Ô tìm kiếm trên điện thoại (thu gọn khi cuộn xuống, không giật bố cục) -->
+  <!-- Ô tìm kiếm trên điện thoại (mở khi bấm biểu tượng tìm kiếm, thu gọn khi cuộn xuống, không giật bố cục) -->
   <form
+    id="tim-di-dong"
     action="/tim-kiem"
     method="get"
     role="search"
     data-tim-di-dong
-    data-thu="0"
+    data-thu="1"
+    aria-hidden="true"
+    inert
     class="header-tim-di-dong absolute inset-x-0 top-full z-10 flex h-14 items-center border-b border-trang/35 bg-than/98 backdrop-blur-md md:hidden"
   >
     <div class="khung">
@@ -215,7 +229,7 @@ if (mucTuiCap.length > 1) {
           name="q"
           type="search"
           placeholder="Tìm ví da nguyên miếng, ví nữ, túi tài liệu…"
-          class="h-11 w-full border border-kem/20 bg-white/10 pl-10 pr-3 text-sm text-kem placeholder:text-kem/55 outline-none transition focus:border-trang"
+          class="h-11 w-full border border-kem/20 bg-white/10 pl-10 pr-3 text-base text-kem placeholder:text-kem/55 outline-none transition focus:border-trang"
           data-o-tim
         />
         <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-trang" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -224,7 +238,7 @@ if (mucTuiCap.length > 1) {
   </form>
 
   <!-- Menu mở rộng trên điện thoại / máy tính bảng -->
-  <div id="menu-di-dong" data-menu-di-dong class="absolute inset-x-0 top-[calc(100%+3.5rem)] z-30 hidden max-h-[calc(100dvh-130px)] overflow-y-auto border-b border-trang/35 bg-than shadow-2xl md:top-full lg:hidden">
+  <div id="menu-di-dong" data-menu-di-dong class="absolute inset-x-0 top-full z-30 hidden max-h-[calc(100dvh-96px)] overflow-y-auto border-b border-trang/35 bg-than shadow-2xl lg:hidden">
     <div class="khung py-4">
       <p data-ll-id="header.mobile.bo-suu-tap" class="text-xs font-semibold hoa text-trang">{chu('header.mobile.bo-suu-tap', 'Bộ sưu tập đồ da cao cấp')}</p>
       <div class="mt-2 grid grid-cols-2 gap-1.5">
@@ -259,15 +273,50 @@ if (mucTuiCap.length > 1) {
     </div>
   </div>
 </header>
-<div class="h-14 md:hidden" aria-hidden="true"></div>
+
+<style>
+  @media (max-width: 767px) {
+    .header-thong-bao {
+      height: 28px;
+      overflow: hidden;
+      padding-block: 0;
+      display: flex;
+      align-items: center;
+    }
+    .header-tb-ve1 {
+      display: none !important;
+    }
+    .header-tb-ve2 {
+      font-size: 12px !important;
+      line-height: 1.2 !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    [data-dau-trang] :global(a[href="/"]) {
+      min-height: 44px;
+      gap: 0.375rem;
+    }
+    [data-dau-trang] :global(a[href="/"] img) {
+      height: 2rem;
+    }
+    [data-dau-trang] :global(a[href="/"] span) {
+      font-size: 12.5px;
+      letter-spacing: 0.03em;
+    }
+  }
+</style>
 
 <script>
   const nut = document.querySelector<HTMLButtonElement>('[data-mo-menu]');
   const hop = document.querySelector<HTMLElement>('[data-menu-di-dong]');
+  const nutTim = document.querySelector<HTMLButtonElement>('[data-mo-tim]');
   const timHop = document.querySelector<HTMLFormElement>('[data-tim-di-dong]');
+  const oTimDiDong = timHop?.querySelector<HTMLInputElement>('input[type="search"]');
   const dauTrang = document.querySelector<HTMLElement>('[data-dau-trang]');
 
-  let dangThu = false;
+  let dangThu = timHop?.dataset.thu !== '0';
   const datThu = (thu: boolean) => {
     if (!timHop || dangThu === thu) return;
     dangThu = thu;
@@ -275,21 +324,45 @@ if (mucTuiCap.length > 1) {
     timHop.dataset.thu = thu ? '1' : '0';
     timHop.inert = thu;
     timHop.setAttribute('aria-hidden', thu ? 'true' : 'false');
+    nutTim?.setAttribute('aria-expanded', thu ? 'false' : 'true');
+  };
+
+  const dongMenu = () => {
+    if (!hop || hop.classList.contains('hidden')) return;
+    hop.classList.add('hidden');
+    nut?.setAttribute('aria-expanded', 'false');
   };
 
   const dangChanThu = () => {
-    const menuMo = Boolean(hop && !hop.classList.contains('hidden'));
     const dangGo = Boolean(timHop && document.activeElement && timHop.contains(document.activeElement));
-    return menuMo || dangGo;
+    return dangGo;
   };
 
   nut?.addEventListener('click', () => {
     const mo = hop?.classList.toggle('hidden') === false;
     nut.setAttribute('aria-expanded', String(mo));
-    if (mo) datThu(false);
+    if (mo) datThu(true);
+  });
+
+  nutTim?.addEventListener('click', () => {
+    const seMo = dangThu;
+    dongMenu();
+    datThu(!seMo);
+    if (seMo) oTimDiDong?.focus();
   });
 
   timHop?.addEventListener('focusin', () => datThu(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!dangThu) {
+      datThu(true);
+      nutTim?.focus();
+    } else if (hop && !hop.classList.contains('hidden')) {
+      dongMenu();
+      nut?.focus();
+    }
+  });
 
   if (timHop) {
     let lastY = Math.max(0, window.scrollY);
@@ -297,8 +370,7 @@ if (mucTuiCap.length > 1) {
     const xuLyCuon = () => {
       choKhung = false;
       const y = Math.max(0, window.scrollY);
-      if (window.innerWidth >= 768 || dangChanThu() || y <= 24) {
-        datThu(false);
+      if (window.innerWidth >= 768 || dangThu || dangChanThu()) {
         lastY = y;
         return;
       }
@@ -306,8 +378,7 @@ if (mucTuiCap.length > 1) {
       if (delta > 10 && y > 72) {
         datThu(true);
         lastY = y;
-      } else if (delta < -10) {
-        datThu(false);
+      } else {
         lastY = y;
       }
     };
@@ -321,7 +392,7 @@ if (mucTuiCap.length > 1) {
       { passive: true }
     );
     window.addEventListener('resize', () => {
-      if (window.innerWidth >= 768) datThu(false);
+      if (window.innerWidth >= 768) datThu(true);
     });
   }
 

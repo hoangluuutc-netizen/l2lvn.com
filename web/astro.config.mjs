@@ -80,6 +80,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !/\/(gio-hang|dat-hang|cam-on)\/?$/.test(page)
+        && !/\/(mua|lp)\//.test(page)
         && (coHuongDanSize || !/\/huong-dan-size\/?$/.test(page))
         && (coKhacTen || !/\/ca-nhan-hoa\/?$/.test(page)),
     }),
