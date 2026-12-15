@@ -51,13 +51,13 @@ function doPost(e) {
     var giamCombo = don.giamCombo !== undefined && don.giamCombo !== null ? Number(don.giamCombo) || 0
       : Math.max(0, (Number(don.tamTinh) || 0) + (Number(don.phiKhac) || 0) + (Number(don.phiHopQua) || 0) - giamMa - tongDon);
 
-    trang.appendRow([
+    trang.appendRow(llm20AnToanDong([
       don.maDon, don.thoiGian, don.hoTen, "'" + don.sdt, don.tinh, don.xa, don.diaChi, sanPham, don.hoaToc ? 'Có' : 'Không', don.hopQua ? 'Có' : 'Không',
       don.soSp, don.tamTinh, don.phiShip, don.thanhToan === 'CK' ? 'Chuyển khoản' : 'COD', don.ghiChu || '',
       don.thanhToan === 'CK' ? 'Chờ chuyển khoản' : 'Mới', don.maPayos ? String(don.maPayos) : '', '', '', don.maPancake || '', don.dayPos || '', don.nguon || '', don.uuDai || '',
       Number(don.phiKhac) || 0, Number(don.phiHopQua) || 0, Number(don.tienCoc) || 0, Number(don.codConLai) || 0,
       giamCombo, don.maGiamGia || '', giamMa, tongDon,
-    ]);
+    ]));
 
     if (EMAIL_BAO_DON) {
       MailApp.sendEmail(EMAIL_BAO_DON, '[L&L] Đơn mới ' + don.maDon + ' — ' + dinhDangGia(don.tamTinh),
@@ -162,9 +162,19 @@ function ghiYeuCau(d, ten, cot) {
     : [d.maYC,d.thoiGian,d.congTy,d.nguoiLienHe,"'"+phone,d.email||'',d.soLuong,d.hanGiao,d.nganSach||'',d.inLogo,d.ghiChu||''];
   var ss=moBang(), sh=ss.getSheetByName(ten)||ss.insertSheet(ten);
   if(sh.getLastRow()===0) sh.appendRow(cot);
-  sh.appendRow(row);
+  sh.appendRow(llm20AnToanDong(row));
   if(EMAIL_BAO_DON) MailApp.sendEmail(EMAIL_BAO_DON,'[L&L] New request '+d.maYC,JSON.stringify(d,null,2));
   return traVe({ok:true,maYC:d.maYC});
+}
+
+// Bảo vệ các ô nhận dữ liệu do khách nhập khỏi bị diễn giải thành công thức.
+function llm20AnToanO(value) {
+  if (typeof value !== 'string') return value;
+  return /^[=+\-@\t\r]/.test(value) ? "'" + value : value;
+}
+
+function llm20AnToanDong(row) {
+  return row.map(llm20AnToanO);
 }
 
 function kiemTra(d) {

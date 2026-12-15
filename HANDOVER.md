@@ -35,3 +35,22 @@
 - Thêm `.github/workflows/kiem-tra.yml`: Node 22, `npm ci`, unit test, build; audit dependency chưa cập nhật do registry không truy cập được trong sandbox. Phân tích và lệnh cần chạy lại: `docs/bao-mat-thu-vien.md`.
 - Claude kiểm có mạng: `npm audit` 12 cảnh báo (4 thuộc build, 8 thuộc công cụ Excel, không cái nào lên web). `npm audit fix` chỉ vá 1 nhưng nâng 68 gói bộ dựng nên không giữ; lockfile nguyên.
 - `npm test`: đạt **142/142**. `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm run build`: đạt **31 trang**. Không chạy E2E vì lockfile không đổi.
+
+## LL-M20 — Đồng bộ Google Sheet từ Pancake (15/12/2026)
+
+- Thêm `docs/apps-script/DongBo.gs` đồng bộ theo trang, lưu checkpoint, cập nhật `Don hang`, upsert `Don Pancake`, dựng `Lịch sử mua` và `Dữ Liệu KH`; cột nhập tay ghép theo `Khóa KH`. Không gọi dịch vụ thật trong lượt này.
+- `Code.gs` chống chuỗi bắt đầu `=`, `+`, `-`, `@`, tab hoặc CR khi ghi dòng đơn/yêu cầu. Cập nhật đúng ba câu mục bảo mật; thêm hướng dẫn cài đặt, đối chiếu, triển khai, giới hạn chia sẻ và bật/tắt lịch tại `docs/huong-dan-dong-bo-sheet.md`.
+- Test giả `web/tests/dong-bo-sheet.test.mts`: chuẩn hóa/ghép khách, ngày bảo hành, hoàn một phần, nhóm khách, giữ cột nhập tay, tab lạ, chống công thức, không nhân dòng và API lỗi. `npm test`: **147/147**. `ASTRO_TELEMETRY_DISABLED=1 npm run build`: **31 trang**. `git diff --check`: đạt. Không chạy E2E theo phiếu.
+- Chưa xác minh hình dạng dữ liệu Pancake thật: đặc biệt tên nguồn, lịch sử trạng thái nhận, trường ngày sinh/bưu tá và quy tắc giá dòng hàng. Chủ shop cần chạy `kiemTraTruong`, đồng bộ thử, đối chiếu vài đơn trước khi bật lịch. Không commit/push.
+
+### Vòng 1 — sửa lỗi sau rà soát (15/12/2026)
+
+- Thêm coercion Google Sheets vào sheet giả; chạy test mới đỏ trước khi sửa. `DongBo.gs`: đặt định dạng chữ trước khi ghi mã/khóa/SĐT và các cột text; đọc lại ô ngày kiểu `Date` và phục hồi số 0 cho SĐT 9 chữ số cũ; cập nhật đúng ô khớp trong `Don hang`; loại đơn hủy/xóa/hoàn khỏi bảo hành và tổng số lượng/tiền; giữ ngày hết hạn gần nhất kể cả đã hết; phân tích timestamp không múi giờ theo UTC và chỉ lấy ngày sinh; không ghi lại tab khi batch không đổi; dọn trigger tiếp tục cũ; hiện lỗi đồng bộ trên toast; trừ `total_discount` khỏi tiền hàng; giữ SĐT nguyên dạng khi không bị che nhưng không chuẩn VN.
+- `npm test`: **153/153**. `ASTRO_TELEMETRY_DISABLED=1 npm run build`: **31 trang**. `git diff --check`: đạt (chỉ cảnh báo chuẩn hóa LF/CRLF). Không gọi dịch vụ thật, không chạy E2E, không commit/push.
+
+### Vòng 2 — hoàn tất (15/12/2026)
+
+- Chạy test đỏ trước khi sửa: lỗi HTTP/ghi Sheet vẫn tạo trigger; ghi vượt lưới ném lỗi; thiếu định dạng chữ cho cột ngày; `kiemTraTruong` chỉ lấy một đơn.
+- `DongBo.gs`: chỉ tạo trigger tiếp tục khi hết thời gian mà còn trang; lỗi đồng bộ không tạo vòng lặp. Mở rộng hàng/cột tab trước khi ghi, định dạng `@` cho các cột ngày dạng chữ và kiểm tra giá trị sáu trường trên tối đa 20 đơn mà không ghi giá trị khách.
+- Hướng dẫn thêm múi giờ `GMT+07:00` cho Apps Script và `GMT+7` cho Sheet. Test giả nới lưới để Apps Script ném lỗi khi range vượt giới hạn.
+- `npm test`: **157/157**. `ASTRO_TELEMETRY_DISABLED=1 npm run build`: **31 trang**. Không gọi dịch vụ thật, không chạy E2E, không commit/push.
