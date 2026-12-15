@@ -64,4 +64,4 @@
 - 14/12/2026 · LL-M16 (Codex) rà soát nội dung/pháp lý + video dọc riêng cho VD-NM (`vi-nguyen-mieng-doc.mp4`, khung 9:16); test 142/142, build 32 trang, 6 e2e đạt; chủ shop duyệt đẩy cả hai.
 - 14/12/2026 · LL-M17: khối Thường được mua kèm tách khỏi form, đặt dưới phần đặt hàng và trên Câu hỏi thường gặp (/mua/, /lp/). Test 142/142, e2e đạt (build PUBLIC_DUNG_API_DON=1).
 - 14/12/2026 · LL-M19: thêm CI unit test/build, lưu lịch sử HANDOVER và rút gọn hiện trạng; `npm ci --offline` đạt trên bản sao, npm audit/audit fix chờ kết nối registry. Chưa commit/push.
-- 15/12/2026 · LL-M20 (Codex, 2 vòng sửa + Claude chỉnh 2 dòng): đồng bộ Pancake → Google Sheet, tab hồ sơ khách + bảo hành, sửa câu chính sách bảo mật; test 157/157, build 31 trang. CHƯA đẩy, chưa cài vào Sheet thật.
+- 15/12/2026 · LL-M20 (Codex + Claude): đồng bộ chỉ đọc Pancake → 3 tab theo dõi khách và bảo hành; theo chủ shop, không đổi web/Pancake/tab đơn web; test 158/158. Chưa cài vào Sheet thật.

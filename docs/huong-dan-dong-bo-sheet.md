@@ -2,11 +2,13 @@
 
 Thực hiện bằng tài khoản Google đang quản lý Apps Script và Google Sheet. Lần chạy đầu chỉ để kiểm tra và đối chiếu; chỉ bật lịch sau khi xác nhận dữ liệu đúng.
 
-## 1. Cập nhật Apps Script
+Đồng bộ **chỉ đọc** dữ liệu từ Pancake và ghi vào ba tab `Don Pancake`, `Lịch sử mua`, `Dữ Liệu KH`. Không đổi gì trên web, trên Pancake hay ở tab đơn web.
+
+## 1. Thêm tệp đồng bộ vào Apps Script
 
 1. Mở dự án Apps Script đang nhận đơn từ website.
-2. Mở tệp `Code.gs` hiện có, thay nội dung bằng bản `docs/apps-script/Code.gs` trong dự án này.
-3. Nhấn dấu **+** cạnh Tệp, chọn **Tập lệnh**, đặt tên `DongBo`, rồi dán toàn bộ `docs/apps-script/DongBo.gs`.
+2. **Giữ nguyên `Code.gs`, không sửa.**
+3. Nhấn dấu **+** cạnh Tệp, chọn **Tập lệnh**, đặt tên `DongBo`, rồi dán toàn bộ `docs/apps-script/DongBo.gs`. Nhấn **Lưu**.
 4. Vào **Cài đặt dự án** (biểu tượng bánh răng) → **Múi giờ**, chọn `GMT+07:00` (Việt Nam).
 5. Vào **Thuộc tính tập lệnh** → **Thêm thuộc tính tập lệnh**. Thêm:
    - `PANCAKE_API_KEY`: khóa API do chủ shop lấy từ Pancake.
@@ -23,11 +25,9 @@ Thực hiện bằng tài khoản Google đang quản lý Apps Script và Google
 
 Nếu tab có tiêu đề lạ, đồng bộ sẽ dừng để bảo toàn dữ liệu. Hãy nhờ người quản lý kiểm tra tiêu đề trước khi chạy lại.
 
-## 3. Triển khai bản nhận đơn web
+**Không bấm Triển khai lại.** Bản nhận đơn web đang chạy giữ nguyên.
 
-Sau khi cập nhật `Code.gs`, vào **Triển khai** → **Quản lý bản triển khai** → **Sửa** (biểu tượng bút chì) → **Phiên bản mới** → **Triển khai**. Giữ nguyên URL web app đang cấu hình cho website.
-
-## 4. Giới hạn chia sẻ và bật lịch
+## 3. Giới hạn chia sẻ và bật lịch
 
 1. Trong Google Sheet, nhấn **Chia sẻ** và đặt quyền truy cập chung là **Hạn chế**. Thêm từng tài khoản Google được phép xem.
 2. Trong Google Sheet, vào **Tệp** → **Cài đặt** → **Múi giờ**, chọn `GMT+7` (Việt Nam), rồi lưu cài đặt.

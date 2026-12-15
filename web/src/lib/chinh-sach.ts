@@ -116,10 +116,9 @@ export const CHINH_SACH_TRANG: TrangChinhSach[] = [
       {
         tieuDe: 'Thông tin thu thập & mục đích sử dụng',
         y: [
-          'L&L thu thập họ tên, số điện thoại, địa chỉ nhận hàng, ghi chú, nội dung chữ khắc (nếu có) và ngày sinh (nếu quý khách cung cấp) để giao hàng, liên hệ về đơn hàng, hỗ trợ bảo hành, chăm sóc sau bán và gửi lời chúc, quà tặng.',
+          'L&L thu thập họ tên, số điện thoại, địa chỉ nhận hàng, ghi chú và nội dung chữ khắc (nếu có) để giao hàng, liên hệ về đơn hàng và hỗ trợ bảo hành.',
           'Thông tin được lưu trong Google Sheets do chủ shop quản lý và trên hạ tầng Cloudflare phục vụ website, xử lý đơn hàng.',
-          'L&L lưu thông tin để hỗ trợ bảo hành và chăm sóc khách hàng cho đến khi quý khách yêu cầu xóa, trừ phần thông tin pháp luật yêu cầu lưu giữ.',
-          'L&L chỉ gửi tin nhắn chúc mừng, ưu đãi cho quý khách đã đồng ý nhận; quý khách có thể từ chối bất cứ lúc nào.',
+          'L&L lưu thông tin đến khi hết thời hạn bảo hành của sản phẩm hoặc khi quý khách yêu cầu xóa, trừ phần thông tin pháp luật yêu cầu lưu giữ.',
         ],
       },
       {

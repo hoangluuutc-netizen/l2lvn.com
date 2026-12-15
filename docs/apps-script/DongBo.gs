@@ -1,5 +1,6 @@
 /**
  * L&L · Đồng bộ Pancake → Google Sheets. Apps Script V8, dùng chung project với Code.gs.
+ * CHỈ ĐỌC Pancake (GET) và chỉ ghi ba tab theo dõi; không đụng tab đơn web, không dùng khóa của web.
  * Không chứa thông tin bí mật; API key và shop ID chỉ đọc từ Script Properties.
  */
 var LLM20 = {
@@ -44,7 +45,7 @@ function kiemTraTruong() {
 function dongBoNgay() {
   // Trigger một lần đã chạy vẫn còn trong danh sách Apps Script; dọn trước khi tạo lượt tiếp.
   llm20DeleteContinuationTriggers();
-  var lock = LockService.getScriptLock();
+  var lock = LockService.getUserLock();
   lock.waitLock(20000);
   var state, runId;
   try {
@@ -74,7 +75,7 @@ function dongBoNgay() {
       if (!rows) throw new Error('Pancake trả về danh sách đơn không hợp lệ.');
       maxPage = Math.max(1, Number(result.total_pages) || 1);
       var prepared = rows.map(function(order) { return llm20NormalizeOrder(order, sources); });
-      var writeLock = LockService.getScriptLock(); writeLock.waitLock(20000);
+      var writeLock = LockService.getUserLock(); writeLock.waitLock(20000);
       try {
         llm20WriteBatch(prepared);
         state.page = page + 1;
@@ -82,7 +83,7 @@ function dongBoNgay() {
       } finally { writeLock.releaseLock(); }
       page++;
       if (page > maxPage || rows.length === 0) {
-        var finishLock = LockService.getScriptLock(); finishLock.waitLock(20000);
+        var finishLock = LockService.getUserLock(); finishLock.waitLock(20000);
         try {
           state.lastSuccess = state.end; state.start = state.end = 0; state.page = 1;
           PropertiesService.getScriptProperties().setProperty(LLM20.STATE_PROPERTY, JSON.stringify(state));
@@ -97,7 +98,7 @@ function dongBoNgay() {
     Logger.log('Đồng bộ Pancake lỗi: ' + llm20SafeError(err));
     try { SpreadsheetApp.getActiveSpreadsheet().toast('Đồng bộ Pancake thất bại: ' + llm20SafeError(err), 'L&L', 10); } catch (_) {}
   } finally {
-    var doneLock = LockService.getScriptLock(); doneLock.waitLock(20000);
+    var doneLock = LockService.getUserLock(); doneLock.waitLock(20000);
     try { PropertiesService.getScriptProperties().deleteProperty(LLM20.RUN_PROPERTY); }
     finally { doneLock.releaseLock(); }
   }
@@ -196,8 +197,7 @@ function llm20WriteBatch(orders) {
   var ss = moBang(), orderSheet = llm20GetTab(ss, LLM20.ORDERS), manual = llm20ReadManual(ss), existing = llm20RowsById(orderSheet,1);
   var changed=false;
   orders.forEach(function(o) { if (o.id) { var next=[o.id,o.customId,o.created,o.updated,o.channel,o.name,o.phone,o.address,o.items.map(function(i){return i.name+' ×'+i.quantity;}).join('\n'),o.quantity,o.amount,o.status,o.carrier,o.tracking,o.courier,o.courierPhone,JSON.stringify({items:o.items,receivedAt:o.receivedAt,birthday:o.birthday,statusCode:o.statusCode}),o.key].map(function(v){return typeof v==='string'?llm20SafeCell(v):v;}); if(JSON.stringify(existing[o.id]||[])!==JSON.stringify(next)){changed=true;existing[o.id]=next;} } });
-  var webChanged=llm20RefreshWebOrders(ss,orders);
-  if(!changed&&!webChanged)return;
+  if(!changed)return;
   llm20ReplaceBody(orderSheet, LLM20.ORDER_HEADERS, Object.keys(existing).sort().map(function(k){return existing[k];}), true);
   var all = Object.keys(existing).map(function(id){return llm20OrderFromRow(existing[id]);});
   llm20BuildHistory(ss, all);
@@ -229,24 +229,6 @@ function llm20StoredKey(v) { var s=String(v||''); return /^\d{9}$/.test(s)?'0'+s
 function llm20OrderFromRow(r) { var detail={items:[],receivedAt:'',birthday:'',statusCode:null}; try{detail=JSON.parse(r[16]||'{}');if(Array.isArray(detail))detail={items:detail};}catch(_){} return {id:String(r[0]||''),customId:String(r[1]||''),created:llm20StoredText(r[2]),updated:llm20StoredText(r[3]),channel:String(r[4]||''),name:String(r[5]||''),phone:llm20StoredKey(r[6]),address:String(r[7]||''),items:detail.items||[],receivedAt:detail.receivedAt||'',birthday:detail.birthday||'',quantity:Number(r[9])||0,amount:Number(r[10])||0,status:String(r[11]||''),statusCode:detail.statusCode==null?llm20CodeFromStatus(r[11]):Number(detail.statusCode),carrier:String(r[12]||''),tracking:String(r[13]||''),courier:String(r[14]||''),courierPhone:llm20StoredKey(r[15]),key:llm20StoredKey(r[17])}; }
 function llm20CodeFromStatus(value) { var out=-1; Object.keys(LLM20.STATUS).some(function(k){if(LLM20.STATUS[k]===value){out=Number(k);return true;}return false;}); return out; }
 function llm20CustomerCategory(received, returned, rate) { return returned>=2 && rate!=='' && rate<0.7 ? 'Hay hoàn' : received>=2 ? 'Quay lại' : 'Mới'; }
-
-function llm20RefreshWebOrders(ss, orders) {
-  var sh=ss.getSheetByName(TEN_TRANG); if(!sh || sh.getLastRow()<2) return;
-  var headers=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(function(x){return String(x).trim().toLowerCase();});
-  function col(names){for(var i=0;i<headers.length;i++)if(names.indexOf(headers[i])>=0)return i;return -1;}
-  var idx={pancake:col(['mã pancake']),web:col(['mã đơn']),status:col(['trạng thái']),name:col(['họ tên']),phone:col(['sđt']),address:col(['địa chỉ'])};
-  if(idx.status<0)return;
-  var n=sh.getLastRow(), rows=sh.getRange(2,1,n-1,sh.getLastColumn()).getValues(), byId={},byCustom={}, changed=[];
-  orders.forEach(function(o){if(o.id)byId[o.id]=o;if(o.customId)byCustom[o.customId]=o;});
-  rows.forEach(function(row,ri){var o=(idx.pancake>=0&&byId[String(row[idx.pancake]||'')])|| (idx.web>=0&&byCustom[String(row[idx.web]||'')]);if(!o)return;var sheetRow=ri+2, rowChanged=false;
-    var old=String(row[idx.status]||''); if(!(o.statusCode===0 && ['Đã thanh toán','Chờ chuyển khoản','Thanh toán thiếu — kiểm tra'].indexOf(old)>=0) && old!==o.status){sh.getRange(sheetRow,idx.status+1).setValue(llm20SafeCell(o.status));rowChanged=true;}
-    if(idx.name>=0&&o.name&&row[idx.name]!==o.name){sh.getRange(sheetRow,idx.name+1).setValue(llm20SafeCell(o.name));rowChanged=true;}
-    if(idx.phone>=0&&o.phone&&o.phone!=='SĐT bị che'&&!/\*/.test(o.phone)&&String(row[idx.phone]||'')!==o.phone){sh.getRange(sheetRow,idx.phone+1).setNumberFormat('@').setValue(o.phone);rowChanged=true;}
-    if(idx.address>=0&&o.address&&row[idx.address]!==o.address){sh.getRange(sheetRow,idx.address+1).setValue(llm20SafeCell(o.address));rowChanged=true;}
-    if(rowChanged)changed.push(true);
-  });
-  return changed.length>0;
-}
 
 function llm20ReadManual(ss) {
   var sh=ss.getSheets().filter(function(x){return x.getName().trim().toLowerCase()===LLM20.CUSTOMERS.toLowerCase();})[0], out={};

@@ -59,7 +59,7 @@ function makeEnv(fetchImpl = () => ({ data: [], total_pages: 1 })) {
   const context: any = {
     console, Date, Math, JSON, Object, String, Number, Array, RegExp, Error, isNaN,
     Logger: { log(value) { logs.push(String(value)); } },
-    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }), getUserLock: () => ({ waitLock() {}, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v), deleteProperty: k => props.delete(k) }) },
     SpreadsheetApp: { getActiveSpreadsheet: () => ({...ss, toast: message => toasts.push(message)}), openById: () => ss },
     Utilities: { formatDate: (d: Date) => { const z = new Date(d.getTime() + 7 * 3600000); return `${String(z.getUTCDate()).padStart(2,'0')}/${String(z.getUTCMonth()+1).padStart(2,'0')}/${z.getUTCFullYear()} ${String(z.getUTCHours()).padStart(2,'0')}:${String(z.getUTCMinutes()).padStart(2,'0')}`; } },
@@ -112,14 +112,12 @@ test('một lượt đồng bộ giả upsert đơn, dựng tab và chạy lại
   const web = e.ss.insertSheet('Don hang');
   web.appendRow(['Mã đơn','Thời gian','Họ tên','SĐT','Tỉnh/Thành','Phường/Xã','Địa chỉ','Sản phẩm','Hỏa tốc','Hộp quà','Số SP','Tiền hàng','Phí ship','Thanh toán','Ghi chú','Trạng thái','Mã payOS','Đã nhận tiền','Mã giao dịch','Mã Pancake']);
   web.appendRow(['LL151226-001','','Tên cũ','0912345678','','','','','','',0,0,0,'Chuyển khoản','','Chờ chuyển khoản','','','','p-1']);
+  const truocDongBo = web.cells.map((r: any[]) => [...r]);
   e.context.dongBoNgay();
   assert.equal(e.sheets.get('Don Pancake').getLastRow(), 2);
   assert.equal(e.sheets.get('Lịch sử mua').getLastRow(), 2);
   assert.equal(e.sheets.get('Dữ Liệu KH').getLastRow(), 2);
-  assert.equal(web.getLastRow(), 2, 'không tạo thêm dòng trong Don hang');
-  web.cells[1][15]='Chờ chuyển khoản';
-  e.context.llm20RefreshWebOrders(e.ss, [e.context.llm20NormalizeOrder(order({status:0}), {})]);
-  assert.equal(web.cells[1][15], 'Chờ chuyển khoản', 'status 0 không đè trạng thái thanh toán');
+  assert.deepEqual(web.cells, truocDongBo, 'tab đơn web giữ nguyên từng ô');
   e.context.dongBoNgay();
   assert.equal(e.sheets.get('Don Pancake').getLastRow(), 2);
   assert.equal(e.sheets.get('Don Pancake').cells[1][2], e.sheets.get('Don Pancake').cells[1][2]);
@@ -134,7 +132,7 @@ test('cột nhập tay giữ theo Khóa KH; tab lạ không bị ghi đè', () =
   sh.getRange(3,1,1,1).setNumberFormat('@'); sh.appendRow(['0912345679','','','','',0,0,0,'','','','','','','',0,0,'','','','Mới','','Không','','Ghi chú khác']);
   const last=sh.cells[1], moved=sh.cells[2]; sh.cells[1]=moved; sh.cells[2]=last;
   const afterSort=c.llm20ReadManual(ss); assert.equal(afterSort['0912345678'].note,'Ghi chú'); assert.equal(afterSort['0912345679'].note,'Ghi chú khác');
-  assert.equal(c.llm20AnToanO('=1+1'), "'=1+1"); assert.equal(c.llm20AnToanO('\tbad'), "'\tbad");
+  assert.equal(c.llm20SafeCell('=1+1'), "'=1+1"); assert.equal(c.llm20SafeCell('\tbad'), 'bad', 'ký tự tab đầu chuỗi bị cắt nên không thành công thức');
   const alien=ss.insertSheet('Lịch sử mua'); alien.appendRow(['Tiêu đề riêng']);
   assert.throws(()=>c.llm20ReplaceBody(alien,c.LLM20.HISTORY_HEADERS,[],true),/tiêu đề khác hệ thống/);
   assert.equal(alien.cells[0][0],'Tiêu đề riêng');
@@ -169,16 +167,14 @@ test('định dạng cột chữ và ngày bảo toàn mã, khóa, số 0 đầu
   assert.equal(c.llm20OrderFromRow(legacy).key,'0912345678');
 });
 
-test('cập nhật Don hang chỉ chạm ô khớp; điện thoại không chuẩn VN giữ nguyên', () => {
-  const e=makeEnv(), c=e.context, sh=e.ss.insertSheet('Don hang');
-  sh.appendRow(['Mã đơn','Trạng thái','Họ tên','SĐT','Địa chỉ','Công thức']);
-  sh.appendRow(['LL-1','Cũ','Tên cũ','0123','Địa chỉ cũ','=SUM(1,2)']);
-  sh.appendRow(['LL-2','Không đổi','Không đổi','Không đổi','Không đổi','=SUM(3,4)']);
-  const normalized=c.llm20NormalizeOrder(order({custom_id:'LL-1',bill_phone_number:'0123'}),{});
-  c.llm20RefreshWebOrders(e.ss,[normalized]);
-  assert.equal(sh.cells[1][3], '0123');
-  assert.equal(sh.cells[2][0], 'LL-2');
-  assert.equal(sh.cells[2][5], '=SUM(3,4)');
+test('số điện thoại không đúng dạng VN giữ nguyên trong bảng khách', () => {
+  const c = makeEnv().context;
+  assert.equal(c.llm20NormalizeOrder(order({ bill_phone_number: '0123' }), {}).phone, '0123');
+});
+
+test('đồng bộ chỉ đọc Pancake và không dùng khóa của đơn web', () => {
+  assert.doesNotMatch(sync, /method\s*:\s*'(post|put|patch|delete)'/i);
+  assert.doesNotMatch(sync, /getScriptLock|TEN_TRANG/);
 });
 
 test('hủy, xóa, hoàn không tạo bảo hành; hết hạn vẫn hiện ngày gần nhất và 0', () => {

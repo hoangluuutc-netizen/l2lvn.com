@@ -2,6 +2,9 @@
 
 Ngày: 15/12/2026 · Trạng thái: chờ chủ shop duyệt
 
+## Đổi hướng 15/12/2026 (thay các mục mâu thuẫn bên dưới)
+Chủ shop: chỉ **nhận thông tin về** để theo dõi khách. Không đổi gì tác động lên web hay Pancake: không cập nhật tab `Don hang` (trang tra cứu đơn đọc tab này), không sửa `Code.gs`, không triển khai lại web app, không sửa chính sách bảo mật.
+
 ## Mục đích
 Chủ shop dùng Sheet để **chăm sóc khách hàng** (bảo hành, sinh nhật, mua lại) và **xem báo cáo**. Pancake là nguồn gốc; Sheet là bản sao tự cập nhật **15 phút/lần**. Không ghi ngược từ Sheet vào Pancake.
 

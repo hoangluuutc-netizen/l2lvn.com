@@ -54,3 +54,7 @@
 - `DongBo.gs`: chỉ tạo trigger tiếp tục khi hết thời gian mà còn trang; lỗi đồng bộ không tạo vòng lặp. Mở rộng hàng/cột tab trước khi ghi, định dạng `@` cho các cột ngày dạng chữ và kiểm tra giá trị sáu trường trên tối đa 20 đơn mà không ghi giá trị khách.
 - Hướng dẫn thêm múi giờ `GMT+07:00` cho Apps Script và `GMT+7` cho Sheet. Test giả nới lưới để Apps Script ném lỗi khi range vượt giới hạn.
 - `npm test`: **157/157**. `ASTRO_TELEMETRY_DISABLED=1 npm run build`: **31 trang**. Không gọi dịch vụ thật, không chạy E2E, không commit/push.
+
+### LL-M20 · đổi hướng 15/12 (thay các ghi chú trên nếu mâu thuẫn)
+- Chỉ đọc Pancake, chỉ ghi 3 tab theo dõi. Bỏ cập nhật tab `Don hang`; hoàn tác sửa `Code.gs` và `chinh-sach.ts`; dùng `getUserLock` để không đụng khóa của đơn web.
+- `npm test` 158/158.
