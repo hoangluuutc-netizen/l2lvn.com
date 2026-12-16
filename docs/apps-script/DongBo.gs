@@ -209,7 +209,7 @@ function llm20NormalizeOrder(order, sources) {
 
 function llm20WriteBatch(orders) {
   if(!orders.length)return;
-  var ss = moBang(), orderSheet = llm20GetTab(ss, LLM20.ORDERS), manual = llm20ReadManual(ss), existing = llm20RowsById(orderSheet,1);
+  var ss = llm20OpenBook(), orderSheet = llm20GetTab(ss, LLM20.ORDERS), manual = llm20ReadManual(ss), existing = llm20RowsById(orderSheet,1);
   var changed=false;
   orders.forEach(function(o) { if (o.id) { var next=[o.id,o.customId,o.created,o.updated,o.channel,o.name,o.phone,o.address,o.items.map(function(i){return i.name+' ×'+i.quantity;}).join('\n'),o.quantity,o.amount,o.status,o.carrier,o.tracking,o.courier,o.courierPhone,JSON.stringify({items:o.items,receivedAt:o.receivedAt,birthday:o.birthday,statusCode:o.statusCode}),o.key].map(function(v){return typeof v==='string'?llm20SafeCell(v):v;}); if(JSON.stringify(existing[o.id]||[])!==JSON.stringify(next)){changed=true;existing[o.id]=next;} } });
   if(!changed)return;
@@ -217,6 +217,11 @@ function llm20WriteBatch(orders) {
   var all = Object.keys(existing).map(function(id){return llm20OrderFromRow(existing[id]);});
   llm20BuildHistory(ss, all);
   llm20BuildCustomers(ss, all, manual);
+}
+// Tự mở Sheet, không phụ thuộc Code.gs (bản Code.gs cũ không có moBang).
+function llm20OpenBook() {
+  var id = (typeof MA_SHEET !== 'undefined' && MA_SHEET) ? MA_SHEET : '';
+  return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
 }
 function llm20GetTab(ss, name) { var sh=ss.getSheets().filter(function(x){return x.getName().trim().toLowerCase()===name.trim().toLowerCase();})[0]; return sh || ss.insertSheet(name); }
 function llm20Headers(sh) { return sh.getLastColumn() ? sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(function(x){return String(x).trim();}) : []; }

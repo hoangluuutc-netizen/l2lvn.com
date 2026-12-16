@@ -281,3 +281,10 @@ test('đơn web nhận ra qua dòng "Mã đơn web" trong ghi chú Pancake', () 
   assert.equal(c.llm20NormalizeOrder(o, {}).customId, 'LL161226-017');
   assert.equal(c.llm20Channel(order({ custom_id: undefined, note: 'Khách mua trực tiếp' }), {}), 'Tại cửa hàng');
 });
+
+test('DongBo.gs chạy được khi Code.gs là bản cũ không có moBang', () => {
+  const e = makeEnv();
+  const ctx: any = { ...e.context }; delete ctx.moBang;
+  assert.doesNotMatch(sync, /moBang/);
+  assert.equal(typeof e.context.llm20OpenBook, 'function');
+});
