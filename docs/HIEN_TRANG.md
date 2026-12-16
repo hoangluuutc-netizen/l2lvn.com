@@ -3,7 +3,7 @@
 > Cập nhật: 14/12/2026.
 
 ## Đang ở đâu
-- **15/12: LL-M20 (đồng bộ chỉ đọc Pancake → Sheet) trên nhánh `task/LL-M20`.** Không đổi web. Chủ shop cài theo `docs/huong-dan-dong-bo-sheet.md`; chưa kiểm với dữ liệu Pancake thật.
+- **16/12: LL-M20 đã chạy thật trên Sheet** (nhánh `task/LL-M20`, chưa gộp main, không đổi web). Còn chờ chủ shop đối chiếu dữ liệu và xem Sheet tự cập nhật sau 15 phút. Bưu tá/ngày sinh để trống (Pancake không trả); kênh Shopee/TikTok/Facebook chỉ đúng khi gắn Nguồn đơn bên Pancake.
 - Đợt 1–4 rà soát đã hoàn tất trên các nhánh task; LL-M19 đang được chuẩn bị nghiệm thu, chưa commit/push.
 - Web dùng Astro 7 + Tailwind 4; nhận đơn qua Pages Functions → Pancake POS, lưu bản theo dõi Google Sheet và dùng KV.
 - LL-M18 đã tối ưu landing `/mua/vi-da-nguyen-mieng`, rút gọn đầu trang điện thoại, xử lý lưới sản phẩm lẻ và chuyển `/lp/` sang `/mua/`.
