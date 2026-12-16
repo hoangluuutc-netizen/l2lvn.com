@@ -218,7 +218,7 @@ function llm20WriteBatch(orders) {
   llm20BuildHistory(ss, all);
   llm20BuildCustomers(ss, all, manual);
 }
-// Tự mở Sheet, không phụ thuộc Code.gs (bản Code.gs cũ không có moBang).
+// Tự mở Sheet, không phụ thuộc Code.gs (bản Code.gs cũ thiếu hàm mở Sheet).
 function llm20OpenBook() {
   var id = (typeof MA_SHEET !== 'undefined' && MA_SHEET) ? MA_SHEET : '';
   return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
