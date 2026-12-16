@@ -36,7 +36,11 @@ function kiemTraTruong() {
   ['id','custom_id','inserted_at','updated_at','status','status_history','bill_full_name','bill_phone_number','shipping_address','items','customer','order_sources','partner'].forEach(function(k) {
     Logger.log(k + ': ' + (Object.prototype.hasOwnProperty.call(order, k) ? 'có' : 'không'));
   });
-  ['partner.delivery_name','partner.delivery_tel','customer.date_of_birth','status_history','order_sources','custom_id'].forEach(function(path) {
+  var seen={};
+  orders.forEach(function(o){Object.keys(o||{}).forEach(function(k){var v=o[k];if(v!==null&&v!==''&&!(Array.isArray(v)&&!v.length))seen[k]=(seen[k]||0)+1;});});
+  Logger.log('Trường có giá trị (số đơn/'+orders.length+'): '+Object.keys(seen).sort().map(function(k){return k+'='+seen[k];}).join(', '));
+  ['display_id','p_utm_source','marketplace_id','order_sources_name','account_name','page_id','is_livestream'].forEach(function(k){var vals={};orders.forEach(function(o){var v=o&&o[k];if(v!=null&&v!==''&&typeof v!=='object'){var t=k==='display_id'?String(v).replace(/[0-9]/g,'9').slice(0,12):String(v).slice(0,40);vals[t]=1;}});Logger.log(k+': '+(Object.keys(vals).join(' | ')||'không'));});
+  ['partner.delivery_name','partner.delivery_tel','customer.date_of_birth','status_history','order_sources','custom_id','display_id'].forEach(function(path) {
     Logger.log(path + ' (20 đơn): ' + (llm20HasPathValue(orders, path) ? 'có' : 'không'));
   });
   return true;
@@ -131,6 +135,8 @@ function llm20Fetch(cfg, path) {
 function llm20SafeError(err) { var s = String(err && err.message || err || 'Lỗi'); return s.replace(/api_key=[^&\s]+/gi, 'api_key=[ẩn]').slice(0, 180); }
 function llm20HasPathValue(orders, path) { var keys=path.split('.'); return orders.some(function(order) { var value=order; for(var i=0;i<keys.length;i++) value=value==null?null:value[keys[i]]; return Array.isArray(value)?value.length>0:value!=null&&value!==''; }); }
 function llm20Sources(response) { var a = Array.isArray(response) ? response : (response && response.data) || []; var out = {}; a.forEach(function(x) { if (x && x.id != null) out[String(x.id)] = String(x.name || x.id); }); return out; }
+// Pancake trả mã đơn web (LLddmmyy-...) ở display_id hoặc custom_id tùy đơn.
+function llm20Code(o) { return llm20Str(o && o.custom_id) || llm20Str(o && o.display_id) || llm20Str(o && o.order_code); }
 function llm20Str(v) { return v == null ? '' : String(v).trim(); }
 function llm20SafeCell(v) { var s = llm20Str(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }
 function llm20Phone(v) { var s = llm20Str(v); if (!s || /\*/.test(s)) return ''; s = s.replace(/[\s.()\-]/g, ''); if (/^\+?84/.test(s)) s = '0' + s.replace(/^\+?84/, ''); return /^0\d{9}$/.test(s) ? s : ''; }
@@ -152,12 +158,15 @@ function llm20Name(order) { return llm20Str(order.bill_full_name || (order.shipp
 function llm20Address(order) { var a = order.shipping_address || {}; return llm20Str(a.full_address || [a.address, a.ward, a.district, a.province].filter(Boolean).join(', ')); }
 function llm20Status(order) { return LLM20.STATUS[Number(order.status)] || llm20Str(order.status); }
 function llm20Channel(order, sources) {
-  if (/^LL/i.test(llm20Str(order.custom_id))) return 'Web';
+  if (/^LL\d/i.test(llm20Code(order))) return 'Web';
   var src = order.order_sources;
   var ids = Array.isArray(src) ? src : src == null ? [] : [src];
   var names = ids.map(function(x) { var id = x && typeof x === 'object' ? (x.id != null ? x.id : x.name) : x; return sources[String(id)] || String(id); });
   var joined = names.join(', '), low = joined.toLowerCase();
   if (low.indexOf('shopee') >= 0) return 'Shopee'; if (low.indexOf('tiktok') >= 0) return 'TikTok'; if (low.indexOf('facebook') >= 0) return 'Facebook'; if (low.indexOf('web') >= 0) return 'Web';
+  var extra=(llm20Str(order.order_sources_name)+' '+llm20Str(order.p_utm_source)).toLowerCase();
+  if (!joined && extra.indexOf('shopee')>=0) return 'Shopee'; if (!joined && extra.indexOf('tiktok')>=0) return 'TikTok'; if (!joined && extra.indexOf('facebook')>=0) return 'Facebook';
+  if (!joined && order.page_id) return 'Facebook';
   if (!joined && !(order.partner && order.partner.partner_name)) return 'Tại cửa hàng';
   return joined || llm20Str(order.marketplace_id) || 'Tại cửa hàng';
 }
@@ -189,7 +198,7 @@ function llm20NormalizeOrder(order, sources) {
   var p = order.partner || {}, key = llm20Key(order), phone = llm20Phone(order.bill_phone_number || (order.shipping_address || {}).phone_number || '');
   var items = llm20Items(order).map(function(i) { return {name:llm20ItemName(i), quantity:llm20Qty(i), returned_count:llm20Returned(i), unit_price:llm20UnitPrice(i)}; });
   var rawPhone=llm20Str(order.bill_phone_number || (order.shipping_address || {}).phone_number || '');
-  return {id:llm20Str(order.id), customId:llm20Str(order.custom_id), created:llm20Fmt(order.inserted_at), updated:llm20Fmt(order.updated_at), receivedAt:llm20Fmt(llm20ReceivedAt(order)), channel:llm20Channel(order,sources), name:llm20Name(order), phone:phone || (rawPhone && !/\*/.test(rawPhone) ? rawPhone : 'SĐT bị che'), address:llm20Address(order), items:items, quantity:items.reduce(function(s,i){return s+i.quantity;},0), amount:llm20OrderAmount(order), statusCode:Number(order.status), status:llm20Status(order), carrier:llm20Str(p.partner_name), tracking:llm20Str(p.extend_code || order.tracking_link), courier:llm20Str(p.delivery_name), courierPhone:llm20Phone(p.delivery_tel), key:key, birthday:llm20BirthdayFmt(order.customer && order.customer.date_of_birth)};
+  return {id:llm20Str(order.id), customId:llm20Code(order), created:llm20Fmt(order.inserted_at), updated:llm20Fmt(order.updated_at), receivedAt:llm20Fmt(llm20ReceivedAt(order)), channel:llm20Channel(order,sources), name:llm20Name(order), phone:phone || (rawPhone && !/\*/.test(rawPhone) ? rawPhone : 'SĐT bị che'), address:llm20Address(order), items:items, quantity:items.reduce(function(s,i){return s+i.quantity;},0), amount:llm20OrderAmount(order), statusCode:Number(order.status), status:llm20Status(order), carrier:llm20Str(p.partner_name), tracking:llm20Str(p.extend_code || order.tracking_link), courier:llm20Str(p.delivery_name), courierPhone:llm20Phone(p.delivery_tel), key:key, birthday:llm20BirthdayFmt(order.customer && order.customer.date_of_birth)};
 }
 
 function llm20WriteBatch(orders) {

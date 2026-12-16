@@ -265,3 +265,11 @@ test('kiemTraTruong kiểm tra tối đa 20 đơn mới nhất và chỉ ghi có
   assert.ok(e.requests.some(url=>url.includes('/orders?page_size=20&page_number=1')));
   assert.deepEqual(e.logs.filter(x=>/^(partner\.delivery_name|partner\.delivery_tel|customer\.date_of_birth|status_history|order_sources|custom_id) \(20 đơn\):/.test(x)),['partner.delivery_name (20 đơn): có','partner.delivery_tel (20 đơn): có','customer.date_of_birth (20 đơn): có','status_history (20 đơn): có','order_sources (20 đơn): có','custom_id (20 đơn): có']);
 });
+
+test('mã đơn web nằm ở display_id vẫn nhận ra kênh Web; page_id gợi ý Facebook', () => {
+  const c = makeEnv().context;
+  assert.equal(c.llm20Channel(order({ custom_id: '', display_id: 'LL161226-017' }), {}), 'Web');
+  assert.equal(c.llm20NormalizeOrder(order({ custom_id: '', display_id: 'LL161226-017' }), {}).customId, 'LL161226-017');
+  assert.equal(c.llm20Channel(order({ custom_id: '', display_id: '1234', page_id: '99' }), {}), 'Facebook');
+  assert.equal(c.llm20Channel(order({ custom_id: '', display_id: '1234' }), {}), 'Tại cửa hàng');
+});
