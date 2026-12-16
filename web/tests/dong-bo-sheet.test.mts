@@ -273,3 +273,11 @@ test('mã đơn web nằm ở display_id vẫn nhận ra kênh Web; page_id gợ
   assert.equal(c.llm20Channel(order({ custom_id: '', display_id: '1234', page_id: '99' }), {}), 'Facebook');
   assert.equal(c.llm20Channel(order({ custom_id: '', display_id: '1234' }), {}), 'Tại cửa hàng');
 });
+
+test('đơn web nhận ra qua dòng "Mã đơn web" trong ghi chú Pancake', () => {
+  const c = makeEnv().context;
+  const o = order({ custom_id: undefined, note: 'Mã đơn web: LL161226-017 · ID gửi: abc\nVD-NM × 1' });
+  assert.equal(c.llm20Channel(o, {}), 'Web');
+  assert.equal(c.llm20NormalizeOrder(o, {}).customId, 'LL161226-017');
+  assert.equal(c.llm20Channel(order({ note: 'Khách mua trực tiếp' }), {}), 'Tại cửa hàng');
+});

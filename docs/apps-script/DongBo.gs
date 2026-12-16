@@ -136,7 +136,13 @@ function llm20SafeError(err) { var s = String(err && err.message || err || 'Lỗ
 function llm20HasPathValue(orders, path) { var keys=path.split('.'); return orders.some(function(order) { var value=order; for(var i=0;i<keys.length;i++) value=value==null?null:value[keys[i]]; return Array.isArray(value)?value.length>0:value!=null&&value!==''; }); }
 function llm20Sources(response) { var a = Array.isArray(response) ? response : (response && response.data) || []; var out = {}; a.forEach(function(x) { if (x && x.id != null) out[String(x.id)] = String(x.name || x.id); }); return out; }
 // Pancake trả mã đơn web (LLddmmyy-...) ở display_id hoặc custom_id tùy đơn.
-function llm20Code(o) { return llm20Str(o && o.custom_id) || llm20Str(o && o.display_id) || llm20Str(o && o.order_code); }
+function llm20Code(o) {
+  var direct = llm20Str(o && o.custom_id) || llm20Str(o && o.display_id) || llm20Str(o && o.order_code);
+  if (direct) return direct;
+  // Đơn từ web ghi dòng đầu ghi chú: "Mã đơn web: LLddmmyy-xxx · ID gửi: ..." (Pancake không trả custom_id).
+  var m = /Mã đơn web:\s*(LL\d[\w-]*)/i.exec(llm20Str(o && o.note)) || /Mã đơn web:\s*(LL\d[\w-]*)/i.exec(llm20Str(o && o.note_print));
+  return m ? m[1] : '';
+}
 function llm20Str(v) { return v == null ? '' : String(v).trim(); }
 function llm20SafeCell(v) { var s = llm20Str(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }
 function llm20Phone(v) { var s = llm20Str(v); if (!s || /\*/.test(s)) return ''; s = s.replace(/[\s.()\-]/g, ''); if (/^\+?84/.test(s)) s = '0' + s.replace(/^\+?84/, ''); return /^0\d{9}$/.test(s) ? s : ''; }
