@@ -279,5 +279,5 @@ test('đơn web nhận ra qua dòng "Mã đơn web" trong ghi chú Pancake', () 
   const o = order({ custom_id: undefined, note: 'Mã đơn web: LL161226-017 · ID gửi: abc\nVD-NM × 1' });
   assert.equal(c.llm20Channel(o, {}), 'Web');
   assert.equal(c.llm20NormalizeOrder(o, {}).customId, 'LL161226-017');
-  assert.equal(c.llm20Channel(order({ note: 'Khách mua trực tiếp' }), {}), 'Tại cửa hàng');
+  assert.equal(c.llm20Channel(order({ custom_id: undefined, note: 'Khách mua trực tiếp' }), {}), 'Tại cửa hàng');
 });
