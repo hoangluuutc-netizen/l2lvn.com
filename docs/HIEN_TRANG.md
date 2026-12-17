@@ -3,6 +3,7 @@
 > Cập nhật: 14/12/2026.
 
 ## Đang ở đâu
+- **17/12: LL-M22** (nhánh `task/LL-M22`, chờ duyệt đẩy): mở landing vào thẳng form nhận hàng.
 - **17/12: LL-M21** (đã gộp `main`, chủ shop duyệt đẩy 17/12): tên "Da Nappa" + landing `/mua/vi-ngang-slim-bifold`. Ảnh `anh-goc/VD-NM/den/7.png` (người mẫu, có dấu Gemini, ví gập ba) chưa đưa lên web; chạy lại `CAP-NHAT-SAN-PHAM.bat` sẽ tự thêm ảnh này.
 - **16/12: LL-M20 đã chạy thật trên Sheet** (nhánh `task/LL-M20`, chưa gộp main, không đổi web). Còn chờ chủ shop đối chiếu dữ liệu và xem Sheet tự cập nhật sau 15 phút. Bưu tá/ngày sinh để trống (Pancake không trả); kênh Shopee/TikTok/Facebook chỉ đúng khi gắn Nguồn đơn bên Pancake.
 - Đợt 1–4 rà soát đã hoàn tất trên các nhánh task; LL-M19 đang được chuẩn bị nghiệm thu, chưa commit/push.

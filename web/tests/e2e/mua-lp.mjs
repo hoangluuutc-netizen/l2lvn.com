@@ -171,7 +171,28 @@ try {
     page.on('pageerror', (e) => consoleErrors.push(e.message));
     page.on('response', (r) => { if (r.status() >= 400) failedResponses.push(`${r.status()} ${r.url()}`); });
 
-    const res = await page.goto(new URL(`/mua/${SLUG}`, base).href, { waitUntil: 'domcontentloaded' });
+    if (!cheDoTatDatHang) {
+      // LL-M22: mở link quảng cáo là vào thẳng form; kéo lên vẫn xem được phần trên; link có #... thì ở đầu trang.
+      const viTri = () => page.evaluate(() => ({
+        form: Math.round(document.querySelector('[data-lp-form]').getBoundingClientRect().top),
+        header: Math.round(document.querySelector('header').getBoundingClientRect().bottom),
+        y: Math.round(scrollY),
+      }));
+      await page.goto(new URL(`/mua/${SLUG}?utm_source=fb`, base).href, { waitUntil: 'load' });
+      await page.waitForTimeout(900);
+      const luc = await viTri();
+      const pixel = await page.evaluate(() => (window.__pixelCalls ?? []).map((c) => c.ten));
+      await page.mouse.move(width / 2, height / 2);
+      await page.mouse.wheel(0, -900);
+      await page.waitForTimeout(700);
+      const keo = await viTri();
+      kt(
+        `${width}×${height} mở trang vào thẳng form, chưa tính InitiateCheckout, kéo lên không bị giật về`,
+        luc.form >= luc.header && luc.form < height / 3 && !pixel.includes('InitiateCheckout') && keo.y < luc.y - 400,
+        JSON.stringify({ luc, keo, pixel })
+      );
+    }
+    const res = await page.goto(new URL(`/mua/${SLUG}#dau-trang`, base).href, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(350);
 
     const doDac = await page.evaluate(() => {
@@ -534,7 +555,7 @@ try {
         );
 
         // Kiểm tra trên 390px: mở /lp/${SLUG}?utm_source=fb → về /mua/${SLUG}?utm_source=fb
-        await page.goto(new URL(`/lp/${SLUG}?utm_source=fb`, base).href, { waitUntil: 'domcontentloaded' });
+        await page.goto(new URL(`/lp/${SLUG}?utm_source=fb#dau-trang`, base).href, { waitUntil: 'domcontentloaded' });
         const url390 = new URL(page.url());
         const head390 = await page.evaluate(() => ({
           mainTop: Math.round(document.querySelector('main')?.getBoundingClientRect().top ?? 999),

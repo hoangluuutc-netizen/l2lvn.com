@@ -581,6 +581,35 @@ const lpConfig = {
       </div>
     </section>
 
+    <!-- Mở trang là vào thẳng form nhận hàng (chủ shop yêu cầu 17/12/2026). Bỏ qua khi link có #... hoặc khách bấm Quay lại. -->
+    {CO_DAT_HANG && (
+      <script is:inline>
+        (function () {
+          var form = document.getElementById('dat-hang-ngay');
+          var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+          if (!form || location.hash || (nav && nav.type === 'back_forward')) return;
+          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+          var dung = false;
+          var toiForm = function () { if (!dung) form.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+          var ngung = function () { dung = true; };
+          ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (ten) {
+            window.addEventListener(ten, ngung, { once: true, passive: true });
+          });
+          toiForm();
+          // Chỉnh lại khi font/ảnh phía trên tải xong; khách đã chạm hoặc cuộn thì thôi.
+          document.addEventListener('DOMContentLoaded', toiForm, { once: true });
+          window.addEventListener('load', function () {
+            toiForm();
+            setTimeout(function () {
+              toiForm();
+              ngung();
+              if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+            }, 400);
+          }, { once: true });
+        })();
+      </script>
+    )}
+
     <!-- g2. Thường được mua kèm: dưới phần đặt hàng, trên Câu hỏi thường gặp -->
     <KhoiMuaKemLP chiaHaiCotMayTinh />
 
