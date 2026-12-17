@@ -186,6 +186,23 @@ try {
       await page.mouse.wheel(0, -900);
       await page.waitForTimeout(700);
       const keo = await viTri();
+      await page.evaluate(() => document.getElementById('dat-hang-ngay').scrollIntoView({ behavior: 'instant', block: 'start' }));
+      const docDai = () => page.evaluate(() => {
+        const a = document.querySelector('[data-mua-dai-anh]');
+        return { src: a.currentSrc || a.src, tai: a.complete && a.naturalWidth > 0, mau: document.querySelector('[data-mua-dai-mau]').textContent, top: Math.round(a.getBoundingClientRect().top) };
+      });
+      const dai1 = await docDai();
+      await page.locator('[data-lp-form] input[name="mau"][value="Đen"]').check();
+      await page.waitForTimeout(500);
+      const dai2 = await docDai();
+      await page.locator('[data-mua-dai-xem]').click();
+      await page.waitForTimeout(1500);
+      const anhDau = await page.evaluate(() => Math.round(document.querySelector('[data-mua-slide="0"]').getBoundingClientRect().top));
+      kt(
+        `${width}×${height} dải ảnh ví trên form: có ảnh, đổi theo màu, nút xem chi tiết về đầu trang`,
+        dai1.tai && dai1.top >= luc.header && dai2.tai && dai2.mau === 'Đen' && /-den-1/.test(dai2.src) && dai1.src !== dai2.src && anhDau >= 0 && anhDau < 250,
+        JSON.stringify({ dai1, dai2, anhDau })
+      );
       kt(
         `${width}×${height} mở trang vào thẳng form, chưa tính InitiateCheckout, kéo lên không bị giật về`,
         luc.form >= luc.header && luc.form < height / 3 && !pixel.includes('InitiateCheckout') && keo.y < luc.y - 400,
