@@ -127,6 +127,7 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
   },
   'VN-SB': {
     nhan: 'Ví Ngang Slim Bifold - Da Nappa',
+    // Chỉ số ảnh theo bộ Xanh Navy (màu đầu): cầm tay, mặt trước, mở ngăn thẻ.
     diem: [
       {
         anh: 0,
@@ -139,20 +140,20 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
         ],
       },
       {
-        anh: 1,
+        anh: 3,
         tieuDe: 'Kích thước gọn gàng, ôm túi',
         moTa: 'Kích thước Ngang 11 × Cao 8,2 cm mỏng gọn vừa túi quần âu và túi áo vest, mang nhẹ tay suốt cả ngày dài.',
         thongSo: [{ nhan: 'Kích thước', giaTri: 'Ngang 11 × Cao 8,2 cm' }],
       },
       {
-        anh: 2,
+        anh: 5,
         tieuDe: 'Gia công tỉ mỉ từ tấm da tuyển chọn',
         tenVong: 'Gia công da bò tỉ mỉ',
         moTa: 'Từng mép da được lạng mỏng đều tay, đường chỉ may chắc chắn giúp phom ví đứng dáng và bền đẹp theo thời gian sử dụng.',
         thongSo: [{ nhan: 'Xuất xứ', giaTri: 'Việt Nam' }],
       },
       {
-        anh: 3,
+        anh: 1,
         tieuDe: '2 ngăn lớn + 6 ngăn thẻ khoa học',
         moTa: 'Thiết kế 2 ngăn tiền rộng rãi kết hợp 6 ngăn thẻ sắp xếp gọn gàng cho CCCD, thẻ ngân hàng và danh thiếp.',
         thongSo: [{ nhan: 'Ngăn chứa', giaTri: '2 ngăn rộng + 6 ngăn thẻ' }],

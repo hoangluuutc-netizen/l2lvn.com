@@ -69,7 +69,7 @@ export interface CauHinhLP {
 const FAQ_VN_SB: CauHinhLP['faq'] = [
   {
     hoi: 'Tôi có được kiểm tra ví trước khi thanh toán không?',
-    dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Ngang Slim Bifold VN-SB, đúng màu đã chọn (Nâu sẫm, Xanh Navy hoặc Đen) rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
+    dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Ngang Slim Bifold VN-SB, đúng màu đã chọn (Xanh Navy, Nâu sẫm hoặc Đen) rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
   },
   {
     hoi: 'Ưu đãi nhập mã LL838 giảm 5% và giảm 50.000đ từ 2 sản phẩm áp dụng thế nào?',
@@ -81,7 +81,7 @@ const FAQ_VN_SB: CauHinhLP['faq'] = [
   },
   {
     hoi: 'Ba màu của ví có khác nhau về bề mặt da không?',
-    dap: 'Có. Màu Nâu sẫm và Đen có bề mặt trơn, màu Xanh Navy có vân đan chìm. Cả ba cùng kích thước, cùng số ngăn và cùng giá. Trang đang chọn sẵn màu Nâu sẫm, anh/chị đổi màu ngay trong form đặt hàng.',
+    dap: 'Có. Màu Xanh Navy có vân đan chìm, màu Nâu sẫm và Đen có bề mặt trơn. Cả ba cùng kích thước, cùng số ngăn và cùng giá. Trang đang chọn sẵn màu Xanh Navy, anh/chị đổi màu ngay trong form đặt hàng.',
   },
   {
     hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',
@@ -215,14 +215,14 @@ export const LANDING_PAGES: CauHinhLP[] = [
   {
     slug: 'vi-ngang-slim-bifold',
     sku: 'VN-SB',
-    mauMacDinh: 'Nâu sẫm',
+    mauMacDinh: 'Xanh Navy',
     tieuDeSeo: 'Ví Ngang Slim Bifold Da Nappa VN-SB — LUXURY AND LIFESTYLE',
     moTaSeo:
-      'Ví Ngang Slim Bifold da Nappa VN-SB, Ngang 11 × Cao 8,2 cm, 2 ngăn rộng và 6 ngăn thẻ, giá 490.000đ. Nhập mã LL838 giảm 5% tổng đơn, miễn phí giao toàn quốc.',
-    nhanTren: 'VÍ NGANG SLIM BIFOLD · MÃ VN-SB · DA NAPPA',
+      'Ví Ngang Slim Bifold da Nappa VN-SB màu Xanh Navy, Ngang 11 × Cao 8,2 cm, 2 ngăn rộng và 6 ngăn thẻ, giá 490.000đ. Nhập mã LL838 giảm 5% tổng đơn, miễn phí giao toàn quốc.',
+    nhanTren: 'VÍ NGANG SLIM BIFOLD · MÃ VN-SB · XANH NAVY',
     tieuDeChinh: 'MỎNG GỌN TRONG TÚI, CHỈN CHU KHI MỞ RA',
     tieuDeMua: 'Ví ngang da Nappa, mỏng gọn mà đủ 6 ngăn thẻ',
-    nhanTinhNangMua: ['Ngang 11 × Cao 8,2 cm', '2 ngăn rộng + 6 ngăn thẻ', '3 màu: Nâu sẫm · Xanh Navy · Đen'],
+    nhanTinhNangMua: ['Ngang 11 × Cao 8,2 cm', '2 ngăn rộng + 6 ngăn thẻ', '3 màu: Xanh Navy · Nâu sẫm · Đen'],
     cauChuyen:
       'Dáng ví ngang quen thuộc, làm mỏng và gọn theo phong cách Ý. Toàn bộ ví bằng da bò cao cấp, huy hiệu L&L dập chìm ở góc, đủ chỗ cho tiền mặt, giấy tờ và những tấm thẻ dùng hằng ngày.',
     diemNoiBatHero: [
@@ -278,7 +278,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         tieuChi: 'Màu sắc & Quà tặng',
-        ll: '3 màu Nâu sẫm · Xanh Navy · Đen, có hộp quà + thiệp (+30.000đ)',
+        ll: '3 màu Xanh Navy · Nâu sẫm · Đen, có hộp quà + thiệp (+30.000đ)',
         thongThuong: 'Tùy nơi bán, thường không kèm hộp quà',
       },
       {
