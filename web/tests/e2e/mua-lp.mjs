@@ -1,4 +1,5 @@
 // E2E riêng cho Landing Page chính /mua/vi-da-nguyen-mieng và chuyển hướng 301 từ /lp/*.
+// Landing khác: thêm `--slug=vi-ngang-slim-bifold --sku=VN-SB` (mặc định là Ví Nguyên Miếng).
 // Chạy sau `npm run build`. Mọi POST ngoại miền bị chặn & giả lập trước khi rời trình duyệt.
 import { createRequire } from 'node:module';
 import http from 'node:http';
@@ -16,6 +17,9 @@ const webDir = path.resolve(dir, '../..');
 const distDir = path.join(webDir, 'dist');
 const chupAnh = process.argv.includes('--chup') || process.env.CHUP_ANH === '1';
 const thuMucAnh = path.resolve(webDir, '../docs/kiem-thu/2026-12-11/LL-M12');
+const thamSo = (ten, macDinh) => process.argv.find((a) => a.startsWith(`--${ten}=`))?.slice(ten.length + 3) ?? macDinh;
+const SLUG = thamSo('slug', 'vi-da-nguyen-mieng');
+const SKU = thamSo('sku', 'VD-NM');
 const cheDoTatDatHang = process.env.PUBLIC_DAT_HANG === '0';
 
 const MIME = {
@@ -111,7 +115,7 @@ const localHosts = new Set(['localhost', '127.0.0.1', '::1']);
 const mockedPosts = [];
 const payloadsDon = [];
 const duLieuSp = await (await fetch(`${base}/du-lieu-sp.json`)).json();
-const soMuaKemTheoCsv = duLieuSp.filter((sp) => sp.sku !== 'VD-NM' && sp.tonKho > 0).length;
+const soMuaKemTheoCsv = duLieuSp.filter((sp) => sp.sku !== SKU && sp.tonKho > 0).length;
 const tonMock = Object.fromEntries(duLieuSp.flatMap((sp) => (sp.bienThe?.length ? sp.bienThe : [{ mau: sp.mau?.[0] ?? '', tonKho: sp.tonKho }])
   .map((bt) => [`${sp.sku}|${bt.mau}|`, bt.tonKho])));
 
@@ -167,7 +171,7 @@ try {
     page.on('pageerror', (e) => consoleErrors.push(e.message));
     page.on('response', (r) => { if (r.status() >= 400) failedResponses.push(`${r.status()} ${r.url()}`); });
 
-    const res = await page.goto(new URL('/mua/vi-da-nguyen-mieng', base).href, { waitUntil: 'domcontentloaded' });
+    const res = await page.goto(new URL(`/mua/${SLUG}`, base).href, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(350);
 
     const doDac = await page.evaluate(() => {
@@ -204,7 +208,7 @@ try {
     });
 
     kt(
-      `${width}×${height} tải trang /mua/vi-da-nguyen-mieng không tràn ngang, có noindex, không từ cấm`,
+      `${width}×${height} tải trang /mua/${SLUG} không tràn ngang, có noindex, không từ cấm`,
       Boolean(res?.ok()) && doDac.scrollWidth <= doDac.innerWidth && doDac.coNoindex && !doDac.coDanhGia && !doDac.coTuCam && !doDac.coBaoHanhDuongMay,
       `HTTP ${res?.status()}, rộng ${doDac.scrollWidth}/${doDac.innerWidth}, cao ${doDac.scrollHeight}px, header=${doDac.navLinks.join(',')}, vượt=${doDac.vuot.join('|')}`
     );
@@ -363,16 +367,16 @@ try {
           JSON.stringify(sauBo1280)
         );
 
-        // Kiểm tra chuyển hướng 301 /lp/vi-da-nguyen-mieng?utm_source=fb → /mua/vi-da-nguyen-mieng?utm_source=fb
-        const res301 = await fetch(new URL('/lp/vi-da-nguyen-mieng?utm_source=fb&fbclid=ll18test', base), { redirect: 'manual' });
+        // Kiểm tra chuyển hướng 301 /lp/${SLUG}?utm_source=fb → /mua/${SLUG}?utm_source=fb
+        const res301 = await fetch(new URL(`/lp/${SLUG}?utm_source=fb&fbclid=ll18test`, base), { redirect: 'manual' });
         const loc301 = res301.headers.get('location') ?? '';
-        await page.goto(new URL('/lp/vi-da-nguyen-mieng?utm_source=fb&fbclid=ll18test', base).href, { waitUntil: 'domcontentloaded' });
+        await page.goto(new URL(`/lp/${SLUG}?utm_source=fb&fbclid=ll18test`, base).href, { waitUntil: 'domcontentloaded' });
         const urlSau301 = new URL(page.url());
         kt(
-          '1280px /lp/vi-da-nguyen-mieng?utm_source=fb chuyển hướng 301 về /mua/vi-da-nguyen-mieng giữ nguyên query',
+          `1280px /lp/${SLUG}?utm_source=fb chuyển hướng 301 về /mua/${SLUG} giữ nguyên query`,
           res301.status === 301 &&
-            loc301 === '/mua/vi-da-nguyen-mieng?utm_source=fb&fbclid=ll18test' &&
-            urlSau301.pathname === '/mua/vi-da-nguyen-mieng' &&
+            loc301 === `/mua/${SLUG}?utm_source=fb&fbclid=ll18test` &&
+            urlSau301.pathname === `/mua/${SLUG}` &&
             urlSau301.searchParams.get('utm_source') === 'fb' &&
             urlSau301.searchParams.get('fbclid') === 'll18test',
           `status=${res301.status}, location=${loc301}, url=${urlSau301.pathname}${urlSau301.search}`
@@ -513,7 +517,7 @@ try {
             Boolean(donTam) &&
             Array.isArray(donTam.dong) &&
             donTam.dong.length === 2 &&
-            donTam.dong[0].sku === 'VD-NM' &&
+            donTam.dong[0].sku === SKU &&
             donTam.dong[1].sku === 'VNU.D01' &&
             donTam.soSp === 3 &&
             donTam.giamCombo === 50000 &&
@@ -525,20 +529,20 @@ try {
             donTam.hopQua === true &&
             botTrap.tabIndex === -1 && botTrap.ariaHidden && botTrap.offscreen &&
             payloadGui?.website === '' &&
-            String(donTam.nguon ?? '').startsWith('/mua/vi-da-nguyen-mieng'),
+            String(donTam.nguon ?? '').startsWith(`/mua/${SLUG}`),
           donTam ? `đơn=${JSON.stringify(donTam)}, bẫy=${botTrap.tabIndex}/${botTrap.ariaHidden}/${botTrap.offscreen}, website=${JSON.stringify(payloadGui?.website)}` : 'không có đơn'
         );
 
-        // Kiểm tra trên 390px: mở /lp/vi-da-nguyen-mieng?utm_source=fb → về /mua/vi-da-nguyen-mieng?utm_source=fb
-        await page.goto(new URL('/lp/vi-da-nguyen-mieng?utm_source=fb', base).href, { waitUntil: 'domcontentloaded' });
+        // Kiểm tra trên 390px: mở /lp/${SLUG}?utm_source=fb → về /mua/${SLUG}?utm_source=fb
+        await page.goto(new URL(`/lp/${SLUG}?utm_source=fb`, base).href, { waitUntil: 'domcontentloaded' });
         const url390 = new URL(page.url());
         const head390 = await page.evaluate(() => ({
           mainTop: Math.round(document.querySelector('main')?.getBoundingClientRect().top ?? 999),
           overflow: document.documentElement.scrollWidth - window.innerWidth,
         }));
         kt(
-          '390px /lp/vi-da-nguyen-mieng?utm_source=fb chuyển về /mua/ giữ query, đầu trang gọn ≤ 100px',
-          url390.pathname === '/mua/vi-da-nguyen-mieng' && url390.searchParams.get('utm_source') === 'fb' && head390.mainTop <= 100 && head390.overflow <= 0,
+          `390px /lp/${SLUG}?utm_source=fb chuyển về /mua/ giữ query, đầu trang gọn ≤ 100px`,
+          url390.pathname === `/mua/${SLUG}` && url390.searchParams.get('utm_source') === 'fb' && head390.mainTop <= 100 && head390.overflow <= 0,
           `url=${url390.pathname}${url390.search}, mainTop=${head390.mainTop}px, overflow=${head390.overflow}`
         );
       }

@@ -445,13 +445,13 @@ const lpConfig = {
     <section class="mua-cv-so-sanh border-y border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
       <div class="khung">
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">So sánh thực tế</p>
-        <h2 class="tieu-de mt-0.5">Ví nguyên miếng L&amp;L và ví khâu thường</h2>
+        <h2 class="tieu-de mt-0.5">{lp.tenSoSanh.tieuDe}</h2>
 
         <!-- Điện thoại: bảng gọn 2 cột, không cuộn ngang -->
         <div class="mt-3 border border-[#D4CEC3] bg-white md:hidden" data-mua-so-sanh-mobile>
           <div class="grid grid-cols-2 border-b border-[#D4CEC3] text-xs font-semibold uppercase tracking-[0.06em]">
             <div class="bg-than px-2.5 py-1.5 text-trang">Ví L&amp;L ({sp.sku})</div>
-            <div class="border-l border-[#D4CEC3] bg-kem px-2.5 py-1.5 text-than/80">Ví khâu thường</div>
+            <div class="border-l border-[#D4CEC3] bg-kem px-2.5 py-1.5 text-than/80">{lp.tenSoSanh.doiChungNgan}</div>
           </div>
           {lp.soSanh.map((row) => (
             <div class="border-b border-[#D4CEC3] last:border-b-0">
@@ -476,8 +476,8 @@ const lpConfig = {
             <thead>
               <tr class="border-b border-[#D4CEC3]">
                 <th class="w-1/4 bg-kem px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-than">Tiêu chí</th>
-                <th class="w-2/5 bg-than px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-trang">Ví Nguyên Miếng L&amp;L ({sp.sku})</th>
-                <th class="bg-kem px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-than/80">Ví khâu thông thường</th>
+                <th class="w-2/5 bg-than px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-trang">{lp.tenSoSanh.ll} ({sp.sku})</th>
+                <th class="bg-kem px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-than/80">{lp.tenSoSanh.doiChung}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[#D4CEC3]">
@@ -506,7 +506,7 @@ const lpConfig = {
           <article class="border border-trang/35 bg-da p-3 sm:p-5">
             <h3 class="font-sans text-[16px] font-semibold text-[#F5F0E6]">01 · Bảo hành 12 tháng đồ da</h3>
             <p class="mt-1 text-[15px] leading-snug text-[#D4CEC3]">
-              Bảo hành 12 tháng đồng nhất cho dòng ví da bò nguyên khối {sp.sku} (không áp dụng hư hỏng do tác động từ phía khách hàng); hỗ trợ qua Zalo hoặc tại kho hàng và trưng bày.
+              Bảo hành 12 tháng đồng nhất cho dòng {lp.tenSoSanh.dongBaoHanh} {sp.sku} (không áp dụng hư hỏng do tác động từ phía khách hàng); hỗ trợ qua Zalo hoặc tại kho hàng và trưng bày.
             </p>
           </article>
 
@@ -520,7 +520,7 @@ const lpConfig = {
           <article class="border border-trang/35 bg-da p-3 sm:p-5">
             <h3 class="font-sans text-[16px] font-semibold text-[#F5F0E6]">03 · Kiểm hàng COD · Miễn phí ship</h3>
             <p class="mt-1 text-[15px] leading-snug text-[#D4CEC3]">
-              Miễn phí giao toàn quốc. Mở hộp kiểm tra đúng mẫu, màu nâu sẫm và chất da bò thật rồi mới trả tiền.
+              Miễn phí giao toàn quốc. Mở hộp kiểm tra đúng mẫu, màu {mauMacDinh.toLowerCase()} và chất da bò thật rồi mới trả tiền.
             </p>
           </article>
         </div>

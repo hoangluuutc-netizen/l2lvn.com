@@ -56,6 +56,8 @@ export interface CauHinhLP {
   nhanTinhNangMua?: string[];
   cauChuyen: string;
   diemNoiBatHero: string[];
+  /** Tên dùng ở bảng so sánh và khối cam kết: ví L&L / loại ví đem so / dòng sản phẩm bảo hành. */
+  tenSoSanh: { tieuDe: string; ll: string; doiChung: string; doiChungNgan: string; dongBaoHanh: string };
   combo: QuyTacComboLP;
   goiChonNhanh: { sl: number; nhan: string; phuDe: string; noiBat?: boolean }[];
   soSanh: { tieuChi: string; ll: string; thongThuong: string }[];
@@ -63,6 +65,29 @@ export interface CauHinhLP {
   faqMua?: { hoi: string; dap: string }[];
   danhGia?: DanhGiaKhachLP[];
 }
+
+const FAQ_VN_SB: CauHinhLP['faq'] = [
+  {
+    hoi: 'Tôi có được kiểm tra ví trước khi thanh toán không?',
+    dap: 'Có. Anh/chị được mở hộp kiểm tra đúng mẫu Ví Ngang Slim Bifold VN-SB, đúng màu đã chọn (Nâu sẫm, Xanh Navy hoặc Đen) rồi mới thanh toán COD cho bưu tá. Anh/chị nên quay lại video lúc mở hộp để L&L hỗ trợ nhanh khi cần.',
+  },
+  {
+    hoi: 'Ưu đãi nhập mã LL838 giảm 5% và giảm 50.000đ từ 2 sản phẩm áp dụng thế nào?',
+    dap: 'Anh/chị nhập mã "LL838" tại ô mã giảm giá để giảm 5% tiền hàng và được miễn phí giao toàn quốc. Khi mua từ 2 sản phẩm bất kỳ của L&L, hệ thống giảm trước 50.000đ cho cả đơn, sau đó mã LL838 giảm thêm 5% trên phần tiền hàng còn lại.',
+  },
+  {
+    hoi: 'Ví đựng được những gì?',
+    dap: 'Ví có 2 ngăn rộng để tiền mặt, giấy tờ và 6 ngăn để thẻ cho CCCD, thẻ ngân hàng, danh thiếp. Kích thước Ngang 11 × Cao 8,2 cm, vừa túi quần và túi áo vest.',
+  },
+  {
+    hoi: 'Ba màu của ví có khác nhau về bề mặt da không?',
+    dap: 'Có. Màu Nâu sẫm và Đen có bề mặt trơn, màu Xanh Navy có vân đan chìm. Cả ba cùng kích thước, cùng số ngăn và cùng giá. Trang đang chọn sẵn màu Nâu sẫm, anh/chị đổi màu ngay trong form đặt hàng.',
+  },
+  {
+    hoi: 'Chính sách bảo hành và đổi trả của L&L ra sao?',
+    dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất hoặc giao nhầm mẫu, hoàn tiền chuyển khoản trong 3 ngày làm việc và bảo hành 12 tháng đồ da (không áp dụng hư hỏng do tác động từ phía khách hàng). Quý khách có thể ghé địa chỉ kho hàng và trưng bày: B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội (8h00 – 18h00 hằng ngày).',
+  },
+];
 
 export const LANDING_PAGES: CauHinhLP[] = [
   {
@@ -84,6 +109,13 @@ export const LANDING_PAGES: CauHinhLP[] = [
       'Dáng đứng gọn gàng Cao 10cm × Ngang 8,5cm — 01 ngăn lớn rộng rãi + 2 khe thẻ tiện lợi',
       'Nhập mã quà tặng chào đón sản phẩm mới "LL838" giảm ngay 5% tổng đơn · Kiểm hàng COD',
     ],
+    tenSoSanh: {
+      tieuDe: 'Ví nguyên miếng L&L và ví khâu thường',
+      ll: 'Ví Nguyên Miếng L&L',
+      doiChung: 'Ví khâu thông thường',
+      doiChungNgan: 'Ví khâu thường',
+      dongBaoHanh: 'ví da bò nguyên miếng',
+    },
     combo: {
       quaTang: 'Nhập mã quà tặng chào đón sản phẩm mới "LL838" để được khuyến mãi giảm 5% tổng đơn hàng thanh toán',
       giamTuSoLuong: PHI_DICH_VU.giamTuSoLuong,
@@ -178,6 +210,84 @@ export const LANDING_PAGES: CauHinhLP[] = [
         dap: 'Sản phẩm được đổi trả trong 3 ngày nếu có lỗi từ nhà sản xuất hoặc giao nhầm mẫu, hoàn tiền chuyển khoản trong 3 ngày làm việc và bảo hành 12 tháng đồ da cho dòng ví da nguyên miếng (không áp dụng hư hỏng do tác động từ phía khách hàng). Quý khách có thể ghé địa chỉ kho hàng và trưng bày: B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội (8h00 – 18h00 hằng ngày).',
       },
     ],
+    danhGia: [],
+  },
+  {
+    slug: 'vi-ngang-slim-bifold',
+    sku: 'VN-SB',
+    mauMacDinh: 'Nâu sẫm',
+    tieuDeSeo: 'Ví Ngang Slim Bifold Da Nappa VN-SB — LUXURY AND LIFESTYLE',
+    moTaSeo:
+      'Ví Ngang Slim Bifold da Nappa VN-SB, Ngang 11 × Cao 8,2 cm, 2 ngăn rộng và 6 ngăn thẻ, giá 490.000đ. Nhập mã LL838 giảm 5% tổng đơn, miễn phí giao toàn quốc.',
+    nhanTren: 'VÍ NGANG SLIM BIFOLD · MÃ VN-SB · DA NAPPA',
+    tieuDeChinh: 'MỎNG GỌN TRONG TÚI, CHỈN CHU KHI MỞ RA',
+    tieuDeMua: 'Ví ngang da Nappa, mỏng gọn mà đủ 6 ngăn thẻ',
+    nhanTinhNangMua: ['Ngang 11 × Cao 8,2 cm', '2 ngăn rộng + 6 ngăn thẻ', '3 màu: Nâu sẫm · Xanh Navy · Đen'],
+    cauChuyen:
+      'Dáng ví ngang quen thuộc, làm mỏng và gọn theo phong cách Ý. Toàn bộ ví bằng da bò cao cấp, huy hiệu L&L dập chìm ở góc, đủ chỗ cho tiền mặt, giấy tờ và những tấm thẻ dùng hằng ngày.',
+    diemNoiBatHero: [
+      'Toàn bộ ví bằng da bò cao cấp, cả mặt ngoài lẫn bên trong',
+      'Ngang 11 × Cao 8,2 cm, 2 ngăn rộng rãi và 6 ngăn để thẻ',
+      'Nhập mã "LL838" giảm 5% tổng đơn · Kiểm hàng COD',
+    ],
+    tenSoSanh: {
+      tieuDe: 'Ví ngang Slim Bifold L&L và ví ngang thông thường',
+      ll: 'Ví Slim Bifold L&L',
+      doiChung: 'Ví ngang thông thường',
+      doiChungNgan: 'Ví ngang thường',
+      dongBaoHanh: 'ví ngang da Nappa',
+    },
+    combo: {
+      quaTang: 'Nhập mã quà tặng chào đón sản phẩm mới "LL838" để được khuyến mãi giảm 5% tổng đơn hàng thanh toán',
+      giamTuSoLuong: PHI_DICH_VU.giamTuSoLuong,
+      soTienGiam: PHI_DICH_VU.soTienGiamDon,
+    },
+    goiChonNhanh: [
+      {
+        sl: 1,
+        nhan: '1 Ví Slim Bifold',
+        phuDe: 'Nhập mã LL838 giảm 5% tổng đơn · Miễn phí ship toàn quốc',
+      },
+      {
+        sl: 2,
+        nhan: 'Combo 2 Ví (Tiết kiệm 50.000đ)',
+        phuDe: 'Giảm 50.000đ từ 2 sản phẩm + nhập mã LL838 giảm thêm 5% · Miễn phí ship',
+        noiBat: true,
+      },
+      {
+        sl: 3,
+        nhan: 'Combo 3 Ví (Tiết kiệm 50.000đ)',
+        phuDe: 'Giảm 50.000đ từ 2 sản phẩm + nhập mã LL838 giảm thêm 5% · Miễn phí ship',
+      },
+    ],
+    soSanh: [
+      {
+        tieuChi: 'Chất liệu',
+        ll: 'Toàn bộ ví bằng da bò cao cấp, cả ngoài lẫn trong',
+        thongThuong: 'Nhiều mẫu chỉ dùng da mặt ngoài, bên trong lót vải hoặc giả da',
+      },
+      {
+        tieuChi: 'Độ gọn khi bỏ túi',
+        ll: 'Dáng mỏng Ngang 11 × Cao 8,2 cm, vừa túi quần và túi áo vest',
+        thongThuong: 'Nhiều mẫu dày, cộm túi khi đựng thẻ',
+      },
+      {
+        tieuChi: 'Sắp xếp bên trong',
+        ll: '2 ngăn rộng rãi và 6 ngăn để thẻ, mở ra là thấy ngay',
+        thongThuong: 'Số ngăn tùy mẫu, thẻ dễ phải xếp chồng',
+      },
+      {
+        tieuChi: 'Màu sắc & Quà tặng',
+        ll: '3 màu Nâu sẫm · Xanh Navy · Đen, có hộp quà + thiệp (+30.000đ)',
+        thongThuong: 'Tùy nơi bán, thường không kèm hộp quà',
+      },
+      {
+        tieuChi: 'Chính sách mua hàng',
+        ll: 'Miễn phí ship · Kiểm hàng COD · Bảo hành 12 tháng đồ da',
+        thongThuong: 'Thường tính phí ship, ít cam kết bảo hành rõ ràng',
+      },
+    ],
+    faq: FAQ_VN_SB,
     danhGia: [],
   },
 ];

@@ -15,8 +15,8 @@
 | Mã SP | Tên sản phẩm | Danh mục | Giá bán | Các mã mẫu mã (`Custom ID`) |
 |---|---|---|---:|---|
 | `VD-NM` | Ví Nguyên Miếng - Unibody Wallet - Da Bò Sáp, Da Navy | Ví da nam | 490.000đ | `VD-NM|Xanh Navy|MAC-DINH` · `VD-NM|Nâu bò|MAC-DINH` · `VD-NM|Đen|MAC-DINH` |
-| `VD-SV` | Ví Đứng Slim Vertical - Da Napa | Ví da nam | 490.000đ | `VD-SV|Xanh Navy|MAC-DINH` · `VD-SV|Nâu sẫm|MAC-DINH` · `VD-SV|Đen|MAC-DINH` |
-| `VN-SB` | Ví Ngang Slim Bifold - Da Napa | Ví da nam | 490.000đ | `VN-SB|Xanh Navy|MAC-DINH` · `VN-SB|Nâu sẫm|MAC-DINH` · `VN-SB|Đen|MAC-DINH` |
+| `VD-SV` | Ví Đứng Slim Vertical - Da Nappa | Ví da nam | 490.000đ | `VD-SV|Xanh Navy|MAC-DINH` · `VD-SV|Nâu sẫm|MAC-DINH` · `VD-SV|Đen|MAC-DINH` |
+| `VN-SB` | Ví Ngang Slim Bifold - Da Nappa | Ví da nam | 490.000đ | `VN-SB|Xanh Navy|MAC-DINH` · `VN-SB|Nâu sẫm|MAC-DINH` · `VN-SB|Đen|MAC-DINH` |
 | `TD.D01` | Túi Da Nam - Da bò cao cấp - Túi đựng tài liệu | Túi đựng tài liệu | 1.499.000đ | `TD.D01|Đen|MAC-DINH` |
 | `VNU.D01` | Ví Da Nữ - Có ngăn khóa riêng tiện lợi | Ví da nữ | 390.000đ | `VNU.D01|Đen|MAC-DINH` |
 | `VNU.D02` | Ví Da Nữ - Ví thẳng ngăn dài | Ví da nữ | 390.000đ | `VNU.D02|Đen|MAC-DINH` |

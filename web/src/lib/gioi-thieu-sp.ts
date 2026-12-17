@@ -126,7 +126,7 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
     ],
   },
   'VN-SB': {
-    nhan: 'Ví Ngang Slim Bifold - Da Napa',
+    nhan: 'Ví Ngang Slim Bifold - Da Nappa',
     diem: [
       {
         anh: 0,
@@ -166,7 +166,7 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
     ],
   },
   'VD-SV': {
-    nhan: 'Ví Đứng Slim Vertical - Da Napa',
+    nhan: 'Ví Đứng Slim Vertical - Da Nappa',
     diem: [
       {
         anh: 0,
