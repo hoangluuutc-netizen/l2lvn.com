@@ -61,6 +61,13 @@ const daiCamKet = `Miễn phí giao toàn quốc · Kiểm hàng trước khi tr
 const diaChiShowroom = SHOP.phapLy.diaChiDayDu || SHOP.diaChi;
 const banDoShowroom = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(diaChiShowroom)}`;
 
+// Ảnh đầu của từng màu cho dải sản phẩm trên form (đổi theo màu khách chọn).
+const anhTheoMau = Object.fromEntries(sp.mau.map((m) => {
+  const src = sp.bienThe.find((b) => b.mau === m)?.anh?.[0] ?? anhMauMacDinh[0] ?? '';
+  return [m, { src, srcset: thuocTinhAnh(src, 640, 800, '80px').srcset ?? '' }];
+}));
+const anhDai = anhTheoMau[mauMacDinh] ?? { src: anhMauMacDinh[0] ?? '', srcset: '' };
+
 const lpConfig = {
   sku: sp.sku,
   ten: sp.ten,
@@ -103,7 +110,7 @@ const lpConfig = {
 
   <div data-lp-root data-mua-root data-lp-config={JSON.stringify(lpConfig)}>
     <!-- b. Màn 1: ảnh lớn vuốt được + H1 rõ ràng + giá/tiết kiệm + 3 nhãn + nút chính + ngày nhận dự kiến -->
-    <section class="border-b border-[#D4CEC3] bg-[#F8F6F1] pb-5 pt-2 md:py-10">
+    <section id="dau-trang" class="scroll-mt-32 border-b border-[#D4CEC3] bg-[#F8F6F1] pb-5 pt-2 md:py-10">
       <div class="khung grid items-start gap-3 md:grid-cols-[1.02fr_0.98fr] md:gap-10">
         <!-- Cột ảnh vuốt được 4 ảnh thật -->
         <div class="min-w-0">
@@ -577,9 +584,68 @@ const lpConfig = {
     <!-- g. Form đặt hàng 1 bước dùng chung FormDatHangLP (gọn 1 màn hình ở 390×700 và 1280×800) -->
     <section id="dat-hang-ngay" class="scroll-mt-14 bg-kem py-2.5 md:scroll-mt-16 md:py-10">
       <div class="khung max-w-5xl">
+        {CO_DAT_HANG && (
+          <div
+            data-mua-dai-sp
+            data-anh-theo-mau={JSON.stringify(anhTheoMau)}
+            class="mb-2 flex items-center gap-3 border border-[#D4CEC3] bg-white p-2 sm:p-2.5 md:mb-3 md:gap-4"
+          >
+            <img
+              data-mua-dai-anh
+              src={anhDai.src}
+              srcset={anhDai.srcset || undefined}
+              sizes="80px"
+              width="80"
+              height="80"
+              alt={`${sp.ten} màu ${mauMacDinh}`}
+              decoding="async"
+              class="h-[72px] w-[72px] shrink-0 object-cover object-[50%_58%] md:h-20 md:w-20"
+            />
+            <div class="min-w-0 flex-1">
+              <p class="font-serif text-[18px] font-semibold leading-[1.15] text-than md:text-[22px]">{sp.ten}</p>
+              <div class="mt-0.5 flex flex-wrap items-center justify-between gap-x-3">
+                <p class="text-[15px] text-than/85">
+                  <b class="font-bold text-than">{giaVN(sp.giaBan)}</b> · <span data-mua-dai-mau>{mauMacDinh}</span>
+                </p>
+                <a href="#dau-trang" data-mua-dai-xem class="inline-flex min-h-8 items-center text-[13px] font-semibold text-dasang underline underline-offset-4 hover:text-than">
+                  Xem ảnh và chi tiết
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
         <FormDatHangLP sp={sp} lp={lp} anGoiChonNhanh chiaHaiCotMayTinh ngayGiaoTomTat={ngayGiao.tomTat} />
       </div>
     </section>
+
+    <!-- Mở trang là vào thẳng form nhận hàng (chủ shop yêu cầu 17/12/2026). Bỏ qua khi link có #... hoặc khách bấm Quay lại. -->
+    {CO_DAT_HANG && (
+      <script is:inline>
+        (function () {
+          var form = document.getElementById('dat-hang-ngay');
+          var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+          if (!form || location.hash || (nav && nav.type === 'back_forward')) return;
+          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+          var dung = false;
+          var toiForm = function () { if (!dung) form.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+          var ngung = function () { dung = true; };
+          ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (ten) {
+            window.addEventListener(ten, ngung, { once: true, passive: true });
+          });
+          toiForm();
+          // Chỉnh lại khi font/ảnh phía trên tải xong; khách đã chạm hoặc cuộn thì thôi.
+          document.addEventListener('DOMContentLoaded', toiForm, { once: true });
+          window.addEventListener('load', function () {
+            toiForm();
+            setTimeout(function () {
+              toiForm();
+              ngung();
+              if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+            }, 400);
+          }, { once: true });
+        })();
+      </script>
+    )}
 
     <!-- g2. Thường được mua kèm: dưới phần đặt hàng, trên Câu hỏi thường gặp -->
     <KhoiMuaKemLP chiaHaiCotMayTinh />
@@ -893,6 +959,24 @@ const lpConfig = {
     });
     form.addEventListener('focusin', () => { baoDamKhoiTaoLP(); }, { once: true });
     form.addEventListener('pointerdown', () => { baoDamKhoiTaoLP(); }, { once: true });
+  }
+
+  // 4b. Dải sản phẩm trên form: ảnh và tên màu đổi theo màu khách chọn
+  const daiSp = document.querySelector<HTMLElement>('[data-mua-dai-sp]');
+  if (daiSp) {
+    const bang: Record<string, { src: string; srcset: string }> = JSON.parse(daiSp.dataset.anhTheoMau || '{}');
+    const anhDai = daiSp.querySelector<HTMLImageElement>('[data-mua-dai-anh]');
+    const chuMau = daiSp.querySelector<HTMLElement>('[data-mua-dai-mau]');
+    document.querySelector('[data-lp-form]')?.addEventListener('change', (e) => {
+      const o = e.target as HTMLInputElement;
+      if (o.name !== 'mau' || !bang[o.value]) return;
+      if (chuMau) chuMau.textContent = o.value;
+      if (anhDai) {
+        anhDai.srcset = bang[o.value].srcset;
+        anhDai.src = bang[o.value].src;
+        anhDai.alt = `${cfg?.ten ?? ''} màu ${o.value}`;
+      }
+    });
   }
 
   // 5. Thanh mua dính đáy: hiện sau khi lướt qua nút ở màn 1, ẩn khi tới form hoặc chân trang
