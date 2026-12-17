@@ -104,3 +104,27 @@ describe('Landing Page Hướng C (VD-NM)', () => {
     }
   });
 });
+
+describe('Mọi Landing Page', () => {
+  for (const lp of LANDING_PAGES) {
+    test(`${lp.slug}: khớp CSV, không từ cấm, không lẫn nội dung ví khác`, (t) => {
+      const sp = laySanPham().find((s) => s.sku === lp.sku)!;
+      assert.ok(sp, `không có ${lp.sku} trong products.csv`);
+      assert.ok(sp.mau.includes(lp.mauMacDinh!), 'màu mặc định phải có thật');
+      assert.equal(LANDING_PAGES.filter((x) => x.slug === lp.slug).length, 1);
+      assert.doesNotMatch(JSON.stringify(lp), /100%|tốt nhất|số 1|cao cấp nhất|rẻ nhất|bền vĩnh viễn/i);
+      const file = path.join(process.cwd(), 'dist', 'mua', `${lp.slug}.html`);
+      if (!fs.existsSync(file)) { t.skip('Chạy npm run build để kiểm tra HTML.'); return; }
+      const main = fs.readFileSync(file, 'utf8').match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
+      assert.ok(main.includes(giaVN(sp.giaBan)));
+      assert.ok(main.includes(`màu ${lp.mauMacDinh!.toLowerCase()} và chất da bò thật`));
+      if (lp.sku !== 'VD-NM') assert.doesNotMatch(main, /nguyên khối|không đường may|VD-NM/i);
+    });
+  }
+
+  test('VN-SB: tên Da Nappa theo bảng cập nhật 17/12/2026', () => {
+    const ten = laySanPham().filter((s) => ['VN-SB', 'VD-SV'].includes(s.sku)).map((s) => s.ten);
+    assert.equal(ten.length, 2);
+    for (const x of ten) assert.match(x, /Da Nappa$/);
+  });
+});
