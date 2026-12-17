@@ -75,12 +75,14 @@ const lpConfig = {
   mauMacDinh,
   slug: lp.slug,
   combo: lp.combo,
+  ...(lp.metaPixelId ? { metaPixelId: lp.metaPixelId } : {}),
 };
 ---
 <LandingLayout
   title={lp.tieuDeSeo}
   description={lp.moTaSeo}
   anhChiaSe={lp.anhBia ?? anhTrinhChieu[0] ?? '/og-mac-dinh.png'}
+  metaPixelId={lp.metaPixelId}
   noindex
   anThongBaoDauTrang
   anNutHeader

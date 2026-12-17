@@ -94,7 +94,7 @@ describe('Landing Page Hướng C (VD-NM)', () => {
       assert.doesNotMatch(xml, /\/lp\//, `${name} không được chứa /lp/`);
     }
 
-    // Xác nhận Meta Pixel 2042895606402843 nằm trong <head> trên cả Landing Page lẫn trang chính
+    // Xác nhận Meta Pixel 2042895606402843 nằm trong <head> trên trang chính và LP VD-NM
     for (const rel of ['index.html', 'mua/vi-da-nguyen-mieng.html', 'san-pham/vd-nm.html']) {
       const f = path.join(dist, rel);
       const head = fs.readFileSync(f, 'utf8').match(/<head[\s\S]*?<\/head>/)?.[0] ?? '';
@@ -102,6 +102,15 @@ describe('Landing Page Hướng C (VD-NM)', () => {
       assert.ok(head.includes("fbq('track','PageView')"), `${rel} thiếu fbq track PageView`);
       assert.ok(head.includes('https://www.facebook.com/tr?id=2042895606402843'), `${rel} thiếu thẻ noscript Meta Pixel`);
     }
+
+    // Xác nhận LP Ví Ngang Slim Bifold (VN-SB) dùng đúng Meta Pixel riêng 1190719283450945 trong <head>
+    const vnSbFile = path.join(dist, 'mua', 'vi-ngang-slim-bifold.html');
+    assert.ok(fs.existsSync(vnSbFile), 'thiếu dist/mua/vi-ngang-slim-bifold.html');
+    const vnSbHead = fs.readFileSync(vnSbFile, 'utf8').match(/<head[\s\S]*?<\/head>/)?.[0] ?? '';
+    assert.ok(vnSbHead.includes("fbq('init','1190719283450945')"), 'vi-ngang-slim-bifold thiếu fbq init 1190719283450945');
+    assert.ok(vnSbHead.includes("fbq('track','PageView')"), 'vi-ngang-slim-bifold thiếu fbq track PageView');
+    assert.ok(vnSbHead.includes('https://www.facebook.com/tr?id=1190719283450945'), 'vi-ngang-slim-bifold thiếu thẻ noscript 1190719283450945');
+    assert.ok(!vnSbHead.includes('2042895606402843'), 'vi-ngang-slim-bifold không được lẫn Pixel 2042895606402843');
   });
 });
 

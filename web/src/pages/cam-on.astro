@@ -92,7 +92,16 @@ const nganHang = {
     $('[data-co-don]').classList.remove('hidden');
     const khoaPx = '2dragon-px-' + don.maDon;
     if (!don.cheDoThu && !sessionStorage.getItem(khoaPx)) {
-      window.twoDragonPixel?.('Purchase', { content_ids: don.dong.map((d) => d.sku), content_type: 'product', num_items: don.soSp, value: don.tong, currency: 'VND' }, { eventID: don.maDon });
+      const thamSoMua = { content_ids: don.dong.map((d) => d.sku), content_type: 'product', num_items: don.soSp, value: don.tong, currency: 'VND' };
+      const pixelRieng = (don as Don & { metaPixelId?: string }).metaPixelId?.trim();
+      if (pixelRieng && /^\d{10,20}$/.test(pixelRieng) && typeof window.fbq === 'function') {
+        try {
+          window.fbq('init', pixelRieng);
+          window.fbq('trackSingle', pixelRieng, 'Purchase', thamSoMua, { eventID: don.maDon });
+        } catch {}
+      } else {
+        window.twoDragonPixel?.('Purchase', thamSoMua, { eventID: don.maDon });
+      }
       sessionStorage.setItem(khoaPx, '1');
     }
     goc.querySelectorAll('[data-ma-don]').forEach((e) => (e.textContent = don!.maDon));

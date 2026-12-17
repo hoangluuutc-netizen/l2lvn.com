@@ -14,6 +14,7 @@ interface Props {
   noindex?: boolean;
   anThongBaoDauTrang?: boolean;
   anNutHeader?: boolean;
+  metaPixelId?: string;
 }
 const {
   title,
@@ -22,6 +23,7 @@ const {
   noindex = false,
   anThongBaoDauTrang = false,
   anNutHeader = false,
+  metaPixelId,
 } = Astro.props;
 const moTaTimKiem = moTaSeoNgon(description);
 const duongDanChuan = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
@@ -62,7 +64,7 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
     </script>
   )}
   <slot name="head" />
-  <MetaPixel />
+  <MetaPixel pixelId={metaPixelId} />
 </head>
 <body class="flex min-h-dvh flex-col bg-kem text-than">
   <slot name="truocHeader" />

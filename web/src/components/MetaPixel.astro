@@ -1,10 +1,14 @@
 ---
-// Meta Pixel — mặc định dùng Pixel ID 2042895606402843 của LUXURY AND LIFESTYLE,
-// có thể ghi đè qua biến môi trường PUBLIC_META_PIXEL_ID trên Cloudflare Pages.
+// Meta Pixel — ưu tiên prop pixelId riêng của từng Landing Page,
+// sau đó tới biến môi trường PUBLIC_META_PIXEL_ID, mặc định 2042895606402843 của LUXURY AND LIFESTYLE.
 // Không gửi tên, SĐT, địa chỉ của khách. Sự kiện: PageView, ViewContent, AddToCart, InitiateCheckout, Purchase.
+interface Props {
+  pixelId?: string;
+}
+const { pixelId } = Astro.props;
 const PIXEL_MAC_DINH = '2042895606402843';
 const envId = import.meta.env.PUBLIC_META_PIXEL_ID;
-const id = (envId !== undefined ? envId : PIXEL_MAC_DINH).trim();
+const id = (pixelId?.trim() || (envId !== undefined ? envId : PIXEL_MAC_DINH)).trim();
 const hopLe = /^\d{10,20}$/.test(id);
 const maPixel = hopLe
   ? `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${id}');fbq('track','PageView');window.twoDragonPixel=function(ten,thamSo,tuyChon){try{fbq('track',ten,thamSo||{},tuyChon||{});}catch(e){}};`

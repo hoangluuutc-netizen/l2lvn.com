@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly PUBLIC_META_PIXEL_ID?: string;
 }
 interface Window {
+  fbq?: (...args: unknown[]) => void;
   twoDragonPixel?: (ten: string, thamSo?: Record<string, unknown>, tuyChon?: Record<string, unknown>) => void;
 }
 interface ImportMeta { readonly env: ImportMetaEnv }

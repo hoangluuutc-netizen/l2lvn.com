@@ -37,6 +37,7 @@ interface CauHinhFormLP {
   slug: string;
   combo: QuyTacComboLP;
   bienThe?: BienTheLP[];
+  metaPixelId?: string;
 }
 
 function taoMaDon(d = new Date()) {
@@ -631,7 +632,7 @@ export async function khoiTaoLandingPage() {
       ghiChuKhach,
     ].filter(Boolean).join(' | ');
 
-    const don: Don & { nguon?: string; uuDai?: string; giamCombo?: number; khacTen?: string; lp?: string } = {
+    const don: Don & { nguon?: string; uuDai?: string; giamCombo?: number; khacTen?: string; lp?: string; metaPixelId?: string } = {
       maDon: taoMaDon(),
       thoiGian: thoiGianVN(),
       hoTen: String(f.get('hoTen')).trim(),
@@ -656,6 +657,7 @@ export async function khoiTaoLandingPage() {
       giamMa: phi.giamMa,
       khacTen,
       lp: cfg.slug,
+      ...(cfg.metaPixelId ? { metaPixelId: cfg.metaPixelId } : {}),
       cheDoThu: !DUNG_API_DON && !ENDPOINT,
       daGui: false,
       dongY: f.get('dongY') === 'on',

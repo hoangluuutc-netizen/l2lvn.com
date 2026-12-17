@@ -48,6 +48,8 @@ export interface CauHinhLP {
   sku: string;
   mauMacDinh?: string;
   anhBia?: string;
+  /** Meta Pixel ID riêng cho chiến dịch Facebook Ads của Landing Page này (nếu khác Pixel mặc định toàn web). */
+  metaPixelId?: string;
   tieuDeSeo: string;
   moTaSeo: string;
   nhanTren: string;
@@ -216,6 +218,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     slug: 'vi-ngang-slim-bifold',
     sku: 'VN-SB',
     mauMacDinh: 'Xanh Navy',
+    metaPixelId: '1190719283450945',
     tieuDeSeo: 'Ví Ngang Slim Bifold Da Nappa VN-SB — LUXURY AND LIFESTYLE',
     moTaSeo:
       'Ví Ngang Slim Bifold da Nappa VN-SB màu Xanh Navy, Ngang 11 × Cao 8,2 cm, 2 ngăn rộng và 6 ngăn thẻ, giá 490.000đ. Nhập mã LL838 giảm 5% tổng đơn, miễn phí giao toàn quốc.',
