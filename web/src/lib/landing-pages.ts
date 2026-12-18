@@ -99,7 +99,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     anhBia: '/lp-vd-nm-bia.webp',
     tieuDeSeo: 'Ví Nguyên Miếng VD-NM — LUXURY AND LIFESTYLE',
     moTaSeo:
-      'Ví Nguyên Miếng VD-NM màu Nâu bò, kích thước Cao 10cm × Ngang 8,5cm, giá 490.000đ. Nhập mã LL838 giảm ngay 5% tổng đơn, miễn phí giao hàng toàn quốc.',
+      'Ví Nguyên Miếng VD-NM màu Nâu bò, kích thước Cao 10cm × Ngang 8,5cm, giá ưu đãi 290.000đ (giá gốc 1.090.000đ). Nhập mã LL838 giảm thêm 5%, miễn phí ship toàn quốc.',
     nhanTren: 'VÍ NGUYÊN MIẾNG · MÃ VD-NM · MÀU NÂU BÒ',
     tieuDeChinh: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
     tieuDeMua: 'Ví da bò nguyên miếng, không đường may',
@@ -221,7 +221,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     metaPixelId: '1190719283450945',
     tieuDeSeo: 'Ví Ngang Slim Bifold Da Nappa VN-SB — LUXURY AND LIFESTYLE',
     moTaSeo:
-      'Ví Ngang Slim Bifold da Nappa VN-SB màu Xanh Navy, Ngang 11 × Cao 8,2 cm, 2 ngăn rộng và 6 ngăn thẻ, giá 490.000đ. Nhập mã LL838 giảm 5% tổng đơn, miễn phí giao toàn quốc.',
+      'Ví Ngang Slim Bifold da Nappa VN-SB màu Xanh Navy, Ngang 11 × Cao 8,2 cm, 2 ngăn rộng và 6 ngăn thẻ, giá ưu đãi 290.000đ (giá gốc 1.090.000đ). Nhập mã LL838 giảm thêm 5%.',
     nhanTren: 'VÍ NGANG SLIM BIFOLD · MÃ VN-SB · XANH NAVY',
     tieuDeChinh: 'MỎNG GỌN TRONG TÚI, CHỈN CHU KHI MỞ RA',
     tieuDeMua: 'Ví ngang da Nappa, mỏng gọn mà đủ 6 ngăn thẻ',

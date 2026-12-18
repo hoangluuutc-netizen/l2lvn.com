@@ -607,7 +607,8 @@ const lpConfig = {
               <p class="font-serif text-[18px] font-semibold leading-[1.15] text-than md:text-[22px]">{sp.ten}</p>
               <div class="mt-0.5 flex flex-wrap items-center justify-between gap-x-3">
                 <p class="text-[15px] text-than/85">
-                  <b class="font-bold text-than">{giaVN(sp.giaBan)}</b> · <span data-mua-dai-mau>{mauMacDinh}</span>
+                  <b class="font-bold text-than">{giaVN(sp.giaBan)}</b>
+                  {sp.giaGoc && <s class="ml-1.5 text-xs text-than/55">{giaVN(sp.giaGoc)}</s>} · <span data-mua-dai-mau>{mauMacDinh}</span>
                 </p>
                 <a href="#dau-trang" data-mua-dai-xem class="inline-flex min-h-8 items-center text-[13px] font-semibold text-dasang underline underline-offset-4 hover:text-than">
                   Xem ảnh và chi tiết
