@@ -11,7 +11,8 @@ export interface DonPancake {
 }
 export interface MoiTruongPancake { PANCAKE_API_KEY?: string; PANCAKE_SHOP_ID?: string }
 export interface DonDaChuyen {
-  shop_id: number; bill_full_name: string; bill_phone_number: string; items: { variation_id: string; quantity: number }[];
+  shop_id: number; bill_full_name: string; bill_phone_number: string;
+  items: { variation_id: string; product_id?: string; quantity: number; variation_info: { name: string; retail_price: number } }[];
   shipping_address: { full_name: string; phone_number: string; address: string; full_address: string };
   is_free_shipping: boolean; shipping_fee: number; total_discount: number; cod: number; cash: number; note: string; note_print: string;
   custom_id: string; status: number;
@@ -87,7 +88,7 @@ export async function layTonKhoPancake(env: MoiTruongPancake): Promise<{ ok: tru
   }
 }
 
-export function chuyenDonSangPancake(don: DonPancake, variations: Map<string, string>): DonDaChuyen {
+export function chuyenDonSangPancake(don: DonPancake, variations: Map<string, string>, productIds?: Map<string, string>): DonDaChuyen {
   const tongGiam = Math.max(0, (don.giamCombo ?? 0) + (don.giamMa ?? 0));
   const ghiChu = [
     `Mã đơn web: ${don.maDon} · ID gửi: ${don.orderId}`,
@@ -106,9 +107,20 @@ export function chuyenDonSangPancake(don: DonPancake, variations: Map<string, st
   ].filter(Boolean).join('\n');
   const timVariationId = (d: Pick<DongDat, 'sku' | 'mau' | 'size'>) =>
     variations.get(maBienThe(d)) ?? variations.get(chuanMa(maBienThe(d)))!;
+  const timProductId = (d: Pick<DongDat, 'sku' | 'mau' | 'size'>) =>
+    productIds?.get(maBienThe(d)) ?? productIds?.get(chuanMa(maBienThe(d)));
   return {
     shop_id: 0, bill_full_name: don.hoTen, bill_phone_number: don.sdt,
-    items: don.dong.map((d) => ({ variation_id: timVariationId(d), quantity: d.sl })),
+    items: don.dong.map((d) => {
+      const pid = timProductId(d);
+      return {
+        variation_id: timVariationId(d),
+        ...(pid ? { product_id: pid } : {}),
+        quantity: d.sl,
+        // Luôn gửi kèm đơn giá từ web để Pancake không lấy nhầm giá cũ trên POS nếu chưa kịp đồng bộ.
+        variation_info: { name: d.ten, retail_price: d.gia },
+      };
+    }),
     shipping_address: { full_name: don.hoTen, phone_number: don.sdt, address: don.diaChi, full_address: `${don.diaChi}, ${don.xa}, ${don.tinh}` },
     is_free_shipping: true, shipping_fee: 0, total_discount: tongGiam,
     cod: don.thanhToan === 'COD' ? don.codConLai ?? Math.max(0, don.dong.reduce((n, d) => n + d.gia * d.sl, 0) - tongGiam) : 0,
@@ -122,6 +134,7 @@ export async function taoDonPancake(don: DonPancake, env: MoiTruongPancake): Pro
   if (!env.PANCAKE_API_KEY || !env.PANCAKE_SHOP_ID) return { ok: false };
   try {
     const variations = new Map<string, string>();
+    const productIds = new Map<string, string>();
     for (const sku of [...new Set(don.dong.map((d) => d.sku))]) {
       const url = new URL(`${API}/shops/${encodeURIComponent(env.PANCAKE_SHOP_ID)}/products/variations`);
       url.searchParams.set('api_key', env.PANCAKE_API_KEY);
@@ -135,11 +148,15 @@ export async function taoDonPancake(don: DonPancake, env: MoiTruongPancake): Pro
         if (typeof ma === 'string' && typeof v.id === 'string') {
           variations.set(ma, v.id);
           variations.set(chuanMa(ma), v.id);
+          if (typeof v.product_id === 'string' && v.product_id) {
+            productIds.set(ma, v.product_id);
+            productIds.set(chuanMa(ma), v.product_id);
+          }
         }
       }
     }
     if (don.dong.some((d) => !variations.has(maBienThe(d)) && !variations.has(chuanMa(maBienThe(d))))) return { ok: false };
-    const body = chuyenDonSangPancake(don, variations);
+    const body = chuyenDonSangPancake(don, variations, productIds);
     body.shop_id = Number(env.PANCAKE_SHOP_ID);
     const url = new URL(`${API}/shops/${encodeURIComponent(env.PANCAKE_SHOP_ID)}/orders`);
     url.searchParams.set('api_key', env.PANCAKE_API_KEY);

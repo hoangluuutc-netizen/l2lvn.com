@@ -219,7 +219,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const result = await nhapBang({ dryRun });
     console.log(result.report);
     if (dryRun) console.log('\nChế độ --thu: không ghi tệp nào.');
-    else if (result.rejected) console.log('\nSản phẩm chưa đạt được giữ nguyên dữ liệu hiện có.');
+    else {
+      if (result.rejected) console.log('\nSản phẩm chưa đạt được giữ nguyên dữ liệu hiện có.');
+      if (result.accepted > 0) console.log('\n💡 Nhắc đồng bộ giá Pancake POS: Nếu có sửa giá bán, chạy thêm "npm --prefix web run pancake:dong-bo-gia" (cần $env:PANCAKE_API_KEY).');
+    }
   } catch (e) {
     console.error(`Không thể cập nhật sản phẩm: ${e instanceof Error ? e.message : e}`);
     process.exitCode = 1;

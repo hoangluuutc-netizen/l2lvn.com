@@ -7,7 +7,7 @@ import { onRequestPost as webhook } from '../functions/api/pancake-webhook.ts';
 import { onRequestGet as tonKho } from '../functions/api/ton-kho.ts';
 import { onRequestPost as traCuu } from '../functions/api/tra-cuu-don.ts';
 import { apDungTonKhoTuPos } from '../src/scripts/gio-hang.ts';
-import { docDuLieuGianHang, taoPayloadSanPhamPancake } from '../tools/pancake/tao-gian-hang-pancake.mjs';
+import { docDuLieuGianHang, taoPayloadSanPhamPancake, taoPayloadCapNhatGiaPancake, dongBoGiaLenPancake } from '../tools/pancake/tao-gian-hang-pancake.mjs';
 
 class FakeKV {
   values = new Map<string, string>();
@@ -101,6 +101,8 @@ describe('POST /api/create-order', () => {
     assert.equal(sheet.body.phiKhac, 50_000); assert.equal(sheet.body.phiHopQua, 30_000); assert.equal(sheet.body.tienCoc, 200_000);
     const pancake = calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body;
     assert.equal(pancake.cod, itemSp.giaBan - 120_000);
+    assert.equal(pancake.items[0].variation_info.retail_price, itemSp.giaBan);
+    assert.equal(pancake.items[0].variation_info.name, itemSp.ten);
     assert.match(pancake.note_print, /Cọc 200\.000đ — COD đã trừ cọc, chỉ giao khi đã nhận cọc/);
     assert.ok(!JSON.stringify(r.data).includes('api-test'));
   });
@@ -307,6 +309,66 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
     const payloadDau = taoPayloadSanPhamPancake(gianHang.sanPham[0]);
     assert.equal(payloadDau.product.custom_id, 'VD-NM');
     assert.equal(payloadDau.product.variations[0].custom_id, 'VD-NM|Xanh Navy|MAC-DINH');
+  });
+  test('đồng bộ đơn giá Web → Pancake giữ nguyên ảnh/danh mục/mẫu mã và chỉ PUT sản phẩm lệch giá', async () => {
+    const duLieu = {
+      sanPham: [
+        { sku: 'VN-SB', giaBan: 290_000 },
+        { sku: 'TD.D01', giaBan: 1_499_000 },
+      ],
+    };
+    const posState = [
+      {
+        id: 'prod-vnsb', custom_id: 'VN-SB', name: 'Ví Ngang Slim Bifold', type: 'product',
+        categories: [{ id: 1843, name: 'Ví da nam' }], is_published: true,
+        product_attributes: [{ id: 'a1', name: 'Màu sắc', values: ['Xanh Navy', 'Đen'], keyword: [{ value: 'Đen' }] }],
+        variations: [
+          { id: 'v1', display_id: 'VN-SB|Xanh Navy|MAC-DINH', retail_price: 490_000, remain_quantity: 50, images: ['https://cdn/1.webp'], fields: [{ id: 'f1', name: 'Màu sắc', value: 'Xanh Navy' }] },
+          { id: 'v2', display_id: 'VN-SB|Đen|MAC-DINH', retail_price: 490_000, remain_quantity: 50, images: ['https://cdn/2.webp'], fields: [{ id: 'f2', name: 'Màu sắc', value: 'Đen' }] },
+        ],
+      },
+      {
+        id: 'prod-td', custom_id: 'TD.D01', name: 'Túi Da Nam', type: 'product',
+        categories: [{ id: 1844, name: 'Túi' }], is_published: true,
+        variations: [
+          { id: 'v3', display_id: 'TD.D01|Đen|MAC-DINH', retail_price: 1_499_000, remain_quantity: 1, images: ['https://cdn/3.webp'], fields: [{ name: 'Màu sắc', value: 'Đen' }] },
+        ],
+      },
+    ];
+    const payload = taoPayloadCapNhatGiaPancake(posState[0], 290_000);
+    assert.deepEqual(payload.product.category_ids, [1843]);
+    assert.equal(payload.product.variations[0].custom_id, 'VN-SB|Xanh Navy|MAC-DINH');
+    assert.equal('display_id' in payload.product.variations[0], false);
+    assert.equal(payload.product.variations[0].retail_price, 290_000);
+    assert.deepEqual(payload.product.variations[0].images, ['https://cdn/1.webp']);
+
+    const putCalls: any[] = [];
+    const fakeFetch = (async (input: any, init?: any) => {
+      const url = String(input);
+      if (init?.method === 'PUT') {
+        const parsed = JSON.parse(init.body);
+        putCalls.push({ url, body: parsed });
+        const sp = posState.find((p) => url.includes(p.id))!;
+        for (const v of parsed.product.variations) {
+          const target = sp.variations.find((x) => x.id === v.id)!;
+          target.retail_price = v.retail_price;
+        }
+        return new Response(JSON.stringify({ success: true }));
+      }
+      return new Response(JSON.stringify({ success: true, data: posState }));
+    }) as typeof fetch;
+
+    const dry = await dongBoGiaLenPancake(duLieu, { shopId: '101133660', apiKey: 'k-test', dryRun: true, fetchImpl: fakeFetch });
+    assert.equal(dry.capNhatSp, 1);
+    assert.equal(dry.capNhatMau, 2);
+    assert.equal(putCalls.length, 0);
+
+    const live = await dongBoGiaLenPancake(duLieu, { shopId: '101133660', apiKey: 'k-test', dryRun: false, fetchImpl: fakeFetch });
+    assert.equal(live.capNhatSp, 1);
+    assert.equal(live.capNhatMau, 2);
+    assert.equal(putCalls.length, 1);
+    assert.equal(posState[0].variations[0].retail_price, 290_000);
+    assert.equal(posState[0].variations[0].remain_quantity, 50);
   });
   test('tra cứu khớp 4 số cuối, không khớp thì Apps Script; chặn quá 10 lần/IP', async () => {
     await kv.put('trangthai:2D031226-123', JSON.stringify({ maDon: '2D031226-123', sdtCuoi: '8838', trangThai: 'Đã xác nhận', thoiGian: '03/12/2026' }));

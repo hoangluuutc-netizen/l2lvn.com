@@ -213,6 +213,7 @@ export async function xuatExcelThongKe(duLieu, outPath = path.join(rootDir, 'pro
     ['Biến Cloudflare 4', 'PUBLIC_DUNG_API_DON = 1 (sau khi thêm biến, bấm Retry deployment để build lại)'],
     ['Webhook URL dán vào Pancake', 'https://l2lvn.com/api/pancake-webhook?khoa=<PANCAKE_WEBHOOK_SECRET> (chọn sự kiện: orders và variations_warehouses)'],
     ['Đẩy 7 SP lên Pancake tự động', 'Chạy trên máy: $env:PANCAKE_API_KEY="<key>"; npm --prefix web run pancake:day-san-pham (không lưu khóa vào Git)'],
+    ['Đồng bộ giá bán Web → Pancake', 'Mỗi khi đổi giá trong Excel/CSV, chạy: $env:PANCAKE_API_KEY="<key>"; npm --prefix web run pancake:dong-bo-gia (thêm :thu để xem trước chênh lệch)'],
   ];
   dongHd.forEach((row, i) => {
     const r = wsHd.addRow(row);
@@ -345,6 +346,155 @@ async function dongBoTonTuPancake({ shopId, apiKey, root = rootDir }) {
   console.log(`✅ Đã đồng bộ tồn kho từ Pancake Shop ${shopId} về CSV (cập nhật ${soCapNhat} mẫu mã).`);
 }
 
+export function taoPayloadCapNhatGiaPancake(spPos, giaMoi) {
+  const categoryIds = Array.isArray(spPos.categories)
+    ? spPos.categories.map((c) => c?.id).filter((id) => id !== undefined && id !== null)
+    : (Array.isArray(spPos.category_ids) ? spPos.category_ids : []);
+  return {
+    product: {
+      name: spPos.name,
+      type: spPos.type || 'product',
+      custom_id: spPos.custom_id,
+      ...(categoryIds.length ? { category_ids: categoryIds } : {}),
+      ...(typeof spPos.note_product === 'string' ? { note_product: spPos.note_product } : {}),
+      ...(typeof spPos.is_published === 'boolean' ? { is_published: spPos.is_published } : {}),
+      ...(Array.isArray(spPos.product_attributes)
+        ? { product_attributes: spPos.product_attributes.map((a) => ({ name: a.name, values: a.values })) }
+        : {}),
+      variations: (spPos.variations ?? []).map((v) => {
+        const gia = typeof giaMoi === 'function' ? giaMoi(v) : giaMoi;
+        const giaApDung = Number.isFinite(gia) && gia > 0 ? Math.round(gia) : v.retail_price;
+        return {
+          id: v.id,
+          custom_id: v.display_id || v.custom_id,
+          fields: Array.isArray(v.fields) ? v.fields.map((f) => ({ name: f.name, value: f.value })) : [],
+          retail_price: giaApDung,
+          ...(v.barcode ? { barcode: v.barcode } : {}),
+          ...(typeof v.weight === 'number' ? { weight: v.weight } : {}),
+          ...(typeof v.last_imported_price === 'number' ? { last_imported_price: v.last_imported_price } : {}),
+          ...(typeof v.price_at_counter === 'number' ? { price_at_counter: v.price_at_counter } : {}),
+          ...(Array.isArray(v.images) ? { images: v.images } : {}),
+          ...(typeof v.is_hidden === 'boolean' ? { is_hidden: v.is_hidden } : {}),
+          ...(Array.isArray(v.wholesale_price) ? { wholesale_price: v.wholesale_price } : {}),
+        };
+      }),
+    },
+  };
+}
+
+export async function dongBoGiaLenPancake(duLieu, { shopId = SHOP_ID_MAC_DINH, apiKey, dryRun = false, fetchImpl = fetch } = {}) {
+  if (!apiKey) {
+    throw new Error('Thiếu biến môi trường PANCAKE_API_KEY. Đặt $env:PANCAKE_API_KEY="..." trước khi chạy --dong-bo-gia (không lưu khóa vào Git).');
+  }
+  const goi = async (p, init) => {
+    const u = new URL(`${API_BASE}/shops/${encodeURIComponent(shopId)}${p}`);
+    u.searchParams.set('api_key', apiKey);
+    const r = await fetchImpl(u, {
+      headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
+      ...init,
+    });
+    const data = await r.json().catch(() => null);
+    if (!r.ok || data?.success === false) {
+      const chiTiet = data?.message || data?.error || (data ? JSON.stringify(data).slice(0, 300) : '');
+      throw new Error(`Pancake API lỗi ${r.status} tại ${p}${chiTiet ? `: ${chiTiet}` : ''}`);
+    }
+    return data;
+  };
+
+  const giaWebTheoSku = new Map(duLieu.sanPham.map((s) => [s.sku.trim().toUpperCase(), s.giaBan]));
+  const dsPos = [];
+  for (let page = 1; page <= 10; page++) {
+    const kq = await goi(`/products?page_size=100${page > 1 ? `&page_number=${page}` : ''}`);
+    const list = Array.isArray(kq?.data) ? kq.data : [];
+    dsPos.push(...list);
+    if (list.length < 100) break;
+  }
+
+  const thayDoi = [];
+  const boQua = [];
+  for (const spPos of dsPos) {
+    const sku = String(spPos.custom_id ?? '').trim().toUpperCase();
+    const giaWeb = giaWebTheoSku.get(sku);
+    if (!giaWeb) {
+      boQua.push({ sku: sku || spPos.name, lyDo: 'Không có trong products/products.csv' });
+      continue;
+    }
+    const mauLech = (spPos.variations ?? []).filter((v) => Number(v.retail_price) !== giaWeb);
+    if (!mauLech.length) {
+      boQua.push({ sku, lyDo: `Đã khớp ${giaWeb.toLocaleString('vi-VN')}đ` });
+      continue;
+    }
+    thayDoi.push({
+      spPos,
+      sku,
+      giaWeb,
+      mauLech: mauLech.map((v) => ({
+        id: v.id,
+        ma: v.display_id || v.custom_id || v.id,
+        giaCu: Number(v.retail_price) || 0,
+        giaMoi: giaWeb,
+        tonTruoc: v.remain_quantity,
+        soAnhTruoc: Array.isArray(v.images) ? v.images.length : 0,
+      })),
+    });
+  }
+
+  if (!thayDoi.length) {
+    console.log(`✅ Toàn bộ giá trên Pancake Shop ${shopId} đã khớp với products/products.csv (0 mẫu mã lệch).`);
+    return { capNhatSp: 0, capNhatMau: 0, boQua, dryRun };
+  }
+
+  let tongMau = 0;
+  for (const muc of thayDoi) {
+    tongMau += muc.mauLech.length;
+    const moTaMau = muc.mauLech.map((m) => `${m.ma}: ${m.giaCu.toLocaleString('vi-VN')}đ → ${m.giaMoi.toLocaleString('vi-VN')}đ`).join('; ');
+    if (dryRun) {
+      console.log(`  [THỬ] ${muc.sku} (${muc.mauLech.length} mẫu): ${moTaMau}`);
+      continue;
+    }
+    const payload = taoPayloadCapNhatGiaPancake(muc.spPos, muc.giaWeb);
+    await goi(`/products/${encodeURIComponent(muc.spPos.id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+    console.log(`  ✅ Đã cập nhật ${muc.sku} (${muc.mauLech.length} mẫu): ${moTaMau}`);
+  }
+
+  if (dryRun) {
+    console.log(`[THỬ] Sẽ cập nhật ${thayDoi.length} sản phẩm (${tongMau} mẫu mã) trên Shop ${shopId}. Không ghi dữ liệu nào.`);
+    return { capNhatSp: thayDoi.length, capNhatMau: tongMau, boQua, dryRun: true };
+  }
+
+  // Đọc lại để xác minh giá mới và tồn kho/ảnh không bị thay đổi ngoài ý muốn
+  const dsSau = [];
+  for (let page = 1; page <= 10; page++) {
+    const kq = await goi(`/products?page_size=100${page > 1 ? `&page_number=${page}` : ''}`);
+    const list = Array.isArray(kq?.data) ? kq.data : [];
+    dsSau.push(...list);
+    if (list.length < 100) break;
+  }
+  const sauTheoId = new Map(dsSau.map((p) => [p.id, p]));
+  for (const muc of thayDoi) {
+    const spSau = sauTheoId.get(muc.spPos.id);
+    if (!spSau) throw new Error(`Xác minh thất bại: không thấy lại sản phẩm ${muc.sku} sau khi cập nhật.`);
+    for (const m of muc.mauLech) {
+      const vSau = (spSau.variations ?? []).find((v) => v.id === m.id);
+      if (!vSau || Number(vSau.retail_price) !== m.giaMoi) {
+        throw new Error(`Xác minh giá thất bại tại ${m.ma}: kỳ vọng ${m.giaMoi}, thực tế ${vSau?.retail_price}.`);
+      }
+      if (typeof m.tonTruoc === 'number' && vSau.remain_quantity !== m.tonTruoc) {
+        console.warn(`  ⚠️ Tồn kho ${m.ma} thay đổi từ ${m.tonTruoc} → ${vSau.remain_quantity} (kiểm tra có đơn phát sinh đồng thời).`);
+      }
+      const soAnhSau = Array.isArray(vSau.images) ? vSau.images.length : 0;
+      if (soAnhSau !== m.soAnhTruoc) {
+        console.warn(`  ⚠️ Số ảnh ${m.ma} thay đổi từ ${m.soAnhTruoc} → ${soAnhSau}.`);
+      }
+    }
+  }
+  console.log(`✅ Đã đồng bộ & xác minh xong giá cho ${thayDoi.length} sản phẩm (${tongMau} mẫu mã) trên Pancake Shop ${shopId}.`);
+  return { capNhatSp: thayDoi.length, capNhatMau: tongMau, boQua, dryRun: false };
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = new Set(process.argv.slice(2));
   const shopId = process.env.PANCAKE_SHOP_ID || SHOP_ID_MAC_DINH;
@@ -353,12 +503,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     await dongBoTonTuPancake({ shopId, apiKey });
   }
   const duLieu = docDuLieuGianHang();
+  if (args.has('--dong-bo-gia')) {
+    await dongBoGiaLenPancake(duLieu, { shopId, apiKey, dryRun: args.has('--thu') });
+    if (args.has('--thu')) process.exit(0);
+  }
   const outPath = await xuatExcelThongKe(duLieu);
   console.log(`✅ Đã xuất thống kê gian hàng Pancake: ${path.relative(rootDir, outPath)}`);
   console.log(`   Số SP: ${duLieu.tongHop.soSanPham} | Mẫu mã: ${duLieu.tongHop.soMauMa} | Tổng có thể bán: ${duLieu.tongHop.tongCoTheBan} | Tổng tiền có thể bán: ${duLieu.tongHop.tongTienCoTheBan.toLocaleString('vi-VN')}đ`);
-  if (args.has('--thu')) {
-    await dayLenPancake(duLieu, { shopId, apiKey: '', dryRun: true });
-  } else if (args.has('--day')) {
+  if (args.has('--day')) {
     await dayLenPancake(duLieu, { shopId, apiKey, dryRun: false });
+  } else if (args.has('--thu') && !args.has('--dong-bo-gia')) {
+    await dayLenPancake(duLieu, { shopId, apiKey: '', dryRun: true });
   }
 }
