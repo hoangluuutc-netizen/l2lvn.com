@@ -1,0 +1,62 @@
+---
+import { giaVN } from '../lib/san-pham';
+
+interface Props {
+  giaGoc?: number | null;
+  giaBan: number;
+  gon?: boolean;
+  class?: string;
+}
+
+const { giaGoc, giaBan, gon = false, class: className = '' } = Astro.props;
+const mucGiam = giaGoc && giaGoc > giaBan ? giaGoc - giaBan : 0;
+---
+{mucGiam > 0 && (
+  <div
+    data-nhan-uu-dai-cuoi-nam
+    class:list={[
+      'pointer-events-none absolute z-20',
+      gon ? 'inset-x-1.5 top-1.5 sm:inset-x-2 sm:top-2' : 'inset-x-2.5 top-2.5 sm:inset-x-3 sm:top-3',
+      className,
+    ]}
+  >
+    <div class="ll-orbit-uu-dai">
+      <div
+        class:list={[
+          'll-sheen-uu-dai rounded-[2px] bg-gradient-to-r from-[#5B0B11] via-[#84141D] to-[#52090F]',
+          gon ? 'px-1 py-1 sm:px-2.5 sm:py-1.5' : 'px-3 py-1.5 sm:px-3.5 sm:py-2',
+        ]}
+      >
+        <div class="flex items-center justify-between gap-1 leading-none">
+          <span
+            class:list={[
+              'flex items-center gap-0.5 font-bold uppercase tracking-[0.09em] text-[#FFE484] sm:tracking-[0.11em]',
+              gon ? 'text-[7.5px] sm:text-[9.5px]' : 'text-[9.5px] sm:text-[10.5px]',
+            ]}
+          >
+            <span class="ll-spark-uu-dai" aria-hidden="true">✦</span>
+            <span>Ưu đãi đặc quyền</span>
+          </span>
+        </div>
+        <div class:list={['mt-0.5 flex items-baseline justify-between gap-x-0.5 leading-tight sm:gap-x-1', gon ? 'flex-nowrap' : 'flex-wrap']}>
+          <span
+            class:list={[
+              'whitespace-nowrap font-semibold text-white',
+              gon ? 'text-[8px] tracking-[-0.02em] sm:text-[11px] sm:tracking-normal' : 'text-[11px] sm:text-xs',
+            ]}
+          >
+            Giảm Giá Cuối Năm
+          </span>
+          <span
+            class:list={[
+              'll-gold-bright whitespace-nowrap font-extrabold',
+              gon ? 'text-[8.5px] tracking-[-0.02em] sm:text-[12.5px] sm:tracking-[0.01em]' : 'text-xs tracking-[0.01em] sm:text-sm',
+            ]}
+          >
+            -{giaVN(mucGiam)}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+)}

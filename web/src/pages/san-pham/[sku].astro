@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import HinhMinhHoa from '../../components/HinhMinhHoa.astro';
 import TheSanPham from '../../components/TheSanPham.astro';
+import NhanUuDaiCuoiNam from '../../components/NhanUuDaiCuoiNam.astro';
 import ThanhMuaDay from '../../components/ThanhMuaDay.astro';
 import TuiHangTruot from '../../components/TuiHangTruot.astro';
 import GioiThieuSanPham from '../../components/GioiThieuSanPham.astro';
@@ -31,6 +32,8 @@ const bienTheDau = bienThe[0];
 const anhHienDau = bienTheDau?.anh?.length ? bienTheDau.anh : sp.anh;
 const hetHang = sp.tonKho <= 0;
 const hetMauDau = (bienTheDau?.tonKho ?? sp.tonKho) <= 0;
+const coUuDai = Boolean(sp.giaGoc && sp.giaGoc > sp.giaBan);
+const mucGiam = coUuDai ? sp.giaGoc! - sp.giaBan : 0;
 const coHuongDanSize = sp.danhMuc.coSize || sp.danhMuc.slug === 'that-lung';
 const laViDaNam = sp.danhMuc.slug === 'vi-da-nam';
 const tenChuyenTrang = `sp-anh-${sp.sku.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
@@ -152,7 +155,7 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
                     style={i === 0 ? `view-transition-name:${tenChuyenTrang}` : undefined}
                     class:list={[
                       'absolute inset-0 h-full w-full',
-                      vuong ? 'bg-white object-contain' : 'object-cover object-[50%_54%]',
+                      vuong ? 'bg-white object-contain' : (coUuDai ? 'object-cover object-[50%_64%]' : 'object-cover object-[50%_54%]'),
                     ]}
                   />
                 </div>
@@ -170,9 +173,7 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
             />
           </div>
         )}
-        {sp.phanTramGiam && (
-          <span class="pointer-events-none absolute right-3 top-3 z-10 bg-than px-2.5 py-1 text-xs font-semibold tracking-[0.1em] text-trang">-{sp.phanTramGiam}%</span>
-        )}
+        <NhanUuDaiCuoiNam giaGoc={sp.giaGoc} giaBan={sp.giaBan} />
         <span
           data-nhan-het-hang
           class:list={[
@@ -265,9 +266,18 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
 
       <h1 data-ll-id={`san-pham.${sp.sku}.tieu-de`} class="tieu-de mt-2">{chu(`san-pham.${sp.sku}.tieu-de`, sp.ten)}</h1>
 
-      <div class="mt-3 flex flex-wrap items-baseline gap-3 md:mt-4">
-        <p class="text-2xl font-bold text-than md:text-3xl">{giaVN(sp.giaBan)}</p>
-        {sp.giaGoc && <s class="text-base text-than/65">{giaVN(sp.giaGoc)}</s>}
+      <div class="mt-3 flex flex-wrap items-baseline gap-2.5 md:mt-4">
+        {coUuDai ? (
+          <>
+            <span class="text-xs font-semibold uppercase tracking-[0.08em] text-than/70">Giá niêm yết:</span>
+            <p class="text-2xl font-bold text-than md:text-3xl">{giaVN(sp.giaGoc!)}</p>
+            <span class="rounded-[2px] border border-[#DFAA37] bg-[#6E1016] px-2.5 py-0.5 text-xs font-bold text-[#FFE484]">
+              ✦ Ưu đãi đặc quyền -{giaVN(mucGiam)}
+            </span>
+          </>
+        ) : (
+          <p class="text-2xl font-bold text-than md:text-3xl">{giaVN(sp.giaBan)}</p>
+        )}
       </div>
 
       <!-- Dãy ô màu ngay dưới giá (chỉ hiển thị khi sản phẩm có từ 2 màu trở lên) -->
@@ -412,6 +422,21 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
             <button type="button" data-them disabled class="nut-chinh w-full whitespace-nowrap">
               Tạm hết hàng
             </button>
+          ) : coUuDai ? (
+            <div class="space-y-2.5">
+              <button
+                type="button"
+                data-dat-ngay
+                disabled={hetMauDau}
+                class="ll-btn-uu-dai-vang flex min-h-12 w-full cursor-pointer items-center justify-center gap-1.5 px-5 py-3 text-center text-sm font-bold"
+              >
+                <span>Đặt hàng với ưu đãi còn</span>
+                <strong class="text-base font-extrabold text-[#6E0E14]">{giaVN(sp.giaBan)} →</strong>
+              </button>
+              <button type="button" data-them disabled={hetMauDau} class="nut-toi w-full whitespace-nowrap px-5 disabled:cursor-not-allowed disabled:opacity-50">
+                {hetMauDau ? 'Hết màu này' : 'Thêm vào giỏ hàng'}
+              </button>
+            </div>
           ) : (
             <div class="grid gap-2.5 sm:grid-cols-2">
               <button type="button" data-dat-ngay disabled={hetMauDau} class="nut-chinh w-full whitespace-nowrap px-5">

@@ -247,7 +247,107 @@
   }
 }
 
+@property --ll-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
 @keyframes troi { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+
+/* Hiệu ứng A3.1: Ưu đãi đặc quyền cuối năm (Đỏ rượu + Laser vàng 360° + nút đúc vàng kim) */
+@keyframes llOrbitUuDai {
+  from { --ll-angle: 0deg; }
+  to { --ll-angle: 360deg; }
+}
+@keyframes llGlowUuDai {
+  0%, 100% { box-shadow: 0 4px 14px rgba(122, 17, 24, 0.45), 0 0 8px rgba(255, 214, 102, 0.35); }
+  50% { box-shadow: 0 6px 20px rgba(154, 21, 30, 0.55), 0 0 18px rgba(255, 224, 122, 0.85); }
+}
+@keyframes llSheenUuDai {
+  0% { transform: translateX(-165%) skewX(-24deg); opacity: 0; }
+  14% { opacity: 1; }
+  46% { transform: translateX(290%) skewX(-24deg); opacity: 0; }
+  100% { transform: translateX(290%) skewX(-24deg); opacity: 0; }
+}
+@keyframes llGoldFlowUuDai {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes llSparkUuDai {
+  0%, 100% { opacity: 0.5; transform: scale(0.85) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.28) rotate(24deg); filter: drop-shadow(0 0 6px rgba(255, 236, 153, 1)); }
+}
+
+.ll-orbit-uu-dai {
+  position: relative;
+  padding: 2px;
+  border-radius: 3px;
+  background: conic-gradient(
+    from var(--ll-angle),
+    rgba(255, 214, 102, 0.35) 0deg,
+    rgba(255, 214, 102, 0.4) 210deg,
+    #E6A82E 265deg,
+    #FFFFFF 315deg,
+    #FFE07A 342deg,
+    rgba(255, 214, 102, 0.35) 360deg
+  );
+  animation: llOrbitUuDai 2.6s linear infinite, llGlowUuDai 2.8s ease-in-out infinite;
+}
+.ll-sheen-uu-dai {
+  position: relative;
+  overflow: hidden;
+}
+.ll-sheen-uu-dai::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 46%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.52), transparent);
+  animation: llSheenUuDai 2.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+.ll-gold-bright {
+  color: #FFE484;
+  text-shadow: 0 1px 6px rgba(255, 210, 82, 0.55), 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+.ll-spark-uu-dai {
+  display: inline-block;
+  animation: llSparkUuDai 2s ease-in-out infinite;
+}
+.ll-btn-uu-dai-vang {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #A57016;
+  border-radius: var(--ll-radius, 2px);
+  background: linear-gradient(120deg, #CC8E1E 0%, #FFE48A 42%, #DF9F2B 74%, #FFF1B8 100%);
+  background-size: 210% 100%;
+  color: #240C0A;
+  box-shadow: 0 3px 10px rgba(198, 138, 28, 0.34);
+  animation: llGoldFlowUuDai 3.8s ease-in-out infinite;
+  transition: filter 200ms ease, transform 200ms ease, box-shadow 250ms ease;
+}
+.ll-btn-uu-dai-vang::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 232, 0.5), transparent);
+  animation: llSheenUuDai 3.6s cubic-bezier(0.22, 1, 0.36, 1) 0.7s infinite;
+  pointer-events: none;
+}
+.ll-btn-uu-dai-vang:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(214, 152, 34, 0.5);
+}
+.ll-btn-uu-dai-vang:disabled {
+  animation: none;
+  filter: grayscale(0.4);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 
 /* Lưới sản phẩm thích ứng theo số lượng (unlayered để thắng utility flex/hidden/aspect khi chuyển sang thẻ ngang) */
 .luoi-sp {
@@ -383,6 +483,11 @@
   .menu-link::after { transition: none; }
   .chu-chay,
   .mua-dai-chay { animation: none; transform: none; width: 100%; justify-content: center; }
+  .ll-orbit-uu-dai,
+  .ll-sheen-uu-dai::after,
+  .ll-spark-uu-dai,
+  .ll-btn-uu-dai-vang,
+  .ll-btn-uu-dai-vang::after { animation: none !important; }
   .mua-dai-ban-sao { display: none; }
   .mua-dai-chu-chinh { white-space: normal !important; flex-shrink: 1 !important; text-align: center; }
   .tui-truot::backdrop,

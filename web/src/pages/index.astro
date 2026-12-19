@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import CamKet from '../components/CamKet.astro';
 import BannerNoel from '../components/BannerNoel.astro';
 import TheSanPham from '../components/TheSanPham.astro';
+import NhanUuDaiCuoiNam from '../components/NhanUuDaiCuoiNam.astro';
 import HinhMinhHoa from '../components/HinhMinhHoa.astro';
 import { layDanhMucCoSanPham, laySanPham, giaVN, coDanhMucCanHuongDanSize, coKhacTen } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
@@ -99,11 +100,12 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
                     data-hero-slide-item={idx}
                     data-hero-mau={slide.mau}
                     class:list={[
-                      'absolute inset-0 h-full w-full object-cover object-[50%_58%] transition-all duration-700 ease-in-out group-hover:scale-[1.03] md:object-center',
+                      'absolute inset-0 h-full w-full object-cover object-[50%_64%] transition-all duration-700 ease-in-out group-hover:scale-[1.03] md:object-[50%_62%]',
                       idx === 0 ? 'z-10 opacity-100' : 'z-0 opacity-0',
                     ]}
                   />
                 ))}
+                <NhanUuDaiCuoiNam giaGoc={heroSp.giaGoc} giaBan={heroSp.giaBan} />
                 {anhHeroSlides.length > 1 && (
                   <div class="pointer-events-none absolute inset-x-0 bottom-2.5 z-20 flex items-center justify-center gap-1.5" aria-hidden="true">
                     {anhHeroSlides.map((_, idx) => (
@@ -124,17 +126,27 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
               </span>
             )}
           </div>
-          <div class="flex items-center justify-between gap-3 px-1.5 pb-0.5 pt-2.5 md:pb-1 md:pt-3.5">
-            <div class="min-w-0">
-              <p class="text-xs font-semibold uppercase tracking-[0.12em] text-trang">
-                {heroSp.danhMuc.ten} · {heroSp.sku}
-                {anhHeroSlides[0]?.mau && (
-                  <span data-hero-ten-mau class="text-[#F5F0E6]/75"> · {anhHeroSlides[0].mau}</span>
-                )}
-              </p>
-              <p class="mt-0.5 truncate text-sm font-semibold text-[#F5F0E6]">{heroSp.ten}</p>
+          <div class="px-1.5 pb-0.5 pt-2.5 md:pb-1 md:pt-3.5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-trang">
+                  {heroSp.danhMuc.ten} · {heroSp.sku}
+                  {anhHeroSlides[0]?.mau && (
+                    <span data-hero-ten-mau class="text-[#F5F0E6]/75"> · {anhHeroSlides[0].mau}</span>
+                  )}
+                </p>
+                <p class="mt-0.5 truncate text-sm font-semibold text-[#F5F0E6]">{heroSp.ten}</p>
+              </div>
+              <span class="shrink-0 text-sm font-bold text-[#F5F0E6]">
+                {heroSp.giaGoc && heroSp.giaGoc > heroSp.giaBan ? giaVN(heroSp.giaGoc) : giaVN(heroSp.giaBan)}
+              </span>
             </div>
-            <span class="shrink-0 text-sm font-semibold text-[#F5F0E6]">{giaVN(heroSp.giaBan)}</span>
+            {heroSp.giaGoc && heroSp.giaGoc > heroSp.giaBan && (
+              <div class="ll-btn-uu-dai-vang mt-2.5 flex items-center justify-center gap-1.5 px-3 py-2 text-center text-xs font-bold">
+                <span>Đặt hàng với ưu đãi còn</span>
+                <strong class="text-sm font-extrabold text-[#6E0E14]">{giaVN(heroSp.giaBan)} →</strong>
+              </div>
+            )}
           </div>
         </a>
       )}

@@ -1,5 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { SHOP, CHINH_SACH } from '../src/lib/shop.ts';
 import { CHIEN_DICH_NOEL, dangBatChienDichNoel } from '../src/lib/chien-dich.ts';
 import { tachThongSoSanPham } from '../src/lib/thong-so.ts';
@@ -42,5 +44,26 @@ describe('Nâng cấp Luxury Editorial L&L', () => {
     assert.equal(dangBatChienDichNoel('0'), false);
     assert.equal(dangBatChienDichNoel('false'), false);
     assert.ok(CHIEN_DICH_NOEL.tieuDe.length > 10);
+  });
+
+  test('HTML build: hiệu ứng A3.1 trên ảnh SP giảm giá và 4 menu rê chuột xổ mục con', (t) => {
+    const dist = path.join(process.cwd(), 'dist');
+    const homePath = path.join(dist, 'index.html');
+    if (!fs.existsSync(homePath)) { t.skip('Chạy npm run build trước.'); return; }
+    const home = fs.readFileSync(homePath, 'utf8');
+    assert.match(home, /data-nhan-uu-dai-cuoi-nam/);
+    assert.match(home, /Ưu đãi đặc quyền/);
+    assert.match(home, /Giảm Giá Cuối Năm/);
+    assert.match(home, /-800\.000đ/);
+    assert.match(home, /Đặt hàng với ưu đãi còn/);
+    const headerHtml = home.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
+    assert.equal([...headerHtml.matchAll(/data-menu-hover/g)].length, 4, 'Header cần đủ 4 nhóm menu rê chuột (Ví da, Túi đựng tài liệu, Quà tặng, Doanh nghiệp)');
+    assert.match(home, /href="\/qua-tang#qua-cho-anh"/);
+    assert.match(home, /href="\/doanh-nghiep#quy-trinh-b2b"/);
+
+    // Sản phẩm không giảm giá (TD.D01) không hiện nhãn ưu đãi cuối năm trên ảnh chính
+    const tdHtml = fs.readFileSync(path.join(dist, 'san-pham', 'td.d01.html'), 'utf8');
+    const tdMain = tdHtml.match(/<section[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.doesNotMatch(tdMain, /data-nhan-uu-dai-cuoi-nam/);
   });
 });

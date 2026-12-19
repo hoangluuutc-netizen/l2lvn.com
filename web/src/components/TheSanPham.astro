@@ -1,11 +1,13 @@
 ---
 import HinhMinhHoa from './HinhMinhHoa.astro';
+import NhanUuDaiCuoiNam from './NhanUuDaiCuoiNam.astro';
 import { giaVN, maMau, khoangGiaCua, nhanSize, taoUrlTheoMau, type SanPham } from '../lib/san-pham';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
 import { chu } from '../lib/sua-chu-toan-trang';
 interface Props { sp: SanPham; uuTien?: boolean; chuyenTrang?: boolean; mauUuTien?: string; theCuoiLe?: boolean }
 const { sp, uuTien = false, chuyenTrang = true, mauUuTien, theCuoiLe = false } = Astro.props;
 const hetHang = sp.tonKho <= 0;
+const coUuDai = Boolean(sp.giaGoc && sp.giaGoc > sp.giaBan);
 const sizeText = nhanSize(sp);
 const bienThe = sp.bienThe.length ? sp.bienThe : [];
 const coNhieuMau = bienThe.length > 1;
@@ -45,20 +47,19 @@ const soMauThem = Math.max(0, bienThe.length - 4);
         fetchpriority={uuTien ? 'high' : undefined}
         decoding="async"
         style={tenChuyenTrang ? `view-transition-name:${tenChuyenTrang}` : undefined}
-        class="h-full w-full object-cover object-[50%_54%] transition duration-500 ease-out group-hover:scale-[1.03]"
+        class:list={[
+          'h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]',
+          coUuDai ? 'object-[50%_66%]' : 'object-[50%_54%]',
+        ]}
       />
     ) : (
       <span class="grid h-full place-items-center transition duration-300 group-hover:-translate-y-0.5">
         <HinhMinhHoa hinh={sp.danhMuc.hinh} mau={sp.mau[0] ? maMau(sp.mau[0]) : undefined} class="h-1/2 w-1/2" nhan={`Hình minh họa ${sp.ten}`} />
       </span>
     )}
-    {sp.phanTramGiam && (
-      <span class="absolute bottom-2.5 left-2.5 bg-than/95 px-2.5 py-1 text-xs font-semibold tracking-[0.12em] text-trang">
-        -{sp.phanTramGiam}% · {sp.sku}
-      </span>
-    )}
+    {coUuDai && <NhanUuDaiCuoiNam giaGoc={sp.giaGoc} giaBan={sp.giaBan} gon />}
     {hetHang && (
-      <span class="absolute inset-x-0 top-0 bg-than/90 py-1.5 text-center text-xs hoa font-semibold text-[#F5F0E6]">Tạm hết hàng</span>
+      <span class="absolute inset-x-0 bottom-0 z-20 bg-than/90 py-1.5 text-center text-xs hoa font-semibold text-[#F5F0E6]">Tạm hết hàng</span>
     )}
   </a>
 
@@ -107,22 +108,41 @@ const soMauThem = Math.max(0, bienThe.length - 4);
     <div class="the-sp-chan mt-auto space-y-1.5 pt-3">
       {sizeText && <p class="text-xs text-than/70">{sizeText}</p>}
       {sp.khacTen && <p class="text-xs font-semibold text-dasang">✦ Nhận khắc chữ theo yêu cầu</p>}
-      <div class="flex items-center justify-between gap-2 border-t border-[#D4CEC3] pt-2.5">
-        <div class="flex flex-wrap items-baseline gap-x-1.5">
-          <b class="the-sp-gia text-sm font-bold text-than sm:text-base">{giaVN(sp.giaBan)}</b>
-          {sp.giaGoc && <s class="text-xs text-than/65">{giaVN(sp.giaGoc)}</s>}
-        </div>
-        {!coNhieuMau && sp.mau.length > 0 && (
-          <div class="flex items-center gap-1" aria-label={`Màu: ${sp.mau.join(', ')}`}>
-            {sp.mau.slice(0, 4).map((m) => (
-              <i class="h-3 w-3 border border-than/30" style={`background:${maMau(m)}`} title={m}></i>
-            ))}
+      {coUuDai ? (
+        <div class="space-y-2 border-t border-[#D4CEC3] pt-2.5">
+          <div class="flex items-baseline justify-between gap-1.5">
+            <span class="whitespace-nowrap text-[10px] font-medium text-than/70 sm:text-[11px]">Giá niêm yết</span>
+            <b class="the-sp-gia whitespace-nowrap text-[13px] font-bold text-than sm:text-base">{giaVN(sp.giaGoc!)}</b>
           </div>
-        )}
-      </div>
-      <div class="the-sp-nut-ngang hidden pt-3">
-        <span class="nut-toi pointer-events-none">Xem chi tiết →</span>
-      </div>
+          <a
+            href={linkSp}
+            data-link-sp
+            data-href-goc={linkSp}
+            class="ll-btn-uu-dai-vang relative z-10 block w-full px-1.5 py-2 text-center no-underline sm:px-2"
+          >
+            <span class="block whitespace-nowrap text-[9.5px] font-bold leading-tight text-[#240C0A] sm:text-xs">Đặt hàng với ưu đãi còn</span>
+            <span class="mt-0.5 block text-[12.5px] font-extrabold leading-tight text-[#6E0E14] sm:text-sm">{giaVN(sp.giaBan)} →</span>
+          </a>
+        </div>
+      ) : (
+        <div class="flex items-center justify-between gap-2 border-t border-[#D4CEC3] pt-2.5">
+          <div class="flex flex-wrap items-baseline gap-x-1.5">
+            <b class="the-sp-gia text-sm font-bold text-than sm:text-base">{giaVN(sp.giaBan)}</b>
+          </div>
+          {!coNhieuMau && sp.mau.length > 0 && (
+            <div class="flex items-center gap-1" aria-label={`Màu: ${sp.mau.join(', ')}`}>
+              {sp.mau.slice(0, 4).map((m) => (
+                <i class="h-3 w-3 border border-than/30" style={`background:${maMau(m)}`} title={m}></i>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {!coUuDai && (
+        <div class="the-sp-nut-ngang hidden pt-3">
+          <span class="nut-toi pointer-events-none">Xem chi tiết →</span>
+        </div>
+      )}
     </div>
   </div>
 </article>

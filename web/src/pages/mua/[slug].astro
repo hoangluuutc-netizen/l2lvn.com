@@ -3,6 +3,7 @@ import LandingLayout from '../../layouts/LandingLayout.astro';
 import FormDatHangLP from '../../components/FormDatHangLP.astro';
 import KhoiMuaKemLP from '../../components/KhoiMuaKemLP.astro';
 import GioiThieuSanPham from '../../components/GioiThieuSanPham.astro';
+import NhanUuDaiCuoiNam from '../../components/NhanUuDaiCuoiNam.astro';
 import { LANDING_PAGES, tinhGiaComboLP, type CauHinhLP } from '../../lib/landing-pages';
 import { laySanPham, giaVN, maMau, taoUrlTheoMau } from '../../lib/san-pham';
 import { layGioiThieuSp } from '../../lib/gioi-thieu-sp';
@@ -167,11 +168,7 @@ const lpConfig = {
               })}
             </div>
 
-            {sp.phanTramGiam && (
-              <span class="pointer-events-none absolute left-3 top-3 z-10 bg-than px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-trang">
-                -{sp.phanTramGiam}%
-              </span>
-            )}
+            <NhanUuDaiCuoiNam giaGoc={sp.giaGoc} giaBan={sp.giaBan} />
 
             {anhTrinhChieu.length > 1 && (
               <div class="pointer-events-none absolute inset-x-3 bottom-2.5 z-10 flex items-center justify-between gap-2">
