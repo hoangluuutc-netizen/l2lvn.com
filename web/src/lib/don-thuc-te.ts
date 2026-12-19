@@ -3,6 +3,36 @@
 
 export type XungHoKhach = 'Anh' | 'Chị' | 'Quý khách';
 export type TrangThaiHienThi = 'Vừa đặt hàng' | 'Đã xác nhận' | 'Đang giao' | 'Đã nhận hàng';
+export type LoaiHanhDongFb = 'thich-trang' | 'theo-doi-trang';
+export type NhanHanhDongFb = 'Đã thích trang L&L' | 'Đã theo dõi trang L&L';
+
+export interface FanPageThoDauVao {
+  id?: string | number;
+  hoTen?: string;
+  xungHo?: string;
+  gioiTinh?: string;
+  hanhDong?: string;
+  daDuyet?: boolean;
+  nguon?: 'fb-tuyen-chon' | 'pancake-pages';
+}
+
+export interface MucFanpageThucTe {
+  id: string;
+  loai: 'fanpage';
+  xungHo: XungHoKhach;
+  tenVietTat: string;
+  hienThiKhach: string;
+  hanhDong: LoaiHanhDongFb;
+  nhanHanhDong: NhanHanhDongFb;
+  nguon: 'fb-tuyen-chon' | 'pancake-pages';
+}
+
+export interface ThongKeFanpage {
+  soThich: number;
+  soTheoDoi: number;
+}
+
+export type MucFeedHopNhat = (MucDonThucTe & { loai: 'don-hang' }) | MucFanpageThucTe;
 
 export interface SanPhamTraCuu {
   sku: string;
@@ -414,4 +444,73 @@ export function docDonPancakeTho(order: any): DonThoDauVao | null {
     nhanXetDaDuyet: '',
     nguon: 'pancake',
   };
+}
+
+/** Chuẩn hóa hành động tương tác Fanpage: chỉ cho phép 2 trạng thái "Đã thích trang L&L" hoặc "Đã theo dõi trang L&L". */
+export function chuanHoaHanhDongFb(raw: string | undefined): { hanhDong: LoaiHanhDongFb; nhanHanhDong: NhanHanhDongFb } {
+  const s = boDau(String(raw ?? ''));
+  if (/(thich|like)/.test(s)) {
+    return { hanhDong: 'thich-trang', nhanHanhDong: 'Đã thích trang L&L' };
+  }
+  return { hanhDong: 'theo-doi-trang', nhanHanhDong: 'Đã theo dõi trang L&L' };
+}
+
+/**
+ * Ẩn danh người đã thích / theo dõi Fanpage theo đúng Kiểu 1 ("Anh N.H.A.").
+ * Bảo mật nghiêm ngặt: KHÔNG trả về họ tên đầy đủ, SĐT, link Facebook, ảnh đại diện cá nhân hay mốc thời gian.
+ */
+export function anDanhNguoiTheoDoiFbKieu1(tho: FanPageThoDauVao): MucFanpageThucTe | null {
+  if (!tho || tho.daDuyet === false) return null;
+  const hoTenGoc = String(tho.hoTen ?? '').trim();
+  if (!hoTenGoc) return null;
+
+  const { xungHo, tenVietTat } = anDanhTenKieu1(hoTenGoc, tho.xungHo, tho.gioiTinh);
+  if (tenVietTat === 'K.H.' && !/\p{L}/u.test(hoTenGoc)) return null;
+
+  const { hanhDong, nhanHanhDong } = chuanHoaHanhDongFb(tho.hanhDong);
+  const muc: MucFanpageThucTe = {
+    id: `fb-${bamNgan(`${tho.id ?? ''}|${tenVietTat}|${hanhDong}`)}`,
+    loai: 'fanpage',
+    xungHo,
+    tenVietTat,
+    hienThiKhach: `${xungHo} ${tenVietTat}`,
+    hanhDong,
+    nhanHanhDong,
+    nguon: tho.nguon ?? 'fb-tuyen-chon',
+  };
+
+  return kiemTraFanpageKhongLoDanhTinh(muc) ? muc : null;
+}
+
+/** Kiểm tra bất biến bảo mật cho mục Fanpage: chuẩn Kiểu 1, không PII, không URL, không mốc thời gian. */
+export function kiemTraFanpageKhongLoDanhTinh(muc: MucFanpageThucTe): boolean {
+  if (!/^([\p{L}]\.){1,5}$/u.test(muc.tenVietTat)) return false;
+  if (muc.hanhDong !== 'thich-trang' && muc.hanhDong !== 'theo-doi-trang') return false;
+  if (muc.nhanHanhDong !== 'Đã thích trang L&L' && muc.nhanHanhDong !== 'Đã theo dõi trang L&L') return false;
+  if ('thoiGianIso' in (muc as unknown as Record<string, unknown>)) return false;
+  if ('thoiGianHienThi' in (muc as unknown as Record<string, unknown>)) return false;
+  const chuoiKiem = JSON.stringify({ hienThiKhach: muc.hienThiKhach, nhanHanhDong: muc.nhanHanhDong });
+  if (/\d{4,}/.test(chuoiKiem.replace(/[\s.\-]/g, ''))) return false;
+  if (/(https?:\/\/|facebook\.com|fb\.com|@)/i.test(chuoiKiem)) return false;
+  return true;
+}
+
+/** Trộn xen kẽ đơn hàng thật (Pancake POS) và người thích/theo dõi Fanpage theo tỷ lệ 2 đơn : 1 Fanpage. */
+export function tronXenKeDonVaFanpage(
+  donHang: MucDonThucTe[],
+  fanpage: MucFanpageThucTe[],
+  gioiHan = 15,
+): MucFeedHopNhat[] {
+  const kq: MucFeedHopNhat[] = [];
+  let i = 0;
+  let j = 0;
+  while (kq.length < gioiHan && (i < donHang.length || j < fanpage.length)) {
+    for (let k = 0; k < 2 && i < donHang.length && kq.length < gioiHan; k++) {
+      kq.push({ ...donHang[i++]!, loai: 'don-hang' });
+    }
+    if (j < fanpage.length && kq.length < gioiHan) {
+      kq.push(fanpage[j++]!);
+    }
+  }
+  return kq;
 }

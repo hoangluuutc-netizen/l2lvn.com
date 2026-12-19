@@ -1,15 +1,20 @@
 ---
 import type { MucLookbook } from '../lib/lookbook';
-import type { MucDonThucTe } from '../lib/don-thuc-te';
+import type { MucFeedHopNhat } from '../lib/don-thuc-te';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
 
 interface Props {
   viTri: 'story-bar' | 'ticker' | 'carousel';
   lookbook?: MucLookbook[];
-  danhSachDon?: MucDonThucTe[];
+  feedHopNhat?: MucFeedHopNhat[];
 }
-const { viTri, lookbook = [], danhSachDon = [] } = Astro.props;
-const donDau = danhSachDon[0];
+const { viTri, lookbook = [], feedHopNhat = [] } = Astro.props;
+const mucDau = feedHopNhat[0];
+const dongTickerDau = mucDau
+  ? (mucDau.loai === 'fanpage'
+    ? `${mucDau.hienThiKhach} · ${mucDau.nhanHanhDong}`
+    : `${mucDau.hienThiKhach} · ${mucDau.tenSanPham} (${mucDau.trangThaiNhan})`)
+  : 'Đơn hàng thật & Cộng đồng L&L ẩn danh Kiểu 1 · Kiểm hàng COD';
 ---
 
 {viTri === 'story-bar' && lookbook.length > 0 && (
@@ -83,9 +88,7 @@ const donDau = danhSachDon[0];
         <span class="flex min-w-0 flex-1 items-center gap-2">
           <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" aria-hidden="true"></span>
           <span data-ticker-chu class="truncate text-xs leading-snug text-[#EFE8DC]">
-            {donDau
-              ? `${donDau.hienThiKhach} · ${donDau.tenSanPham} (${donDau.trangThaiNhan})`
-              : 'Đơn hàng thật ẩn danh Kiểu 1 · Kiểm hàng COD & Bảo hành 12 tháng'}
+            {dongTickerDau}
           </span>
         </span>
         <span class="shrink-0 whitespace-nowrap text-[11px] font-semibold text-[#F2CE74]">

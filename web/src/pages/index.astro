@@ -11,7 +11,7 @@ import LookbookDiDong from '../components/LookbookDiDong.astro';
 import HopThoaiLookbookVaDon from '../components/HopThoaiLookbookVaDon.astro';
 import { layDanhMucCoSanPham, laySanPham, giaVN, coDanhMucCanHuongDanSize, coKhacTen } from '../lib/san-pham';
 import { taoDanhSachLookbook } from '../lib/lookbook';
-import { layDonTuyenChonAnDanh } from '../lib/tai-don-tuyen-chon';
+import { layFeedHopNhatTinh } from '../lib/tai-don-tuyen-chon';
 import { SHOP } from '../lib/shop';
 import { GIAO_DIEN } from '../lib/giao-dien';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
@@ -50,7 +50,7 @@ const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
 const dmHienThi = layDanhMucCoSanPham();
 const coHuongDanSize = coDanhMucCanHuongDanSize();
 const lookbook = taoDanhSachLookbook(sp);
-const danhSachDonThucTe = layDonTuyenChonAnDanh(sp);
+const { feedHopNhat } = layFeedHopNhatTinh(sp);
 ---
 <Base
   title="LUXURY AND LIFESTYLE — Đồ Da Cao Cấp"
@@ -58,7 +58,7 @@ const danhSachDonThucTe = layDonTuyenChonAnDanh(sp);
   coKhung3Cot={true}
 >
   <LookbookCotTrai slot="rail-trai" danhSach={lookbook} />
-  <DonThucTeCotPhai slot="rail-phai" danhSachDon={danhSachDonThucTe} sanPhamNoiBat={noiBat} />
+  <DonThucTeCotPhai slot="rail-phai" feedHopNhat={feedHopNhat} sanPhamNoiBat={noiBat} />
 
   <!-- Mobile Phương án A: Story Bar Lookbook gọn dưới đầu trang (dùng <div> để giữ nguyên chỉ số section của bộ chỉnh trực quan) -->
   <LookbookDiDong viTri="story-bar" lookbook={lookbook} />
@@ -168,8 +168,8 @@ const danhSachDonThucTe = layDonTuyenChonAnDanh(sp);
     </div>
   </section>
 
-  <!-- Mobile Phương án A: Thanh Ticker 1 dòng đơn hàng thật ẩn danh Kiểu 1 (chạm mở Bottom Sheet) -->
-  <LookbookDiDong viTri="ticker" danhSachDon={danhSachDonThucTe} />
+  <!-- Mobile Phương án A: Thanh Ticker 1 dòng đơn hàng thật & Fanpage ẩn danh Kiểu 1 (chạm mở Bottom Sheet) -->
+  <LookbookDiDong viTri="ticker" feedHopNhat={feedHopNhat} />
 
   <!-- Dải cam kết -->
   <CamKet />
@@ -384,8 +384,8 @@ const danhSachDonThucTe = layDonTuyenChonAnDanh(sp);
     </div>
   </section>
 
-  <!-- Modal Video Lookbook 9:16, Bottom Sheet Đơn thật ẩn danh & Nút thu gọn 2 cột bên -->
-  <HopThoaiLookbookVaDon lookbook={lookbook} danhSachDon={danhSachDonThucTe} sanPhamNoiBat={noiBat} />
+  <!-- Modal Video Lookbook 9:16, Bottom Sheet Đơn thật & Fanpage ẩn danh & Nút thu gọn 2 cột bên -->
+  <HopThoaiLookbookVaDon lookbook={lookbook} feedHopNhat={feedHopNhat} sanPhamNoiBat={noiBat} />
 </Base>
 
 <script>

@@ -1,16 +1,16 @@
 ---
 import type { MucLookbook } from '../lib/lookbook';
-import type { MucDonThucTe } from '../lib/don-thuc-te';
+import type { MucFeedHopNhat } from '../lib/don-thuc-te';
 import type { SanPham } from '../lib/san-pham';
 import { giaVN } from '../lib/san-pham';
 import { SHOP } from '../lib/shop';
 
 interface Props {
   lookbook: MucLookbook[];
-  danhSachDon: MucDonThucTe[];
+  feedHopNhat: MucFeedHopNhat[];
   sanPhamNoiBat: SanPham[];
 }
-const { lookbook, danhSachDon, sanPhamNoiBat } = Astro.props;
+const { lookbook, feedHopNhat, sanPhamNoiBat } = Astro.props;
 const jsonAnToan = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
 const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?: string }).PUBLIC_API_DON_THUC_TE === '1';
@@ -135,11 +135,11 @@ const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?
   </div>
 </dialog>
 
-<!-- Bottom Sheet Đơn hàng thực tế ẩn danh Kiểu 1 cho Mobile / Tablet -->
+<!-- Bottom Sheet Đơn hàng thực tế & Cộng đồng Fanpage ẩn danh Kiểu 1 cho Mobile / Tablet -->
 <dialog
   id="ll-sheet-don-thuc-te"
   data-no-sua-chu
-  aria-label="Đơn hàng thực tế đã ẩn danh Kiểu 1"
+  aria-label="Đơn hàng thực tế và cộng đồng Fanpage ẩn danh Kiểu 1"
   class="ll-bottom-sheet m-0 mt-auto w-full max-w-none bg-transparent p-0 text-[#F5F0E6] backdrop:bg-black/70"
 >
   <div class="ll-bottom-sheet-hop mx-auto flex max-h-[84dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border-t border-trang/40 bg-[#1F0E0E] shadow-2xl">
@@ -152,7 +152,7 @@ const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?
             Live Prestige Feed · Ẩn danh Kiểu 1
           </p>
           <p class="mt-0.5 text-[11px] text-[#CFC8BC]/80">
-            Đơn hàng thật đã chọn lọc — không lộ họ tên đầy đủ, SĐT hay địa chỉ
+            Đơn hàng thật &amp; người thích/theo dõi Fanpage — không lộ danh tính cá nhân
           </p>
         </div>
         <button
@@ -167,38 +167,55 @@ const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?
     </div>
 
     <div class="flex-1 space-y-2.5 overflow-y-auto px-4 py-3.5" data-feed-list="sheet">
-      {danhSachDon.length > 0 ? (
-        danhSachDon.map((don) => (
-          <article class="border border-trang/25 bg-white/[0.03] p-3">
-            <div class="flex items-center justify-between gap-2 text-[11px]">
-              <span class="font-semibold uppercase tracking-[0.06em] text-emerald-300">● {don.trangThaiNhan}</span>
-              <span class="text-[#CFC8BC]/70">{don.thoiGianHienThi}</span>
-            </div>
-            <div class="mt-2 flex items-start gap-3">
-              <div class="min-w-0 flex-1">
-                <p class="text-sm font-semibold text-[#F2CE74]">{don.hienThiKhach}</p>
-                <a href={don.urlSanPham} class="mt-0.5 block text-xs leading-snug text-[#EFE8DC] underline-offset-2 hover:underline">
-                  {don.tenSanPham}{don.mau ? ` · ${don.mau}` : ''}
-                </a>
-                {don.nhanXetDaDuyet && (
-                  <p class="mt-1.5 border-l-2 border-trang/45 pl-2.5 text-xs italic text-[#CFC8BC]">“{don.nhanXetDaDuyet}”</p>
+      {feedHopNhat.length > 0 ? (
+        feedHopNhat.map((muc) => (
+          muc.loai === 'fanpage' ? (
+            <article data-feed-loai="fanpage" class="border border-trang/25 bg-trang/[0.06] px-3 py-2.5">
+              <div class="flex items-center gap-3">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#F2CE74]/40 bg-[#F2CE74]/12 text-[#F2CE74]" aria-hidden="true">
+                  {muc.hanhDong === 'thich-trang' ? '♥' : '✓'}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-semibold text-[#F2CE74]">{muc.hienThiKhach}</p>
+                  <p class="mt-0.5 truncate text-xs text-[#EFE8DC]">{muc.nhanHanhDong}</p>
+                </div>
+                <span class="shrink-0 border border-trang/30 bg-[#170A0A]/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-trang">
+                  Fanpage
+                </span>
+              </div>
+            </article>
+          ) : (
+            <article data-feed-loai="don-hang" class="border border-trang/25 bg-white/[0.03] p-3">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-semibold uppercase tracking-[0.06em] text-emerald-300">● {muc.trangThaiNhan}</span>
+                <span class="text-[#CFC8BC]/70">{muc.thoiGianHienThi}</span>
+              </div>
+              <div class="mt-2 flex items-start gap-3">
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-semibold text-[#F2CE74]">{muc.hienThiKhach}</p>
+                  <a href={muc.urlSanPham} class="mt-0.5 block text-xs leading-snug text-[#EFE8DC] underline-offset-2 hover:underline">
+                    {muc.tenSanPham}{muc.mau ? ` · ${muc.mau}` : ''}
+                  </a>
+                  {muc.nhanXetDaDuyet && (
+                    <p class="mt-1.5 border-l-2 border-trang/45 pl-2.5 text-xs italic text-[#CFC8BC]">“{muc.nhanXetDaDuyet}”</p>
+                  )}
+                </div>
+                {muc.anh && (
+                  <a href={muc.urlSanPham} class="h-14 w-14 shrink-0 overflow-hidden border border-trang/25 bg-dasam">
+                    <img src={muc.anh} alt={muc.tenSanPham} loading="lazy" class="h-full w-full object-cover" />
+                  </a>
                 )}
               </div>
-              {don.anh && (
-                <a href={don.urlSanPham} class="h-14 w-14 shrink-0 overflow-hidden border border-trang/25 bg-dasam">
-                  <img src={don.anh} alt={don.tenSanPham} loading="lazy" class="h-full w-full object-cover" />
-                </a>
-              )}
-            </div>
-          </article>
+            </article>
+          )
         ))
       ) : (
         <>
           <div class="border border-trang/25 bg-white/[0.04] p-3.5">
             <p class="text-xs font-semibold uppercase tracking-[0.1em] text-[#F2CE74]">✦ Cam kết minh bạch từ L&amp;L</p>
             <p class="mt-1.5 text-xs leading-relaxed text-[#E5DEC9]">
-              Mọi đơn hàng hiển thị tại đây đều lấy từ đơn hàng thật đã được tuyển chọn và tự động ẩn danh theo chuẩn Kiểu 1
-              (<strong class="text-[#F2CE74]">Anh L.H.T. (Hà Nội)</strong>). L&amp;L không dùng đơn ảo hay đánh giá giả.
+              Mọi đơn hàng và tương tác Fanpage hiển thị tại đây đều lấy từ dữ liệu thật đã tuyển chọn và tự động ẩn danh theo chuẩn Kiểu 1
+              (<strong class="text-[#F2CE74]">Anh L.H.T.</strong>). L&amp;L không dùng đơn ảo hay đánh giá giả.
             </p>
           </div>
           <div class="space-y-2">
@@ -230,7 +247,7 @@ const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?
   id="ll-du-lieu-lookbook-feed"
   type="application/json"
   is:inline
-  set:html={jsonAnToan({ lookbook, danhSachDon, dungApiDon, batApiFeed })}
+  set:html={jsonAnToan({ lookbook, feedHopNhat, dungApiDon, batApiFeed })}
 />
 
 <script>
@@ -251,6 +268,7 @@ const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?
   }
 
   interface MucDonClient {
+    loai?: 'don-hang';
     id: string;
     hienThiKhach: string;
     tenSanPham: string;
@@ -262,19 +280,29 @@ const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?
     nhanXetDaDuyet: string;
   }
 
+  interface MucFanpageClient {
+    loai: 'fanpage';
+    id: string;
+    hienThiKhach: string;
+    hanhDong: 'thich-trang' | 'theo-doi-trang';
+    nhanHanhDong: string;
+  }
+
+  type MucFeedClient = MucDonClient | MucFanpageClient;
+
   const rawEl = document.getElementById('ll-du-lieu-lookbook-feed');
   let payload: {
     lookbook: MucLookbookClient[];
-    danhSachDon: MucDonClient[];
+    feedHopNhat: MucFeedClient[];
     dungApiDon: boolean;
     batApiFeed: boolean;
-  } = { lookbook: [], danhSachDon: [], dungApiDon: false, batApiFeed: false };
+  } = { lookbook: [], feedHopNhat: [], dungApiDon: false, batApiFeed: false };
   try {
     if (rawEl?.textContent) payload = JSON.parse(rawEl.textContent);
   } catch {}
 
   const lookbook = payload.lookbook ?? [];
-  let danhSachDon: MucDonClient[] = payload.danhSachDon ?? [];
+  let feedHopNhat: MucFeedClient[] = payload.feedHopNhat ?? [];
   const giamChuyenDong = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // 1) Tạm dừng / tiếp tục cuộn cột Lookbook bên trái
@@ -376,7 +404,6 @@ const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?
         lbVideo.src = item.video;
       }
       lbVideo.play().catch(() => {
-        // Nếu trình duyệt chặn autoplay, hiển thị ảnh poster rõ nét
         lbVideo.classList.add('hidden');
         lbImg.src = item.anh;
         lbImg.alt = item.tieuDe;
@@ -436,7 +463,7 @@ const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?
     else if (e.key === 'ArrowLeft') { e.preventDefault(); hienMucLookbook(chiSoLb - 1); }
   });
 
-  // 4) Bottom Sheet Đơn hàng thực tế trên Mobile
+  // 4) Bottom Sheet Đơn hàng thực tế & Cộng đồng Fanpage trên Mobile
   const sheet = document.getElementById('ll-sheet-don-thuc-te') as HTMLDialogElement | null;
   const moSheet = () => {
     if (!sheet || sheet.open) return;
@@ -463,9 +490,50 @@ const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?
     document.documentElement.classList.remove('khoa-cuon');
   });
 
-  // 5) Render an toàn danh sách đơn thật ẩn danh Kiểu 1 (không dùng innerHTML)
+  // 5) Render an toàn từng mục Feed (Đơn thật + Fanpage ẩn danh Kiểu 1 không thời gian, không dùng innerHTML)
+  const taoTheFanpage = (fb: MucFanpageClient, laSheet: boolean): HTMLElement => {
+    const art = document.createElement('article');
+    art.dataset.feedLoai = 'fanpage';
+    art.className = laSheet
+      ? 'border border-trang/25 bg-trang/[0.06] px-3 py-2.5'
+      : 'border border-trang/25 bg-trang/[0.06] px-2.5 py-2 transition hover:border-[#F2CE74]/60';
+
+    const hang = document.createElement('div');
+    hang.className = laSheet ? 'flex items-center gap-3' : 'flex items-center gap-2.5';
+
+    const icon = document.createElement('span');
+    icon.className = laSheet
+      ? 'grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#F2CE74]/40 bg-[#F2CE74]/12 text-xs text-[#F2CE74]'
+      : 'grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#F2CE74]/40 bg-[#F2CE74]/12 text-xs text-[#F2CE74]';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = fb.hanhDong === 'thich-trang' ? '♥' : '✓';
+
+    const cotChu = document.createElement('div');
+    cotChu.className = 'min-w-0 flex-1';
+
+    const khach = document.createElement('p');
+    khach.className = laSheet ? 'truncate text-sm font-semibold text-[#F2CE74]' : 'truncate text-xs font-semibold leading-snug text-[#F2CE74]';
+    khach.textContent = fb.hienThiKhach;
+
+    const hanhDong = document.createElement('p');
+    hanhDong.className = laSheet ? 'mt-0.5 truncate text-xs text-[#EFE8DC]' : 'mt-0.5 truncate text-[11px] font-medium text-[#E5DEC9]';
+    hanhDong.textContent = fb.nhanHanhDong;
+    cotChu.append(khach, hanhDong);
+
+    const nhan = document.createElement('span');
+    nhan.className = laSheet
+      ? 'shrink-0 border border-trang/30 bg-[#170A0A]/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-trang'
+      : 'shrink-0 border border-trang/30 bg-[#170A0A]/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-trang';
+    nhan.textContent = laSheet ? 'Fanpage' : 'Page';
+
+    hang.append(icon, cotChu, nhan);
+    art.append(hang);
+    return art;
+  };
+
   const taoTheDon = (don: MucDonClient, laSheet: boolean): HTMLElement => {
     const art = document.createElement('article');
+    art.dataset.feedLoai = 'don-hang';
     art.className = laSheet
       ? 'border border-trang/25 bg-white/[0.03] p-3'
       : 'border border-trang/20 bg-white/[0.03] p-2.5 transition hover:border-trang/50';
@@ -535,19 +603,24 @@ const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?
     return art;
   };
 
+  const taoTheFeed = (muc: MucFeedClient, laSheet: boolean): HTMLElement =>
+    muc.loai === 'fanpage' ? taoTheFanpage(muc, laSheet) : taoTheDon(muc, laSheet);
+
   const tickerChu = document.querySelector<HTMLElement>('[data-ticker-chu]');
   let chiSoTicker = 0;
   const dongTickerMacDinh = [
-    'Đơn hàng thật ẩn danh Kiểu 1 · Kiểm hàng khi nhận (COD)',
+    'Đơn hàng thật & Cộng đồng L&L ẩn danh Kiểu 1 · Kiểm hàng COD',
     'Miễn phí giao hàng toàn quốc · Giao hỏa tốc nội thành Hà Nội',
     'Bảo hành 12 tháng đồng nhất cho tất cả dòng đồ da cao cấp L&L',
   ];
 
   const capNhatTicker = () => {
     if (!tickerChu) return;
-    if (danhSachDon.length > 0) {
-      const d = danhSachDon[chiSoTicker % danhSachDon.length]!;
-      tickerChu.textContent = `${d.hienThiKhach} · ${d.tenSanPham} (${d.trangThaiNhan})`;
+    if (feedHopNhat.length > 0) {
+      const m = feedHopNhat[chiSoTicker % feedHopNhat.length]!;
+      tickerChu.textContent = m.loai === 'fanpage'
+        ? `${m.hienThiKhach} · ${m.nhanHanhDong}`
+        : `${m.hienThiKhach} · ${m.tenSanPham} (${m.trangThaiNhan})`;
     } else {
       tickerChu.textContent = dongTickerMacDinh[chiSoTicker % dongTickerMacDinh.length]!;
     }
@@ -562,33 +635,44 @@ const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?
     document.addEventListener('astro:before-swap', () => window.clearInterval(boDemTicker), { once: true });
   }
 
-  const capNhatFeed = (dsMoi: MucDonClient[]) => {
+  const capNhatFeed = (dsMoi: MucFeedClient[], thongKeFb?: { soThich?: number; soTheoDoi?: number } | null) => {
+    if (thongKeFb && (Number(thongKeFb.soTheoDoi) > 0 || Number(thongKeFb.soThich) > 0)) {
+      const fbDem = document.querySelector<HTMLElement>('[data-fb-dem]');
+      const fbDemPhu = document.querySelector<HTMLElement>('[data-fb-dem-phu]');
+      const so = Number(thongKeFb.soTheoDoi) || Number(thongKeFb.soThich);
+      if (fbDem) fbDem.textContent = `${so.toLocaleString('vi-VN')}`;
+      if (fbDemPhu) fbDemPhu.textContent = Number(thongKeFb.soTheoDoi) > 0 ? 'Theo dõi Fanpage L&L' : 'Lượt thích Fanpage';
+    }
     if (!dsMoi.length) return;
-    danhSachDon = dsMoi;
+    feedHopNhat = dsMoi;
     const demEl = document.querySelector<HTMLElement>('[data-feed-dem]');
-    if (demEl) demEl.textContent = `${dsMoi.length} đơn xác thực`;
+    if (demEl) demEl.textContent = `${dsMoi.length} hoạt động`;
+    const demPhuEl = document.querySelector<HTMLElement>('[data-feed-dem-phu]');
+    if (demPhuEl) demPhuEl.textContent = 'Đơn thật & Fanpage K1';
 
     const desktopList = document.querySelector<HTMLElement>('[data-feed-list="desktop"]');
     if (desktopList) {
-      desktopList.replaceChildren(...dsMoi.map((d) => taoTheDon(d, false)));
+      desktopList.replaceChildren(...dsMoi.map((m) => taoTheFeed(m, false)));
     }
     const sheetList = document.querySelector<HTMLElement>('[data-feed-list="sheet"]');
     if (sheetList) {
-      sheetList.replaceChildren(...dsMoi.map((d) => taoTheDon(d, true)));
+      sheetList.replaceChildren(...dsMoi.map((m) => taoTheFeed(m, true)));
     }
     chiSoTicker = 0;
     capNhatTicker();
   };
 
-  // Tự động nạp đơn hàng thật ẩn danh Kiểu 1 từ /api/don-thuc-te trên môi trường Cloudflare Pages thật (l2lvn.com)
+  // Tự động nạp đơn hàng thật + tương tác Fanpage ẩn danh Kiểu 1 từ /api/don-thuc-te trên môi trường Cloudflare Pages
   const laLocal = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
   if (payload.batApiFeed || (payload.dungApiDon && !laLocal)) {
     fetch('/api/don-thuc-te', { headers: { Accept: 'application/json' } })
       .then((r) => (r.ok ? r.json() : null))
       .then((kq) => {
-        if (kq?.ok && Array.isArray(kq.danhSach) && kq.danhSach.length > 0) {
-          capNhatFeed(kq.danhSach);
-        }
+        if (!kq?.ok) return;
+        const ds: MucFeedClient[] = Array.isArray(kq.feedHopNhat) && kq.feedHopNhat.length
+          ? kq.feedHopNhat
+          : (Array.isArray(kq.danhSach) ? kq.danhSach : []);
+        capNhatFeed(ds, kq.thongKeFanpage ?? null);
       })
       .catch(() => {});
   }

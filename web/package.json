@@ -19,7 +19,8 @@
     "pancake:dong-bo-ton": "node tools/pancake/tao-gian-hang-pancake.mjs --dong-bo-ton",
     "pancake:dong-bo-gia": "node tools/pancake/tao-gian-hang-pancake.mjs --dong-bo-gia",
     "pancake:dong-bo-gia:thu": "node tools/pancake/tao-gian-hang-pancake.mjs --dong-bo-gia --thu",
-    "don-thuc-te:an-danh": "node tools/don-thuc-te/nhap-tuyen-chon.mjs"
+    "don-thuc-te:an-danh": "node tools/don-thuc-te/nhap-tuyen-chon.mjs",
+    "fanpage:an-danh": "node tools/don-thuc-te/nhap-fanpage.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

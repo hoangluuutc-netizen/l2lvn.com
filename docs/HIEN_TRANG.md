@@ -3,7 +3,7 @@
 > Cập nhật: 19/12/2026.
 
 ## Đang ở đâu
-- **19/12: Bố cục trang chủ Desktop 3 cột & Mobile Phương án A + Đơn hàng thật ẩn danh Kiểu 1** (đã đẩy `main` 19/12): cột trái `Live Model Lookbook` (cuộn mượt có tạm dừng, lấy ảnh/video/giá từ `products.csv`), cột phải `Live Prestige Feed` ẩn danh Kiểu 1 (`Anh L.H.T. (Hà Nội)` qua `/api/don-thuc-te` + `don-hang-tuyen-chon.json`), Mobile Phương án A (Story Bar + Modal Video 9:16 + Ticker 1 dòng + Bottom Sheet + Carousel ngang). Unit 174/174, build 32/32, QA Playwright 390/1280/1440px đạt 10/10.
+- **19/12: Bố cục trang chủ Desktop 3 cột & Mobile Phương án A + Đơn thật & Fanpage ẩn danh Kiểu 1**: cột trái `Live Model Lookbook`, cột phải `Live Prestige Feed` trộn 2:1 đơn thật Pancake POS và người đã thích/theo dõi Fanpage Kiểu 1 (không hiển thị thời gian; hỗ trợ `npm run fanpage:an-danh` + Pancake Pages API + Meta Graph `fan_count`/`followers_count`). Unit 175/175, build 32/32, QA Playwright 390/1280/1440px đạt.
 - **17/12: LL-M22** (đã gộp `main`, chủ shop duyệt đẩy 17/12): mở landing vào thẳng form nhận hàng.
 - **17/12: LL-M21** (đã gộp `main`, chủ shop duyệt đẩy 17/12): tên "Da Nappa" + landing `/mua/vi-ngang-slim-bifold`. Ảnh `anh-goc/VD-NM/den/7.png` (người mẫu, có dấu Gemini, ví gập ba) chưa đưa lên web; chạy lại `CAP-NHAT-SAN-PHAM.bat` sẽ tự thêm ảnh này.
 - **16/12: LL-M20 đã chạy thật trên Sheet** (nhánh `task/LL-M20`, chưa gộp main, không đổi web). Còn chờ chủ shop đối chiếu dữ liệu và xem Sheet tự cập nhật sau 15 phút. Bưu tá/ngày sinh để trống (Pancake không trả); kênh Shopee/TikTok/Facebook chỉ đúng khi gắn Nguồn đơn bên Pancake.
