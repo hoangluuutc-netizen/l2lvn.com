@@ -1,0 +1,129 @@
+---
+import type { MucDonThucTe } from '../lib/don-thuc-te';
+import type { SanPham } from '../lib/san-pham';
+import { giaVN } from '../lib/san-pham';
+import { SHOP } from '../lib/shop';
+
+interface Props {
+  danhSachDon: MucDonThucTe[];
+  sanPhamNoiBat: SanPham[];
+}
+const { danhSachDon, sanPhamNoiBat } = Astro.props;
+const coDonThucTe = danhSachDon.length > 0;
+---
+<div class="ll-rail-khung flex h-full flex-col border-l border-trang/25 bg-[#1F0E0E] text-[#F5F0E6]" data-no-sua-chu data-feed-rail>
+  <div class="border-b border-trang/20 bg-[#170A0A]/90 px-3.5 py-3">
+    <div class="flex items-center justify-between gap-1.5">
+      <p class="whitespace-nowrap text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#F2CE74] 2xl:text-[11px] 2xl:tracking-[0.12em]">
+        Live Prestige Feed
+      </p>
+      <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap border border-emerald-400/35 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.04em] text-emerald-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+        Ẩn danh K1
+      </span>
+    </div>
+    <p class="mt-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-[#CFC8BC]/80">
+      Đơn hàng thật · Tuyển chọn &amp; bảo mật
+    </p>
+  </div>
+
+  <!-- Dải tóm tắt xác thực — không dùng số liệu ảo -->
+  <div class="grid grid-cols-2 divide-x divide-trang/20 border-b border-trang/20 bg-white/[0.02] text-center">
+    <div class="px-2 py-2.5">
+      <p data-feed-dem class="font-serif text-base font-bold leading-tight text-[#F2CE74]">
+        {coDonThucTe ? `${danhSachDon.length} đơn chọn lọc` : 'Xác thực POS'}
+      </p>
+      <p class="mt-0.5 text-[10px] text-[#CFC8BC]/80">
+        {coDonThucTe ? 'Đã ẩn danh Kiểu 1' : 'Cập nhật từ đơn thật'}
+      </p>
+    </div>
+    <div class="px-2 py-2.5">
+      <p class="font-serif text-base font-bold leading-tight text-[#F5F0E6]">12 tháng</p>
+      <p class="mt-0.5 text-[10px] text-[#CFC8BC]/80">Bảo hành đồ da L&amp;L</p>
+    </div>
+  </div>
+
+  <!-- Danh sách đơn hàng thật ẩn danh Kiểu 1 (tự cập nhật từ /api/don-thuc-te trên l2lvn.com) -->
+  <div class="ll-rail-cuon flex-1 space-y-2.5 overflow-y-auto px-3 py-3" data-feed-list="desktop">
+    {coDonThucTe ? (
+      danhSachDon.map((don) => (
+        <article class="border border-trang/20 bg-white/[0.03] p-2.5 transition hover:border-trang/50">
+          <div class="flex items-center justify-between gap-2 text-[10px]">
+            <span class="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.06em] text-emerald-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+              {don.trangThaiNhan}
+            </span>
+            <span class="text-[#CFC8BC]/70">{don.thoiGianHienThi}</span>
+          </div>
+          <div class="mt-2 flex items-start gap-2.5">
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold leading-snug text-[#F5F0E6]">
+                <span class="text-[#F2CE74]">{don.hienThiKhach}</span>
+              </p>
+              <a href={don.urlSanPham} class="mt-0.5 line-clamp-2 block text-[11.5px] leading-snug text-[#E5DEC9] transition hover:text-[#F2CE74]">
+                {don.tenSanPham}{don.mau ? ` · ${don.mau}` : ''}
+              </a>
+              {don.nhanXetDaDuyet && (
+                <p class="mt-1.5 border-l border-trang/45 pl-2 text-[11px] italic leading-snug text-[#CFC8BC]">
+                  “{don.nhanXetDaDuyet}”
+                </p>
+              )}
+            </div>
+            {don.anh && (
+              <a href={don.urlSanPham} class="h-12 w-12 shrink-0 overflow-hidden border border-trang/25 bg-dasam">
+                <img src={don.anh} alt={don.tenSanPham} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+              </a>
+            )}
+          </div>
+        </article>
+      ))
+    ) : (
+      <>
+        <div class="border border-trang/25 bg-white/[0.03] p-3">
+          <p class="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#F2CE74]">
+            ✦ Chuẩn bảo mật danh tính
+          </p>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#E5DEC9]">
+            L&amp;L chỉ hiển thị đơn hàng thực tế đã tuyển chọn theo định dạng ẩn danh Kiểu 1
+            (<span class="font-semibold text-[#F2CE74]">Anh L.H.T. (Hà Nội)</span>) — tuyệt đối không công khai họ tên đầy đủ, số điện thoại hay địa chỉ nhận hàng.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <p class="px-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-trang">
+            Dòng sản phẩm nổi bật
+          </p>
+          {sanPhamNoiBat.slice(0, 3).map((sp) => (
+            <a href={sp.url} class="group flex items-center gap-2.5 border border-trang/20 bg-white/[0.03] p-2 transition hover:border-[#F2CE74]">
+              {sp.anh[0] && (
+                <img src={sp.anh[0]} alt={sp.ten} loading="lazy" decoding="async" class="h-12 w-12 shrink-0 border border-trang/25 object-cover" />
+              )}
+              <div class="min-w-0 flex-1">
+                <p class="line-clamp-1 text-xs font-semibold text-[#F5F0E6] group-hover:text-[#F2CE74]">{sp.ten}</p>
+                <p class="mt-0.5 text-[11px] font-bold text-[#F2CE74]">{giaVN(sp.giaBan)}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <ul class="space-y-1.5 border border-trang/20 bg-white/[0.02] p-3 text-[11.5px] text-[#CFC8BC]">
+          <li class="flex items-start gap-2"><span class="text-[#F2CE74]" aria-hidden="true">✦</span><span>Kiểm tra hàng khi nhận (COD)</span></li>
+          <li class="flex items-start gap-2"><span class="text-[#F2CE74]" aria-hidden="true">✦</span><span>Miễn phí giao hàng toàn quốc</span></li>
+          <li class="flex items-start gap-2"><span class="text-[#F2CE74]" aria-hidden="true">✦</span><span>Đổi trả trong 3 ngày nếu lỗi NSX</span></li>
+        </ul>
+      </>
+    )}
+  </div>
+
+  <div class="border-t border-trang/20 bg-[#170A0A]/90 px-3.5 py-2.5">
+    <a
+      href={SHOP.zalo}
+      target="_blank"
+      rel="noopener"
+      class="flex min-h-9 items-center justify-center gap-1.5 border border-[#F2CE74]/45 bg-[#F2CE74]/10 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#F2CE74] transition hover:bg-[#F2CE74] hover:text-than"
+    >
+      <span>Tư vấn &amp; xem mẫu qua Zalo</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</div>

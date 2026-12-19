@@ -1,0 +1,158 @@
+---
+import type { MucLookbook } from '../lib/lookbook';
+import type { MucDonThucTe } from '../lib/don-thuc-te';
+import { thuocTinhAnh } from '../lib/anh-nhieu-co';
+
+interface Props {
+  viTri: 'story-bar' | 'ticker' | 'carousel';
+  lookbook?: MucLookbook[];
+  danhSachDon?: MucDonThucTe[];
+}
+const { viTri, lookbook = [], danhSachDon = [] } = Astro.props;
+const donDau = danhSachDon[0];
+---
+
+{viTri === 'story-bar' && lookbook.length > 0 && (
+  <div
+    role="region"
+    aria-label="Live Model Lookbook trên điện thoại"
+    data-no-sua-chu
+    data-mobile-story-bar
+    class="border-b border-trang/25 bg-[#200D0D] px-3 py-2.5 text-[#F5F0E6] xl:hidden"
+  >
+    <div class="mx-auto max-w-6xl">
+      <div class="mb-2 flex items-center justify-between gap-2">
+        <p class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#F2CE74]">
+          <span class="inline-block h-1.5 w-1.5 rounded-full bg-[#F2CE74]" aria-hidden="true"></span>
+          Lookbook thực tế · Chạm xem video 9:16
+        </p>
+        <span class="text-[10px] font-medium text-[#CFC8BC]/75">{lookbook.length} mẫu</span>
+      </div>
+
+      <div class="flex gap-3 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {lookbook.map((item, idx) => (
+          <button
+            type="button"
+            data-mo-lookbook={idx}
+            aria-label={`Xem Lookbook ${item.tieuDe} màu ${item.mau}`}
+            class="group flex w-[76px] shrink-0 flex-col items-center text-center focus-visible:outline-none"
+          >
+            <span class="relative block rounded-full bg-gradient-to-tr from-[#B8935A] via-[#F2CE74] to-[#E6B85C] p-[2px] shadow-md transition duration-200 group-active:scale-95">
+              <span class="block h-[54px] w-[54px] overflow-hidden rounded-full border-2 border-[#200D0D] bg-dasam">
+                <img
+                  src={item.anh}
+                  {...thuocTinhAnh(item.anh, 120, 120, '60px')}
+                  alt={item.nhanNgan}
+                  loading={idx < 4 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
+              </span>
+              {item.coVideo && (
+                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-sm bg-[#6E0E14] px-1 py-px text-[8px] font-bold uppercase tracking-[0.06em] text-[#FFE484] ring-1 ring-[#F2CE74]/60">
+                  Video
+                </span>
+              )}
+            </span>
+            <span class="mt-1.5 line-clamp-1 w-full text-[10.5px] font-medium leading-tight text-[#EFE8DC] group-hover:text-[#F2CE74]">
+              {item.nhanNgan}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+)}
+
+{viTri === 'ticker' && (
+  <div
+    role="region"
+    aria-label="Đơn hàng thực tế đã ẩn danh"
+    data-no-sua-chu
+    data-mobile-ticker-wrap
+    class="border-b border-trang/25 bg-[#1B0B0B] px-3 py-1.5 text-[#F5F0E6] xl:hidden"
+  >
+    <div class="mx-auto max-w-6xl">
+      <button
+        type="button"
+        data-mo-sheet-don
+        aria-haspopup="dialog"
+        aria-controls="ll-sheet-don-thuc-te"
+        class="flex min-h-11 w-full items-center justify-between gap-2.5 border border-trang/25 bg-white/[0.03] px-3 py-1.5 text-left transition active:scale-[0.99] hover:border-[#F2CE74]/60"
+      >
+        <span class="flex min-w-0 flex-1 items-center gap-2">
+          <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" aria-hidden="true"></span>
+          <span data-ticker-chu class="truncate text-xs leading-snug text-[#EFE8DC]">
+            {donDau
+              ? `${donDau.hienThiKhach} · ${donDau.tenSanPham} (${donDau.trangThaiNhan})`
+              : 'Đơn hàng thật ẩn danh Kiểu 1 · Kiểm hàng COD & Bảo hành 12 tháng'}
+          </span>
+        </span>
+        <span class="shrink-0 whitespace-nowrap text-[11px] font-semibold text-[#F2CE74]">
+          Xem thêm ›
+        </span>
+      </button>
+    </div>
+  </div>
+)}
+
+{viTri === 'carousel' && lookbook.length > 0 && (
+  <div
+    role="region"
+    aria-label="Cận cảnh Lookbook thực tế"
+    data-no-sua-chu
+    data-mobile-carousel
+    class="border-y border-[#D4CEC3] bg-[#241010] py-7 text-[#F5F0E6] xl:hidden"
+  >
+    <div class="khung">
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F2CE74]">
+            ✦ Cận cảnh trên tay
+          </p>
+          <h2 class="mt-1 font-serif text-2xl font-semibold leading-tight text-[#F5F0E6]">
+            Lookbook thực tế L&amp;L
+          </h2>
+        </div>
+        <span class="text-[11px] font-medium text-[#CFC8BC]/80">Vuốt ngang →</span>
+      </div>
+
+      <div class="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {lookbook.map((item, idx) => (
+          <button
+            type="button"
+            data-mo-lookbook={idx}
+            class="group relative w-[68vw] max-w-[260px] shrink-0 snap-start overflow-hidden border border-trang/30 bg-[#170A0A] text-left transition active:scale-[0.985]"
+          >
+            <div class="relative aspect-[4/5] overflow-hidden bg-dasam">
+              <img
+                src={item.anh}
+                {...thuocTinhAnh(item.anh, 480, 600, '70vw')}
+                alt={`${item.tieuDe} — màu ${item.mau}`}
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#140808]/95 via-[#140808]/20 to-transparent"></div>
+              <span class="absolute left-2.5 top-2.5 inline-flex items-center gap-1 border border-trang/45 bg-[#150808]/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#F2CE74]">
+                {item.coVideo ? '▶ Xem video 9:16' : '✦ Cận cảnh'}
+              </span>
+              <div class="absolute inset-x-0 bottom-0 p-3">
+                <p class="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-trang">
+                  {item.sku} · {item.mau}
+                </p>
+                <p class="mt-0.5 line-clamp-1 text-sm font-semibold text-[#F5F0E6]">{item.tieuDe}</p>
+                <div class="mt-1.5 flex items-baseline justify-between gap-2">
+                  <strong class="text-sm font-bold text-[#F2CE74]">{item.giaHienThi}</strong>
+                  {item.giaGocHienThi && (
+                    <span class="text-[11px] text-[#CFC8BC]/70 line-through">{item.giaGocHienThi}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+)}

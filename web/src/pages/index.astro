@@ -5,7 +5,13 @@ import BannerNoel from '../components/BannerNoel.astro';
 import TheSanPham from '../components/TheSanPham.astro';
 import NhanUuDaiCuoiNam from '../components/NhanUuDaiCuoiNam.astro';
 import HinhMinhHoa from '../components/HinhMinhHoa.astro';
+import LookbookCotTrai from '../components/LookbookCotTrai.astro';
+import DonThucTeCotPhai from '../components/DonThucTeCotPhai.astro';
+import LookbookDiDong from '../components/LookbookDiDong.astro';
+import HopThoaiLookbookVaDon from '../components/HopThoaiLookbookVaDon.astro';
 import { layDanhMucCoSanPham, laySanPham, giaVN, coDanhMucCanHuongDanSize, coKhacTen } from '../lib/san-pham';
+import { taoDanhSachLookbook } from '../lib/lookbook';
+import { layDonTuyenChonAnDanh } from '../lib/tai-don-tuyen-chon';
 import { SHOP } from '../lib/shop';
 import { GIAO_DIEN } from '../lib/giao-dien';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
@@ -43,11 +49,20 @@ const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
 
 const dmHienThi = layDanhMucCoSanPham();
 const coHuongDanSize = coDanhMucCanHuongDanSize();
+const lookbook = taoDanhSachLookbook(sp);
+const danhSachDonThucTe = layDonTuyenChonAnDanh(sp);
 ---
 <Base
   title="LUXURY AND LIFESTYLE — Đồ Da Cao Cấp"
   description={`L&L chế tác ví da nam, ví da nữ và túi đựng tài liệu${coKhacTen(sp) ? '; hỗ trợ khắc chữ cá nhân hóa' : ''}. Bảo hành đồ da 12 tháng.`}
+  coKhung3Cot={true}
 >
+  <LookbookCotTrai slot="rail-trai" danhSach={lookbook} />
+  <DonThucTeCotPhai slot="rail-phai" danhSachDon={danhSachDonThucTe} sanPhamNoiBat={noiBat} />
+
+  <!-- Mobile Phương án A: Story Bar Lookbook gọn dưới đầu trang (dùng <div> để giữ nguyên chỉ số section của bộ chỉnh trực quan) -->
+  <LookbookDiDong viTri="story-bar" lookbook={lookbook} />
+
   <!-- Hero · Travertine & Brushed Brass -->
   <section class="overflow-x-clip bg-than text-[#F5F0E6]">
     <div class="khung grid items-center gap-5 py-6 md:grid-cols-[1.16fr_0.84fr] md:gap-10 md:py-12 lg:py-14">
@@ -153,6 +168,9 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
     </div>
   </section>
 
+  <!-- Mobile Phương án A: Thanh Ticker 1 dòng đơn hàng thật ẩn danh Kiểu 1 (chạm mở Bottom Sheet) -->
+  <LookbookDiDong viTri="ticker" danhSachDon={danhSachDonThucTe} />
+
   <!-- Dải cam kết -->
   <CamKet />
 
@@ -188,6 +206,9 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
       {noiBat.map((s) => <TheSanPham sp={s} mauUuTien={mauUuTienTheoSku.get(s.sku.toUpperCase())} />)}
     </div>
   </section>
+
+  <!-- Mobile Phương án A: Carousel Lookbook ngang xen kẽ sau bộ sưu tập sản phẩm -->
+  <LookbookDiDong viTri="carousel" lookbook={lookbook} />
 
   <!-- Chiến dịch Quà tặng Noel (bật/tắt nhanh qua PUBLIC_NOEL_BANNER) -->
   <BannerNoel />
@@ -362,6 +383,9 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
       </div>
     </div>
   </section>
+
+  <!-- Modal Video Lookbook 9:16, Bottom Sheet Đơn thật ẩn danh & Nút thu gọn 2 cột bên -->
+  <HopThoaiLookbookVaDon lookbook={lookbook} danhSachDon={danhSachDonThucTe} sanPhamNoiBat={noiBat} />
 </Base>
 
 <script>

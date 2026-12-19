@@ -496,5 +496,124 @@
   .header-tim-di-dong { transition: none; }
   .tui-truot[open]::backdrop { opacity: 1; }
   .tui-truot[open] .tui-truot-hop { transform: none; opacity: 1; }
+  .ll-lookbook-track { animation: none !important; transform: none !important; }
+  .ll-lookbook-ban-sao { display: none !important; }
+  .ll-lookbook-viewport { overflow-y: auto !important; }
+  .ll-bottom-sheet::backdrop,
+  .ll-bottom-sheet-hop { transition: none !important; }
   html { scroll-behavior: auto; }
+}
+
+/* =====================================================================
+   Bố cục 3 cột Desktop (>= 1280px) & Mobile Phương án A (l2lvn.com)
+   ===================================================================== */
+@keyframes llLookbookCuon {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -50%, 0); }
+}
+
+.ll-shell-3cot {
+  display: block;
+}
+
+@media (min-width: 1280px) {
+  .ll-shell-3cot {
+    display: grid;
+    grid-template-columns: 218px minmax(0, 1fr) 228px;
+    align-items: start;
+  }
+  .ll-shell-3cot[data-thu-gon="1"] {
+    display: block;
+  }
+  .ll-shell-3cot[data-thu-gon="1"] > .ll-rail-trai,
+  .ll-shell-3cot[data-thu-gon="1"] > .ll-rail-phai {
+    display: none;
+  }
+  .ll-rail-trai,
+  .ll-rail-phai {
+    position: sticky;
+    top: 80px;
+    height: calc(100dvh - 80px);
+    z-index: 15;
+  }
+  /* Tinh chỉnh kích thước Hero H1 cân đối khi 2 cột bên đang mở ở màn 1280px–1439px */
+  .ll-shell-3cot:not([data-thu-gon="1"]) .ll-trung-tam h1 {
+    font-size: clamp(28px, 3vw, 46px) !important;
+  }
+  .ll-shell-3cot:not([data-thu-gon="1"]) .ll-trung-tam .khung {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+  /* Dịch cụm nút nổi Zalo/Gọi và nút thu gọn 2 cột vào trong rìa cột giữa để không che 2 thanh bên */
+  body[data-co-3cot="1"]:not([data-thu-gon-cot="1"]) [data-nut-noi] {
+    right: 234px;
+    bottom: 10px;
+  }
+  body[data-co-3cot="1"]:not([data-thu-gon-cot="1"]) [data-nut-thu-gon-cot] {
+    left: 228px;
+    bottom: 12px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .ll-shell-3cot {
+    grid-template-columns: 260px minmax(0, 1fr) 280px;
+  }
+  .ll-shell-3cot:not([data-thu-gon="1"]) .ll-trung-tam h1 {
+    font-size: clamp(34px, 3.3vw, var(--ll-hero-size, 56px)) !important;
+  }
+  body[data-co-3cot="1"]:not([data-thu-gon-cot="1"]) [data-nut-noi] {
+    right: 292px;
+    bottom: 16px;
+  }
+  body[data-co-3cot="1"]:not([data-thu-gon-cot="1"]) [data-nut-thu-gon-cot] {
+    left: 272px;
+    bottom: 16px;
+  }
+}
+
+.ll-lookbook-track {
+  animation: llLookbookCuon 38s linear infinite;
+  will-change: transform;
+}
+[data-lookbook-rail]:hover .ll-lookbook-track,
+[data-lookbook-rail]:focus-within .ll-lookbook-track,
+[data-lookbook-rail][data-tam-dung="1"] .ll-lookbook-track {
+  animation-play-state: paused;
+}
+
+.ll-rail-cuon {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(184, 147, 90, 0.35) transparent;
+}
+.ll-rail-cuon::-webkit-scrollbar {
+  width: 5px;
+}
+.ll-rail-cuon::-webkit-scrollbar-thumb {
+  background: rgba(184, 147, 90, 0.35);
+  border-radius: 9999px;
+}
+
+/* Bottom Sheet Đơn hàng thực tế trên Mobile */
+.ll-bottom-sheet::backdrop {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.ll-bottom-sheet-hop {
+  transform: translateY(100%);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+.ll-bottom-sheet[data-mo="1"]::backdrop {
+  opacity: 1;
+}
+.ll-bottom-sheet[data-mo="1"] .ll-bottom-sheet-hop {
+  transform: translateY(0);
+}
+
+/* Chừa khoảng đệm dưới nhẹ trên mobile trang chủ để cụm nút nổi không che nút bấm cuối trang */
+@media (max-width: 1279px) {
+  body[data-co-3cot="1"] footer {
+    padding-bottom: 5.5rem;
+  }
 }

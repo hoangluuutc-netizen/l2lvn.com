@@ -17,9 +17,10 @@ interface Props {
   anhChiaSe?: string;
   noindex?: boolean;
   anNutNoiDiDong?: boolean;
+  coKhung3Cot?: boolean;
   loaiOg?: 'website' | 'product';
 }
-const { title, description, anhChiaSe = '/og-mac-dinh.png', noindex = false, loaiOg = 'website', anNutNoiDiDong = false } = Astro.props;
+const { title, description, anhChiaSe = '/og-mac-dinh.png', noindex = false, loaiOg = 'website', anNutNoiDiDong = false, coKhung3Cot = false } = Astro.props;
 const moTaTimKiem = moTaSeoNgon(description);
 const tieuDe = title.includes('LUXURY AND LIFESTYLE') ? title : `${title} | LUXURY AND LIFESTYLE`;
 const duongDanChuan = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
@@ -67,10 +68,22 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
   <slot name="head" />
   <MetaPixel />
 </head>
-<body class="flex min-h-dvh flex-col bg-kem text-than">
+<body class="flex min-h-dvh flex-col bg-kem text-than" data-co-3cot={coKhung3Cot ? '1' : undefined}>
   <a href="#noi-dung" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-trang focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-than">Bỏ qua đến nội dung</a>
   <Header />
-  <main id="noi-dung" class="flex-1"><slot /></main>
+  {coKhung3Cot ? (
+    <div class="ll-shell-3cot flex-1" data-shell-3cot data-thu-gon="0">
+      <aside class="ll-rail-trai hidden xl:block" aria-label="Live Model Lookbook">
+        <slot name="rail-trai" />
+      </aside>
+      <main id="noi-dung" class="ll-trung-tam min-w-0 flex-1"><slot /></main>
+      <aside class="ll-rail-phai hidden xl:block" aria-label="Live Prestige Feed">
+        <slot name="rail-phai" />
+      </aside>
+    </div>
+  ) : (
+    <main id="noi-dung" class="flex-1"><slot /></main>
+  )}
   <Footer />
   <div class:list={[anNutNoiDiDong && 'hidden md:block']}><NutNoi /></div>
   {!anNutNoiDiDong && <ThiepNoel />}

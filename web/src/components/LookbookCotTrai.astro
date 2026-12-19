@@ -1,0 +1,92 @@
+---
+import type { MucLookbook } from '../lib/lookbook';
+import { thuocTinhAnh } from '../lib/anh-nhieu-co';
+
+interface Props {
+  danhSach: MucLookbook[];
+}
+const { danhSach } = Astro.props;
+---
+<div class="ll-rail-khung flex h-full flex-col border-r border-trang/25 bg-[#1F0E0E] text-[#F5F0E6]" data-no-sua-chu data-lookbook-rail>
+  <div class="flex items-center justify-between gap-2 border-b border-trang/20 bg-[#170A0A]/90 px-3.5 py-3">
+    <div class="min-w-0">
+      <p class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#F2CE74] 2xl:text-[11px] 2xl:tracking-[0.12em]">
+        <span class="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#F2CE74]" aria-hidden="true"></span>
+        <span class="whitespace-nowrap">Live Model Lookbook</span>
+      </p>
+      <p class="mt-0.5 text-[9.5px] font-medium uppercase tracking-[0.06em] text-[#CFC8BC]/80 2xl:text-[10px]">
+        Cuộn tự động · Chạm để dừng
+      </p>
+    </div>
+    <button
+      type="button"
+      data-lookbook-toggle
+      aria-pressed="false"
+      aria-label="Tạm dừng cuộn Lookbook"
+      title="Tạm dừng / Tiếp tục cuộn"
+      class="grid h-8 w-8 shrink-0 place-items-center border border-trang/35 bg-white/[0.04] text-[#F2CE74] transition hover:border-[#F2CE74] hover:bg-white/[0.1]"
+    >
+      <svg data-icon-pause class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <rect x="6" y="5" width="4" height="14" rx="1" />
+        <rect x="14" y="5" width="4" height="14" rx="1" />
+      </svg>
+      <svg data-icon-play class="hidden h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="ll-lookbook-viewport relative flex-1 overflow-hidden px-3 py-3" data-lookbook-viewport>
+    <div class="ll-lookbook-track flex flex-col gap-3" data-lookbook-track>
+      {[0, 1].map((banSao) => (
+        <div class:list={['flex flex-col gap-3', banSao === 1 && 'll-lookbook-ban-sao']} aria-hidden={banSao === 1 ? 'true' : undefined}>
+          {danhSach.map((item, idx) => (
+            <button
+              type="button"
+              data-mo-lookbook={idx}
+              tabindex={banSao === 1 ? -1 : 0}
+              class="group relative block w-full overflow-hidden border border-trang/25 bg-[#160A0A] text-left transition duration-300 hover:border-[#F2CE74] focus-visible:border-[#F2CE74]"
+            >
+              <div class="relative aspect-[4/3.6] overflow-hidden bg-dasam">
+                <img
+                  src={item.anh}
+                  {...thuocTinhAnh(item.anh, 360, 324, '260px')}
+                  alt={`${item.tieuDe} — màu ${item.mau}`}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
+                />
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#140808]/92 via-[#140808]/20 to-transparent"></div>
+                <span class="absolute left-2 top-2 inline-flex items-center gap-1 border border-trang/45 bg-[#150808]/80 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#F2CE74] backdrop-blur-xs">
+                  {item.coVideo ? '▶ Video thực tế' : '✦ Cận cảnh'}
+                </span>
+                <div class="absolute inset-x-0 bottom-0 p-2.5">
+                  <p class="line-clamp-1 text-xs font-semibold leading-snug text-[#F5F0E6]">
+                    {item.nhanNgan} · {item.mau}
+                  </p>
+                  <div class="mt-1 flex items-center justify-between gap-2 text-[11px]">
+                    <span class="inline-flex items-center gap-1 font-medium text-[#E3C57E] group-hover:text-white">
+                      {item.coVideo ? 'Xem video 9:16' : 'Xem cận cảnh'}
+                      <span aria-hidden="true">→</span>
+                    </span>
+                    <b class="font-bold tabular-nums text-[#F2CE74]">{item.giaHienThi}</b>
+                  </div>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="border-t border-trang/20 bg-[#170A0A]/90 px-3.5 py-2.5">
+    <a
+      href="/danh-muc/vi-da-nam"
+      class="flex min-h-9 items-center justify-between border border-trang/35 bg-white/[0.04] px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#F2CE74] transition hover:border-[#F2CE74] hover:bg-trang hover:text-than"
+    >
+      <span>Khám phá ví da nam</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</div>

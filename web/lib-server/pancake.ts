@@ -1,6 +1,7 @@
 // Lớp duy nhất nắm URL và cấu trúc Open API Pancake POS.
 // Tham chiếu: https://api-docs.pancake.vn/ (Orders, Products & inventory, Webhooks).
 import { json } from './payos.ts';
+import { anDanhDonHangKieu1, docDonPancakeTho, type MucDonThucTe, type SanPhamTraCuu } from '../src/lib/don-thuc-te.ts';
 
 export interface DongDat { sku: string; ten: string; mau: string; size: string; sl: number; gia: number }
 export interface DonPancake {
@@ -9,7 +10,7 @@ export interface DonPancake {
   phiKhac?: number; phiHopQua?: number; tienCoc?: number; codConLai?: number;
   giamCombo?: number; maGiamGia?: string; giamMa?: number; nguon?: string; uuDai?: string;
 }
-export interface MoiTruongPancake { PANCAKE_API_KEY?: string; PANCAKE_SHOP_ID?: string }
+export interface MoiTruongPancake { PANCAKE_API_KEY?: string; PANCAKE_SHOP_ID?: string; PANCAKE_FEED_TAG?: string }
 export interface DonDaChuyen {
   shop_id: number; bill_full_name: string; bill_phone_number: string;
   items: { variation_id: string; product_id?: string; quantity: number; variation_info: { name: string; retail_price: number } }[];
@@ -166,6 +167,53 @@ export async function taoDonPancake(don: DonPancake, env: MoiTruongPancake): Pro
     return { ok: true, maPancake: String(kq.id) };
   } catch {
     // Không ghi log response/request vì có thể chứa dữ liệu khách hoặc khóa.
+    return { ok: false };
+  }
+}
+
+/**
+ * Đọc đơn hàng thực tế gần đây từ Pancake POS và ẩn danh ngay trên máy chủ theo Kiểu 1.
+ * Nếu cấu hình PANCAKE_FEED_TAG (ví dụ "TuyenChonWeb"), chỉ lấy các đơn đã được chủ shop gắn nhãn đó.
+ * Không bao giờ trả về họ tên đầy đủ, SĐT, địa chỉ chi tiết hay ghi chú giao hàng thô.
+ */
+export async function layDonThucTePancake(
+  env: MoiTruongPancake,
+  danhSachSp: SanPhamTraCuu[],
+  gioiHan = 12,
+): Promise<{ ok: true; danhSach: MucDonThucTe[] } | { ok: false }> {
+  if (!env.PANCAKE_API_KEY || !env.PANCAKE_SHOP_ID) return { ok: false };
+  try {
+    const url = new URL(`${API}/shops/${encodeURIComponent(env.PANCAKE_SHOP_ID)}/orders`);
+    url.searchParams.set('api_key', env.PANCAKE_API_KEY);
+    url.searchParams.set('page_size', '50');
+    url.searchParams.set('page_number', '1');
+    url.searchParams.set('updateStatus', 'updated_at');
+    const r = await fetch(url, { headers: { Accept: 'application/json' } });
+    const kq = await r.json().catch(() => null) as any;
+    if (!r.ok || !Array.isArray(kq?.data)) return { ok: false };
+
+    const nhanLoc = String(env.PANCAKE_FEED_TAG ?? '').trim().toLocaleLowerCase('vi');
+    const ketQua: MucDonThucTe[] = [];
+    const daCoId = new Set<string>();
+
+    for (const order of kq.data) {
+      if (nhanLoc) {
+        const tags: string[] = Array.isArray(order?.tags)
+          ? order.tags.map((t: any) => String(typeof t === 'string' ? t : (t?.name ?? t?.text ?? '')).trim().toLocaleLowerCase('vi'))
+          : [];
+        if (!tags.includes(nhanLoc)) continue;
+      }
+      const tho = docDonPancakeTho(order);
+      if (!tho) continue;
+      const muc = anDanhDonHangKieu1(tho, danhSachSp);
+      if (!muc || daCoId.has(muc.id)) continue;
+      daCoId.add(muc.id);
+      ketQua.push(muc);
+      if (ketQua.length >= Math.max(1, Math.min(30, gioiHan))) break;
+    }
+
+    return { ok: true, danhSach: ketQua };
+  } catch {
     return { ok: false };
   }
 }

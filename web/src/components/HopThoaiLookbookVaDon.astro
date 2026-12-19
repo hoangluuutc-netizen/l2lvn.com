@@ -1,0 +1,595 @@
+---
+import type { MucLookbook } from '../lib/lookbook';
+import type { MucDonThucTe } from '../lib/don-thuc-te';
+import type { SanPham } from '../lib/san-pham';
+import { giaVN } from '../lib/san-pham';
+import { SHOP } from '../lib/shop';
+
+interface Props {
+  lookbook: MucLookbook[];
+  danhSachDon: MucDonThucTe[];
+  sanPhamNoiBat: SanPham[];
+}
+const { lookbook, danhSachDon, sanPhamNoiBat } = Astro.props;
+const jsonAnToan = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+const dungApiDon = import.meta.env.PUBLIC_DUNG_API_DON === '1';
+const batApiFeed = (import.meta.env as ImportMetaEnv & { PUBLIC_API_DON_THUC_TE?: string }).PUBLIC_API_DON_THUC_TE === '1';
+---
+
+<!-- Nút thu gọn / mở rộng 2 thanh bên trên màn hình Laptop 1280px+ -->
+<button
+  type="button"
+  data-nut-thu-gon-cot
+  data-no-sua-chu
+  aria-pressed="false"
+  aria-label="Thu gọn hai cột bên để xem rộng hơn"
+  class="fixed bottom-4 left-4 z-40 hidden min-h-10 items-center gap-2 border border-trang/45 bg-[#1B0B0B]/92 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#F2CE74] shadow-xl backdrop-blur-md transition hover:border-[#F2CE74] hover:bg-than xl:inline-flex"
+>
+  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="16" rx="1" />
+    <path d="M9 4v16M15 4v16" />
+  </svg>
+  <span data-nhan-thu-gon>Thu gọn 2 cột bên</span>
+</button>
+
+<!-- Modal Video Lookbook 9:16 dùng chung cho cả Mobile Story Bar, Carousel và Desktop Rail -->
+<dialog
+  id="ll-modal-lookbook"
+  data-no-sua-chu
+  aria-label="Xem video Lookbook thực tế L&L"
+  class="ll-video-modal m-auto h-[100dvh] w-full max-w-none bg-transparent p-0 text-[#F5F0E6] backdrop:bg-black/85 sm:h-auto sm:max-w-[420px] sm:p-3"
+>
+  <div class="relative flex h-full w-full flex-col overflow-hidden bg-[#160A0A] sm:aspect-[9/16] sm:max-h-[88dvh] sm:border sm:border-trang/40 sm:shadow-2xl">
+    <!-- Thanh tiến trình các mẫu Lookbook -->
+    <div data-lb-progress class="absolute inset-x-3 top-2.5 z-30 flex gap-1.5" aria-hidden="true">
+      {lookbook.map((_, idx) => (
+        <span data-lb-seg={idx} class="h-0.5 flex-1 rounded-full bg-white/30 transition-colors duration-200"></span>
+      ))}
+    </div>
+
+    <!-- Thanh điều khiển trên cùng -->
+    <div class="absolute inset-x-3 top-5 z-30 flex items-center justify-between gap-2">
+      <div class="min-w-0 rounded-sm bg-black/50 px-2.5 py-1 backdrop-blur-xs">
+        <p data-lb-nhan class="truncate text-[11px] font-bold uppercase tracking-[0.1em] text-[#F2CE74]">Lookbook L&amp;L</p>
+        <p data-lb-mau class="truncate text-[11px] text-[#EFE8DC]/85"></p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          data-lb-mute
+          aria-label="Bật hoặc tắt tiếng video"
+          class="grid h-11 w-11 place-items-center rounded-full bg-black/55 text-[#F5F0E6] backdrop-blur-xs transition hover:bg-black/80"
+        >
+          <span data-lb-mute-text class="text-xs font-bold">Tắt</span>
+        </button>
+        <button
+          type="button"
+          data-lb-dong
+          aria-label="Đóng xem Lookbook"
+          class="grid h-11 w-11 place-items-center rounded-full bg-black/55 text-lg font-bold text-[#F5F0E6] backdrop-blur-xs transition hover:bg-black/80"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Khung hình / video 9:16 -->
+    <div class="relative flex-1 bg-black">
+      <img
+        data-lb-img
+        src={lookbook[0]?.anh ?? ''}
+        alt=""
+        class="h-full w-full object-cover"
+      />
+      <video
+        data-lb-video
+        playsinline
+        muted
+        loop
+        preload="none"
+        class="hidden h-full w-full object-cover"
+      ></video>
+
+      <!-- Nút chuyển trái / phải -->
+      <button
+        type="button"
+        data-lb-truoc
+        aria-label="Xem mẫu trước"
+        class="absolute left-2 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-lg text-white backdrop-blur-xs transition hover:bg-black/75"
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        data-lb-sau
+        aria-label="Xem mẫu tiếp theo"
+        class="absolute right-2 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-lg text-white backdrop-blur-xs transition hover:bg-black/75"
+      >
+        ›
+      </button>
+    </div>
+
+    <!-- Thanh CTA đặt hàng COD ở đáy Modal -->
+    <div class="z-30 border-t border-trang/30 bg-[#1A0B0B]/96 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p data-lb-ten class="truncate text-sm font-semibold text-[#F5F0E6]"></p>
+          <p class="mt-0.5 flex items-baseline gap-2">
+            <strong data-lb-gia class="text-base font-bold text-[#F2CE74]"></strong>
+            <span data-lb-gia-goc class="hidden text-xs text-[#CFC8BC]/70 line-through"></span>
+          </p>
+        </div>
+        <a
+          data-lb-cta
+          href="/tim-kiem"
+          class="ll-btn-uu-dai-vang inline-flex min-h-11 shrink-0 items-center justify-center px-4 text-xs font-extrabold uppercase tracking-[0.06em] no-underline"
+        >
+          Đặt ngay (COD) →
+        </a>
+      </div>
+      <div class="mt-2 flex items-center justify-between text-[11px] text-[#CFC8BC]/80">
+        <span>Miễn phí giao toàn quốc · Bảo hành 12 tháng</span>
+        <a data-lb-chi-tiet href="/tim-kiem" class="font-semibold text-[#F2CE74] underline underline-offset-4">Chi tiết SP</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Bottom Sheet Đơn hàng thực tế ẩn danh Kiểu 1 cho Mobile / Tablet -->
+<dialog
+  id="ll-sheet-don-thuc-te"
+  data-no-sua-chu
+  aria-label="Đơn hàng thực tế đã ẩn danh Kiểu 1"
+  class="ll-bottom-sheet m-0 mt-auto w-full max-w-none bg-transparent p-0 text-[#F5F0E6] backdrop:bg-black/70"
+>
+  <div class="ll-bottom-sheet-hop mx-auto flex max-h-[84dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border-t border-trang/40 bg-[#1F0E0E] shadow-2xl">
+    <div class="flex flex-col items-center border-b border-trang/20 bg-[#170A0A] px-4 pb-3 pt-2.5">
+      <span class="mb-2 h-1 w-10 rounded-full bg-trang/40" aria-hidden="true"></span>
+      <div class="flex w-full items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#F2CE74]">
+            <span class="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+            Live Prestige Feed · Ẩn danh Kiểu 1
+          </p>
+          <p class="mt-0.5 text-[11px] text-[#CFC8BC]/80">
+            Đơn hàng thật đã chọn lọc — không lộ họ tên đầy đủ, SĐT hay địa chỉ
+          </p>
+        </div>
+        <button
+          type="button"
+          data-dong-sheet-don
+          aria-label="Đóng bảng đơn hàng thực tế"
+          class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-trang/30 bg-white/[0.04] text-base text-[#F5F0E6] transition hover:border-[#F2CE74]"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 space-y-2.5 overflow-y-auto px-4 py-3.5" data-feed-list="sheet">
+      {danhSachDon.length > 0 ? (
+        danhSachDon.map((don) => (
+          <article class="border border-trang/25 bg-white/[0.03] p-3">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold uppercase tracking-[0.06em] text-emerald-300">● {don.trangThaiNhan}</span>
+              <span class="text-[#CFC8BC]/70">{don.thoiGianHienThi}</span>
+            </div>
+            <div class="mt-2 flex items-start gap-3">
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-[#F2CE74]">{don.hienThiKhach}</p>
+                <a href={don.urlSanPham} class="mt-0.5 block text-xs leading-snug text-[#EFE8DC] underline-offset-2 hover:underline">
+                  {don.tenSanPham}{don.mau ? ` · ${don.mau}` : ''}
+                </a>
+                {don.nhanXetDaDuyet && (
+                  <p class="mt-1.5 border-l-2 border-trang/45 pl-2.5 text-xs italic text-[#CFC8BC]">“{don.nhanXetDaDuyet}”</p>
+                )}
+              </div>
+              {don.anh && (
+                <a href={don.urlSanPham} class="h-14 w-14 shrink-0 overflow-hidden border border-trang/25 bg-dasam">
+                  <img src={don.anh} alt={don.tenSanPham} loading="lazy" class="h-full w-full object-cover" />
+                </a>
+              )}
+            </div>
+          </article>
+        ))
+      ) : (
+        <>
+          <div class="border border-trang/25 bg-white/[0.04] p-3.5">
+            <p class="text-xs font-semibold uppercase tracking-[0.1em] text-[#F2CE74]">✦ Cam kết minh bạch từ L&amp;L</p>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#E5DEC9]">
+              Mọi đơn hàng hiển thị tại đây đều lấy từ đơn hàng thật đã được tuyển chọn và tự động ẩn danh theo chuẩn Kiểu 1
+              (<strong class="text-[#F2CE74]">Anh L.H.T. (Hà Nội)</strong>). L&amp;L không dùng đơn ảo hay đánh giá giả.
+            </p>
+          </div>
+          <div class="space-y-2">
+            {sanPhamNoiBat.slice(0, 3).map((sp) => (
+              <a href={sp.url} class="flex items-center gap-3 border border-trang/25 bg-white/[0.03] p-2.5">
+                {sp.anh[0] && <img src={sp.anh[0]} alt={sp.ten} loading="lazy" class="h-14 w-14 shrink-0 border border-trang/25 object-cover" />}
+                <div class="min-w-0 flex-1">
+                  <p class="line-clamp-1 text-xs font-semibold text-[#F5F0E6]">{sp.ten}</p>
+                  <p class="mt-0.5 text-xs font-bold text-[#F2CE74]">{giaVN(sp.giaBan)}</p>
+                </div>
+                <span class="text-xs font-semibold text-[#F2CE74]">Xem →</span>
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+
+    <div class="border-t border-trang/20 bg-[#170A0A] px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3">
+      <div class="flex gap-2">
+        <a href="#bo-suu-tap" data-dong-sheet-link class="nut-chinh flex-1 px-4 text-xs">Xem bộ sưu tập</a>
+        <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-vien-kem flex-1 px-4 text-xs">Nhắn Zalo L&amp;L</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script
+  id="ll-du-lieu-lookbook-feed"
+  type="application/json"
+  is:inline
+  set:html={jsonAnToan({ lookbook, danhSachDon, dungApiDon, batApiFeed })}
+/>
+
+<script>
+  interface MucLookbookClient {
+    id: string;
+    sku: string;
+    nhanNgan: string;
+    tieuDe: string;
+    mau: string;
+    anh: string;
+    video: string | null;
+    posterVideo: string | null;
+    giaHienThi: string;
+    giaGocHienThi: string | null;
+    urlSanPham: string;
+    urlDatNhanh: string;
+    coVideo: boolean;
+  }
+
+  interface MucDonClient {
+    id: string;
+    hienThiKhach: string;
+    tenSanPham: string;
+    mau: string;
+    anh: string;
+    urlSanPham: string;
+    trangThaiNhan: string;
+    thoiGianHienThi: string;
+    nhanXetDaDuyet: string;
+  }
+
+  const rawEl = document.getElementById('ll-du-lieu-lookbook-feed');
+  let payload: {
+    lookbook: MucLookbookClient[];
+    danhSachDon: MucDonClient[];
+    dungApiDon: boolean;
+    batApiFeed: boolean;
+  } = { lookbook: [], danhSachDon: [], dungApiDon: false, batApiFeed: false };
+  try {
+    if (rawEl?.textContent) payload = JSON.parse(rawEl.textContent);
+  } catch {}
+
+  const lookbook = payload.lookbook ?? [];
+  let danhSachDon: MucDonClient[] = payload.danhSachDon ?? [];
+  const giamChuyenDong = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1) Tạm dừng / tiếp tục cuộn cột Lookbook bên trái
+  const railLookbook = document.querySelector<HTMLElement>('[data-lookbook-rail]');
+  const nutToggleLb = document.querySelector<HTMLButtonElement>('[data-lookbook-toggle]');
+  const iconPause = nutToggleLb?.querySelector<SVGElement>('[data-icon-pause]');
+  const iconPlay = nutToggleLb?.querySelector<SVGElement>('[data-icon-play]');
+  let lbDangDung = giamChuyenDong;
+
+  const capNhatTrangThaiLb = () => {
+    if (!railLookbook || !nutToggleLb) return;
+    railLookbook.dataset.tamDung = lbDangDung ? '1' : '0';
+    nutToggleLb.setAttribute('aria-pressed', lbDangDung ? 'true' : 'false');
+    nutToggleLb.setAttribute('aria-label', lbDangDung ? 'Tiếp tục cuộn Lookbook' : 'Tạm dừng cuộn Lookbook');
+    iconPause?.classList.toggle('hidden', lbDangDung);
+    iconPlay?.classList.toggle('hidden', !lbDangDung);
+  };
+  capNhatTrangThaiLb();
+  nutToggleLb?.addEventListener('click', () => {
+    lbDangDung = !lbDangDung;
+    capNhatTrangThaiLb();
+  });
+
+  // 2) Nút thu gọn / mở rộng 2 thanh bên trên Desktop 1280px+
+  const shell = document.querySelector<HTMLElement>('[data-shell-3cot]');
+  const nutThuGon = document.querySelector<HTMLButtonElement>('[data-nut-thu-gon-cot]');
+  const nhanThuGon = nutThuGon?.querySelector<HTMLElement>('[data-nhan-thu-gon]');
+  const KEY_THU_GON = 'll-3cot-thu-gon';
+  const datThuGon = (thu: boolean) => {
+    if (!shell || !nutThuGon) return;
+    shell.dataset.thuGon = thu ? '1' : '0';
+    document.body.dataset.thuGonCot = thu ? '1' : '0';
+    nutThuGon.setAttribute('aria-pressed', thu ? 'true' : 'false');
+    if (nhanThuGon) nhanThuGon.textContent = thu ? 'Hiện Lookbook & Đơn thật' : 'Thu gọn 2 cột bên';
+    try { sessionStorage.setItem(KEY_THU_GON, thu ? '1' : '0'); } catch {}
+  };
+  try {
+    if (sessionStorage.getItem(KEY_THU_GON) === '1') datThuGon(true);
+  } catch {}
+  nutThuGon?.addEventListener('click', () => {
+    datThuGon(shell?.dataset.thuGon !== '1');
+  });
+
+  // 3) Modal Video Lookbook 9:16
+  const modalLb = document.getElementById('ll-modal-lookbook') as HTMLDialogElement | null;
+  const lbImg = modalLb?.querySelector<HTMLImageElement>('[data-lb-img]');
+  const lbVideo = modalLb?.querySelector<HTMLVideoElement>('[data-lb-video]');
+  const lbNhan = modalLb?.querySelector<HTMLElement>('[data-lb-nhan]');
+  const lbMau = modalLb?.querySelector<HTMLElement>('[data-lb-mau]');
+  const lbTen = modalLb?.querySelector<HTMLElement>('[data-lb-ten]');
+  const lbGia = modalLb?.querySelector<HTMLElement>('[data-lb-gia]');
+  const lbGiaGoc = modalLb?.querySelector<HTMLElement>('[data-lb-gia-goc]');
+  const lbCta = modalLb?.querySelector<HTMLAnchorElement>('[data-lb-cta]');
+  const lbChiTiet = modalLb?.querySelector<HTMLAnchorElement>('[data-lb-chi-tiet]');
+  const lbMuteBtn = modalLb?.querySelector<HTMLButtonElement>('[data-lb-mute]');
+  const lbMuteText = modalLb?.querySelector<HTMLElement>('[data-lb-mute-text]');
+  const lbSegs = [...(modalLb?.querySelectorAll<HTMLElement>('[data-lb-seg]') ?? [])];
+
+  let chiSoLb = 0;
+  let dangTatTieng = true;
+
+  const dungVideoModal = () => {
+    if (!lbVideo) return;
+    lbVideo.pause();
+    lbVideo.removeAttribute('src');
+    lbVideo.load();
+  };
+
+  const hienMucLookbook = (idx: number) => {
+    if (!lookbook.length || !modalLb) return;
+    chiSoLb = ((idx % lookbook.length) + lookbook.length) % lookbook.length;
+    const item = lookbook[chiSoLb]!;
+    if (lbNhan) lbNhan.textContent = `${item.nhanNgan} · ${item.sku}`;
+    if (lbMau) lbMau.textContent = `Màu ${item.mau}`;
+    if (lbTen) lbTen.textContent = item.tieuDe;
+    if (lbGia) lbGia.textContent = item.giaHienThi;
+    if (lbGiaGoc) {
+      if (item.giaGocHienThi) {
+        lbGiaGoc.textContent = item.giaGocHienThi;
+        lbGiaGoc.classList.remove('hidden');
+      } else {
+        lbGiaGoc.classList.add('hidden');
+      }
+    }
+    if (lbCta) lbCta.href = item.urlDatNhanh;
+    if (lbChiTiet) lbChiTiet.href = item.urlSanPham;
+
+    lbSegs.forEach((seg, i) => {
+      seg.classList.toggle('bg-[#F2CE74]', i === chiSoLb);
+      seg.classList.toggle('bg-white/30', i !== chiSoLb);
+    });
+
+    if (item.video && lbVideo && lbImg) {
+      lbImg.classList.add('hidden');
+      lbVideo.classList.remove('hidden');
+      lbVideo.poster = item.posterVideo || item.anh;
+      lbVideo.muted = dangTatTieng;
+      if (lbVideo.getAttribute('src') !== item.video) {
+        lbVideo.src = item.video;
+      }
+      lbVideo.play().catch(() => {
+        // Nếu trình duyệt chặn autoplay, hiển thị ảnh poster rõ nét
+        lbVideo.classList.add('hidden');
+        lbImg.src = item.anh;
+        lbImg.alt = item.tieuDe;
+        lbImg.classList.remove('hidden');
+      });
+      if (lbMuteBtn) lbMuteBtn.classList.remove('hidden');
+    } else if (lbImg && lbVideo) {
+      dungVideoModal();
+      lbVideo.classList.add('hidden');
+      lbImg.src = item.anh;
+      lbImg.alt = item.tieuDe;
+      lbImg.classList.remove('hidden');
+      if (lbMuteBtn) lbMuteBtn.classList.add('hidden');
+    }
+  };
+
+  const moModalLookbook = (idx: number) => {
+    if (!modalLb || !lookbook.length) return;
+    if (!modalLb.open) {
+      modalLb.showModal();
+      document.documentElement.classList.add('khoa-cuon');
+    }
+    hienMucLookbook(idx);
+  };
+
+  const dongModalLookbook = () => {
+    if (!modalLb?.open) return;
+    dungVideoModal();
+    modalLb.close();
+    document.documentElement.classList.remove('khoa-cuon');
+  };
+
+  document.addEventListener('click', (e) => {
+    const nut = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-mo-lookbook]');
+    if (!nut) return;
+    const idx = Number(nut.dataset.moLookbook ?? 0);
+    moModalLookbook(Number.isFinite(idx) ? idx : 0);
+  });
+
+  modalLb?.querySelector('[data-lb-dong]')?.addEventListener('click', dongModalLookbook);
+  modalLb?.querySelector('[data-lb-truoc]')?.addEventListener('click', () => hienMucLookbook(chiSoLb - 1));
+  modalLb?.querySelector('[data-lb-sau]')?.addEventListener('click', () => hienMucLookbook(chiSoLb + 1));
+  lbMuteBtn?.addEventListener('click', () => {
+    dangTatTieng = !dangTatTieng;
+    if (lbVideo) lbVideo.muted = dangTatTieng;
+    if (lbMuteText) lbMuteText.textContent = dangTatTieng ? 'Tắt' : 'Bật';
+  });
+  modalLb?.addEventListener('click', (e) => {
+    if (e.target === modalLb) dongModalLookbook();
+  });
+  modalLb?.addEventListener('close', () => {
+    dungVideoModal();
+    document.documentElement.classList.remove('khoa-cuon');
+  });
+  modalLb?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); hienMucLookbook(chiSoLb + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); hienMucLookbook(chiSoLb - 1); }
+  });
+
+  // 4) Bottom Sheet Đơn hàng thực tế trên Mobile
+  const sheet = document.getElementById('ll-sheet-don-thuc-te') as HTMLDialogElement | null;
+  const moSheet = () => {
+    if (!sheet || sheet.open) return;
+    sheet.showModal();
+    document.documentElement.classList.add('khoa-cuon');
+    requestAnimationFrame(() => { sheet.dataset.mo = '1'; });
+  };
+  const dongSheet = () => {
+    if (!sheet?.open) return;
+    sheet.dataset.mo = '0';
+    const ketThuc = () => {
+      if (sheet.open) sheet.close();
+      document.documentElement.classList.remove('khoa-cuon');
+    };
+    if (giamChuyenDong) ketThuc();
+    else window.setTimeout(ketThuc, 240);
+  };
+  document.querySelector('[data-mo-sheet-don]')?.addEventListener('click', moSheet);
+  sheet?.querySelector('[data-dong-sheet-don]')?.addEventListener('click', dongSheet);
+  sheet?.querySelector('[data-dong-sheet-link]')?.addEventListener('click', dongSheet);
+  sheet?.addEventListener('click', (e) => { if (e.target === sheet) dongSheet(); });
+  sheet?.addEventListener('close', () => {
+    sheet.dataset.mo = '0';
+    document.documentElement.classList.remove('khoa-cuon');
+  });
+
+  // 5) Render an toàn danh sách đơn thật ẩn danh Kiểu 1 (không dùng innerHTML)
+  const taoTheDon = (don: MucDonClient, laSheet: boolean): HTMLElement => {
+    const art = document.createElement('article');
+    art.className = laSheet
+      ? 'border border-trang/25 bg-white/[0.03] p-3'
+      : 'border border-trang/20 bg-white/[0.03] p-2.5 transition hover:border-trang/50';
+
+    const hangTren = document.createElement('div');
+    hangTren.className = 'flex items-center justify-between gap-2 text-[10.5px]';
+
+    const trangThai = document.createElement('span');
+    trangThai.className = 'inline-flex items-center gap-1 font-semibold uppercase tracking-[0.06em] text-emerald-300';
+    const cham = document.createElement('span');
+    cham.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
+    cham.setAttribute('aria-hidden', 'true');
+    trangThai.append(cham, document.createTextNode(don.trangThaiNhan));
+
+    const tg = document.createElement('span');
+    tg.className = 'text-[#CFC8BC]/70';
+    tg.textContent = don.thoiGianHienThi;
+    hangTren.append(trangThai, tg);
+
+    const than = document.createElement('div');
+    than.className = laSheet ? 'mt-2 flex items-start gap-3' : 'mt-2 flex items-start gap-2.5';
+
+    const cotChu = document.createElement('div');
+    cotChu.className = 'min-w-0 flex-1';
+
+    const khach = document.createElement('p');
+    khach.className = laSheet ? 'text-sm font-semibold text-[#F2CE74]' : 'text-xs font-semibold leading-snug text-[#F2CE74]';
+    khach.textContent = don.hienThiKhach;
+
+    const spLink = document.createElement('a');
+    spLink.href = don.urlSanPham || '/tim-kiem';
+    spLink.className = laSheet
+      ? 'mt-0.5 block text-xs leading-snug text-[#EFE8DC] underline-offset-2 hover:underline'
+      : 'mt-0.5 line-clamp-2 block text-[11.5px] leading-snug text-[#E5DEC9] transition hover:text-[#F2CE74]';
+    spLink.textContent = don.mau ? `${don.tenSanPham} · ${don.mau}` : don.tenSanPham;
+
+    cotChu.append(khach, spLink);
+
+    if (don.nhanXetDaDuyet) {
+      const nx = document.createElement('p');
+      nx.className = laSheet
+        ? 'mt-1.5 border-l-2 border-trang/45 pl-2.5 text-xs italic text-[#CFC8BC]'
+        : 'mt-1.5 border-l border-trang/45 pl-2 text-[11px] italic leading-snug text-[#CFC8BC]';
+      nx.textContent = `“${don.nhanXetDaDuyet}”`;
+      cotChu.append(nx);
+    }
+
+    than.append(cotChu);
+
+    if (don.anh) {
+      const aAnh = document.createElement('a');
+      aAnh.href = don.urlSanPham || '/tim-kiem';
+      aAnh.className = laSheet
+        ? 'h-14 w-14 shrink-0 overflow-hidden border border-trang/25 bg-dasam'
+        : 'h-12 w-12 shrink-0 overflow-hidden border border-trang/25 bg-dasam';
+      const im = document.createElement('img');
+      im.src = don.anh;
+      im.alt = don.tenSanPham;
+      im.loading = 'lazy';
+      im.decoding = 'async';
+      im.className = 'h-full w-full object-cover';
+      aAnh.append(im);
+      than.append(aAnh);
+    }
+
+    art.append(hangTren, than);
+    return art;
+  };
+
+  const tickerChu = document.querySelector<HTMLElement>('[data-ticker-chu]');
+  let chiSoTicker = 0;
+  const dongTickerMacDinh = [
+    'Đơn hàng thật ẩn danh Kiểu 1 · Kiểm hàng khi nhận (COD)',
+    'Miễn phí giao hàng toàn quốc · Giao hỏa tốc nội thành Hà Nội',
+    'Bảo hành 12 tháng đồng nhất cho tất cả dòng đồ da cao cấp L&L',
+  ];
+
+  const capNhatTicker = () => {
+    if (!tickerChu) return;
+    if (danhSachDon.length > 0) {
+      const d = danhSachDon[chiSoTicker % danhSachDon.length]!;
+      tickerChu.textContent = `${d.hienThiKhach} · ${d.tenSanPham} (${d.trangThaiNhan})`;
+    } else {
+      tickerChu.textContent = dongTickerMacDinh[chiSoTicker % dongTickerMacDinh.length]!;
+    }
+  };
+
+  if (tickerChu && !giamChuyenDong) {
+    const boDemTicker = window.setInterval(() => {
+      if (document.hidden) return;
+      chiSoTicker++;
+      capNhatTicker();
+    }, 4500);
+    document.addEventListener('astro:before-swap', () => window.clearInterval(boDemTicker), { once: true });
+  }
+
+  const capNhatFeed = (dsMoi: MucDonClient[]) => {
+    if (!dsMoi.length) return;
+    danhSachDon = dsMoi;
+    const demEl = document.querySelector<HTMLElement>('[data-feed-dem]');
+    if (demEl) demEl.textContent = `${dsMoi.length} đơn xác thực`;
+
+    const desktopList = document.querySelector<HTMLElement>('[data-feed-list="desktop"]');
+    if (desktopList) {
+      desktopList.replaceChildren(...dsMoi.map((d) => taoTheDon(d, false)));
+    }
+    const sheetList = document.querySelector<HTMLElement>('[data-feed-list="sheet"]');
+    if (sheetList) {
+      sheetList.replaceChildren(...dsMoi.map((d) => taoTheDon(d, true)));
+    }
+    chiSoTicker = 0;
+    capNhatTicker();
+  };
+
+  // Tự động nạp đơn hàng thật ẩn danh Kiểu 1 từ /api/don-thuc-te trên môi trường Cloudflare Pages thật (l2lvn.com)
+  const laLocal = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
+  if (payload.batApiFeed || (payload.dungApiDon && !laLocal)) {
+    fetch('/api/don-thuc-te', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((kq) => {
+        if (kq?.ok && Array.isArray(kq.danhSach) && kq.danhSach.length > 0) {
+          capNhatFeed(kq.danhSach);
+        }
+      })
+      .catch(() => {});
+  }
+</script>
