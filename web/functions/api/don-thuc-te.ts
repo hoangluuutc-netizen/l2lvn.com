@@ -18,7 +18,7 @@ import {
   type ThongKeFanpage,
 } from '../../src/lib/don-thuc-te.ts';
 import duLieuTuyenChon from '../../src/data/don-hang-tuyen-chon.json' ;
-import duLieuFbTuyenChon from '../../src/data/nguoi-theo-doi-fb.json' with { type: 'json' };
+import duLieuFbTuyenChon from '../../src/data/nguoi-theo-doi-fb.json' ;
 
 interface KV {
   get<T = unknown>(key: string, type?: 'json'): Promise<T | null>;
