@@ -17,7 +17,7 @@ import {
   type SanPhamTraCuu,
   type ThongKeFanpage,
 } from '../../src/lib/don-thuc-te.ts';
-import duLieuTuyenChon from '../../src/data/don-hang-tuyen-chon.json' with { type: 'json' };
+import duLieuTuyenChon from '../../src/data/don-hang-tuyen-chon.json' ;
 import duLieuFbTuyenChon from '../../src/data/nguoi-theo-doi-fb.json' with { type: 'json' };
 
 interface KV {
