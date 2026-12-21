@@ -115,6 +115,16 @@ const localHosts = new Set(['localhost', '127.0.0.1', '::1']);
 const mockedPosts = [];
 const payloadsDon = [];
 const duLieuSp = await (await fetch(`${base}/du-lieu-sp.json`)).json();
+const spChinh = duLieuSp.find((sp) => sp.sku === SKU);
+const spMuaKem = duLieuSp.find((sp) => sp.sku === 'VNU.D01');
+if (!spChinh || !spMuaKem) throw new Error(`Thiếu SKU trong /du-lieu-sp.json: ${SKU} hoặc VNU.D01`);
+const giaChinh = spChinh.gia;
+const giaMuaKem = spMuaKem.gia;
+const tien = (so) => `${new Intl.NumberFormat('vi-VN').format(so)}đ`;
+const tongHaiMon = giaChinh + giaMuaKem - 50000;
+const tongHaiMonHopQua = tongHaiMon + 2 * 30000;
+const tongGoiHai = 2 * giaChinh - 50000 + 2 * 30000;
+const tongBaMon = 2 * giaChinh + giaMuaKem - 50000 + 3 * 30000;
 const soMuaKemTheoCsv = duLieuSp.filter((sp) => sp.sku !== SKU && sp.tonKho > 0).length;
 const tonMock = Object.fromEntries(duLieuSp.flatMap((sp) => (sp.bienThe?.length ? sp.bienThe : [{ mau: sp.mau?.[0] ?? '', tonKho: sp.tonKho }])
   .map((bt) => [`${sp.sku}|${bt.mau}|`, bt.tonKho])));
@@ -361,11 +371,11 @@ try {
           giamAn: document.querySelector('[data-lp-dong-giam]')?.classList.contains('hidden'),
         }));
         kt(
-          '1280px thêm VNU.D01 → giảm 50.000đ, tổng 830.000đ, tóm tắt 2 dòng, nút cập nhật',
+          `1280px thêm VNU.D01 → giảm combo, tổng ${tien(tongHaiMon)}, tóm tắt 2 dòng, nút cập nhật`,
           sauThem1280.trangThai === 'Đã thêm ✓' &&
             sauThem1280.loiMoi === 'Đơn đã được giảm 50.000đ' &&
-            sauThem1280.tong === '830.000đ' &&
-            sauThem1280.nutDat === 'Đặt hàng · 830.000đ' &&
+            sauThem1280.tong === tien(tongHaiMon) &&
+            sauThem1280.nutDat === `Đặt hàng · ${tien(tongHaiMon)}` &&
             sauThem1280.soDongTomTat === 2 &&
             !sauThem1280.giamAn,
           JSON.stringify(sauThem1280)
@@ -384,12 +394,12 @@ try {
           cod: document.querySelector('[data-lp-cod-con-lai]')?.textContent?.trim(),
         }));
         kt(
-          '1280px 2 SP bật hộp quà → phí 60.000đ, tổng và COD 890.000đ',
-          khac2Sp.phiHopQua === '60.000đ' && khac2Sp.coc === '0đ' && khac2Sp.cod === '890.000đ' && khac2Sp.tong === '890.000đ',
+          `1280px 2 SP bật hộp quà → phí ${tien(2 * 30000)}, tổng và COD ${tien(tongHaiMonHopQua)}`,
+          khac2Sp.phiHopQua === tien(2 * 30000) && khac2Sp.coc === '0đ' && khac2Sp.cod === tien(tongHaiMonHopQua) && khac2Sp.tong === tien(tongHaiMonHopQua),
           JSON.stringify(khac2Sp)
         );
 
-        // Tắt hộp quà & bỏ món VNU.D01 -> quay về 490.000đ, 1 dòng
+        // Tắt hộp quà & bỏ món VNU.D01 -> quay về giá hiện tại của SKU chính, 1 dòng
         await page.locator('[data-lp-form] input[name="hopQua"]').uncheck();
         await page.locator('[data-mua-kem-bo="VNU.D01"]').click();
         const sauBo1280 = await page.evaluate(() => ({
@@ -400,8 +410,8 @@ try {
           loiMoi: document.querySelector('[data-lp-loi-moi-mua-them]')?.textContent?.trim(),
         }));
         kt(
-          '1280px bỏ món mua kèm → quay về 1 dòng, tổng 490.000đ, hiện lại lời mời',
-          sauBo1280.coNutThem && sauBo1280.tong === '490.000đ' && sauBo1280.nutDat === 'Đặt hàng · 490.000đ' && sauBo1280.soDongTomTat === 1 && /50\.000đ/.test(sauBo1280.loiMoi ?? ''),
+          `1280px bỏ món mua kèm → quay về 1 dòng, tổng ${tien(giaChinh)}, hiện lại lời mời`,
+          sauBo1280.coNutThem && sauBo1280.tong === tien(giaChinh) && sauBo1280.nutDat === `Đặt hàng · ${tien(giaChinh)}` && sauBo1280.soDongTomTat === 1 && /50\.000đ/.test(sauBo1280.loiMoi ?? ''),
           JSON.stringify(sauBo1280)
         );
 
@@ -484,7 +494,7 @@ try {
         }));
         kt(
           '390px chọn gói, hộp quà đồng bộ, hiện cọc/COD và tùy chọn tự mở',
-          !detailsTruoc && dongBo.detailsMo && dongBo.sl === '2' && dongBo.tong === '990.000đ' && dongBo.stickyGia === '990.000đ' && dongBo.hopQua === true && dongBo.phiHopQua === '60.000đ' && dongBo.coc === '0đ' && dongBo.codConLai === '990.000đ',
+          !detailsTruoc && dongBo.detailsMo && dongBo.sl === '2' && dongBo.tong === tien(tongGoiHai) && dongBo.stickyGia === tien(tongGoiHai) && dongBo.hopQua === true && dongBo.phiHopQua === tien(2 * 30000) && dongBo.coc === '0đ' && dongBo.codConLai === tien(tongGoiHai),
           JSON.stringify({ detailsTruoc, ...dongBo })
         );
 
@@ -527,7 +537,7 @@ try {
         // Đang có 2 ví chính + 1 ví nữ; giảm combo một lần và cộng hộp quà cho 3 sản phẩm.
         kt(
           '390px cộng dồn gói 2 ví chính + 1 ví mua kèm (3 SP, giảm combo một lần, không tràn ngang)',
-          muaKem390.soDong === 2 && muaKem390.tong === '1.410.000đ' && muaKem390.nutDat === 'Đặt hàng · 1.410.000đ' && muaKem390.coc === '0đ' && muaKem390.codConLai === '1.410.000đ' && muaKem390.overflow <= 0,
+          muaKem390.soDong === 2 && muaKem390.tong === tien(tongBaMon) && muaKem390.nutDat === `Đặt hàng · ${tien(tongBaMon)}` && muaKem390.coc === '0đ' && muaKem390.codConLai === tien(tongBaMon) && muaKem390.overflow <= 0,
           JSON.stringify(muaKem390)
         );
         if (chupAnh) {
@@ -551,7 +561,7 @@ try {
         const payloadGui = payloadsDon.at(-1);
         kt(
           '390px gửi đơn thử thành công với payload 2 dòng, combo và hộp quà',
-          sauBo390 === '990.000đ' &&
+          sauBo390 === tien(tongGoiHai) &&
             Boolean(donTam) &&
             Array.isArray(donTam.dong) &&
             donTam.dong.length === 2 &&
@@ -559,11 +569,11 @@ try {
             donTam.dong[1].sku === 'VNU.D01' &&
             donTam.soSp === 3 &&
             donTam.giamCombo === 50000 &&
-            donTam.tong === 1410000 &&
+            donTam.tong === tongBaMon &&
             donTam.phiKhac === 0 &&
-            donTam.phiHopQua === 90000 &&
+            donTam.phiHopQua === 3 * 30000 &&
             donTam.tienCoc === 0 &&
-            donTam.codConLai === 1410000 &&
+            donTam.codConLai === tongBaMon &&
             donTam.hopQua === true &&
             botTrap.tabIndex === -1 && botTrap.ariaHidden && botTrap.offscreen &&
             payloadGui?.website === '' &&
