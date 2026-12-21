@@ -3,6 +3,7 @@
 > Cập nhật: 21/12/2026.
 
 ## Đang ở đâu
+- **21/12: LL-M28** (đã gộp `main`, chủ shop duyệt đẩy): landing `/mua/vi-dung-slim-vertical` (VD-SV, Xanh Navy). Chờ chủ shop bổ sung độ dày, khối lượng, hộp quà mặc định.
 - **21/12: LL-M25** (đã gộp `main`, chủ shop duyệt đẩy 21/12): Live Prestige Feed có ảnh SP theo màu, thanh chạy liên tục (dọc desktop, ngang điện thoại), bỏ thời gian, xen kẽ like/bình luận/chia sẻ Facebook **chỉ khi có dữ liệu thật**, bộ đếm số đã thay bằng đồ thị tượng trưng (LL-M27, API vẫn trả `thongKe`). Cloudflare chưa có `FB_PAGE_ID`/`FB_PAGE_ACCESS_TOKEN` → hiện chỉ đơn hàng (hướng dẫn: `docs/huong-dan-facebook-feed.md`). Hai bộ e2e đỏ đã sửa ở LL-M26.
 - **19/12: Bố cục trang chủ Desktop 3 cột & Mobile Phương án A + Đơn thật & Fanpage ẩn danh Kiểu 1**: cột trái `Live Model Lookbook`, cột phải `Live Prestige Feed` trộn 2:1 đơn thật Pancake POS và người đã thích/theo dõi Fanpage Kiểu 1 (không hiển thị thời gian; hỗ trợ `npm run fanpage:an-danh` + Pancake Pages API + Meta Graph `fan_count`/`followers_count`). Unit 175/175, build 32/32, QA Playwright 390/1280/1440px đạt.
 - **17/12: LL-M22** (đã gộp `main`, chủ shop duyệt đẩy 17/12): mở landing vào thẳng form nhận hàng.
