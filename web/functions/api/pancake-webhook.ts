@@ -1,6 +1,11 @@
 import { json } from '../../lib-server/payos.ts';
 interface KV { get<T = unknown>(key: string, type?: 'json'): Promise<T | null>; put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>; list(options?: { prefix?: string; cursor?: string }): Promise<{ keys: { name: string }[]; list_complete: boolean; cursor?: string }> }
-interface Env { DON_KV?: KV; PANCAKE_WEBHOOK_SECRET?: string }
+interface Env {
+  DON_KV?: KV;
+  PANCAKE_WEBHOOK_SECRET?: string;
+  PUBLIC_ORDER_ENDPOINT?: string;
+  APPS_SCRIPT_SECRET?: string;
+}
 const trangThai = new Map<number, string>([
   [0, 'Mới'], [17, 'Chờ xác nhận'], [11, 'Đang bổ sung hàng'], [12, 'Chờ in'], [13, 'Đã in'], [20, 'Đã mua hàng'],
   [1, 'Đã xác nhận'], [8, 'Đang đóng gói'], [9, 'Chờ lấy hàng'], [2, 'Đang giao hàng'], [3, 'Đã nhận hàng'],
@@ -36,7 +41,29 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     const ma = Number(order?.status);
     if (/^(LL|2D)\d{6}-\d{3}$/.test(maDon) && trangThai.has(ma)) {
       const phone = String(order?.bill_phone_number ?? order?.shipping_address?.phone_number ?? '').replace(/\D/g, '');
-      await env.DON_KV.put(`trangthai:${maDon}`, JSON.stringify({ maDon, sdtCuoi: phone.slice(-4), trangThai: trangThai.get(ma), thoiGian: String(order?.updated_at ?? new Date().toISOString()) }));
+      const tenTrangThai = trangThai.get(ma)!;
+      const capNhatLuc = String(order?.updated_at ?? new Date().toISOString());
+      await env.DON_KV.put(`trangthai:${maDon}`, JSON.stringify({ maDon, sdtCuoi: phone.slice(-4), trangThai: tenTrangThai, thoiGian: capNhatLuc }));
+      if (env.PUBLIC_ORDER_ENDPOINT && env.APPS_SCRIPT_SECRET) {
+        try {
+          const response = await fetch(env.PUBLIC_ORDER_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              thaoTac: 'capNhatTrangThaiPancake',
+              biMat: env.APPS_SCRIPT_SECRET,
+              maDon,
+              maPancake: order?.id == null ? undefined : String(order.id),
+              maTrangThai: ma,
+              trangThai: tenTrangThai,
+              capNhatLuc,
+            }),
+          });
+          if (!response.ok) console.warn('Pancake webhook: Apps Script trả lỗi');
+        } catch {
+          console.warn('Pancake webhook: không gọi được Apps Script');
+        }
+      }
       return json({ ok: true });
     }
   }

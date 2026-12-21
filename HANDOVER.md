@@ -58,3 +58,13 @@
 ### LL-M20 · đổi hướng 15/12 (thay các ghi chú trên nếu mâu thuẫn)
 - Chỉ đọc Pancake, chỉ ghi 3 tab theo dõi. Bỏ cập nhật tab `Don hang`; hoàn tác sửa `Code.gs` và `chinh-sach.ts`; dùng `getUserLock` để không đụng khóa của đơn web.
 - `npm test` 158/158.
+
+## task/LL-M24
+
+### LL-M24 — Pancake cập nhật trạng thái tab Don hang (21/12/2026)
+
+- `Code.gs`: thêm thao tác có kiểm tra `BI_MAT`; cập nhật trạng thái và mã Pancake của đúng đơn; trạng thái 4/5/6/7 lưu JSON tiền gốc một lần rồi đặt các cột tiền về 0; trạng thái khác phục hồi và xóa bản gốc. Thêm hai cột mới cuối bảng, giữ nguyên thứ tự cột cũ.
+- `DongBo.gs`: sau mỗi batch, dùng `ScriptLock` ngắn và một lượt đọc cột Mã đơn để cập nhật trạng thái đơn web đã có. Không tạo dòng mới.
+- Webhook Pancake ghi KV trước rồi chuyển tiếp mã đơn/trạng thái tới Apps Script khi có đủ endpoint và secret; lỗi gọi Apps Script không làm webhook lỗi. Bổ sung hướng dẫn triển khai Apps Script phiên bản mới và cấu hình secret.
+- `npm.cmd test`: đạt **179/179**. `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm run build`: đạt **32 trang**. `git diff --check`: đạt. Không commit/push.
+- Chưa thử trên Apps Script, Cloudflare hoặc Pancake thật. Trước khi dùng cần dán hai tệp Apps Script, triển khai phiên bản mới giữ URL cũ, đồng bộ `APPS_SCRIPT_SECRET` với `BI_MAT` và bật sự kiện `orders` trong webhook Pancake.

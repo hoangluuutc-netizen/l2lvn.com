@@ -57,14 +57,23 @@ Mở dự án Pages của **`l2lvn.com`** → **Settings → Variables and Secre
 | `PANCAKE_SHOP_ID` | `101133660` | Text |
 | `PANCAKE_API_KEY` | *(Shop API Key lấy ở Bước 1)* | **Secret (Encrypt)** |
 | `PANCAKE_WEBHOOK_SECRET` | *(Chuỗi bí mật dài tự đặt, ví dụ 32 ký tự ngẫu nhiên)* | **Secret (Encrypt)** |
+| `APPS_SCRIPT_SECRET` | *(Chuỗi bí mật dùng chung với thuộc tính `BI_MAT` trong Apps Script)* | **Secret (Encrypt)** |
+| `PUBLIC_ORDER_ENDPOINT` | *(URL Web app Apps Script hiện đang nhận đơn website)* | Text |
 | `PUBLIC_DUNG_API_DON` | `1` | Text |
 
-- Giữ nguyên `PUBLIC_ORDER_ENDPOINT` hiện tại nếu muốn đơn tiếp tục ghi thêm 1 dòng theo dõi sang Google Sheet.
+- Giữ URL `PUBLIC_ORDER_ENDPOINT` hiện tại để đơn website tiếp tục gửi theo dõi sang Google Sheet và webhook Pancake cập nhật trạng thái đơn.
 - Sau khi lưu đủ biến và binding `DON_KV`, vào tab **Deployments** → bấm **Retry deployment** ở bản mới nhất để biến `PUBLIC_DUNG_API_DON=1` có hiệu lực trên toàn bộ giao diện web.
 
 ---
 
 ## Bước 4 — Bật Webhook 2 chiều trên Pancake POS
+
+### Cập nhật Apps Script để Sheet nhận trạng thái Pancake
+
+1. Trong Apps Script đang nhận đơn website, dán bản mới nhất của `docs/apps-script/Code.gs` vào tệp `Code.gs` và `docs/apps-script/DongBo.gs` vào tệp `DongBo.gs`, rồi lưu.
+2. Vào **Cài đặt dự án → Thuộc tính tập lệnh**. Đặt `BI_MAT` bằng đúng giá trị `APPS_SCRIPT_SECRET` đã lưu trong Cloudflare; không ghi bí mật vào mã nguồn.
+3. Chọn **Triển khai → Quản lý bản triển khai**, bấm biểu tượng chỉnh sửa ở Web app hiện tại, chọn **Phiên bản mới**, rồi **Triển khai**. Giữ nguyên URL Web app đang dùng trong `PUBLIC_ORDER_ENDPOINT`.
+4. Kiểm tra biến `APPS_SCRIPT_SECRET` đã có trong môi trường Production của Cloudflare. Webhook cập nhật Sheet không cần thêm thông tin khách; Apps Script tìm đơn theo mã đơn website.
 
 Trong Pancake POS (`https://pos.pancake.vn/shop/101133660/overview`) → **Cài đặt → Ứng dụng → Webhook/API → Webhook URL**:
 - **URL:**
@@ -72,7 +81,7 @@ Trong Pancake POS (`https://pos.pancake.vn/shop/101133660/overview`) → **Cài 
   https://l2lvn.com/api/pancake-webhook?khoa=<PANCAKE_WEBHOOK_SECRET>
   ```
 - **Loại sự kiện cần chọn:**
-  - `orders` (đồng bộ trạng thái đơn mới/xác nhận/đang giao/đã nhận/hủy về `/tra-cuu-don`)
+  - `orders` (đồng bộ trạng thái về `/tra-cuu-don` và cập nhật cột Trạng thái/tiền trong tab `Don hang`)
   - `variations_warehouses` (đồng bộ tồn kho từng mẫu mã về `/api/ton-kho` để web cập nhật tự động)
 
 ---
