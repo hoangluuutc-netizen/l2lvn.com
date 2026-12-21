@@ -199,10 +199,12 @@ test('ngày API UTC và ngày sinh chỉ hiển thị ngày lịch', () => {
   assert.equal(c.llm20Fmt('2026-12-15T00:30:00'), '15/12/2026 07:30');
 });
 
-test('không có đơn thay đổi thì không ghi lại các tab; chiết khấu trừ khỏi tiền hàng', () => {
+test('không ghi lại tab khi không đổi; giảm theo dòng chỉ trừ một lần khỏi tiền hàng', () => {
   const e=makeEnv(), c=e.context;
-  const discounted=order({total_discount:500,items:[{quantity:1,variation_info:{name:'Ví',retail_price:1290}}]});
-  assert.equal(c.llm20OrderAmount(discounted),790);
+  const discounted=order({total_discount:0,items:[{quantity:2,discount_each_product:25000,is_discount_percent:false,variation_info:{name:'Ví',retail_price:1290000}}]});
+  assert.equal(c.llm20OrderAmount(discounted),2530000);
+  assert.equal(c.llm20OrderAmount({...discounted,total_discount:50000}),2530000, 'không cộng trừ cả giảm cấp đơn lẫn giảm theo dòng');
+  assert.equal(c.llm20OrderAmount({...discounted,total_discount:60000}),2520000, 'dùng total_discount nếu lớn hơn tổng giảm theo dòng');
   const before=[...e.ss.getSheets()];
   c.llm20WriteBatch([]);
   assert.equal(e.ss.getSheets().length,before.length);

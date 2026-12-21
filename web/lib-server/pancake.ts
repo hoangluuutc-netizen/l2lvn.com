@@ -13,7 +13,7 @@ export interface DonPancake {
 export interface MoiTruongPancake { PANCAKE_API_KEY?: string; PANCAKE_SHOP_ID?: string; PANCAKE_FEED_TAG?: string }
 export interface DonDaChuyen {
   shop_id: number; bill_full_name: string; bill_phone_number: string;
-  items: { variation_id: string; product_id?: string; quantity: number; variation_info: { name: string; retail_price: number } }[];
+  items: { variation_id: string; product_id?: string; quantity: number; discount_each_product: number; is_discount_percent: false; variation_info: { name: string; retail_price: number } }[];
   shipping_address: { full_name: string; phone_number: string; address: string; full_address: string };
   is_free_shipping: boolean; shipping_fee: number; total_discount: number; cod: number; cash: number; note: string; note_print: string;
   custom_id: string; status: number;
@@ -110,20 +110,38 @@ export function chuyenDonSangPancake(don: DonPancake, variations: Map<string, st
     variations.get(maBienThe(d)) ?? variations.get(chuanMa(maBienThe(d)))!;
   const timProductId = (d: Pick<DongDat, 'sku' | 'mau' | 'size'>) =>
     productIds?.get(maBienThe(d)) ?? productIds?.get(chuanMa(maBienThe(d)));
-  return {
-    shop_id: 0, bill_full_name: don.hoTen, bill_phone_number: don.sdt,
-    items: don.dong.map((d) => {
+  let soChiecConLai = don.dong.reduce((n, d) => n + Math.max(0, Math.trunc(d.sl)), 0);
+  let giamConLai = tongGiam;
+  const items: DonDaChuyen['items'] = [];
+  for (const d of don.dong) {
+    const sl = Math.max(0, Math.trunc(d.sl));
+    const giamTheoMuc = new Map<number, number>();
+    for (let i = 0; i < sl; i++) {
+      const chiaDeu = soChiecConLai > 0 ? Math.floor(giamConLai / soChiecConLai) : 0;
+      const giam = Math.min(Math.max(0, d.gia), chiaDeu);
+      giamTheoMuc.set(giam, (giamTheoMuc.get(giam) ?? 0) + 1);
+      giamConLai -= giam;
+      soChiecConLai--;
+    }
+    for (const [discount_each_product, quantity] of giamTheoMuc) {
       const pid = timProductId(d);
-      return {
+      items.push({
         variation_id: timVariationId(d),
         ...(pid ? { product_id: pid } : {}),
-        quantity: d.sl,
+        quantity,
+        discount_each_product,
+        is_discount_percent: false,
         // Luôn gửi kèm đơn giá từ web để Pancake không lấy nhầm giá cũ trên POS nếu chưa kịp đồng bộ.
         variation_info: { name: d.ten, retail_price: d.gia },
-      };
-    }),
+      });
+    }
+  }
+  if (giamConLai > 0) throw new Error('Tổng giảm vượt tổng giá sản phẩm trong đơn web');
+  return {
+    shop_id: 0, bill_full_name: don.hoTen, bill_phone_number: don.sdt,
+    items,
     shipping_address: { full_name: don.hoTen, phone_number: don.sdt, address: don.diaChi, full_address: `${don.diaChi}, ${don.xa}, ${don.tinh}` },
-    is_free_shipping: true, shipping_fee: 0, total_discount: tongGiam,
+    is_free_shipping: true, shipping_fee: 0, total_discount: 0,
     cod: don.thanhToan === 'COD' ? don.codConLai ?? Math.max(0, don.dong.reduce((n, d) => n + d.gia * d.sl, 0) - tongGiam) : 0,
     // Không đánh dấu chuyển khoản đã nhận trước khi webhook payOS xác nhận giao dịch.
     cash: 0,
