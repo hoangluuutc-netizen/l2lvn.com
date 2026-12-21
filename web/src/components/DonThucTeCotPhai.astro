@@ -30,11 +30,21 @@ const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
     </p>
   </div>
 
-  <!-- Dải tóm tắt xác thực — chỉ hiện số liệu thật từ API (thongKe.tong), không dùng feedHopNhat.length -->
+  <!-- Dải tóm tắt: đồ thị tượng trưng (trang trí, không trục, không con số) thay cho bộ đếm (chủ shop chốt 21/12/2026) -->
   <div class="grid grid-cols-2 divide-x divide-trang/20 border-b border-trang/20 bg-white/[0.02] text-center">
-    <div class="px-2 py-2.5">
-      <p data-feed-dem class="font-serif text-lg font-bold leading-tight tabular-nums text-[#F2CE74]">—</p>
-      <p data-feed-dem-phu class="mt-0.5 text-[10px] text-[#CFC8BC]/80">Đang cập nhật</p>
+    <div class="flex flex-col items-center justify-center px-2 py-2" data-feed-do-thi>
+      <svg class="ll-do-thi h-7 w-[92px]" viewBox="0 0 92 28" fill="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="ll-do-thi-nen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F2CE74" stop-opacity="0.32" />
+            <stop offset="1" stop-color="#F2CE74" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path class="ll-do-thi-nen" d="M2 24 L14 21 L26 22 L38 16 L50 17 L62 11 L74 9 L88 3 L88 28 L2 28 Z" fill="url(#ll-do-thi-nen)" />
+        <path class="ll-do-thi-duong" d="M2 24 L14 21 L26 22 L38 16 L50 17 L62 11 L74 9 L88 3" stroke="#F2CE74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" />
+        <circle class="ll-do-thi-diem" cx="88" cy="3" r="2.4" fill="#F2CE74" />
+      </svg>
+      <p class="mt-1 text-[10px] text-[#CFC8BC]/80">Đơn thật &amp; tương tác</p>
     </div>
     <div class="px-2 py-2.5">
       <p data-fb-dem class="font-serif text-base font-bold leading-tight text-[#F5F0E6]">12 tháng</p>

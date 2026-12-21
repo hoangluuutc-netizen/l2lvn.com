@@ -649,3 +649,15 @@
     padding-bottom: 5.5rem;
   }
 }
+
+/* Đồ thị tượng trưng Live Prestige Feed: vẽ đường rồi chấm cuối nhấp nháy nhẹ */
+.ll-do-thi-duong { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ll-do-thi-ve 2.4s cubic-bezier(.16,1,.3,1) .3s forwards; }
+.ll-do-thi-nen { opacity: 0; animation: ll-do-thi-hien 1.2s ease 1.6s forwards; }
+.ll-do-thi-diem { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ll-do-thi-hien .4s ease 2.4s forwards, ll-do-thi-nhip 2.2s ease-in-out 2.8s infinite; }
+@keyframes ll-do-thi-ve { to { stroke-dashoffset: 0; } }
+@keyframes ll-do-thi-hien { to { opacity: 1; } }
+@keyframes ll-do-thi-nhip { 0%,100% { transform: scale(1); } 50% { transform: scale(1.45); } }
+@media (prefers-reduced-motion: reduce) {
+  .ll-do-thi-duong { animation: none; stroke-dashoffset: 0; }
+  .ll-do-thi-nen, .ll-do-thi-diem { animation: none; opacity: 1; }
+}

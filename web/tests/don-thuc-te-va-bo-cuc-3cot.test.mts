@@ -671,8 +671,9 @@ describe('Lookbook & HTML build bố cục 3 cột Desktop + Mobile Phương án
     assert.doesNotMatch(html, /1,428\+|4\.9\/5|540\+\s*đánh giá|12 khách đang xem|đang hoạt động/i);
 
     // Vòng 2: Số đếm SSR trung tính ("—" + "Đang cập nhật"), không dùng số mục feed làm số đếm
-    assert.match(html, /data-feed-dem[^>]*>—<\/p>/);
-    assert.match(html, /data-feed-dem-phu[^>]*>Đang cập nhật<\/p>/);
+    // 21/12/2026: bỏ bộ đếm số, thay bằng đồ thị tượng trưng (trang trí, aria-hidden, không con số)
+    assert.doesNotMatch(html, /data-feed-dem/);
+    assert.match(html, /data-feed-do-thi[\s\S]{0,200}<svg[^>]*class="ll-do-thi[^"]*"[^>]*aria-hidden="true"/);
 
     // Vòng 2: Marquee có bản sao aria-hidden="true" và inert; CSS có reduced-motion và hover/focus dừng
     assert.match(html, /ll-ticker-ban-sao[^>]*aria-hidden="true"[^>]*inert/);
