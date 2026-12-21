@@ -3,8 +3,12 @@
 
 export type XungHoKhach = 'Anh' | 'Chị' | 'Quý khách';
 export type TrangThaiHienThi = 'Vừa đặt hàng' | 'Đã xác nhận' | 'Đang giao' | 'Đã nhận hàng';
-export type LoaiHanhDongFb = 'thich-trang' | 'theo-doi-trang';
-export type NhanHanhDongFb = 'Đã thích trang L&L' | 'Đã theo dõi trang L&L';
+export type LoaiHanhDongFb = 'like' | 'comment' | 'share' | 'follow';
+export type NhanHanhDongFb =
+  | 'đã thích bài viết của L&L'
+  | 'đã bình luận trên Fanpage'
+  | 'đã chia sẻ bài viết'
+  | 'đã theo dõi Fanpage';
 
 export interface FanPageThoDauVao {
   id?: string | number;
@@ -13,7 +17,7 @@ export interface FanPageThoDauVao {
   gioiTinh?: string;
   hanhDong?: string;
   daDuyet?: boolean;
-  nguon?: 'fb-tuyen-chon' | 'pancake-pages';
+  nguon?: 'fb-tuyen-chon' | 'pancake-pages' | 'meta-graph';
 }
 
 export interface MucFanpageThucTe {
@@ -24,12 +28,20 @@ export interface MucFanpageThucTe {
   hienThiKhach: string;
   hanhDong: LoaiHanhDongFb;
   nhanHanhDong: NhanHanhDongFb;
-  nguon: 'fb-tuyen-chon' | 'pancake-pages';
+  nguon: 'fb-tuyen-chon' | 'pancake-pages' | 'meta-graph';
 }
 
 export interface ThongKeFanpage {
   soThich: number;
   soTheoDoi: number;
+}
+
+export interface ThongKeFeed {
+  tong: number;
+  daMua: number;
+  thich: number;
+  binhLuan: number;
+  chiaSe: number;
 }
 
 export type MucFeedHopNhat = (MucDonThucTe & { loai: 'don-hang' }) | MucFanpageThucTe;
@@ -39,8 +51,8 @@ export interface SanPhamTraCuu {
   ten: string;
   url: string;
   giaBan?: number;
-  anh?: string[];
-  bienThe?: { mau: string; anh: string[] }[];
+  anh?: string | string[] | null;
+  bienThe?: { mau: string; anh?: string | string[] | null }[];
 }
 
 export interface DonThoDauVao {
@@ -73,8 +85,6 @@ export interface MucDonThucTe {
   anh: string;
   urlSanPham: string;
   trangThaiNhan: TrangThaiHienThi;
-  thoiGianIso: string;
-  thoiGianHienThi: string;
   nhanXetDaDuyet: string;
   nguon: 'pancake' | 'tuyen-chon';
 }
@@ -306,6 +316,15 @@ export function dinhDangThoiGianGon(iso: string | undefined, hienTai = new Date(
   return `${map.day}/${map.month}/${map.year}`;
 }
 
+function layAnhHopLe(nguon: string | string[] | null | undefined): string {
+  const ds = Array.isArray(nguon) ? nguon : (typeof nguon === 'string' ? [nguon] : []);
+  for (const raw of ds) {
+    const s = String(raw ?? '').trim();
+    if (s.length > 1 && s.startsWith('/') && !/^\/+$/.test(s)) return s;
+  }
+  return '';
+}
+
 function timSanPham(don: DonThoDauVao, danhSachSp: SanPhamTraCuu[]): SanPhamTraCuu | null {
   const skuNhap = String(don.sku ?? '').trim().toUpperCase();
   if (skuNhap) {
@@ -323,11 +342,12 @@ function timSanPham(don: DonThoDauVao, danhSachSp: SanPhamTraCuu[]): SanPhamTraC
 /**
  * Chuyển 1 đơn hàng thật (từ Pancake POS hoặc file tuyển chọn) thành mục hiển thị ẩn danh Kiểu 1.
  * Trả về null nếu đơn bị hủy/hoàn hoặc không khớp sản phẩm hợp lệ.
+ * Không lưu hay trả mốc thời gian ra trình duyệt.
  */
 export function anDanhDonHangKieu1(
   don: DonThoDauVao,
   danhSachSp: SanPhamTraCuu[],
-  hienTai = new Date(),
+  _hienTai = new Date(),
 ): MucDonThucTe | null {
   if (don.daDuyet === false) return null;
   const trangThaiNhan = chuanHoaTrangThai(don.trangThai);
@@ -344,16 +364,19 @@ export function anDanhDonHangKieu1(
     : `${xungHo} ${tenVietTat}`;
 
   const mau = String(don.mau ?? '').trim();
-  const bienThe = sp?.bienThe?.find((b) => boDau(b.mau) === boDau(mau));
-  const anh = bienThe?.anh?.[0] ?? sp?.anh?.[0] ?? '';
+  const mauNorm = boDau(mau);
+  const bienThe = mauNorm
+    ? (sp?.bienThe?.find((b) => boDau(b.mau) === mauNorm)
+      ?? sp?.bienThe?.find((b) => boDau(b.mau).includes(mauNorm) || mauNorm.includes(boDau(b.mau))))
+    : undefined;
+  const anh = layAnhHopLe(bienThe?.anh) || layAnhHopLe(sp?.anh) || layAnhHopLe(sp?.bienThe?.[0]?.anh);
   const urlSanPham = sp?.url ?? '/tim-kiem';
-  const thoiGianIso = don.thoiGianIso ? String(don.thoiGianIso) : '';
-  const thoiGianHienThi = don.thoiGianHienThi?.trim() || dinhDangThoiGianGon(thoiGianIso, hienTai);
+  const thoiGianIsoNoiBo = don.thoiGianIso ? String(don.thoiGianIso) : '';
   const nhanXetDaDuyet = lamSachGhiChuAnToan(don.nhanXetDaDuyet);
   const sku = sp?.sku ?? String(don.sku ?? '').trim().toUpperCase();
 
   const muc: MucDonThucTe = {
-    id: `ll-${bamNgan(`${don.id ?? ''}|${tenVietTat}|${tinhThanh}|${sku}|${thoiGianIso}`)}`,
+    id: `ll-${bamNgan(`${don.id ?? ''}|${tenVietTat}|${tinhThanh}|${sku}|${thoiGianIsoNoiBo}`)}`,
     xungHo,
     tenVietTat,
     tinhThanh,
@@ -364,8 +387,6 @@ export function anDanhDonHangKieu1(
     anh,
     urlSanPham,
     trangThaiNhan,
-    thoiGianIso,
-    thoiGianHienThi,
     nhanXetDaDuyet,
     nguon: don.nguon ?? 'tuyen-chon',
   };
@@ -374,10 +395,13 @@ export function anDanhDonHangKieu1(
 }
 
 /**
- * Kiểm tra bất biến bảo mật: bảo đảm 100% không lọt tên đầy đủ, SĐT, email hoặc địa chỉ chi tiết.
+ * Kiểm tra bất biến bảo mật: bảo đảm không lọt tên đầy đủ, SĐT, email, địa chỉ chi tiết hay mốc thời gian.
  */
 export function kiemTraKhongLoDanhTinh(muc: MucDonThucTe): boolean {
   if (!/^([\p{L}]\.){1,5}$/u.test(muc.tenVietTat)) return false;
+  if ('thoiGianIso' in (muc as unknown as Record<string, unknown>)) return false;
+  if ('thoiGianHienThi' in (muc as unknown as Record<string, unknown>)) return false;
+  if (muc.anh === '/') return false;
   const chuoiKiem = JSON.stringify({
     hienThiKhach: muc.hienThiKhach,
     tinhThanh: muc.tinhThanh,
@@ -446,18 +470,33 @@ export function docDonPancakeTho(order: any): DonThoDauVao | null {
   };
 }
 
-/** Chuẩn hóa hành động tương tác Fanpage: chỉ cho phép 2 trạng thái "Đã thích trang L&L" hoặc "Đã theo dõi trang L&L". */
+const NHAN_HANH_DONG_FB: Record<LoaiHanhDongFb, NhanHanhDongFb> = {
+  like: 'đã thích bài viết của L&L',
+  comment: 'đã bình luận trên Fanpage',
+  share: 'đã chia sẻ bài viết',
+  follow: 'đã theo dõi Fanpage',
+};
+
+const THU_TU_HANH_DONG_FB: LoaiHanhDongFb[] = ['like', 'comment', 'share', 'follow'];
+
+/** Chuẩn hóa hành động tương tác Fanpage: like, comment, share hoặc follow. */
 export function chuanHoaHanhDongFb(raw: string | undefined): { hanhDong: LoaiHanhDongFb; nhanHanhDong: NhanHanhDongFb } {
   const s = boDau(String(raw ?? ''));
-  if (/(thich|like)/.test(s)) {
-    return { hanhDong: 'thich-trang', nhanHanhDong: 'Đã thích trang L&L' };
+  if (/(comment|binh luan|cmt)/.test(s)) {
+    return { hanhDong: 'comment', nhanHanhDong: NHAN_HANH_DONG_FB.comment };
   }
-  return { hanhDong: 'theo-doi-trang', nhanHanhDong: 'Đã theo dõi trang L&L' };
+  if (/(share|chia se)/.test(s)) {
+    return { hanhDong: 'share', nhanHanhDong: NHAN_HANH_DONG_FB.share };
+  }
+  if (/(thich|like|reaction|tim)/.test(s)) {
+    return { hanhDong: 'like', nhanHanhDong: NHAN_HANH_DONG_FB.like };
+  }
+  return { hanhDong: 'follow', nhanHanhDong: NHAN_HANH_DONG_FB.follow };
 }
 
 /**
- * Ẩn danh người đã thích / theo dõi Fanpage theo đúng Kiểu 1 ("Anh N.H.A.").
- * Bảo mật nghiêm ngặt: KHÔNG trả về họ tên đầy đủ, SĐT, link Facebook, ảnh đại diện cá nhân hay mốc thời gian.
+ * Ẩn danh người đã thích / bình luận / chia sẻ / theo dõi Fanpage theo đúng Kiểu 1 ("Anh N.H.A.").
+ * Bảo mật nghiêm ngặt: KHÔNG trả về họ tên đầy đủ, SĐT, link Facebook, ảnh đại diện cá nhân, nội dung bình luận hay mốc thời gian.
  */
 export function anDanhNguoiTheoDoiFbKieu1(tho: FanPageThoDauVao): MucFanpageThucTe | null {
   if (!tho || tho.daDuyet === false) return null;
@@ -485,8 +524,8 @@ export function anDanhNguoiTheoDoiFbKieu1(tho: FanPageThoDauVao): MucFanpageThuc
 /** Kiểm tra bất biến bảo mật cho mục Fanpage: chuẩn Kiểu 1, không PII, không URL, không mốc thời gian. */
 export function kiemTraFanpageKhongLoDanhTinh(muc: MucFanpageThucTe): boolean {
   if (!/^([\p{L}]\.){1,5}$/u.test(muc.tenVietTat)) return false;
-  if (muc.hanhDong !== 'thich-trang' && muc.hanhDong !== 'theo-doi-trang') return false;
-  if (muc.nhanHanhDong !== 'Đã thích trang L&L' && muc.nhanHanhDong !== 'Đã theo dõi trang L&L') return false;
+  if (!(muc.hanhDong in NHAN_HANH_DONG_FB)) return false;
+  if (muc.nhanHanhDong !== NHAN_HANH_DONG_FB[muc.hanhDong]) return false;
   if ('thoiGianIso' in (muc as unknown as Record<string, unknown>)) return false;
   if ('thoiGianHienThi' in (muc as unknown as Record<string, unknown>)) return false;
   const chuoiKiem = JSON.stringify({ hienThiKhach: muc.hienThiKhach, nhanHanhDong: muc.nhanHanhDong });
@@ -495,21 +534,45 @@ export function kiemTraFanpageKhongLoDanhTinh(muc: MucFanpageThucTe): boolean {
   return true;
 }
 
-/** Trộn xen kẽ đơn hàng thật (Pancake POS) và người thích/theo dõi Fanpage theo tỷ lệ 2 đơn : 1 Fanpage. */
+/** Sắp xếp luân phiên các hành động Facebook (like -> comment -> share -> follow). */
+function sapXepLuanPhienFanpage(fanpage: MucFanpageThucTe[]): MucFanpageThucTe[] {
+  const nhom = new Map<LoaiHanhDongFb, MucFanpageThucTe[]>();
+  for (const loai of THU_TU_HANH_DONG_FB) nhom.set(loai, []);
+  for (const muc of fanpage) {
+    if (!kiemTraFanpageKhongLoDanhTinh(muc)) continue;
+    nhom.get(muc.hanhDong)?.push(muc);
+  }
+  const kq: MucFanpageThucTe[] = [];
+  let con = true;
+  while (con) {
+    con = false;
+    for (const loai of THU_TU_HANH_DONG_FB) {
+      const ds = nhom.get(loai)!;
+      if (ds.length > 0) {
+        kq.push(ds.shift()!);
+        con = true;
+      }
+    }
+  }
+  return kq;
+}
+
+/** Trộn xen kẽ đơn hàng thật (Pancake POS) và tương tác Fanpage theo tỷ lệ 2 đơn : 1 tương tác, luân phiên loại hành động. */
 export function tronXenKeDonVaFanpage(
   donHang: MucDonThucTe[],
   fanpage: MucFanpageThucTe[],
   gioiHan = 15,
 ): MucFeedHopNhat[] {
+  const fbLuanPhien = sapXepLuanPhienFanpage(fanpage);
   const kq: MucFeedHopNhat[] = [];
   let i = 0;
   let j = 0;
-  while (kq.length < gioiHan && (i < donHang.length || j < fanpage.length)) {
+  while (kq.length < gioiHan && (i < donHang.length || j < fbLuanPhien.length)) {
     for (let k = 0; k < 2 && i < donHang.length && kq.length < gioiHan; k++) {
       kq.push({ ...donHang[i++]!, loai: 'don-hang' });
     }
-    if (j < fanpage.length && kq.length < gioiHan) {
-      kq.push(fanpage[j++]!);
+    if (j < fbLuanPhien.length && kq.length < gioiHan) {
+      kq.push(fbLuanPhien[j++]!);
     }
   }
   return kq;

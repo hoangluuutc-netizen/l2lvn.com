@@ -1,9 +1,12 @@
 import { layDonThucTePancake, type MoiTruongPancake } from '../../lib-server/pancake.ts';
 import {
   layThongKeFanpageMeta,
+  layTuongTacBaiVietMeta,
   layTuongTacPancakePages,
   type MoiTruongFanpage,
+  type ThongKeBaiVietMeta,
 } from '../../lib-server/facebook-feed.ts';
+import { demSoNguoiDaMuaPancake, taoThongKeFeed } from '../../lib-server/thong-ke-feed.ts';
 import {
   anDanhDonHangKieu1,
   anDanhNguoiTheoDoiFbKieu1,
@@ -17,8 +20,8 @@ import {
   type SanPhamTraCuu,
   type ThongKeFanpage,
 } from '../../src/lib/don-thuc-te.ts';
-import duLieuTuyenChon from '../../src/data/don-hang-tuyen-chon.json' ;
-import duLieuFbTuyenChon from '../../src/data/nguoi-theo-doi-fb.json' ;
+import duLieuTuyenChon from '../../src/data/don-hang-tuyen-chon.json';
+import duLieuFbTuyenChon from '../../src/data/nguoi-theo-doi-fb.json';
 
 interface KV {
   get<T = unknown>(key: string, type?: 'json'): Promise<T | null>;
@@ -32,11 +35,19 @@ interface Env extends MoiTruongPancake, MoiTruongFanpage {
 
 const TTL_DONG_BO_MS = 300_000; // 5 phút cho đơn Pancake POS
 const TTL_FB_MS = 900_000; // 15 phút cho thống kê & tương tác Fanpage
-const KEY_CACHE_KV = 'feed:don_thuc_te_kieu1';
+const TTL_TONG_MUA_MS = 1_800_000; // 30 phút cho bộ đếm tổng người đã mua
+const KEY_CACHE_KV = 'feed:don_thuc_te_k1_v2';
 const KEY_TUYEN_CHON_KV = 'feed:don_tuyen_chon';
-const KEY_FB_CACHE_KV = 'feed:fb_tuong_tac_kieu1';
+const KEY_FB_CACHE_KV = 'feed:fb_tuong_tac_k1_v2';
 const KEY_FB_TUYEN_CHON_KV = 'feed:fb_tuyen_chon';
-const KEY_FB_THONG_KE_KV = 'feed:fb_thong_ke';
+const KEY_FB_THONG_KE_KV = 'feed:fb_thong_ke_v2';
+const KEY_TONG_MUA_KV = 'feed:tong_nguoi_mua_v1';
+
+interface CacheFbThongKe {
+  luc?: number;
+  thongKe?: ThongKeFanpage | null;
+  thongKeBaiViet?: ThongKeBaiVietMeta | null;
+}
 
 const docJSON = async <T>(kv: KV | undefined, key: string): Promise<T | null> => {
   if (!kv) return null;
@@ -47,6 +58,17 @@ const ghiJSON = async (kv: KV | undefined, key: string, value: unknown, ttlSecon
   if (!kv) return;
   try { await kv.put(key, JSON.stringify(value), ttlSeconds ? { expirationTtl: ttlSeconds } : undefined); } catch {}
 };
+
+function chuanHoaMangAnh(raw: unknown): string[] {
+  if (Array.isArray(raw)) {
+    return raw.map((x) => String(x ?? '').trim()).filter((s) => s.length > 1 && s.startsWith('/'));
+  }
+  if (typeof raw === 'string') {
+    const s = raw.trim();
+    return s.length > 1 && s.startsWith('/') ? [s] : [];
+  }
+  return [];
+}
 
 function chuanHoaDanhSachTuyenChon(raw: unknown, danhSachSp: SanPhamTraCuu[]): MucDonThucTe[] {
   if (!Array.isArray(raw)) return [];
@@ -84,16 +106,18 @@ function gopDonKhongTrung(uuTien: MucDonThucTe[], boSung: MucDonThucTe[], gioiHa
   return kq;
 }
 
-function gopFbKhongTrung(uuTien: MucFanpageThucTe[], boSung: MucFanpageThucTe[], gioiHan = 10): MucFanpageThucTe[] {
+function gopFbKhongTrung(danhSachs: MucFanpageThucTe[][], gioiHan = 12): MucFanpageThucTe[] {
   const kq: MucFanpageThucTe[] = [];
   const daCo = new Set<string>();
-  for (const item of [...uuTien, ...boSung]) {
-    if (!kiemTraFanpageKhongLoDanhTinh(item)) continue;
-    const khoa = `${item.hienThiKhach}|${item.hanhDong}`;
-    if (daCo.has(khoa)) continue;
-    daCo.add(khoa);
-    kq.push(item);
-    if (kq.length >= gioiHan) break;
+  for (const ds of danhSachs) {
+    for (const item of ds) {
+      if (!kiemTraFanpageKhongLoDanhTinh(item)) continue;
+      const khoa = `${item.hienThiKhach}|${item.hanhDong}`;
+      if (daCo.has(khoa)) continue;
+      daCo.add(khoa);
+      kq.push(item);
+      if (kq.length >= gioiHan) return kq;
+    }
   }
   return kq;
 }
@@ -114,7 +138,7 @@ export const onRequestGet = async ({ request, env }: { request?: Request; env: E
     forceRefresh = true;
   }
 
-  const cacheKey = new Request(new URL('/api/don-thuc-te?cache=k1-v2', url.origin));
+  const cacheKey = new Request(new URL('/api/don-thuc-te?cache=k1-v3', url.origin));
   if (!lamMoi && typeof caches !== 'undefined') {
     try {
       const cached = await caches.default.match(cacheKey);
@@ -133,14 +157,19 @@ export const onRequestGet = async ({ request, env }: { request?: Request; env: E
           ten: String(p?.ten ?? ''),
           url: String(p?.url ?? '/tim-kiem'),
           giaBan: Number(p?.gia ?? 0),
-          anh: Array.isArray(p?.anh) ? p.anh : (p?.anh ? [String(p.anh)] : []),
-          bienThe: Array.isArray(p?.bienThe) ? p.bienThe : [],
+          anh: chuanHoaMangAnh(p?.anh),
+          bienThe: Array.isArray(p?.bienThe)
+            ? p.bienThe.map((b: any) => ({
+                mau: String(b?.mau ?? ''),
+                anh: chuanHoaMangAnh(b?.anh),
+              }))
+            : [],
         }));
       }
     }
   } catch {}
 
-  // 1) Đơn hàng thật: tuyển chọn (KV/JSON) + Pancake POS live (ẩn danh Kiểu 1)
+  // 1) Đơn hàng thật: tuyển chọn (KV/JSON) + Pancake POS live (ẩn danh Kiểu 1, không trả thời gian)
   const kvTuyenChon = await docJSON<DonThoDauVao[]>(env.DON_KV, KEY_TUYEN_CHON_KV);
   const tuyenChonJson = chuanHoaDanhSachTuyenChon((duLieuTuyenChon as any)?.danhSach, danhSachSp);
   const tuyenChonKv = chuanHoaDanhSachTuyenChon(kvTuyenChon, danhSachSp);
@@ -170,43 +199,108 @@ export const onRequestGet = async ({ request, env }: { request?: Request; env: E
   if (uuTienDon.length && pancakeList.length) nguon = 'ket-hop';
   else if (pancakeList.length) nguon = 'pancake';
 
-  // 2) Người đã thích / theo dõi Fanpage: tuyển chọn (KV/JSON) + Pancake Pages API (ẩn danh Kiểu 1, KHÔNG có thời gian)
+  // 2) Tương tác Fanpage thật: tuyển chọn (KV/JSON) + Meta Graph (like/comment) + Pancake Pages (comment/share/like/follow)
   const kvFbTuyenChon = await docJSON<FanPageThoDauVao[]>(env.DON_KV, KEY_FB_TUYEN_CHON_KV);
   const fbJson = chuanHoaDanhSachFb((duLieuFbTuyenChon as any)?.danhSach);
   const fbKv = chuanHoaDanhSachFb(kvFbTuyenChon);
-  const uuTienFb = gopFbKhongTrung(fbKv, fbJson, 10);
 
-  let pancakePagesList: MucFanpageThucTe[] = [];
+  let fbLiveList: MucFanpageThucTe[] = [];
+  let thongKeFanpage: ThongKeFanpage | null = null;
+  let thongKeBaiViet: ThongKeBaiVietMeta | null = null;
+
   const cachedFbKv = !forceRefresh
     ? await docJSON<{ luc?: number; danhSach?: MucFanpageThucTe[] }>(env.DON_KV, KEY_FB_CACHE_KV)
     : null;
-
-  if (cachedFbKv?.danhSach && Array.isArray(cachedFbKv.danhSach) && Date.now() - Number(cachedFbKv.luc ?? 0) < TTL_FB_MS) {
-    pancakePagesList = cachedFbKv.danhSach.filter(kiemTraFanpageKhongLoDanhTinh);
-  } else if (env.PANCAKE_PAGE_ID && env.PANCAKE_PAGE_ACCESS_TOKEN) {
-    const kqFb = await layTuongTacPancakePages(env, 8);
-    if (kqFb.ok) {
-      pancakePagesList = kqFb.danhSach;
-      await ghiJSON(env.DON_KV, KEY_FB_CACHE_KV, { luc: Date.now(), danhSach: pancakePagesList }, 1200);
-    }
-  }
-
-  const danhSachFanpage = gopFbKhongTrung(uuTienFb, pancakePagesList, 10);
-
-  // 3) Tổng lượt thích / theo dõi thực tế từ Meta Graph API (chỉ khi có FB_PAGE_ID + FB_PAGE_ACCESS_TOKEN)
-  let thongKeFanpage: ThongKeFanpage | null = null;
   const cachedThongKe = !forceRefresh
-    ? await docJSON<{ luc?: number; thongKe?: ThongKeFanpage }>(env.DON_KV, KEY_FB_THONG_KE_KV)
+    ? await docJSON<CacheFbThongKe>(env.DON_KV, KEY_FB_THONG_KE_KV)
     : null;
-  if (cachedThongKe?.thongKe && Date.now() - Number(cachedThongKe.luc ?? 0) < TTL_FB_MS) {
-    thongKeFanpage = cachedThongKe.thongKe;
-  } else if (env.FB_PAGE_ID && env.FB_PAGE_ACCESS_TOKEN) {
-    const kqTk = await layThongKeFanpageMeta(env);
-    if (kqTk.ok) {
-      thongKeFanpage = kqTk.thongKe;
-      await ghiJSON(env.DON_KV, KEY_FB_THONG_KE_KV, { luc: Date.now(), thongKe: thongKeFanpage }, 1800);
+
+  const fbCacheConHan = Boolean(cachedFbKv && Date.now() - Number(cachedFbKv.luc ?? 0) < TTL_FB_MS);
+  const tkCacheConHan = Boolean(cachedThongKe && Date.now() - Number(cachedThongKe.luc ?? 0) < TTL_FB_MS);
+
+  if (fbCacheConHan && tkCacheConHan) {
+    fbLiveList = Array.isArray(cachedFbKv?.danhSach)
+      ? cachedFbKv.danhSach.filter(kiemTraFanpageKhongLoDanhTinh)
+      : [];
+    thongKeFanpage = cachedThongKe?.thongKe ?? null;
+    thongKeBaiViet = cachedThongKe?.thongKeBaiViet ?? null;
+  } else {
+    const metaList: MucFanpageThucTe[] = [];
+    const pancakePagesList: MucFanpageThucTe[] = [];
+    let tenTrang: string | undefined;
+
+    if (env.FB_PAGE_ID && env.FB_PAGE_ACCESS_TOKEN) {
+      const kqTk = await layThongKeFanpageMeta(env);
+      if (kqTk.ok) {
+        thongKeFanpage = kqTk.thongKe;
+        tenTrang = kqTk.tenTrang;
+      } else if (cachedThongKe?.thongKe) {
+        thongKeFanpage = cachedThongKe.thongKe;
+      }
+
+      const kqBaiViet = await layTuongTacBaiVietMeta(env, 12, tenTrang);
+      if (kqBaiViet.ok) {
+        metaList.push(...kqBaiViet.danhSach);
+        thongKeBaiViet = kqBaiViet.thongKeBaiViet;
+      } else if (cachedThongKe?.thongKeBaiViet) {
+        thongKeBaiViet = cachedThongKe.thongKeBaiViet;
+      }
+    }
+
+    if (env.PANCAKE_PAGE_ID && env.PANCAKE_PAGE_ACCESS_TOKEN) {
+      const kqPages = await layTuongTacPancakePages(env, 8);
+      if (kqPages.ok) {
+        pancakePagesList.push(...kqPages.danhSach);
+      }
+    }
+
+    fbLiveList = gopFbKhongTrung([metaList, pancakePagesList], 12);
+    if (!fbLiveList.length && Array.isArray(cachedFbKv?.danhSach)) {
+      fbLiveList = cachedFbKv.danhSach.filter(kiemTraFanpageKhongLoDanhTinh);
+    }
+
+    const lucNow = Date.now();
+    if (env.FB_PAGE_ID || env.PANCAKE_PAGE_ID) {
+      await ghiJSON(env.DON_KV, KEY_FB_CACHE_KV, { luc: lucNow, danhSach: fbLiveList }, 3600);
+      await ghiJSON(env.DON_KV, KEY_FB_THONG_KE_KV, {
+        luc: lucNow,
+        thongKe: thongKeFanpage,
+        thongKeBaiViet,
+      }, 3600);
     }
   }
+
+  const danhSachFanpage = gopFbKhongTrung([fbKv, fbJson, fbLiveList], 12);
+
+  // 3) Bộ đếm tổng: soNguoiDaMua (Pancake POS, cache 30 phút) + soLuotThich + soBinhLuan + soChiaSe
+  let soNguoiDaMua = danhSach.length;
+  const cachedTongMua = await docJSON<{ luc?: number; soNguoiDaMua?: number }>(env.DON_KV, KEY_TONG_MUA_KV);
+  const tongMuaConHan = !forceRefresh
+    && cachedTongMua != null
+    && Number.isFinite(Number(cachedTongMua.soNguoiDaMua))
+    && Date.now() - Number(cachedTongMua.luc ?? 0) < TTL_TONG_MUA_MS;
+
+  if (tongMuaConHan) {
+    soNguoiDaMua = Math.max(0, Math.floor(Number(cachedTongMua!.soNguoiDaMua)));
+  } else if (env.PANCAKE_API_KEY && env.PANCAKE_SHOP_ID) {
+    const kqDem = await demSoNguoiDaMuaPancake(env, 10);
+    if (kqDem.ok) {
+      soNguoiDaMua = kqDem.soNguoiDaMua;
+      await ghiJSON(env.DON_KV, KEY_TONG_MUA_KV, { luc: Date.now(), soNguoiDaMua }, 86_400);
+    } else if (cachedTongMua != null && Number.isFinite(Number(cachedTongMua.soNguoiDaMua))) {
+      soNguoiDaMua = Math.max(0, Math.floor(Number(cachedTongMua.soNguoiDaMua)));
+    }
+  }
+
+  const soLuotThich = (thongKeFanpage?.soThich ?? 0) + (thongKeBaiViet?.soReactionBaiViet ?? 0);
+  const soBinhLuan = thongKeBaiViet?.soBinhLuan ?? 0;
+  const soChiaSe = thongKeBaiViet?.soChiaSe ?? 0;
+  const thongKe = taoThongKeFeed({
+    daMua: soNguoiDaMua,
+    thich: soLuotThich,
+    binhLuan: soBinhLuan,
+    chiaSe: soChiaSe,
+  });
 
   const feedHopNhat = tronXenKeDonVaFanpage(danhSach, danhSachFanpage, 15);
 
@@ -215,6 +309,7 @@ export const onRequestGet = async ({ request, env }: { request?: Request; env: E
     quyTacAnDanh: 'kieu-1',
     nguon,
     capNhatLuc,
+    thongKe,
     thongKeFanpage,
     danhSach,
     danhSachFanpage,

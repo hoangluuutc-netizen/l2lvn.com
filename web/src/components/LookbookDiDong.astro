@@ -9,12 +9,15 @@ interface Props {
   feedHopNhat?: MucFeedHopNhat[];
 }
 const { viTri, lookbook = [], feedHopNhat = [] } = Astro.props;
-const mucDau = feedHopNhat[0];
-const dongTickerDau = mucDau
-  ? (mucDau.loai === 'fanpage'
-    ? `${mucDau.hienThiKhach} · ${mucDau.nhanHanhDong}`
-    : `${mucDau.hienThiKhach} · ${mucDau.tenSanPham} (${mucDau.trangThaiNhan})`)
-  : 'Đơn hàng thật & Cộng đồng L&L ẩn danh Kiểu 1 · Kiểm hàng COD';
+const anhHopLe = (src: string | undefined) => Boolean(src && src.length > 1 && src.startsWith('/'));
+const dongMacDinh = [
+  'Đơn hàng thật & Cộng đồng L&L ẩn danh Kiểu 1 · Kiểm hàng COD',
+  'Miễn phí giao hàng toàn quốc · Giao hỏa tốc nội thành Hà Nội',
+  'Bảo hành 12 tháng đồng nhất cho các dòng đồ da L&L',
+];
+const iconFb = (hanhDong: string) =>
+  hanhDong === 'like' ? '♥' : hanhDong === 'comment' ? '💬' : hanhDong === 'share' ? '↗' : '✓';
+const thoiLuongTicker = `${Math.max(22, (feedHopNhat.length || dongMacDinh.length) * 6)}s`;
 ---
 
 {viTri === 'story-bar' && lookbook.length > 0 && (
@@ -83,12 +86,60 @@ const dongTickerDau = mucDau
         data-mo-sheet-don
         aria-haspopup="dialog"
         aria-controls="ll-sheet-don-thuc-te"
-        class="flex min-h-11 w-full items-center justify-between gap-2.5 border border-trang/25 bg-white/[0.03] px-3 py-1.5 text-left transition active:scale-[0.99] hover:border-[#F2CE74]/60"
+        class="flex min-h-11 w-full items-center justify-between gap-2.5 overflow-hidden border border-trang/25 bg-white/[0.03] px-3 py-1.5 text-left transition active:scale-[0.99] hover:border-[#F2CE74]/60"
       >
-        <span class="flex min-w-0 flex-1 items-center gap-2">
+        <span class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
           <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" aria-hidden="true"></span>
-          <span data-ticker-chu class="truncate text-xs leading-snug text-[#EFE8DC]">
-            {dongTickerDau}
+          <span class="ll-ticker-viewport min-w-0 flex-1 overflow-hidden">
+            <span
+              data-ticker-track
+              class="ll-ticker-track inline-flex w-max items-center whitespace-nowrap text-xs leading-snug text-[#EFE8DC]"
+              style={`--ll-ticker-dur: ${thoiLuongTicker};`}
+            >
+              {[0, 1].map((banSao) => (
+                <span
+                  class:list={['inline-flex shrink-0 items-center gap-5 pr-5', banSao === 1 && 'll-ticker-ban-sao']}
+                  aria-hidden={banSao === 1 ? 'true' : undefined}
+                >
+                  {feedHopNhat.length > 0 ? (
+                    feedHopNhat.map((muc) => (
+                      muc.loai === 'fanpage' ? (
+                        <span class="inline-flex items-center gap-1.5">
+                          <span class="text-[#F2CE74]" aria-hidden="true">{iconFb(muc.hanhDong)}</span>
+                          <strong class="font-semibold text-[#F2CE74]">{muc.hienThiKhach}</strong>
+                          <span>{muc.nhanHanhDong}</span>
+                          <span class="pl-2 text-trang/50" aria-hidden="true">✦</span>
+                        </span>
+                      ) : (
+                        <span class="inline-flex items-center gap-1.5">
+                          {anhHopLe(muc.anh) && (
+                            <img
+                              src={muc.anh}
+                              {...thuocTinhAnh(muc.anh, 40, 40, '20px')}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              class="h-5 w-5 shrink-0 border border-trang/35 bg-dasam object-cover"
+                            />
+                          )}
+                          <strong class="font-semibold text-[#F2CE74]">{muc.hienThiKhach}</strong>
+                          <span>· {muc.tenSanPham}{muc.mau ? ` (${muc.mau})` : ''}</span>
+                          <span class="text-emerald-300">· {muc.trangThaiNhan}</span>
+                          <span class="pl-2 text-trang/50" aria-hidden="true">✦</span>
+                        </span>
+                      )
+                    ))
+                  ) : (
+                    dongMacDinh.map((cau) => (
+                      <span class="inline-flex items-center gap-2">
+                        <span>{cau}</span>
+                        <span class="pl-2 text-trang/50" aria-hidden="true">✦</span>
+                      </span>
+                    ))
+                  )}
+                </span>
+              ))}
+            </span>
           </span>
         </span>
         <span class="shrink-0 whitespace-nowrap text-[11px] font-semibold text-[#F2CE74]">
