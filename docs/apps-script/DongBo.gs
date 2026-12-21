@@ -188,7 +188,9 @@ function llm20UnitPrice(item) { return Number((item.variation_info || {}).retail
 function llm20OrderAmount(order) {
   var status = Number(order.status); if ([4,5,6,7].indexOf(status) >= 0) return 0;
   var gross=llm20Items(order).reduce(function(sum, x) { return sum + Math.max(0, llm20Qty(x) - (status === 15 ? llm20Returned(x) : 0)) * llm20UnitPrice(x); }, 0);
-  return Math.max(0,gross-(Number(order.total_discount)||0));
+  var giamTheoDong=llm20Items(order).reduce(function(sum, x) { return sum + Math.max(0, Number(x.discount_each_product)||0) * llm20Qty(x); }, 0);
+  var giam=Math.max(0, Number(order.total_discount)||0, giamTheoDong);
+  return Math.max(0,gross-giam);
 }
 function llm20ReceivedAt(order) {
   var history = Array.isArray(order.status_history) ? order.status_history : [];
