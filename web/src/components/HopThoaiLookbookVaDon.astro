@@ -699,13 +699,7 @@ const iconFb = (hanhDong: string) =>
 
   let chuKyFeedDaVe = '';
   const capNhatFeed = (dsMoi: MucFeedClient[], thongKe?: ThongKeClient | null) => {
-    const tongSo = Number(thongKe?.tong);
-    const demEl = document.querySelector<HTMLElement>('[data-feed-dem]');
-    const demPhuEl = document.querySelector<HTMLElement>('[data-feed-dem-phu]');
-    if (thongKe != null && Number.isFinite(tongSo) && tongSo > 0) {
-      if (demEl) demEl.textContent = Math.floor(tongSo).toLocaleString('vi-VN');
-      if (demPhuEl) demPhuEl.textContent = 'người đã mua & tương tác';
-    }
+    void thongKe; // Bộ đếm đã thay bằng đồ thị tượng trưng (21/12/2026), không hiện số.
 
     if (!dsMoi.length) return;
     feedHopNhat = dsMoi;
