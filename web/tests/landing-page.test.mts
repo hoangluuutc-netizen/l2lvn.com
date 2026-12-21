@@ -111,6 +111,23 @@ describe('Landing Page Hướng C (VD-NM)', () => {
     assert.ok(vnSbHead.includes("fbq('track','PageView')"), 'vi-ngang-slim-bifold thiếu fbq track PageView');
     assert.ok(vnSbHead.includes('https://www.facebook.com/tr?id=1190719283450945'), 'vi-ngang-slim-bifold thiếu thẻ noscript 1190719283450945');
     assert.ok(!vnSbHead.includes('2042895606402843'), 'vi-ngang-slim-bifold không được lẫn Pixel 2042895606402843');
+
+    // Xác nhận LP Ví Đứng Slim Vertical (VD-SV) có nội dung, màu mặc định, ảnh Navy và Pixel riêng.
+    const vdSv = LANDING_PAGES.find((x) => x.slug === 'vi-dung-slim-vertical')!;
+    const vdSvSp = laySanPham().find((s) => s.sku === 'VD-SV')!;
+    const vdSvFile = path.join(dist, 'mua', 'vi-dung-slim-vertical.html');
+    assert.ok(fs.existsSync(vdSvFile), 'thiếu dist/mua/vi-dung-slim-vertical.html');
+    const vdSvHtml = fs.readFileSync(vdSvFile, 'utf8');
+    const vdSvHead = vdSvHtml.match(/<head[\s\S]*?<\/head>/)?.[0] ?? '';
+    const vdSvMain = vdSvHtml.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
+    assert.ok(vdSvHead.includes("fbq('init','1190719283450945')"), 'vi-dung-slim-vertical thiếu fbq init Pixel');
+    assert.ok(vdSvHead.includes("fbq('track','PageView')"), 'vi-dung-slim-vertical thiếu fbq track PageView');
+    assert.ok(vdSvHead.includes('https://www.facebook.com/tr?id=1190719283450945'), 'vi-dung-slim-vertical thiếu Pixel noscript');
+    assert.ok(vdSvMain.includes('Da Nappa'), 'thiếu tên Da Nappa');
+    assert.ok(vdSvMain.includes(giaVN(vdSvSp.giaBan)), 'thiếu giá VD-SV từ CSV');
+    assert.match(vdSvMain, /name="mau"[^>]*value="Xanh Navy"[^>]*checked|checked[^>]*name="mau"[^>]*value="Xanh Navy"/, 'màu mặc định phải là Xanh Navy');
+    assert.ok(vdSvMain.includes('vd-sv-xanh-navy-1.webp'), 'ảnh đầu phải thuộc bộ ảnh Xanh Navy thật');
+    assert.doesNotMatch(vdSvMain, /100%|tốt nhất|số 1|cao cấp nhất|rẻ nhất|bền vĩnh viễn/i);
   });
 });
 
