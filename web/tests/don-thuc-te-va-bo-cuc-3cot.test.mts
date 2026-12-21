@@ -16,6 +16,39 @@ import {
 import { taoDanhSachLookbook } from '../src/lib/lookbook.ts';
 import { laySanPham } from '../src/lib/san-pham.ts';
 import { onRequestGet as getDonThucTe } from '../functions/api/don-thuc-te.ts';
+import { demSoNguoiDaMuaPancake, taoThongKeFeed } from '../lib-server/thong-ke-feed.ts';
+import {
+  layThongKeFanpageMeta,
+  layTuongTacBaiVietMeta,
+  layTuongTacPancakePages,
+} from '../lib-server/facebook-feed.ts';
+
+function taoDuLieuSpJsonThucTe() {
+  // Mô phỏng đúng hình dạng /du-lieu-sp.json lúc build (anh và bienThe[i].anh là string | null, không phải mảng)
+  return laySanPham().map((s) => ({
+    sku: s.sku,
+    ten: s.ten,
+    gia: s.giaBan,
+    giaGoc: s.giaGoc,
+    mau: s.mau,
+    tonKho: s.tonKho,
+    url: s.url,
+    anh: s.anh[0] ?? null,
+    bienThe: s.bienThe.map((b) => ({
+      mau: b.mau,
+      maMau: b.maMau,
+      tonKho: b.tonKho,
+      anh: b.anh[0] ?? null,
+    })),
+  }));
+}
+
+function kiemTraTepAnhTonTai(duongDanAnh: string) {
+  assert.notEqual(duongDanAnh, '/', 'ảnh sản phẩm không bao giờ được là "/"');
+  assert.match(duongDanAnh, /^\/anh-sp\/.+\.(webp|jpg|jpeg|png)$/i, `ảnh phải trỏ về /anh-sp/: ${duongDanAnh}`);
+  const tepPublic = path.join(process.cwd(), 'public', duongDanAnh.replace(/^\//, ''));
+  assert.equal(fs.existsSync(tepPublic), true, `tệp ảnh phải tồn tại trong public: ${tepPublic}`);
+}
 
 describe('Ẩn danh đơn hàng thật Kiểu 1 (don-thuc-te.ts)', () => {
   test('anDanhTenKieu1 chỉ giữ chữ cái đầu tiếng Việt và loại sạch SĐT/ký tự lạ', () => {
@@ -42,7 +75,7 @@ describe('Ẩn danh đơn hàng thật Kiểu 1 (don-thuc-te.ts)', () => {
     assert.equal(lamSachGhiChuAnToan('Da mềm mịn, đóng hộp rất chỉn chu.'), 'Da mềm mịn, đóng hộp rất chỉn chu.');
   });
 
-  test('anDanhDonHangKieu1 loại đơn hủy/hoàn/chưa duyệt và bảo đảm không lọt PII', () => {
+  test('anDanhDonHangKieu1 loại đơn hủy/hoàn/chưa duyệt, không trả thoiGian* và lấy đúng ảnh màu có thật', () => {
     const dsSp = laySanPham();
     assert.equal(
       anDanhDonHangKieu1({ hoTen: 'Lê Huy Thành', diaChi: 'Hà Nội', sku: 'VD-NM', trangThai: 6 }, dsSp),
@@ -68,9 +101,10 @@ describe('Ẩn danh đơn hàng thật Kiểu 1 (don-thuc-te.ts)', () => {
       mau: 'Xanh Navy',
       trangThai: 3,
       thoiGianIso: '2026-12-19T06:00:00.000Z',
+      thoiGianHienThi: '2 giờ trước',
       nhanXetDaDuyet: 'Nhận ví rất ưng tay, hộp quà đẹp.',
       daDuyet: true,
-    }, dsSp, new Date('2026-12-19T08:00:00.000Z'));
+    }, dsSp);
 
     assert.ok(muc);
     assert.equal(muc.hienThiKhach, 'Anh L.H.T. (Hà Nội)');
@@ -78,10 +112,29 @@ describe('Ẩn danh đơn hàng thật Kiểu 1 (don-thuc-te.ts)', () => {
     assert.equal(muc.tinhThanh, 'Hà Nội');
     assert.equal(muc.trangThaiNhan, 'Đã nhận hàng');
     assert.equal(muc.sku, 'VD-NM');
+    assert.equal('thoiGianIso' in muc, false, 'không trả thoiGianIso ra ngoài');
+    assert.equal('thoiGianHienThi' in muc, false, 'không trả thoiGianHienThi ra ngoài');
+    kiemTraTepAnhTonTai(muc.anh);
     assert.equal(kiemTraKhongLoDanhTinh(muc), true);
 
+    // Kể cả khi truyền hình dạng du-lieu-sp.json (anh là string) vẫn không bao giờ ra "/"
+    const mucTuString = anDanhDonHangKieu1(
+      { id: 'ORD-992', hoTen: 'Trần Văn Nam', diaChi: 'Đà Nẵng', sku: 'VD-NM', mau: 'Nâu bò', trangThai: 2 },
+      taoDuLieuSpJsonThucTe(),
+    );
+    assert.ok(mucTuString);
+    kiemTraTepAnhTonTai(mucTuString.anh);
+
+    // Thiếu màu hoặc màu không khớp -> fallback ảnh đầu của sản phẩm
+    const mucFallback = anDanhDonHangKieu1(
+      { id: 'ORD-993', hoTen: 'Đỗ Đức Mạnh', diaChi: 'TP.HCM', sku: 'VD-NM', mau: 'Màu lạ', trangThai: 1 },
+      taoDuLieuSpJsonThucTe(),
+    );
+    assert.ok(mucFallback);
+    kiemTraTepAnhTonTai(mucFallback.anh);
+
     const raw = JSON.stringify(muc);
-    assert.doesNotMatch(raw, /Thành|Láng Hạ|Đống Đa|Ngõ 20/);
+    assert.doesNotMatch(raw, /Thành|Láng Hạ|Đống Đa|Ngõ 20|thoiGian/);
   });
 
   test('docDonPancakeTho không bao giờ lấy ghi chú giao hàng thô của khách', () => {
@@ -105,26 +158,81 @@ describe('Ẩn danh đơn hàng thật Kiểu 1 (don-thuc-te.ts)', () => {
     assert.equal(tho.sku, 'VN-SB');
     assert.equal(tho.mau, 'Đen');
   });
+
+  test('tronXenKeDonVaFanpage trộn 2:1 và luân phiên hành động like -> comment -> share -> follow', () => {
+    const dsSp = laySanPham();
+    const dons = [
+      anDanhDonHangKieu1({ id: 1, hoTen: 'Lê Huy Thành', diaChi: 'Hà Nội', sku: 'VD-NM' }, dsSp)!,
+      anDanhDonHangKieu1({ id: 2, hoTen: 'Trần Văn Nam', diaChi: 'Đà Nẵng', sku: 'VD-SV' }, dsSp)!,
+      anDanhDonHangKieu1({ id: 3, hoTen: 'Đỗ Đức Mạnh', diaChi: 'TP.HCM', sku: 'VN-SB' }, dsSp)!,
+      anDanhDonHangKieu1({ id: 4, hoTen: 'Bùi Quốc Bảo', diaChi: 'Hải Phòng', sku: 'VD-NM' }, dsSp)!,
+      anDanhDonHangKieu1({ id: 5, hoTen: 'Ngô Minh Quân', diaChi: 'Cần Thơ', sku: 'VD-SV' }, dsSp)!,
+      anDanhDonHangKieu1({ id: 6, hoTen: 'Phạm Thị Mai', diaChi: 'Huế', sku: 'VNU.D01' }, dsSp)!,
+    ];
+
+    const fbLike1 = anDanhNguoiTheoDoiFbKieu1({ hoTen: 'Nguyễn Hoàng Anh', hanhDong: 'like' })!;
+    const fbLike2 = anDanhNguoiTheoDoiFbKieu1({ hoTen: 'Vũ Minh Đức', hanhDong: 'like' })!;
+    const fbCmt = anDanhNguoiTheoDoiFbKieu1({ hoTen: 'Trần Thị Hoa', hanhDong: 'comment' })!;
+    const fbShare = anDanhNguoiTheoDoiFbKieu1({ hoTen: 'Lê Quang Hải', hanhDong: 'share' })!;
+    const fbFollow = anDanhNguoiTheoDoiFbKieu1({ hoTen: 'Phạm Thị Lan', hanhDong: 'follow' })!;
+
+    assert.equal(fbLike1.nhanHanhDong, 'đã thích bài viết của L&L');
+    assert.equal(fbCmt.nhanHanhDong, 'đã bình luận trên Fanpage');
+    assert.equal(fbShare.nhanHanhDong, 'đã chia sẻ bài viết');
+    assert.equal(fbFollow.nhanHanhDong, 'đã theo dõi Fanpage');
+
+    const tron = tronXenKeDonVaFanpage(dons, [fbLike1, fbLike2, fbCmt, fbShare, fbFollow], 15);
+    assert.deepEqual(
+      tron.map((x) => (x.loai === 'fanpage' ? `fb:${x.hanhDong}` : 'don')),
+      ['don', 'don', 'fb:like', 'don', 'don', 'fb:comment', 'don', 'don', 'fb:share', 'fb:follow', 'fb:like'],
+    );
+
+    // Không có dữ liệu Facebook thì chỉ trả đơn, tuyệt đối không chèn mục giả
+    const chiDon = tronXenKeDonVaFanpage(dons.slice(0, 3), [], 10);
+    assert.equal(chiDon.every((x) => x.loai === 'don-hang'), true);
+    assert.equal(chiDon.length, 3);
+  });
 });
 
-describe('API GET /api/don-thuc-te (ẩn danh máy chủ + lọc nhãn tuyển chọn)', () => {
-  test('lọc đơn Pancake theo PANCAKE_FEED_TAG, loại đơn hủy và ẩn danh Kiểu 1 trước khi cache KV', async () => {
+describe('Thống kê số người đã mua & API GET /api/don-thuc-te', () => {
+  test('demSoNguoiDaMuaPancake gộp trùng theo SĐT, loại đơn hủy/hoàn 4-7 & 15 và không lộ SĐT', async () => {
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = (async () => new Response(JSON.stringify({
+      data: [
+        { id: 1, status: 3, bill_phone_number: '0912 345 678' },
+        { id: 2, status: 2, bill_phone_number: '+84912345678' }, // trùng khách 1
+        { id: 3, status: 1, shipping_address: { phone_number: '0988111222' } }, // khách 2
+        { id: 4, status: 6, bill_phone_number: '0900000001' }, // hủy -> loại
+        { id: 5, status: 4, bill_phone_number: '0900000002' }, // loại
+        { id: 6, status: 5, bill_phone_number: '0900000003' }, // loại
+        { id: 7, status: 7, bill_phone_number: '0900000004' }, // hoàn -> loại
+        { id: 8, status: 15, bill_phone_number: '0900000005' }, // loại
+      ],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } })) as typeof fetch;
+
+    try {
+      const kq = await demSoNguoiDaMuaPancake({ PANCAKE_API_KEY: 'k', PANCAKE_SHOP_ID: '123' });
+      assert.deepEqual(kq, { ok: true, soNguoiDaMua: 2 });
+      assert.deepEqual(
+        taoThongKeFeed({ daMua: 2, thich: 100, binhLuan: 15, chiaSe: 5 }),
+        { tong: 122, daMua: 2, thich: 100, binhLuan: 15, chiaSe: 5 },
+      );
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  test('API /api/don-thuc-te với hình dạng du-lieu-sp.json thực tế: ảnh hợp lệ (khác "/"), không thoiGian*, không có FB thì không mục fanpage', async () => {
     const kvStore = new Map<string, string>();
     const kv = {
       async get(k: string, type?: 'json') {
         const v = kvStore.get(k);
-        if (v == null) return null;
-        return type === 'json' ? JSON.parse(v) : v;
+        return v == null ? null : (type === 'json' ? JSON.parse(v) : v);
       },
-      async put(k: string, v: string) {
-        kvStore.set(k, v);
-      },
+      async put(k: string, v: string) { kvStore.set(k, v); },
     };
 
-    const spJson = laySanPham().map((s) => ({
-      sku: s.sku, ten: s.ten, url: s.url, gia: s.giaBan, anh: s.anh, bienThe: s.bienThe,
-    }));
-
+    const spJson = taoDuLieuSpJsonThucTe();
     const origFetch = globalThis.fetch;
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const u = String(input);
@@ -150,6 +258,7 @@ describe('API GET /api/don-thuc-te (ẩn danh máy chủ + lọc nhãn tuyển c
               status: 3,
               tags: [{ name: 'KhongHienThi' }],
               bill_full_name: 'Hoàng Văn Bình',
+              bill_phone_number: '0977111222',
               shipping_address: { full_address: 'Quận 1, TP. Hồ Chí Minh' },
               items: [{ variation_info: { display_id: 'VD-NM|Đen|MAC-DINH', name: 'Ví Nguyên Miếng' } }],
             },
@@ -158,6 +267,7 @@ describe('API GET /api/don-thuc-te (ẩn danh máy chủ + lọc nhãn tuyển c
               status: 6,
               tags: [{ name: 'TuyenChonWeb' }],
               bill_full_name: 'Đỗ Tuấn Anh',
+              bill_phone_number: '0966111222',
               shipping_address: { full_address: 'Đà Nẵng' },
               items: [{ variation_info: { display_id: 'VD-NM|Đen|MAC-DINH', name: 'Ví Nguyên Miếng' } }],
             },
@@ -180,46 +290,32 @@ describe('API GET /api/don-thuc-te (ẩn danh máy chủ + lọc nhãn tuyển c
       assert.equal(res.status, 200);
       const bodyText = await res.text();
       const body = JSON.parse(bodyText);
+
       assert.equal(body.ok, true);
-      assert.equal(body.quyTacAnDanh, 'kieu-1');
       assert.equal(body.danhSach.length, 1);
       assert.equal(body.danhSach[0].hienThiKhach, 'Anh P.Q.M. (Hà Nội)');
       assert.equal(body.danhSach[0].sku, 'VD-SV');
-      assert.equal(body.danhSach[0].nhanXetDaDuyet, '');
+      kiemTraTepAnhTonTai(body.danhSach[0].anh);
 
-      // Không được có bất kỳ thông tin nhạy cảm nào trong cả response lẫn cache KV
-      const tatCaDuLieu = bodyText + (kvStore.get('feed:don_thuc_te_kieu1') ?? '');
-      assert.doesNotMatch(tatCaDuLieu, /Phạm Quang Minh|0988777666|Cầu Giấy|Hoàng Văn Bình|Đỗ Tuấn Anh/);
+      // Không có trường thoiGian* nào trong JSON trả ra
+      assert.doesNotMatch(bodyText, /"thoiGian/);
+
+      // Không có token Facebook -> không có mục fanpage giả
+      assert.deepEqual(body.danhSachFanpage, []);
+      assert.equal(body.feedHopNhat.every((x: any) => x.loai === 'don-hang'), true);
+
+      // Bộ đếm tổng: 2 khách hợp lệ trên Pancake (id 501 và 502; 503 bị hủy), 0 FB
+      assert.deepEqual(body.thongKe, { tong: 2, daMua: 2, thich: 0, binhLuan: 0, chiaSe: 0 });
+
+      // Không lộ PII trong cả response lẫn KV
+      const tatCaDuLieu = bodyText + [...kvStore.values()].join(' ');
+      assert.doesNotMatch(tatCaDuLieu, /Phạm Quang Minh|0988777666|0977111222|Cầu Giấy|Hoàng Văn Bình|Đỗ Tuấn Anh/);
     } finally {
       globalThis.fetch = origFetch;
     }
   });
 
-  test('ẩn danh người Like/Follow Fanpage Kiểu 1, tuyệt đối không có thời gian và trộn 2:1 với đơn Pancake', async () => {
-    const fbLike = anDanhNguoiTheoDoiFbKieu1({ hoTen: 'Nguyễn Hoàng Anh', hanhDong: 'like' });
-    const fbFollow = anDanhNguoiTheoDoiFbKieu1({ hoTen: 'Phạm Thị Lan', hanhDong: 'follow' });
-    assert.ok(fbLike && fbFollow);
-    assert.equal(fbLike.hienThiKhach, 'Anh N.H.A.');
-    assert.equal(fbLike.nhanHanhDong, 'Đã thích trang L&L');
-    assert.equal(fbFollow.hienThiKhach, 'Chị P.T.L.');
-    assert.equal(fbFollow.nhanHanhDong, 'Đã theo dõi trang L&L');
-    assert.equal('thoiGianIso' in fbLike, false, 'mục Fanpage không được chứa thoiGianIso');
-    assert.equal('thoiGianHienThi' in fbLike, false, 'mục Fanpage không được chứa thoiGianHienThi');
-    assert.equal(kiemTraFanpageKhongLoDanhTinh(fbLike), true);
-    assert.equal(anDanhNguoiTheoDoiFbKieu1({ hoTen: 'Lê Minh', daDuyet: false }), null);
-
-    // Kiểm tra trộn xen kẽ tỷ lệ 2 đơn : 1 Fanpage
-    const dsSp = laySanPham();
-    const d1 = anDanhDonHangKieu1({ id: 1, hoTen: 'Lê Huy Thành', diaChi: 'Hà Nội', sku: 'VD-NM' }, dsSp)!;
-    const d2 = anDanhDonHangKieu1({ id: 2, hoTen: 'Trần Văn Nam', diaChi: 'Đà Nẵng', sku: 'VD-SV' }, dsSp)!;
-    const d3 = anDanhDonHangKieu1({ id: 3, hoTen: 'Đỗ Đức Mạnh', diaChi: 'TP.HCM', sku: 'VN-SB' }, dsSp)!;
-    const tron = tronXenKeDonVaFanpage([d1, d2, d3], [fbLike, fbFollow], 10);
-    assert.deepEqual(
-      tron.map((x) => x.loai),
-      ['don-hang', 'don-hang', 'fanpage', 'don-hang', 'fanpage'],
-    );
-
-    // Kiểm tra API /api/don-thuc-te gộp Pancake POS + Pancake Pages + Meta Graph count mà không lộ PII hay thời gian Fanpage
+  test('API /api/don-thuc-te gộp Meta Graph (like/comment/shares) + Pancake Pages (comment/share), bỏ chính Fanpage, tính đúng tổng 4 thành phần', async () => {
     const kvStore = new Map<string, string>();
     const kv = {
       async get(k: string, type?: 'json') {
@@ -228,8 +324,9 @@ describe('API GET /api/don-thuc-te (ẩn danh máy chủ + lọc nhãn tuyển c
       },
       async put(k: string, v: string) { kvStore.set(k, v); },
     };
-    const spJson = dsSp.map((s) => ({ sku: s.sku, ten: s.ten, url: s.url, gia: s.giaBan, anh: s.anh, bienThe: s.bienThe }));
+    const spJson = taoDuLieuSpJsonThucTe();
     const origFetch = globalThis.fetch;
+
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const u = String(input);
       if (u.endsWith('/du-lieu-sp.json')) {
@@ -237,37 +334,76 @@ describe('API GET /api/don-thuc-te (ẩn danh máy chủ + lọc nhãn tuyển c
       }
       if (u.includes('pos.pages.fm') && u.includes('/orders')) {
         return new Response(JSON.stringify({
-          data: [{
-            id: 701, status: 3, bill_full_name: 'Vũ Quang Khải',
-            shipping_address: { full_address: 'Quận 3, TP. Hồ Chí Minh' },
-            items: [{ variation_info: { display_id: 'VN-SB|Đen|MAC-DINH', name: 'Ví Ngang Slim Bifold' } }],
-            updated_at: '2026-12-19T07:00:00.000Z',
-          }],
+          data: [
+            {
+              id: 701,
+              status: 3,
+              bill_full_name: 'Vũ Quang Khải',
+              bill_phone_number: '0911222333',
+              shipping_address: { full_address: 'Quận 3, TP. Hồ Chí Minh' },
+              items: [{ variation_info: { display_id: 'VN-SB|Đen|MAC-DINH', name: 'Ví Ngang Slim Bifold' } }],
+            },
+            {
+              id: 702,
+              status: 2,
+              bill_full_name: 'Nguyễn Thị Thu',
+              bill_phone_number: '0911222444',
+              shipping_address: { full_address: 'Hai Bà Trưng, Hà Nội' },
+              items: [{ variation_info: { display_id: 'VD-NM|Nâu bò|MAC-DINH', name: 'Ví Nguyên Miếng' } }],
+            },
+          ],
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (u.includes('graph.facebook.com') && u.includes('/posts')) {
+        return new Response(JSON.stringify({
+          data: [
+            {
+              id: 'post1',
+              reactions: {
+                summary: { total_count: 15 },
+                data: [
+                  { id: 'fb1', name: 'L&L Luxury and Lifestyle' }, // chính Fanpage -> bỏ
+                  { id: 'u1', name: 'Nguyễn Hoàng Anh' },
+                ],
+              },
+              comments: {
+                summary: { total_count: 6 },
+                data: [
+                  { id: 'c0', from: { id: 'fb1', name: 'L&L Luxury and Lifestyle' }, message: 'Cảm ơn anh chị' }, // chính Fanpage -> bỏ
+                  { id: 'c1', from: { id: 'u2', name: 'Trần Thị Lan' }, message: 'Inbox giá ví số 0912345678' },
+                ],
+              },
+              shares: { count: 4 },
+            },
+          ],
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (u.includes('graph.facebook.com')) {
+        return new Response(JSON.stringify({
+          id: 'fb1',
+          name: 'L&L Luxury and Lifestyle',
+          fan_count: 1200,
+          followers_count: 1380,
         }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
       if (u.includes('pages.fm/api/public_api/v1') && u.includes('/conversations')) {
         return new Response(JSON.stringify({
           conversations: [
             {
-              id: 'c1',
-              from: { name: 'Ngô Minh Tuấn' },
-              tags: [{ text: 'DaTheoDoi' }],
-              snippet: 'Inbox riêng tư 0912345678',
-              updated_at: '2026-12-19T08:00:00.000Z',
+              id: 'cv1',
+              type: 'COMMENT',
+              from: { id: 'u3', name: 'Ngô Minh Tuấn' },
+              tags: [],
+              snippet: 'Bình luận riêng 0987654321',
             },
             {
-              id: 'c2',
-              from: { name: 'Bùi Thị Hằng' },
-              tags: [{ text: 'KhongChon' }],
+              id: 'cv2',
+              type: 'INBOX',
+              from: { id: 'u4', name: 'Lê Thị Hương' },
+              tags: [{ text: 'Share' }],
             },
           ],
         }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-      }
-      if (u.includes('graph.facebook.com')) {
-        return new Response(JSON.stringify({ fan_count: 1240, followers_count: 1380 }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        });
       }
       return new Response('{}', { status: 404 });
     }) as typeof fetch;
@@ -281,7 +417,6 @@ describe('API GET /api/don-thuc-te (ẩn danh máy chủ + lọc nhãn tuyển c
           PANCAKE_SHOP_ID: '101',
           PANCAKE_PAGE_ID: 'pg1',
           PANCAKE_PAGE_ACCESS_TOKEN: 'pt',
-          PANCAKE_PAGE_TAG: 'DaTheoDoi',
           FB_PAGE_ID: 'fb1',
           FB_PAGE_ACCESS_TOKEN: 'ft',
         },
@@ -289,17 +424,206 @@ describe('API GET /api/don-thuc-te (ẩn danh máy chủ + lọc nhãn tuyển c
       assert.equal(res.status, 200);
       const text = await res.text();
       const body = JSON.parse(text);
-      assert.deepEqual(body.thongKeFanpage, { soThich: 1240, soTheoDoi: 1380 });
-      assert.equal(body.danhSach.length, 1);
-      assert.equal(body.danhSachFanpage.length, 1);
-      assert.equal(body.danhSachFanpage[0].hienThiKhach, 'Anh N.M.T.');
-      assert.equal(body.danhSachFanpage[0].nhanHanhDong, 'Đã theo dõi trang L&L');
-      assert.equal('thoiGianIso' in body.danhSachFanpage[0], false);
-      assert.equal('thoiGianHienThi' in body.danhSachFanpage[0], false);
-      assert.equal(body.feedHopNhat.length, 2);
 
-      const allData = text + (kvStore.get('feed:fb_tuong_tac_kieu1') ?? '');
-      assert.doesNotMatch(allData, /Ngô Minh Tuấn|Bùi Thị Hằng|0912345678|Inbox riêng tư|Vũ Quang Khải/);
+      // Kiểm ảnh của cả 2 đơn
+      for (const don of body.danhSach) kiemTraTepAnhTonTai(don.anh);
+
+      // Kiểm bộ đếm tổng = daMua (2) + thich (1200 + 15 = 1215) + binhLuan (6) + chiaSe (4) = 1227
+      assert.deepEqual(body.thongKe, {
+        tong: 1227,
+        daMua: 2,
+        thich: 1215,
+        binhLuan: 6,
+        chiaSe: 4,
+      });
+
+      // Kiểm danh sách tương tác FB có đủ like, comment, share (đã bỏ chính Fanpage)
+      const hanhDongs = new Set(body.danhSachFanpage.map((x: any) => x.hanhDong));
+      assert.equal(hanhDongs.has('like'), true);
+      assert.equal(hanhDongs.has('comment'), true);
+      assert.equal(hanhDongs.has('share'), true);
+
+      // Kiểm không có thoiGian* và không lộ họ tên đầy đủ / nội dung bình luận / SĐT / link
+      assert.doesNotMatch(text, /"thoiGian/);
+      const allData = text + [...kvStore.values()].join(' ');
+      assert.doesNotMatch(
+        allData,
+        /Nguyễn Hoàng Anh|Trần Thị Lan|Ngô Minh Tuấn|Lê Thị Hương|Vũ Quang Khải|Nguyễn Thị Thu|0912345678|0987654321|Inbox giá ví|Bình luận riêng|facebook\.com/i,
+      );
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  test('Vòng 2: Pancake Pages không tạo tương tác giả cho INBOX không thẻ; chỉ tạo khi có bằng chứng', async () => {
+    const origFetch = globalThis.fetch;
+    let sawSignal = false;
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.signal) sawSignal = true;
+      return new Response(JSON.stringify({
+        conversations: [
+          { id: 'c1', type: 'INBOX', from: { id: 'u1', name: 'Nguyễn Văn An' }, tags: [] },
+          { id: 'c2', type: 'INBOX', from: { id: 'u2', name: 'Trần Thị Bình' }, tags: [{ text: 'Khách hỏi giá' }] },
+          { id: 'c3', type: 'COMMENT', from: { id: 'u3', name: 'Lê Minh Quân' }, tags: [] },
+          { id: 'c4', type: 'INBOX', from: { id: 'u4', name: 'Phạm Thị Hoa' }, tags: [{ text: 'Thích bài viết' }] },
+          { id: 'c5', type: 'INBOX', from: { id: 'u5', name: 'Đỗ Quốc Dũng' }, tags: [{ text: 'Chia sẻ' }] },
+          { id: 'c6', type: 'INBOX', from: { id: 'u6', name: 'Vũ Thị Mai' }, tags: [{ text: 'Theo dõi' }] },
+        ],
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }) as typeof fetch;
+
+    try {
+      const kq = await layTuongTacPancakePages({
+        PANCAKE_PAGE_ID: 'pg1',
+        PANCAKE_PAGE_ACCESS_TOKEN: 'secret-page-token',
+      });
+      assert.equal(sawSignal, true, 'fetch Pancake Pages phải có AbortSignal timeout');
+      assert.equal(kq.ok, true);
+      if (kq.ok) {
+        assert.equal(kq.danhSach.length, 4, '2 hội thoại INBOX không thẻ hợp lệ phải bị bỏ qua');
+        assert.deepEqual(
+          kq.danhSach.map((x) => x.hanhDong),
+          ['comment', 'like', 'share', 'follow'],
+        );
+      }
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  test('Vòng 2: Meta Graph gửi token bằng header Authorization Bearer, không lộ access_token trên URL và có timeout signal', async () => {
+    const origFetch = globalThis.fetch;
+    const calls: Array<{ url: string; auth: string | null; hasSignal: boolean }> = [];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const u = String(input);
+      const headers = new Headers(init?.headers);
+      calls.push({ url: u, auth: headers.get('Authorization'), hasSignal: Boolean(init?.signal) });
+      if (u.includes('/posts')) {
+        return new Response(JSON.stringify({ data: [] }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ id: 'fb1', name: 'L&L', fan_count: 100, followers_count: 120 }), { status: 200 });
+    }) as typeof fetch;
+
+    try {
+      const tk = await layThongKeFanpageMeta({ FB_PAGE_ID: 'fb1', FB_PAGE_ACCESS_TOKEN: 'meta-secret-123' });
+      const bv = await layTuongTacBaiVietMeta({ FB_PAGE_ID: 'fb1', FB_PAGE_ACCESS_TOKEN: 'meta-secret-123' });
+      assert.equal(tk.ok, true);
+      assert.equal(bv.ok, true);
+      assert.equal(calls.length, 2);
+      for (const c of calls) {
+        assert.doesNotMatch(c.url, /access_token=/, 'không truyền access_token trong URL Meta Graph');
+        assert.equal(c.auth, 'Bearer meta-secret-123');
+        assert.equal(c.hasSignal, true, 'fetch Meta Graph phải có AbortSignal timeout');
+      }
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  test('Vòng 2: demSoNguoiDaMuaPancake trả ok:false khi trang 2 lỗi hoặc chạm giới hạn trang mà còn dữ liệu', async () => {
+    const origFetch = globalThis.fetch;
+    const taoTrangDay = (batDau: number) =>
+      Array.from({ length: 100 }, (_, i) => ({
+        id: batDau + i,
+        status: 3,
+        bill_phone_number: `09${String(10000000 + batDau + i).slice(-8)}`,
+      }));
+
+    // Trường hợp 1: trang 2 lỗi 500
+    let pageCalls = 0;
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      assert.ok(init?.signal, 'fetch Pancake POS đếm phải có AbortSignal timeout');
+      pageCalls += 1;
+      if (pageCalls === 1) {
+        return new Response(JSON.stringify({ data: taoTrangDay(0) }), { status: 200 });
+      }
+      return new Response('err', { status: 500 });
+    }) as typeof fetch;
+
+    try {
+      const kqLoiTrang2 = await demSoNguoiDaMuaPancake({ PANCAKE_API_KEY: 'k', PANCAKE_SHOP_ID: '1' }, 5);
+      assert.deepEqual(kqLoiTrang2, { ok: false });
+
+      // Trường hợp 2: chạm giới hạn trang (2 trang đều đủ 100 bản ghi, không có total_pages báo hết)
+      globalThis.fetch = (async () => new Response(JSON.stringify({ data: taoTrangDay(0) }), { status: 200 })) as typeof fetch;
+      const kqChamGioiHan = await demSoNguoiDaMuaPancake({ PANCAKE_API_KEY: 'k', PANCAKE_SHOP_ID: '1' }, 2);
+      assert.deepEqual(kqChamGioiHan, { ok: false });
+
+      // Trường hợp 3: chạm giới hạn nhưng total_pages khớp -> ok:true
+      globalThis.fetch = (async () => new Response(JSON.stringify({ data: taoTrangDay(0), total_pages: 2 }), { status: 200 })) as typeof fetch;
+      const kqDuTrang = await demSoNguoiDaMuaPancake({ PANCAKE_API_KEY: 'k', PANCAKE_SHOP_ID: '1' }, 2);
+      assert.equal(kqDuTrang.ok, true);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  test('Vòng 2: Cache Facebook và bộ đếm người mua giữ nguyên luc/cache cũ khi upstream lỗi hoặc timeout', async () => {
+    const lucCu = Date.now() - 2_000_000; // đã hết hạn TTL
+    const kvStore = new Map<string, string>();
+    kvStore.set('feed:fb_tuong_tac_k1_v2', JSON.stringify({
+      luc: lucCu,
+      danhSach: [anDanhNguoiTheoDoiFbKieu1({ hoTen: 'Nguyễn Hoàng Anh', hanhDong: 'like' })],
+    }));
+    kvStore.set('feed:fb_thong_ke_v2', JSON.stringify({
+      luc: lucCu,
+      thongKe: { soThich: 500, soTheoDoi: 520 },
+      thongKeBaiViet: { soReactionBaiViet: 20, soBinhLuan: 10, soChiaSe: 5 },
+    }));
+    kvStore.set('feed:tong_nguoi_mua_v1', JSON.stringify({
+      luc: lucCu,
+      soNguoiDaMua: 88,
+    }));
+
+    let kvPutCalls: string[] = [];
+    const kv = {
+      async get(k: string, type?: 'json') {
+        const v = kvStore.get(k);
+        return v == null ? null : (type === 'json' ? JSON.parse(v) : v);
+      },
+      async put(k: string, v: string) {
+        kvPutCalls.push(k);
+        kvStore.set(k, v);
+      },
+    };
+
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const u = String(input);
+      if (u.endsWith('/du-lieu-sp.json')) {
+        return new Response(JSON.stringify(taoDuLieuSpJsonThucTe()), { status: 200 });
+      }
+      // Giả lập timeout cho mọi upstream (Graph, Pancake Pages, Pancake POS)
+      throw new DOMException('Timed out', 'TimeoutError');
+    }) as typeof fetch;
+
+    try {
+      const res = await getDonThucTe({
+        request: new Request('https://l2lvn.com/api/don-thuc-te'),
+        env: {
+          DON_KV: kv,
+          PANCAKE_API_KEY: 'k',
+          PANCAKE_SHOP_ID: '101',
+          FB_PAGE_ID: 'fb1',
+          FB_PAGE_ACCESS_TOKEN: 'ft',
+          PANCAKE_PAGE_ID: 'pg1',
+          PANCAKE_PAGE_ACCESS_TOKEN: 'pt',
+        },
+      });
+      assert.equal(res.status, 200);
+      const body = await res.json() as any;
+
+      // Fallback dùng cache cũ: daMua=88, thich=500+20=520, binhLuan=10, chiaSe=5 -> tong=623
+      assert.deepEqual(body.thongKe, { tong: 623, daMua: 88, thich: 520, binhLuan: 10, chiaSe: 5 });
+      assert.equal(body.danhSachFanpage.length, 1);
+
+      // Không được ghi đè KV khi upstream thất bại -> luc cũ giữ nguyên
+      assert.equal(kvPutCalls.includes('feed:fb_tuong_tac_k1_v2'), false);
+      assert.equal(kvPutCalls.includes('feed:fb_thong_ke_v2'), false);
+      assert.equal(kvPutCalls.includes('feed:tong_nguoi_mua_v1'), false);
+      assert.equal(JSON.parse(kvStore.get('feed:fb_tuong_tac_k1_v2')!).luc, lucCu);
+      assert.equal(JSON.parse(kvStore.get('feed:fb_thong_ke_v2')!).luc, lucCu);
+      assert.equal(JSON.parse(kvStore.get('feed:tong_nguoi_mua_v1')!).luc, lucCu);
     } finally {
       globalThis.fetch = origFetch;
     }
@@ -317,7 +641,7 @@ describe('Lookbook & HTML build bố cục 3 cột Desktop + Mobile Phương án
     }
   });
 
-  test('dist/index.html giữ nguyên section[0]/section[3], có 3 cột Desktop, Mobile Phương án A và không có số liệu ảo', (t) => {
+  test('dist/index.html giữ nguyên section[0]/section[3], có thanh chạy liên tục và không có số liệu ảo / "đang hoạt động"', (t) => {
     const homePath = path.join(process.cwd(), 'dist', 'index.html');
     if (!fs.existsSync(homePath)) { t.skip('Chạy npm run build trước.'); return; }
     const html = fs.readFileSync(homePath, 'utf8');
@@ -325,6 +649,8 @@ describe('Lookbook & HTML build bố cục 3 cột Desktop + Mobile Phương án
     assert.match(html, /data-shell-3cot/);
     assert.match(html, /data-lookbook-rail/);
     assert.match(html, /data-feed-rail/);
+    assert.match(html, /data-feed-track/);
+    assert.match(html, /data-ticker-track/);
     assert.match(html, /data-mobile-story-bar/);
     assert.match(html, /data-mobile-ticker-wrap/);
     assert.match(html, /data-mobile-carousel/);
@@ -341,7 +667,18 @@ describe('Lookbook & HTML build bố cục 3 cột Desktop + Mobile Phương án
     assert.match(sections[1]!, /id="bo-suu-tap"/, 'section[1] phải vẫn là #bo-suu-tap');
     assert.match(sections[3]!, /id="bao-hanh-tron-doi"/, 'section[3] phải vẫn là #bao-hanh-tron-doi');
 
-    // Không bịa số liệu ảo trên giao diện
-    assert.doesNotMatch(html, /1,428\+|4\.9\/5|540\+\s*đánh giá|12 khách đang xem/i);
+    // Không bịa số liệu ảo và không dùng chữ "đang hoạt động"
+    assert.doesNotMatch(html, /1,428\+|4\.9\/5|540\+\s*đánh giá|12 khách đang xem|đang hoạt động/i);
+
+    // Vòng 2: Số đếm SSR trung tính ("—" + "Đang cập nhật"), không dùng số mục feed làm số đếm
+    assert.match(html, /data-feed-dem[^>]*>—<\/p>/);
+    assert.match(html, /data-feed-dem-phu[^>]*>Đang cập nhật<\/p>/);
+
+    // Vòng 2: Marquee có bản sao aria-hidden="true" và inert; CSS có reduced-motion và hover/focus dừng
+    assert.match(html, /ll-ticker-ban-sao[^>]*aria-hidden="true"[^>]*inert/);
+    const css = fs.readFileSync(path.join(process.cwd(), 'src', 'styles', 'global.css'), 'utf8');
+    assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.ll-feed-track[\s\S]*?animation:\s*none/);
+    assert.match(css, /\[data-feed-rail\]:hover\s+\.ll-feed-track[\s\S]*?\[data-feed-rail\]:focus-within\s+\.ll-feed-track[\s\S]*?animation-play-state:\s*paused/);
+    assert.match(css, /\[data-mo-sheet-don\]:hover\s+\.ll-ticker-track[\s\S]*?animation-play-state:\s*paused/);
   });
 });

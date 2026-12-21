@@ -496,9 +496,14 @@
   .header-tim-di-dong { transition: none; }
   .tui-truot[open]::backdrop { opacity: 1; }
   .tui-truot[open] .tui-truot-hop { transform: none; opacity: 1; }
-  .ll-lookbook-track { animation: none !important; transform: none !important; }
-  .ll-lookbook-ban-sao { display: none !important; }
-  .ll-lookbook-viewport { overflow-y: auto !important; }
+  .ll-lookbook-track,
+  .ll-feed-track,
+  .ll-ticker-track { animation: none !important; transform: none !important; }
+  .ll-lookbook-ban-sao,
+  .ll-feed-ban-sao,
+  .ll-ticker-ban-sao { display: none !important; }
+  .ll-lookbook-viewport,
+  .ll-feed-viewport { overflow-y: auto !important; }
   .ll-bottom-sheet::backdrop,
   .ll-bottom-sheet-hop { transition: none !important; }
   html { scroll-behavior: auto; }
@@ -579,6 +584,33 @@
 [data-lookbook-rail]:hover .ll-lookbook-track,
 [data-lookbook-rail]:focus-within .ll-lookbook-track,
 [data-lookbook-rail][data-tam-dung="1"] .ll-lookbook-track {
+  animation-play-state: paused;
+}
+
+.ll-feed-viewport[data-tinh="1"] {
+  overflow-y: auto;
+}
+.ll-feed-track {
+  animation: llLookbookCuon var(--ll-feed-dur, 42s) linear infinite;
+  will-change: transform;
+}
+.ll-feed-track[data-tinh="1"] {
+  animation: none;
+  transform: none;
+}
+[data-feed-rail]:hover .ll-feed-track,
+[data-feed-rail]:focus-within .ll-feed-track,
+[data-feed-rail][data-tam-dung="1"] .ll-feed-track {
+  animation-play-state: paused;
+}
+
+.ll-ticker-track {
+  animation: troi var(--ll-ticker-dur, 28s) linear infinite;
+  will-change: transform;
+}
+[data-mo-sheet-don]:hover .ll-ticker-track,
+[data-mo-sheet-don]:focus-visible .ll-ticker-track,
+[data-mo-sheet-don]:focus-within .ll-ticker-track {
   animation-play-state: paused;
 }
 
