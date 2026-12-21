@@ -108,8 +108,9 @@ try {
       await page.locator('[data-them]').click();
       await page.waitForFunction(() => JSON.parse(localStorage.getItem('2dragon-gio-v1') ?? '[]').length > 0);
       await page.goto(new URL('/gio-hang', base).href, { waitUntil: 'domcontentloaded' });
-      await page.getByText(product.ten, { exact: false }).first().waitFor({ timeout: 5000 });
-      const cartHasProduct = (await page.locator('body').innerText()).includes(product.ten);
+      const tenTrongGio = page.locator('[data-ds] [data-ten]').filter({ hasText: product.ten }).first();
+      await tenTrongGio.waitFor({ state: 'visible', timeout: 5000 });
+      const cartHasProduct = await tenTrongGio.isVisible();
       kt(`${width}px thêm túi và giỏ hàng`, cartHasProduct, product.sku);
       await page.locator('a[href="/dat-hang"]').click();
       await page.locator('[data-form-dat]').waitFor();
