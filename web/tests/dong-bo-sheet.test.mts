@@ -7,7 +7,7 @@ const code = readFileSync(new URL('../../docs/apps-script/Code.gs', import.meta.
 const sync = readFileSync(new URL('../../docs/apps-script/DongBo.gs', import.meta.url), 'utf8');
 
 function makeEnv(fetchImpl = () => ({ data: [], total_pages: 1 })) {
-  const props = new Map([['PANCAKE_API_KEY', 'FAKE_KEY'], ['PANCAKE_SHOP_ID', '101133660']]);
+  const props = new Map([['PANCAKE_API_KEY', 'FAKE_KEY'], ['PANCAKE_SHOP_ID', '101133660'], ['BI_MAT', 'BI_MAT_TEST']]);
   const sheets = new Map();
   class Range {
     constructor(sheet, row, col, nr = 1, nc = 1) { Object.assign(this, { sheet, row, col, nr, nc }); }
@@ -58,11 +58,12 @@ function makeEnv(fetchImpl = () => ({ data: [], total_pages: 1 })) {
   const requests: string[] = [], triggers: any[] = [], toasts: string[] = [], logs: string[] = [];
   const context: any = {
     console, Date, Math, JSON, Object, String, Number, Array, RegExp, Error, isNaN,
+    ContentService: { MimeType: { JSON: 'JSON' }, createTextOutput(value) { return { content: String(value), setMimeType() { return this; }, getContent() { return String(value); } }; } },
     Logger: { log(value) { logs.push(String(value)); } },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }), getUserLock: () => ({ waitLock() {}, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v), deleteProperty: k => props.delete(k) }) },
     SpreadsheetApp: { getActiveSpreadsheet: () => ({...ss, toast: message => toasts.push(message)}), openById: () => ss },
-    Utilities: { formatDate: (d: Date) => { const z = new Date(d.getTime() + 7 * 3600000); return `${String(z.getUTCDate()).padStart(2,'0')}/${String(z.getUTCMonth()+1).padStart(2,'0')}/${z.getUTCFullYear()} ${String(z.getUTCHours()).padStart(2,'0')}:${String(z.getUTCMinutes()).padStart(2,'0')}`; } },
+    Utilities: { formatDate: (d: Date, _zone?: string, format?: string) => { const z = new Date(d.getTime() + 7 * 3600000); const base = `${String(z.getUTCDate()).padStart(2,'0')}/${String(z.getUTCMonth()+1).padStart(2,'0')}/${z.getUTCFullYear()} ${String(z.getUTCHours()).padStart(2,'0')}:${String(z.getUTCMinutes()).padStart(2,'0')}`; return format?.includes(':ss') ? `${base}:${String(z.getUTCSeconds()).padStart(2,'0')}` : base; } },
     UrlFetchApp: { fetch: (url: string) => { requests.push(url); const result = fetchImpl(url); return { getResponseCode: () => 200, getContentText: () => JSON.stringify(result) }; } },
     ScriptApp: { getProjectTriggers: () => triggers, newTrigger: handler => ({ timeBased: () => ({ everyMinutes: () => ({ create() { triggers.push({getHandlerFunction:()=>handler}); } }), after: () => ({ create() { triggers.push({getHandlerFunction:()=>handler}); } }) }) }), deleteTrigger(trigger) { triggers.splice(triggers.indexOf(trigger),1); } },
   };
@@ -106,22 +107,63 @@ test('tính tiền và số lượng sau hoàn một phần; nhóm theo tỷ l�
   assert.equal(c.llm20CustomerCategory(1, 0, 1), 'Mới');
 });
 
-test('một lượt đồng bộ giả upsert đơn, dựng tab và chạy lại không nhân dòng', () => {
+test('một lượt đồng bộ giả upsert tab theo dõi và cập nhật đúng đơn web đã có', () => {
   const now = new Date(); const o = order({ inserted_at: new Date(now.getTime()-86400000).toISOString(), updated_at: now.toISOString(), status_history: [{status:3, updated_at:now.toISOString()}] });
   const e = makeEnv(url => url.includes('/order_source') ? {data:[{id:1,name:'Facebook'}]} : {data:[o],total_pages:1});
-  const web = e.ss.insertSheet('Don hang');
-  web.appendRow(['Mã đơn','Thời gian','Họ tên','SĐT','Tỉnh/Thành','Phường/Xã','Địa chỉ','Sản phẩm','Hỏa tốc','Hộp quà','Số SP','Tiền hàng','Phí ship','Thanh toán','Ghi chú','Trạng thái','Mã payOS','Đã nhận tiền','Mã giao dịch','Mã Pancake']);
-  web.appendRow(['LL151226-001','','Tên cũ','0912345678','','','','','','',0,0,0,'Chuyển khoản','','Chờ chuyển khoản','','','','p-1']);
-  const truocDongBo = web.cells.map((r: any[]) => [...r]);
+  const web = e.context.layTrang();
+  const webOrder = Array(e.context.COT.length).fill('');
+  Object.assign(webOrder, { 0: 'LL151226-001', 2: 'Tên cũ', 3: '0912345678', 7: 'Ví', 11: 1290000, 15: 'Chờ lấy hàng', 19: 'p-1', 23: 50000, 24: 30000, 25: 200000, 26: 300000, 27: 10000, 29: 20000, 30: 1690000 });
+  web.appendRow(webOrder);
   e.context.dongBoNgay();
   assert.equal(e.sheets.get('Don Pancake').getLastRow(), 2);
   assert.equal(e.sheets.get('Lịch sử mua').getLastRow(), 2);
   assert.equal(e.sheets.get('Dữ Liệu KH').getLastRow(), 2);
-  assert.deepEqual(web.cells, truocDongBo, 'tab đơn web giữ nguyên từng ô');
+  assert.equal(web.cells[1][15], 'Đã nhận hàng');
+  assert.equal(web.cells[1][19], 'p-1');
+  assert.equal(web.cells[1][2], 'Tên cũ');
+  assert.equal(web.cells[1][7], 'Ví');
+  assert.equal(web.cells[1][11], 1290000);
+  assert.match(web.cells[1][31], /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/);
+  assert.equal(web.cells[1][32], '');
   e.context.dongBoNgay();
   assert.equal(e.sheets.get('Don Pancake').getLastRow(), 2);
-  assert.equal(e.sheets.get('Don Pancake').cells[1][2], e.sheets.get('Don Pancake').cells[1][2]);
+  assert.equal(web.getLastRow(), 2, 'không nhân dòng đơn web');
+  assert.equal(web.cells[1][2], 'Tên cũ');
   assert.ok(e.requests.every(url => url.startsWith('https://pos.pages.fm/api/v1/shops/101133660/')));
+});
+
+test('Pancake hủy lưu tiền gốc một lần, giữ dữ liệu khách, hoàn lại tiền khi mở lại', () => {
+  const e = makeEnv(), c = e.context, sheet = c.layTrang();
+  const row = Array(c.COT.length).fill('');
+  Object.assign(row, { 0: 'LL151226-001', 2: 'Tên khách', 3: "'0912345678", 7: 'Ví da ×1', 11: 1290000, 15: 'Đang giao hàng', 23: 50000, 24: 30000, 25: 200000, 26: 1010000, 27: 10000, 29: 20000, 30: 1390000 });
+  sheet.appendRow(row);
+  const giaTriGoc = Object.fromEntries(c.COT_TIEN_PANCAKE.map((cot: number) => [String(cot), row[cot - 1]]));
+  const huy = { maDon: ' LL151226-001 ', maPancake: 'p-1', maTrangThai: 6, trangThai: 'Đã hủy', capNhatLuc: '2026-12-15T10:00:00Z' };
+  assert.equal(c.capNhatDonHangTuPancake_(huy).ok, true);
+  assert.equal(sheet.cells[1][15], 'Đã hủy');
+  assert.equal(sheet.cells[1][19], 'p-1', 'điền mã Pancake khi cột đang trống');
+  assert.equal(sheet.cells[1][2], 'Tên khách');
+  assert.equal(sheet.cells[1][3], '0912345678');
+  assert.equal(sheet.cells[1][7], 'Ví da ×1');
+  for (const cot of c.COT_TIEN_PANCAKE) assert.equal(sheet.cells[1][cot - 1], 0);
+  const saved = sheet.cells[1][32];
+  assert.deepEqual(JSON.parse(saved), giaTriGoc);
+  assert.equal(c.capNhatDonHangTuPancake_(huy).ok, true);
+  assert.equal(sheet.cells[1][32], saved, 'lần hủy lặp lại không ghi đè bản gốc');
+
+  assert.equal(c.capNhatDonHangTuPancake_({ ...huy, maTrangThai: 2, trangThai: 'Đang giao hàng' }).ok, true);
+  for (const cot of c.COT_TIEN_PANCAKE) assert.equal(sheet.cells[1][cot - 1], giaTriGoc[String(cot)]);
+  assert.equal(sheet.cells[1][32], '', 'xóa bản gốc sau khi phục hồi');
+  assert.equal(sheet.cells[1][2], 'Tên khách');
+  assert.equal(sheet.getLastRow(), 2);
+});
+
+test('Apps Script xác thực bí mật Pancake, không thêm dòng khi không tìm thấy đơn', () => {
+  const e = makeEnv(), c = e.context, sheet = c.layTrang();
+  const wrong = c.doPost({ postData: { contents: JSON.stringify({ thaoTac: 'capNhatTrangThaiPancake', biMat: 'sai', maDon: 'LL151226-001', maTrangThai: 6, trangThai: 'Đã hủy' }) } });
+  assert.equal(JSON.parse(wrong.getContent()).loi, 'Sai bí mật');
+  assert.equal(c.capNhatDonHangTuPancake_({ maDon: 'LL151226-001', maTrangThai: 6, trangThai: 'Đã hủy' }).boQua, 'khong-thay-don');
+  assert.equal(sheet.getLastRow(), 1, 'không tạo dòng mới');
 });
 
 test('cột nhập tay giữ theo Khóa KH; tab lạ không bị ghi đè', () => {
@@ -172,9 +214,11 @@ test('số điện thoại không đúng dạng VN giữ nguyên trong bảng kh
   assert.equal(c.llm20NormalizeOrder(order({ bill_phone_number: '0123' }), {}).phone, '0123');
 });
 
-test('đồng bộ chỉ đọc Pancake và không dùng khóa của đơn web', () => {
+test('đồng bộ chỉ đọc Pancake và dùng ScriptLock ngắn cho trạng thái đơn web', () => {
   assert.doesNotMatch(sync, /method\s*:\s*'(post|put|patch|delete)'/i);
-  assert.doesNotMatch(sync, /getScriptLock|TEN_TRANG/);
+  assert.match(sync, /getScriptLock/);
+  assert.match(sync, /llm20UpdateWebOrderStatuses_/);
+  assert.doesNotMatch(sync, /TEN_TRANG/);
 });
 
 test('hủy, xóa, hoàn không tạo bảo hành; hết hạn vẫn hiện ngày gần nhất và 0', () => {

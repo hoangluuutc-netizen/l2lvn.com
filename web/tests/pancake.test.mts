@@ -260,6 +260,36 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
     const map = await (await tonKho({ env: { DON_KV: kv } })).json() as any;
     assert.equal(map.ton[`${itemSp.sku}|${mau}|${size}`], 4);
   });
+  test('chuyển tiếp trạng thái đơn tới Apps Script sau khi ghi KV; Apps Script lỗi vẫn trả 200', async () => {
+    const order = { type: 'orders', data: { id: 987, custom_id: 'LL211226-123', status: 6, updated_at: '2026-12-21T03:04:05Z' } };
+    const delivered = await read(await webhook({
+      request: req('/api/pancake-webhook?khoa=dung', order),
+      env: env({ PANCAKE_WEBHOOK_SECRET: 'dung', APPS_SCRIPT_SECRET: 'bimat-test' }),
+    }));
+    assert.equal(delivered.status, 200); assert.equal(delivered.data.ok, true);
+    const forwarded = calls.find((x) => x.url.includes('script.google'))!;
+    assert.deepEqual(forwarded.body, {
+      thaoTac: 'capNhatTrangThaiPancake', biMat: 'bimat-test', maDon: 'LL211226-123', maPancake: '987',
+      maTrangThai: 6, trangThai: 'Đã hủy', capNhatLuc: '2026-12-21T03:04:05Z',
+    });
+    assert.equal((await kv.get<any>('trangthai:LL211226-123', 'json'))?.trangThai, 'Đã hủy');
+
+    const fetchCuTest = globalThis.fetch;
+    globalThis.fetch = (async (input: any, init?: any) => {
+      if (String(input).includes('script.google')) throw new Error('apps script unavailable');
+      return fetchCuTest(input, init);
+    }) as typeof fetch;
+    try {
+      const failed = await read(await webhook({
+        request: req('/api/pancake-webhook?khoa=dung', { ...order, data: { ...order.data, status: 2 } }),
+        env: env({ PANCAKE_WEBHOOK_SECRET: 'dung', APPS_SCRIPT_SECRET: 'bimat-test' }),
+      }));
+      assert.equal(failed.status, 200); assert.equal(failed.data.ok, true);
+      assert.equal((await kv.get<any>('trangthai:LL211226-123', 'json'))?.trangThai, 'Đang giao hàng');
+    } finally {
+      globalThis.fetch = fetchCuTest;
+    }
+  });
   test('lấy Pancake làm gốc tồn kho: /api/ton-kho đọc trực tiếp display_id và create-order ưu tiên tồn Pancake hơn CSV', async () => {
     const fetchCuTest = globalThis.fetch;
     const spIt = products.find((p) => p.sku === 'TD.D01')!;

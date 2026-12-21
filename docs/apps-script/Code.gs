@@ -18,8 +18,10 @@ var MA_SHEET = '';                          // mã Google Sheet (đoạn giữa 
 // Bí mật dùng chung với website (APPS_SCRIPT_SECRET) — KHÔNG ghi ở đây.
 // Đặt trong: Cài đặt dự án (⚙) → Thuộc tính tập lệnh → thêm  BI_MAT = <chuỗi ngẫu nhiên>.
 
-var COT = ['M\u00e3 \u0111\u01a1n','Th\u1eddi gian','H\u1ecd t\u00ean','S\u0110T','T\u1ec9nh/Th\u00e0nh','Ph\u01b0\u1eddng/X\u00e3','\u0110\u1ecba ch\u1ec9','S\u1ea3n ph\u1ea9m','H\u1ecfa t\u1ed1c','H\u1ed9p qu\u00e0','S\u1ed1 SP','Ti\u1ec1n h\u00e0ng','Ph\u00ed ship','Thanh to\u00e1n','Ghi ch\u00fa','Tr\u1ea1ng th\u00e1i','M\u00e3 payOS','\u0110\u00e3 nh\u1eadn ti\u1ec1n','M\u00e3 giao d\u1ecbch','M\u00e3 Pancake','\u0110\u1ea9y POS','Ngu\u1ed3n / UTM','\u01afu \u0111\u00e3i / Qu\u00e0 t\u1eb7ng','Ph\u00ed kh\u1eafc t\u00ean','Ph\u00ed h\u1ed9p qu\u00e0','Ti\u1ec1n c\u1ecdc','COD c\u00f2n l\u1ea1i','Gi\u1ea3m combo','M\u00e3 gi\u1ea3m gi\u00e1','Gi\u1ea3m m\u00e3','T\u1ed5ng \u0111\u01a1n'];
+var COT = ['M\u00e3 \u0111\u01a1n','Th\u1eddi gian','H\u1ecd t\u00ean','S\u0110T','T\u1ec9nh/Th\u00e0nh','Ph\u01b0\u1eddng/X\u00e3','\u0110\u1ecba ch\u1ec9','S\u1ea3n ph\u1ea9m','H\u1ecfa t\u1ed1c','H\u1ed9p qu\u00e0','S\u1ed1 SP','Ti\u1ec1n h\u00e0ng','Ph\u00ed ship','Thanh to\u00e1n','Ghi ch\u00fa','Tr\u1ea1ng th\u00e1i','M\u00e3 payOS','\u0110\u00e3 nh\u1eadn ti\u1ec1n','M\u00e3 giao d\u1ecbch','M\u00e3 Pancake','\u0110\u1ea9y POS','Ngu\u1ed3n / UTM','\u01afu \u0111\u00e3i / Qu\u00e0 t\u1eb7ng','Ph\u00ed kh\u1eafc t\u00ean','Ph\u00ed h\u1ed9p qu\u00e0','Ti\u1ec1n c\u1ecdc','COD c\u00f2n l\u1ea1i','Gi\u1ea3m combo','M\u00e3 gi\u1ea3m gi\u00e1','Gi\u1ea3m m\u00e3','T\u1ed5ng \u0111\u01a1n','C\u1eadp nh\u1eadt Pancake l\u00fac','Gi\u00e1 tr\u1ecb g\u1ed1c (tr\u01b0\u1edbc h\u1ee7y)'];
 var COT_TRANG_THAI = 16, COT_MA_PAYOS = 17, COT_DA_NHAN = 18, COT_MA_GD = 19;
+var COT_CAP_NHAT_PANCAKE = 32, COT_GIA_TRI_GOC_PANCAKE = 33;
+var COT_TIEN_PANCAKE = [12, 24, 25, 26, 27, 28, 30, 31];
 
 function doPost(e) {
   var khoa = LockService.getScriptLock();
@@ -27,6 +29,7 @@ function doPost(e) {
   try {
     var don = JSON.parse(e.postData.contents);
     if (don.thaoTac === 'capNhatTrangThai') return capNhatTrangThai(don);
+    if (don.thaoTac === 'capNhatTrangThaiPancake') return capNhatTrangThaiPancake(don);
     if (don.thaoTac === 'traCuuDon') return traCuuDon(don);
     if (don.thaoTac === 'yeuCauCaNhanHoa') return ghiYeuCau(don, 'Ca nhan hoa', ['M\u00e3 y\u00eau c\u1ea7u','Th\u1eddi gian','H\u1ecd t\u00ean','S\u0110T','SKU','Ki\u1ec3u','N\u1ed9i dung','Ghi ch\u00fa']);
     if (don.thaoTac === 'baoGiaDoanhNghiep') return ghiYeuCau(don, 'Doanh nghiep', ['M\u00e3 y\u00eau c\u1ea7u','Th\u1eddi gian','C\u00f4ng ty','Ng\u01b0\u1eddi li\u00ean h\u1ec7','S\u0110T','Email','S\u1ed1 l\u01b0\u1ee3ng','H\u1ea1n giao','Ng\u00e2n s\u00e1ch','In logo','Ghi ch\u00fa']);
@@ -110,6 +113,92 @@ function capNhatTrangThai(d) {
     }
   }
   return traVe({ ok: false, loi: 'Không tìm thấy đơn có mã payOS ' + d.maPayos });
+}
+
+/** Webhook Pancake hoặc poller báo trạng thái; chỉ cập nhật đơn web đã có. */
+function capNhatTrangThaiPancake(d) {
+  if (!d || typeof d !== 'object') return traVe({ ok: false, loi: 'Dữ liệu trống' });
+  var biMat = PropertiesService.getScriptProperties().getProperty('BI_MAT');
+  if (!biMat || d.biMat !== biMat) return traVe({ ok: false, loi: 'Sai bí mật' });
+  return traVe(capNhatDonHangTuPancake_(d));
+}
+
+/**
+ * Cập nhật đúng một đơn trong tab Don hang. Có thể truyền sheet và chỉ mục dùng chung
+ * để poller xử lý nhiều đơn mà chỉ đọc cột Mã đơn một lần.
+ */
+function capNhatDonHangTuPancake_(d, trang, chiMucMaDon) {
+  var maDon = String(d && d.maDon || '').trim();
+  var maTrangThai = Number(d && d.maTrangThai);
+  var trangThai = String(d && d.trangThai || '').trim();
+  if (!/^(?:LL|2D)\d{6}-\d{3}$/i.test(maDon)) return { ok: false, loi: 'Mã đơn không hợp lệ' };
+  if (d.maTrangThai === null || d.maTrangThai === undefined || d.maTrangThai === '' || !isFinite(maTrangThai) || Math.floor(maTrangThai) !== maTrangThai || !trangThai) return { ok: false, loi: 'Trạng thái không hợp lệ' };
+
+  trang = trang || layTrang();
+  chiMucMaDon = chiMucMaDon || chiMucDonHangPancake_(trang);
+  if (!Object.prototype.hasOwnProperty.call(chiMucMaDon, maDon)) return { ok: true, boQua: 'khong-thay-don' };
+  var dong = chiMucMaDon[maDon];
+  var giaTriDong = trang.getRange(dong, 1, 1, COT.length).getValues()[0];
+  var oGoc = giaTriDong[COT_GIA_TRI_GOC_PANCAKE - 1];
+  var coGiaTriGoc = oGoc !== '' && oGoc !== null && oGoc !== undefined;
+  var laHuyHoan = [4, 5, 6, 7].indexOf(maTrangThai) >= 0;
+  var khoiPhuc = null;
+
+  if (!laHuyHoan && coGiaTriGoc) {
+    try { khoiPhuc = JSON.parse(String(oGoc)); } catch (_) { return { ok: false, loi: 'Giá trị gốc không hợp lệ' }; }
+    if (!khoiPhuc || typeof khoiPhuc !== 'object' || Array.isArray(khoiPhuc)) return { ok: false, loi: 'Giá trị gốc không hợp lệ' };
+    for (var i = 0; i < COT_TIEN_PANCAKE.length; i++) {
+      var cotKiemTra = COT_TIEN_PANCAKE[i];
+      var giaTri = khoiPhuc[String(cotKiemTra)];
+      if (!Object.prototype.hasOwnProperty.call(khoiPhuc, String(cotKiemTra)) || (giaTri !== null && typeof giaTri !== 'number' && typeof giaTri !== 'string')) {
+        return { ok: false, loi: 'Giá trị gốc không hợp lệ' };
+      }
+    }
+  }
+
+  trang.getRange(dong, COT_TRANG_THAI).setValue(trangThai);
+  var maPancake = String(d.maPancake || '').trim();
+  if (maPancake && !String(giaTriDong[19] || '').trim()) trang.getRange(dong, 20).setValue(maPancake);
+
+  if (laHuyHoan) {
+    if (!coGiaTriGoc) {
+      var giaTriGoc = {};
+      COT_TIEN_PANCAKE.forEach(function(cot) { giaTriGoc[String(cot)] = giaTriDong[cot - 1] == null ? '' : giaTriDong[cot - 1]; });
+      // Lưu bản gốc trước khi xóa giá trị tiền; một ô 0 đã có sẵn cũng được giữ nguyên.
+      trang.getRange(dong, COT_GIA_TRI_GOC_PANCAKE).setValue(JSON.stringify(giaTriGoc));
+    }
+    pancakeGhiTien_(trang, dong, { '12': 0, '24': 0, '25': 0, '26': 0, '27': 0, '28': 0, '30': 0, '31': 0 });
+  } else if (khoiPhuc) {
+    pancakeGhiTien_(trang, dong, khoiPhuc);
+    trang.getRange(dong, COT_GIA_TRI_GOC_PANCAKE).clearContent();
+  }
+
+  var capNhatLuc = d.capNhatLuc ? new Date(d.capNhatLuc) : new Date();
+  if (isNaN(capNhatLuc.getTime())) capNhatLuc = new Date();
+  trang.getRange(dong, COT_CAP_NHAT_PANCAKE).setValue(Utilities.formatDate(capNhatLuc, 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm:ss'));
+  return { ok: true };
+}
+
+function pancakeGhiTien_(trang, dong, giaTri) {
+  var giaTri12 = giaTri['12'];
+  trang.getRange(dong, 12).setValue(giaTri12 === null ? '' : giaTri12);
+  trang.getRange(dong, 24, 1, 5).setValues([[24, 25, 26, 27, 28].map(function(cot) {
+    var value = giaTri[String(cot)]; return value === null ? '' : value;
+  })]);
+  trang.getRange(dong, 30, 1, 2).setValues([[30, 31].map(function(cot) {
+    var value = giaTri[String(cot)]; return value === null ? '' : value;
+  })]);
+}
+
+function chiMucDonHangPancake_(trang) {
+  var chiMuc = {}, soDong = trang.getLastRow();
+  if (soDong < 2) return chiMuc;
+  var maDon = trang.getRange(2, 1, soDong - 1, 1).getDisplayValues();
+  for (var i = 0; i < maDon.length; i++) {
+    var ma = String(maDon[i][0] || '').trim();
+    if (ma && !Object.prototype.hasOwnProperty.call(chiMuc, ma)) chiMuc[ma] = i + 2;
+  }
+  return chiMuc;
 }
 
 /**

@@ -1,6 +1,7 @@
 /**
  * L&L · Đồng bộ Pancake → Google Sheets. Apps Script V8, dùng chung project với Code.gs.
- * CHỈ ĐỌC Pancake (GET) và chỉ ghi ba tab theo dõi; không đụng tab đơn web, không dùng khóa của web.
+ * Đọc Pancake (GET), ghi ba tab theo dõi và cập nhật trạng thái/giá trị tiền của đơn web đã có.
+ * Không tạo đơn web mới; chỉ dùng ScriptLock ngắn khi cập nhật tab Don hang.
  * Không chứa thông tin bí mật; API key và shop ID chỉ đọc từ Script Properties.
  */
 var LLM20 = {
@@ -82,6 +83,7 @@ function dongBoNgay() {
       var writeLock = LockService.getUserLock(); writeLock.waitLock(20000);
       try {
         llm20WriteBatch(prepared);
+        llm20UpdateWebOrderStatuses_(prepared);
         state.page = page + 1;
         PropertiesService.getScriptProperties().setProperty(LLM20.STATE_PROPERTY, JSON.stringify(state));
       } finally { writeLock.releaseLock(); }
@@ -139,8 +141,8 @@ function llm20Sources(response) { var a = Array.isArray(response) ? response : (
 function llm20Code(o) {
   var direct = llm20Str(o && o.custom_id) || llm20Str(o && o.display_id) || llm20Str(o && o.order_code);
   if (direct) return direct;
-  // Đơn từ web ghi dòng đầu ghi chú: "Mã đơn web: LLddmmyy-xxx · ID gửi: ..." (Pancake không trả custom_id).
-  var m = /Mã đơn web:\s*(LL\d[\w-]*)/i.exec(llm20Str(o && o.note)) || /Mã đơn web:\s*(LL\d[\w-]*)/i.exec(llm20Str(o && o.note_print));
+  // Đơn từ web ghi dòng đầu ghi chú: "Mã đơn web: LL/2Dddmmyy-xxx · ID gửi: ..." (Pancake không trả custom_id).
+  var m = /Mã đơn web:\s*((?:LL|2D)\d[\w-]*)/i.exec(llm20Str(o && o.note)) || /Mã đơn web:\s*((?:LL|2D)\d[\w-]*)/i.exec(llm20Str(o && o.note_print));
   return m ? m[1] : '';
 }
 function llm20Str(v) { return v == null ? '' : String(v).trim(); }
@@ -206,7 +208,28 @@ function llm20NormalizeOrder(order, sources) {
   var p = order.partner || {}, key = llm20Key(order), phone = llm20Phone(order.bill_phone_number || (order.shipping_address || {}).phone_number || '');
   var items = llm20Items(order).map(function(i) { return {name:llm20ItemName(i), quantity:llm20Qty(i), returned_count:llm20Returned(i), unit_price:llm20UnitPrice(i)}; });
   var rawPhone=llm20Str(order.bill_phone_number || (order.shipping_address || {}).phone_number || '');
-  return {id:llm20Str(order.id), customId:llm20Code(order), created:llm20Fmt(order.inserted_at), updated:llm20Fmt(order.updated_at), receivedAt:llm20Fmt(llm20ReceivedAt(order)), channel:llm20Channel(order,sources), name:llm20Name(order), phone:phone || (rawPhone && !/\*/.test(rawPhone) ? rawPhone : 'SĐT bị che'), address:llm20Address(order), items:items, quantity:items.reduce(function(s,i){return s+i.quantity;},0), amount:llm20OrderAmount(order), statusCode:Number(order.status), status:llm20Status(order), carrier:llm20Str(p.partner_name), tracking:llm20Str(p.extend_code || order.tracking_link), courier:llm20Str(p.delivery_name), courierPhone:llm20Phone(p.delivery_tel), key:key, birthday:llm20BirthdayFmt(order.customer && order.customer.date_of_birth)};
+  return {id:llm20Str(order.id), customId:llm20Code(order), created:llm20Fmt(order.inserted_at), updated:llm20Fmt(order.updated_at), pancakeUpdatedAt:order.updated_at || order.last_update_status_at || '', receivedAt:llm20Fmt(llm20ReceivedAt(order)), channel:llm20Channel(order,sources), name:llm20Name(order), phone:phone || (rawPhone && !/\*/.test(rawPhone) ? rawPhone : 'SĐT bị che'), address:llm20Address(order), items:items, quantity:items.reduce(function(s,i){return s+i.quantity;},0), amount:llm20OrderAmount(order), statusCode:Number(order.status), status:llm20Status(order), carrier:llm20Str(p.partner_name), tracking:llm20Str(p.extend_code || order.tracking_link), courier:llm20Str(p.delivery_name), courierPhone:llm20Phone(p.delivery_tel), key:key, birthday:llm20BirthdayFmt(order.customer && order.customer.date_of_birth)};
+}
+
+function llm20UpdateWebOrderStatuses_(orders) {
+  var webOrders = orders.filter(function(o) { return /^(?:LL|2D)\d{6}-\d{3}$/i.test(llm20Str(o.customId)); });
+  if (!webOrders.length) return;
+  if (typeof capNhatDonHangTuPancake_ !== 'function' || typeof chiMucDonHangPancake_ !== 'function' || typeof layTrang !== 'function') {
+    throw new Error('Thiếu hàm cập nhật trạng thái Pancake trong Code.gs.');
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var trang = layTrang();
+    // Chỉ đọc cột Mã đơn một lần cho toàn batch; không thêm dòng khi mã không tồn tại.
+    var chiMuc = chiMucDonHangPancake_(trang);
+    webOrders.forEach(function(o) {
+      capNhatDonHangTuPancake_({
+        maDon: llm20Str(o.customId).toUpperCase(), maPancake: o.id, maTrangThai: o.statusCode,
+        trangThai: o.status, capNhatLuc: o.pancakeUpdatedAt,
+      }, trang, chiMuc);
+    });
+  } finally { lock.releaseLock(); }
 }
 
 function llm20WriteBatch(orders) {
