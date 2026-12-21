@@ -32,10 +32,10 @@ interface CauHinhLookbook {
 
 const DANH_SACH_CHON_LOC: CauHinhLookbook[] = [
   { id: 'vd-nm-navy', sku: 'VD-NM', mau: 'Xanh Navy', nhanNgan: 'Nguyên Miếng', chiSoAnh: 0, urlDatNhanh: '/mua/vi-da-nguyen-mieng' },
-  { id: 'vd-sv-navy', sku: 'VD-SV', mau: 'Xanh Navy', nhanNgan: 'Ví Đứng', chiSoAnh: 0 },
+  { id: 'vd-sv-navy', sku: 'VD-SV', mau: 'Xanh Navy', nhanNgan: 'Ví Đứng', chiSoAnh: 0, urlDatNhanh: '/mua/vi-dung-slim-vertical' },
   { id: 'vn-sb-den', sku: 'VN-SB', mau: 'Đen', nhanNgan: 'Ví Ngang', chiSoAnh: 0, urlDatNhanh: '/mua/vi-ngang-slim-bifold' },
   { id: 'vd-nm-nau', sku: 'VD-NM', mau: 'Nâu bò', nhanNgan: 'Nâu Bò', chiSoAnh: 0, urlDatNhanh: '/mua/vi-da-nguyen-mieng' },
-  { id: 'vd-sv-nau', sku: 'VD-SV', mau: 'Nâu sẫm', nhanNgan: 'Da Nappa', chiSoAnh: 0 },
+  { id: 'vd-sv-nau', sku: 'VD-SV', mau: 'Nâu sẫm', nhanNgan: 'Da Nappa', chiSoAnh: 0, urlDatNhanh: '/mua/vi-dung-slim-vertical' },
   { id: 'vn-sb-navy', sku: 'VN-SB', mau: 'Xanh Navy', nhanNgan: 'Slim Bifold', chiSoAnh: 0, urlDatNhanh: '/mua/vi-ngang-slim-bifold' },
 ];
 

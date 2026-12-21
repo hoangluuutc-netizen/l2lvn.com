@@ -1,5 +1,5 @@
 // E2E riêng cho Landing Page chính /mua/vi-da-nguyen-mieng và chuyển hướng 301 từ /lp/*.
-// Landing khác: thêm `--slug=vi-ngang-slim-bifold --sku=VN-SB` (mặc định là Ví Nguyên Miếng).
+// Landing khác: truyền `--slug=<slug> --sku=<SKU>` (ví dụ VN-SB hoặc VD-SV; mặc định là Ví Nguyên Miếng).
 // Chạy sau `npm run build`. Mọi POST ngoại miền bị chặn & giả lập trước khi rời trình duyệt.
 import { createRequire } from 'node:module';
 import http from 'node:http';
