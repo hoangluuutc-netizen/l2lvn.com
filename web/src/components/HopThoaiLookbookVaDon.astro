@@ -644,7 +644,10 @@ const iconFb = (hanhDong: string) =>
     nhom.className = laBanSao
       ? 'll-ticker-ban-sao inline-flex shrink-0 items-center gap-5 pr-5'
       : 'inline-flex shrink-0 items-center gap-5 pr-5';
-    if (laBanSao) nhom.setAttribute('aria-hidden', 'true');
+    if (laBanSao) {
+      nhom.setAttribute('aria-hidden', 'true');
+      nhom.setAttribute('inert', '');
+    }
 
     for (const m of ds) {
       const mucEl = document.createElement('span');
@@ -699,11 +702,8 @@ const iconFb = (hanhDong: string) =>
     const tongSo = Number(thongKe?.tong);
     const demEl = document.querySelector<HTMLElement>('[data-feed-dem]');
     const demPhuEl = document.querySelector<HTMLElement>('[data-feed-dem-phu]');
-    if (Number.isFinite(tongSo) && tongSo > 0) {
+    if (thongKe != null && Number.isFinite(tongSo) && tongSo > 0) {
       if (demEl) demEl.textContent = Math.floor(tongSo).toLocaleString('vi-VN');
-      if (demPhuEl) demPhuEl.textContent = 'người đã mua & tương tác';
-    } else if (dsMoi.length > 0) {
-      if (demEl) demEl.textContent = dsMoi.length.toLocaleString('vi-VN');
       if (demPhuEl) demPhuEl.textContent = 'người đã mua & tương tác';
     }
 
@@ -718,12 +718,13 @@ const iconFb = (hanhDong: string) =>
       const desktopList = document.querySelector<HTMLElement>('[data-feed-list="desktop"]');
       if (desktopList) {
         const nhom1 = document.createElement('div');
-        nhom1.className = 'flex flex-col gap-2.5';
+        nhom1.className = 'flex flex-col gap-2.5 pb-2.5';
         nhom1.append(...dsMoi.map((m) => taoTheFeed(m, false, false)));
 
         const nhom2 = document.createElement('div');
-        nhom2.className = 'll-feed-ban-sao flex flex-col gap-2.5';
+        nhom2.className = 'll-feed-ban-sao flex flex-col gap-2.5 pb-2.5';
         nhom2.setAttribute('aria-hidden', 'true');
+        nhom2.setAttribute('inert', '');
         nhom2.append(...dsMoi.map((m) => taoTheFeed(m, false, true)));
 
         desktopList.style.setProperty('--ll-feed-dur', `${Math.max(26, Math.round(dsMoi.length * 4.5))}s`);

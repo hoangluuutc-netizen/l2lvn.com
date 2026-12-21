@@ -6,6 +6,13 @@ import type { ThongKeFeed } from '../src/lib/don-thuc-te.ts';
 
 const API = 'https://pos.pages.fm/api/v1';
 const TRANG_THAI_LOAI = new Set([4, 5, 6, 7, 15]);
+const FETCH_TIMEOUT_MS = 4000;
+
+function taoSignalTimeout(ms = FETCH_TIMEOUT_MS): AbortSignal | undefined {
+  return typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+    ? AbortSignal.timeout(ms)
+    : undefined;
+}
 
 function chuanHoaSdtNoiBo(raw: unknown): string {
   const digits = String(raw ?? '').replace(/\D/g, '');
@@ -33,29 +40,36 @@ function layKhoaKhachNoiBo(order: any): string {
 
 /**
  * Đếm số khách duy nhất có đơn hợp lệ trên Pancake POS (phân trang có giới hạn).
- * Không trả về hay lưu SĐT; lỗi mạng/thiếu khóa trả về `{ ok: false }`.
+ * Nếu bất kỳ trang nào lỗi hoặc chạm giới hạn trang mà vẫn còn dữ liệu -> trả `{ ok: false }` để không cache số thiếu.
+ * Không trả về hay lưu SĐT; lỗi mạng/timeout/thiếu khóa trả về `{ ok: false }`.
  */
 export async function demSoNguoiDaMuaPancake(
   env: MoiTruongPancake,
-  gioiHanTrang = 10,
+  gioiHanTrang = 20,
 ): Promise<{ ok: true; soNguoiDaMua: number } | { ok: false }> {
   if (!env.PANCAKE_API_KEY || !env.PANCAKE_SHOP_ID) return { ok: false };
   try {
     const khachDaMua = new Set<string>();
-    const maxPages = Math.max(1, Math.min(20, Math.floor(gioiHanTrang)));
+    // Giới hạn tối đa 25 trang để tổng subrequest của /api/don-thuc-te luôn <= 40.
+    const maxPages = Math.max(1, Math.min(25, Math.floor(gioiHanTrang)));
     const pageSize = 100;
+    let daHetTrang = false;
 
     for (let page = 1; page <= maxPages; page++) {
       const url = new URL(`${API}/shops/${encodeURIComponent(env.PANCAKE_SHOP_ID)}/orders`);
+      // Pancake POS API chỉ hỗ trợ truyền api_key qua query string; không log URL.
       url.searchParams.set('api_key', env.PANCAKE_API_KEY);
       url.searchParams.set('page_size', String(pageSize));
       url.searchParams.set('page_number', String(page));
       url.searchParams.set('updateStatus', 'updated_at');
 
-      const r = await fetch(url, { headers: { Accept: 'application/json' } });
+      const r = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        signal: taoSignalTimeout(),
+      });
       const kq = await r.json().catch(() => null) as any;
       if (!r.ok || !Array.isArray(kq?.data)) {
-        return page === 1 ? { ok: false } : { ok: true, soNguoiDaMua: khachDaMua.size };
+        return { ok: false };
       }
 
       for (const order of kq.data) {
@@ -66,9 +80,23 @@ export async function demSoNguoiDaMuaPancake(
         if (khoa) khachDaMua.add(khoa);
       }
 
-      if (kq.data.length < pageSize) break;
+      const tongTrang = Number(kq?.total_pages);
+      const tongBanGhi = Number(kq?.total_entries);
+      if (kq.data.length < pageSize) {
+        daHetTrang = true;
+        break;
+      }
+      if (Number.isFinite(tongTrang) && tongTrang > 0 && page >= tongTrang) {
+        daHetTrang = true;
+        break;
+      }
+      if (Number.isFinite(tongBanGhi) && tongBanGhi >= 0 && page * pageSize >= tongBanGhi) {
+        daHetTrang = true;
+        break;
+      }
     }
 
+    if (!daHetTrang) return { ok: false };
     return { ok: true, soNguoiDaMua: khachDaMua.size };
   } catch {
     return { ok: false };

@@ -100,6 +100,7 @@ const thoiLuongTicker = `${Math.max(22, (feedHopNhat.length || dongMacDinh.lengt
                 <span
                   class:list={['inline-flex shrink-0 items-center gap-5 pr-5', banSao === 1 && 'll-ticker-ban-sao']}
                   aria-hidden={banSao === 1 ? 'true' : undefined}
+                  inert={banSao === 1 ? true : undefined}
                 >
                   {feedHopNhat.length > 0 ? (
                     feedHopNhat.map((muc) => (

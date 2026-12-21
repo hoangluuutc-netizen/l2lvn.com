@@ -16,7 +16,6 @@ export interface MoiTruongFanpage {
   PANCAKE_PAGE_ID?: string;
   PANCAKE_PAGE_ACCESS_TOKEN?: string;
   PANCAKE_PAGE_TAG?: string;
-  PANCAKE_PAGE_ACTION?: string; // 'like' | 'comment' | 'share' | 'follow' (mặc định 'follow')
 }
 
 export interface ThongKeBaiVietMeta {
@@ -27,6 +26,13 @@ export interface ThongKeBaiVietMeta {
 
 const META_GRAPH_API = 'https://graph.facebook.com/v22.0';
 const PANCAKE_PAGES_API = 'https://pages.fm/api/public_api/v1';
+const FETCH_TIMEOUT_MS = 4000;
+
+function taoSignalTimeout(ms = FETCH_TIMEOUT_MS): AbortSignal | undefined {
+  return typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+    ? AbortSignal.timeout(ms)
+    : undefined;
+}
 
 function boDauDonGian(s: string): string {
   return String(s ?? '')
@@ -62,8 +68,13 @@ export async function layThongKeFanpageMeta(
   try {
     const url = new URL(`${META_GRAPH_API}/${encodeURIComponent(env.FB_PAGE_ID)}`);
     url.searchParams.set('fields', 'id,name,fan_count,followers_count');
-    url.searchParams.set('access_token', env.FB_PAGE_ACCESS_TOKEN);
-    const r = await fetch(url, { headers: { Accept: 'application/json' } });
+    const r = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${env.FB_PAGE_ACCESS_TOKEN}`,
+      },
+      signal: taoSignalTimeout(),
+    });
     const kq = await r.json().catch(() => null) as any;
     if (!r.ok || !kq || typeof kq !== 'object' || kq.error) return { ok: false };
     const soThich = Number.isFinite(Number(kq.fan_count)) ? Math.max(0, Math.floor(Number(kq.fan_count))) : 0;
@@ -95,9 +106,14 @@ export async function layTuongTacBaiVietMeta(
       'reactions.summary(total_count).limit(25){name},comments.summary(total_count).filter(stream).limit(25){from},shares',
     );
     url.searchParams.set('limit', '10');
-    url.searchParams.set('access_token', env.FB_PAGE_ACCESS_TOKEN);
 
-    const r = await fetch(url, { headers: { Accept: 'application/json' } });
+    const r = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${env.FB_PAGE_ACCESS_TOKEN}`,
+      },
+      signal: taoSignalTimeout(),
+    });
     const kq = await r.json().catch(() => null) as any;
     if (!r.ok || !kq || typeof kq !== 'object' || kq.error || !Array.isArray(kq.data)) {
       return { ok: false };
@@ -166,7 +182,8 @@ export async function layTuongTacBaiVietMeta(
 
 /**
  * Đọc khách thật tương tác trên Fanpage từ Pancake Pages API và ẩn danh ngay Kiểu 1 (không kèm thời gian).
- * Hỗ trợ lọc theo nhãn PANCAKE_PAGE_TAG; nhận diện hội thoại loại COMMENT là bình luận, thẻ có share là chia sẻ.
+ * Chỉ tạo mục khi có bằng chứng rõ ràng: hội thoại loại COMMENT -> comment; thẻ chứa like/thich -> like;
+ * share/chia se -> share; follow/theo doi -> follow. Hội thoại INBOX hoặc không xác định -> bỏ qua.
  */
 export async function layTuongTacPancakePages(
   env: MoiTruongFanpage,
@@ -175,9 +192,13 @@ export async function layTuongTacPancakePages(
   if (!env.PANCAKE_PAGE_ID || !env.PANCAKE_PAGE_ACCESS_TOKEN) return { ok: false };
   try {
     const url = new URL(`${PANCAKE_PAGES_API}/pages/${encodeURIComponent(env.PANCAKE_PAGE_ID)}/conversations`);
+    // Pancake Pages API chỉ hỗ trợ truyền page_access_token qua query string; không log URL.
     url.searchParams.set('page_access_token', env.PANCAKE_PAGE_ACCESS_TOKEN);
     url.searchParams.set('page_size', '30');
-    const r = await fetch(url, { headers: { Accept: 'application/json' } });
+    const r = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: taoSignalTimeout(),
+    });
     const kq = await r.json().catch(() => null) as any;
     const dsTho = Array.isArray(kq?.conversations)
       ? kq.conversations
@@ -187,7 +208,6 @@ export async function layTuongTacPancakePages(
     if (!r.ok || !dsTho) return { ok: false };
 
     const nhanLoc = String(env.PANCAKE_PAGE_TAG ?? '').trim().toLocaleLowerCase('vi');
-    const hanhDongMacDinh = String(env.PANCAKE_PAGE_ACTION ?? 'follow').trim();
     const ketQua: MucFanpageThucTe[] = [];
     const daCo = new Set<string>();
 
@@ -197,6 +217,7 @@ export async function layTuongTacPancakePages(
         ? conv.tags.map((t: any) => String(typeof t === 'string' ? t : (t?.text ?? t?.name ?? '')).trim().toLocaleLowerCase('vi'))
         : [];
       if (nhanLoc && !tags.includes(nhanLoc)) continue;
+      const tagsKhongDau = tags.map((t) => boDauDonGian(t));
 
       const idKhach = conv?.from?.id ?? conv?.customers?.[0]?.fb_id ?? conv?.customer?.fb_id;
       const tenKhach = String(
@@ -209,15 +230,17 @@ export async function layTuongTacPancakePages(
       if (laChinhFanpage(idKhach, tenKhach, env.FB_PAGE_ID ?? env.PANCAKE_PAGE_ID)) continue;
 
       const loaiHoiThoai = String(conv?.type ?? '').trim().toUpperCase();
-      const hanhDong = loaiHoiThoai === 'COMMENT' || tags.some((t) => /(comment|binh luan|bình luận|cmt)/.test(t))
-        ? 'comment'
-        : loaiHoiThoai === 'SHARE' || tags.some((t) => /(share|chia se|chia sẻ)/.test(t))
-          ? 'share'
-          : tags.some((t) => /(thich|thích|like)/.test(t))
-            ? 'like'
-            : tags.some((t) => /(theo doi|theo dõi|follow)/.test(t))
-              ? 'follow'
-              : hanhDongMacDinh;
+      const hanhDong: 'like' | 'comment' | 'share' | 'follow' | null =
+        loaiHoiThoai === 'COMMENT' || tagsKhongDau.some((t) => /(comment|binh luan|cmt)/.test(t))
+          ? 'comment'
+          : loaiHoiThoai === 'SHARE' || tagsKhongDau.some((t) => /(share|chia se)/.test(t))
+            ? 'share'
+            : tagsKhongDau.some((t) => /(thich|like)/.test(t))
+              ? 'like'
+              : tagsKhongDau.some((t) => /(theo doi|follow)/.test(t))
+                ? 'follow'
+                : null;
+      if (!hanhDong) continue;
 
       const muc = anDanhNguoiTheoDoiFbKieu1({
         id: conv.id ?? conv.customer_id ?? tenKhach,

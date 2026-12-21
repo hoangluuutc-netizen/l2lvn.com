@@ -609,7 +609,8 @@
   will-change: transform;
 }
 [data-mo-sheet-don]:hover .ll-ticker-track,
-[data-mo-sheet-don]:focus-visible .ll-ticker-track {
+[data-mo-sheet-don]:focus-visible .ll-ticker-track,
+[data-mo-sheet-don]:focus-within .ll-ticker-track {
   animation-play-state: paused;
 }
 

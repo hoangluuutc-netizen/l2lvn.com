@@ -30,15 +30,11 @@ const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
     </p>
   </div>
 
-  <!-- Dải tóm tắt xác thực — chỉ hiện số liệu thật từ Pancake/Meta, không làm tròn, không thêm dấu + -->
+  <!-- Dải tóm tắt xác thực — chỉ hiện số liệu thật từ API (thongKe.tong), không dùng feedHopNhat.length -->
   <div class="grid grid-cols-2 divide-x divide-trang/20 border-b border-trang/20 bg-white/[0.02] text-center">
     <div class="px-2 py-2.5">
-      <p data-feed-dem class="font-serif text-lg font-bold leading-tight tabular-nums text-[#F2CE74]">
-        {coMucFeed ? feedHopNhat.length.toLocaleString('vi-VN') : 'Xác thực POS'}
-      </p>
-      <p data-feed-dem-phu class="mt-0.5 text-[10px] text-[#CFC8BC]/80">
-        {coMucFeed ? 'người đã mua & tương tác' : 'Cập nhật từ đơn thật'}
-      </p>
+      <p data-feed-dem class="font-serif text-lg font-bold leading-tight tabular-nums text-[#F2CE74]">—</p>
+      <p data-feed-dem-phu class="mt-0.5 text-[10px] text-[#CFC8BC]/80">Đang cập nhật</p>
     </div>
     <div class="px-2 py-2.5">
       <p data-fb-dem class="font-serif text-base font-bold leading-tight text-[#F5F0E6]">12 tháng</p>
@@ -53,7 +49,7 @@ const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
     data-tinh={coMucFeed ? '0' : '1'}
   >
     <div
-      class="ll-feed-track flex flex-col gap-2.5"
+      class="ll-feed-track flex flex-col"
       data-feed-track
       data-feed-list="desktop"
       data-tinh={coMucFeed ? '0' : '1'}
@@ -62,8 +58,9 @@ const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
       {coMucFeed ? (
         [0, 1].map((banSao) => (
           <div
-            class:list={['flex flex-col gap-2.5', banSao === 1 && 'll-feed-ban-sao']}
+            class:list={['flex flex-col gap-2.5 pb-2.5', banSao === 1 && 'll-feed-ban-sao']}
             aria-hidden={banSao === 1 ? 'true' : undefined}
+            inert={banSao === 1 ? true : undefined}
           >
             {feedHopNhat.map((muc) => (
               muc.loai === 'fanpage' ? (
@@ -136,7 +133,7 @@ const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
           </div>
         ))
       ) : (
-        <>
+        <div class="flex flex-col gap-2.5">
           <div class="border border-trang/25 bg-white/[0.03] p-3">
             <p class="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#F2CE74]">
               ✦ Chuẩn bảo mật danh tính
@@ -176,7 +173,7 @@ const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
             <li class="flex items-start gap-2"><span class="text-[#F2CE74]" aria-hidden="true">✦</span><span>Miễn phí giao hàng toàn quốc</span></li>
             <li class="flex items-start gap-2"><span class="text-[#F2CE74]" aria-hidden="true">✦</span><span>Đổi trả trong 3 ngày nếu lỗi NSX</span></li>
           </ul>
-        </>
+        </div>
       )}
     </div>
   </div>

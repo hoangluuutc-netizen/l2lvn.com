@@ -17,6 +17,11 @@ import { taoDanhSachLookbook } from '../src/lib/lookbook.ts';
 import { laySanPham } from '../src/lib/san-pham.ts';
 import { onRequestGet as getDonThucTe } from '../functions/api/don-thuc-te.ts';
 import { demSoNguoiDaMuaPancake, taoThongKeFeed } from '../lib-server/thong-ke-feed.ts';
+import {
+  layThongKeFanpageMeta,
+  layTuongTacBaiVietMeta,
+  layTuongTacPancakePages,
+} from '../lib-server/facebook-feed.ts';
 
 function taoDuLieuSpJsonThucTe() {
   // Mô phỏng đúng hình dạng /du-lieu-sp.json lúc build (anh và bienThe[i].anh là string | null, không phải mảng)
@@ -449,6 +454,180 @@ describe('Thống kê số người đã mua & API GET /api/don-thuc-te', () => 
       globalThis.fetch = origFetch;
     }
   });
+
+  test('Vòng 2: Pancake Pages không tạo tương tác giả cho INBOX không thẻ; chỉ tạo khi có bằng chứng', async () => {
+    const origFetch = globalThis.fetch;
+    let sawSignal = false;
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.signal) sawSignal = true;
+      return new Response(JSON.stringify({
+        conversations: [
+          { id: 'c1', type: 'INBOX', from: { id: 'u1', name: 'Nguyễn Văn An' }, tags: [] },
+          { id: 'c2', type: 'INBOX', from: { id: 'u2', name: 'Trần Thị Bình' }, tags: [{ text: 'Khách hỏi giá' }] },
+          { id: 'c3', type: 'COMMENT', from: { id: 'u3', name: 'Lê Minh Quân' }, tags: [] },
+          { id: 'c4', type: 'INBOX', from: { id: 'u4', name: 'Phạm Thị Hoa' }, tags: [{ text: 'Thích bài viết' }] },
+          { id: 'c5', type: 'INBOX', from: { id: 'u5', name: 'Đỗ Quốc Dũng' }, tags: [{ text: 'Chia sẻ' }] },
+          { id: 'c6', type: 'INBOX', from: { id: 'u6', name: 'Vũ Thị Mai' }, tags: [{ text: 'Theo dõi' }] },
+        ],
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }) as typeof fetch;
+
+    try {
+      const kq = await layTuongTacPancakePages({
+        PANCAKE_PAGE_ID: 'pg1',
+        PANCAKE_PAGE_ACCESS_TOKEN: 'secret-page-token',
+      });
+      assert.equal(sawSignal, true, 'fetch Pancake Pages phải có AbortSignal timeout');
+      assert.equal(kq.ok, true);
+      if (kq.ok) {
+        assert.equal(kq.danhSach.length, 4, '2 hội thoại INBOX không thẻ hợp lệ phải bị bỏ qua');
+        assert.deepEqual(
+          kq.danhSach.map((x) => x.hanhDong),
+          ['comment', 'like', 'share', 'follow'],
+        );
+      }
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  test('Vòng 2: Meta Graph gửi token bằng header Authorization Bearer, không lộ access_token trên URL và có timeout signal', async () => {
+    const origFetch = globalThis.fetch;
+    const calls: Array<{ url: string; auth: string | null; hasSignal: boolean }> = [];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const u = String(input);
+      const headers = new Headers(init?.headers);
+      calls.push({ url: u, auth: headers.get('Authorization'), hasSignal: Boolean(init?.signal) });
+      if (u.includes('/posts')) {
+        return new Response(JSON.stringify({ data: [] }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ id: 'fb1', name: 'L&L', fan_count: 100, followers_count: 120 }), { status: 200 });
+    }) as typeof fetch;
+
+    try {
+      const tk = await layThongKeFanpageMeta({ FB_PAGE_ID: 'fb1', FB_PAGE_ACCESS_TOKEN: 'meta-secret-123' });
+      const bv = await layTuongTacBaiVietMeta({ FB_PAGE_ID: 'fb1', FB_PAGE_ACCESS_TOKEN: 'meta-secret-123' });
+      assert.equal(tk.ok, true);
+      assert.equal(bv.ok, true);
+      assert.equal(calls.length, 2);
+      for (const c of calls) {
+        assert.doesNotMatch(c.url, /access_token=/, 'không truyền access_token trong URL Meta Graph');
+        assert.equal(c.auth, 'Bearer meta-secret-123');
+        assert.equal(c.hasSignal, true, 'fetch Meta Graph phải có AbortSignal timeout');
+      }
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  test('Vòng 2: demSoNguoiDaMuaPancake trả ok:false khi trang 2 lỗi hoặc chạm giới hạn trang mà còn dữ liệu', async () => {
+    const origFetch = globalThis.fetch;
+    const taoTrangDay = (batDau: number) =>
+      Array.from({ length: 100 }, (_, i) => ({
+        id: batDau + i,
+        status: 3,
+        bill_phone_number: `09${String(10000000 + batDau + i).slice(-8)}`,
+      }));
+
+    // Trường hợp 1: trang 2 lỗi 500
+    let pageCalls = 0;
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      assert.ok(init?.signal, 'fetch Pancake POS đếm phải có AbortSignal timeout');
+      pageCalls += 1;
+      if (pageCalls === 1) {
+        return new Response(JSON.stringify({ data: taoTrangDay(0) }), { status: 200 });
+      }
+      return new Response('err', { status: 500 });
+    }) as typeof fetch;
+
+    try {
+      const kqLoiTrang2 = await demSoNguoiDaMuaPancake({ PANCAKE_API_KEY: 'k', PANCAKE_SHOP_ID: '1' }, 5);
+      assert.deepEqual(kqLoiTrang2, { ok: false });
+
+      // Trường hợp 2: chạm giới hạn trang (2 trang đều đủ 100 bản ghi, không có total_pages báo hết)
+      globalThis.fetch = (async () => new Response(JSON.stringify({ data: taoTrangDay(0) }), { status: 200 })) as typeof fetch;
+      const kqChamGioiHan = await demSoNguoiDaMuaPancake({ PANCAKE_API_KEY: 'k', PANCAKE_SHOP_ID: '1' }, 2);
+      assert.deepEqual(kqChamGioiHan, { ok: false });
+
+      // Trường hợp 3: chạm giới hạn nhưng total_pages khớp -> ok:true
+      globalThis.fetch = (async () => new Response(JSON.stringify({ data: taoTrangDay(0), total_pages: 2 }), { status: 200 })) as typeof fetch;
+      const kqDuTrang = await demSoNguoiDaMuaPancake({ PANCAKE_API_KEY: 'k', PANCAKE_SHOP_ID: '1' }, 2);
+      assert.equal(kqDuTrang.ok, true);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  test('Vòng 2: Cache Facebook và bộ đếm người mua giữ nguyên luc/cache cũ khi upstream lỗi hoặc timeout', async () => {
+    const lucCu = Date.now() - 2_000_000; // đã hết hạn TTL
+    const kvStore = new Map<string, string>();
+    kvStore.set('feed:fb_tuong_tac_k1_v2', JSON.stringify({
+      luc: lucCu,
+      danhSach: [anDanhNguoiTheoDoiFbKieu1({ hoTen: 'Nguyễn Hoàng Anh', hanhDong: 'like' })],
+    }));
+    kvStore.set('feed:fb_thong_ke_v2', JSON.stringify({
+      luc: lucCu,
+      thongKe: { soThich: 500, soTheoDoi: 520 },
+      thongKeBaiViet: { soReactionBaiViet: 20, soBinhLuan: 10, soChiaSe: 5 },
+    }));
+    kvStore.set('feed:tong_nguoi_mua_v1', JSON.stringify({
+      luc: lucCu,
+      soNguoiDaMua: 88,
+    }));
+
+    let kvPutCalls: string[] = [];
+    const kv = {
+      async get(k: string, type?: 'json') {
+        const v = kvStore.get(k);
+        return v == null ? null : (type === 'json' ? JSON.parse(v) : v);
+      },
+      async put(k: string, v: string) {
+        kvPutCalls.push(k);
+        kvStore.set(k, v);
+      },
+    };
+
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const u = String(input);
+      if (u.endsWith('/du-lieu-sp.json')) {
+        return new Response(JSON.stringify(taoDuLieuSpJsonThucTe()), { status: 200 });
+      }
+      // Giả lập timeout cho mọi upstream (Graph, Pancake Pages, Pancake POS)
+      throw new DOMException('Timed out', 'TimeoutError');
+    }) as typeof fetch;
+
+    try {
+      const res = await getDonThucTe({
+        request: new Request('https://l2lvn.com/api/don-thuc-te'),
+        env: {
+          DON_KV: kv,
+          PANCAKE_API_KEY: 'k',
+          PANCAKE_SHOP_ID: '101',
+          FB_PAGE_ID: 'fb1',
+          FB_PAGE_ACCESS_TOKEN: 'ft',
+          PANCAKE_PAGE_ID: 'pg1',
+          PANCAKE_PAGE_ACCESS_TOKEN: 'pt',
+        },
+      });
+      assert.equal(res.status, 200);
+      const body = await res.json() as any;
+
+      // Fallback dùng cache cũ: daMua=88, thich=500+20=520, binhLuan=10, chiaSe=5 -> tong=623
+      assert.deepEqual(body.thongKe, { tong: 623, daMua: 88, thich: 520, binhLuan: 10, chiaSe: 5 });
+      assert.equal(body.danhSachFanpage.length, 1);
+
+      // Không được ghi đè KV khi upstream thất bại -> luc cũ giữ nguyên
+      assert.equal(kvPutCalls.includes('feed:fb_tuong_tac_k1_v2'), false);
+      assert.equal(kvPutCalls.includes('feed:fb_thong_ke_v2'), false);
+      assert.equal(kvPutCalls.includes('feed:tong_nguoi_mua_v1'), false);
+      assert.equal(JSON.parse(kvStore.get('feed:fb_tuong_tac_k1_v2')!).luc, lucCu);
+      assert.equal(JSON.parse(kvStore.get('feed:fb_thong_ke_v2')!).luc, lucCu);
+      assert.equal(JSON.parse(kvStore.get('feed:tong_nguoi_mua_v1')!).luc, lucCu);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
 });
 
 describe('Lookbook & HTML build bố cục 3 cột Desktop + Mobile Phương án A', () => {
@@ -490,5 +669,16 @@ describe('Lookbook & HTML build bố cục 3 cột Desktop + Mobile Phương án
 
     // Không bịa số liệu ảo và không dùng chữ "đang hoạt động"
     assert.doesNotMatch(html, /1,428\+|4\.9\/5|540\+\s*đánh giá|12 khách đang xem|đang hoạt động/i);
+
+    // Vòng 2: Số đếm SSR trung tính ("—" + "Đang cập nhật"), không dùng số mục feed làm số đếm
+    assert.match(html, /data-feed-dem[^>]*>—<\/p>/);
+    assert.match(html, /data-feed-dem-phu[^>]*>Đang cập nhật<\/p>/);
+
+    // Vòng 2: Marquee có bản sao aria-hidden="true" và inert; CSS có reduced-motion và hover/focus dừng
+    assert.match(html, /ll-ticker-ban-sao[^>]*aria-hidden="true"[^>]*inert/);
+    const css = fs.readFileSync(path.join(process.cwd(), 'src', 'styles', 'global.css'), 'utf8');
+    assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.ll-feed-track[\s\S]*?animation:\s*none/);
+    assert.match(css, /\[data-feed-rail\]:hover\s+\.ll-feed-track[\s\S]*?\[data-feed-rail\]:focus-within\s+\.ll-feed-track[\s\S]*?animation-play-state:\s*paused/);
+    assert.match(css, /\[data-mo-sheet-don\]:hover\s+\.ll-ticker-track[\s\S]*?animation-play-state:\s*paused/);
   });
 });

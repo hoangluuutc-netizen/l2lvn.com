@@ -227,11 +227,17 @@ export const onRequestGet = async ({ request, env }: { request?: Request; env: E
   } else {
     const metaList: MucFanpageThucTe[] = [];
     const pancakePagesList: MucFanpageThucTe[] = [];
+    const coMeta = Boolean(env.FB_PAGE_ID && env.FB_PAGE_ACCESS_TOKEN);
+    const coPages = Boolean(env.PANCAKE_PAGE_ID && env.PANCAKE_PAGE_ACCESS_TOKEN);
+    let metaTkOk = false;
+    let metaBaiVietOk = false;
+    let pagesOk = false;
     let tenTrang: string | undefined;
 
-    if (env.FB_PAGE_ID && env.FB_PAGE_ACCESS_TOKEN) {
+    if (coMeta) {
       const kqTk = await layThongKeFanpageMeta(env);
       if (kqTk.ok) {
+        metaTkOk = true;
         thongKeFanpage = kqTk.thongKe;
         tenTrang = kqTk.tenTrang;
       } else if (cachedThongKe?.thongKe) {
@@ -240,6 +246,7 @@ export const onRequestGet = async ({ request, env }: { request?: Request; env: E
 
       const kqBaiViet = await layTuongTacBaiVietMeta(env, 12, tenTrang);
       if (kqBaiViet.ok) {
+        metaBaiVietOk = true;
         metaList.push(...kqBaiViet.danhSach);
         thongKeBaiViet = kqBaiViet.thongKeBaiViet;
       } else if (cachedThongKe?.thongKeBaiViet) {
@@ -247,23 +254,35 @@ export const onRequestGet = async ({ request, env }: { request?: Request; env: E
       }
     }
 
-    if (env.PANCAKE_PAGE_ID && env.PANCAKE_PAGE_ACCESS_TOKEN) {
+    if (coPages) {
       const kqPages = await layTuongTacPancakePages(env, 8);
       if (kqPages.ok) {
+        pagesOk = true;
         pancakePagesList.push(...kqPages.danhSach);
       }
     }
 
+    const listUpstreamsCoCauHinh = (coMeta ? 1 : 0) + (coPages ? 1 : 0);
+    const listUpstreamsThanhCong = (metaBaiVietOk ? 1 : 0) + (pagesOk ? 1 : 0);
+    const listUpstreamOk = listUpstreamsThanhCong > 0;
+    const listTatCaOk = listUpstreamsCoCauHinh > 0 && listUpstreamsThanhCong === listUpstreamsCoCauHinh;
+
     fbLiveList = gopFbKhongTrung([metaList, pancakePagesList], 12);
-    if (!fbLiveList.length && Array.isArray(cachedFbKv?.danhSach)) {
+    if ((!listUpstreamOk || (!fbLiveList.length && !listTatCaOk)) && Array.isArray(cachedFbKv?.danhSach)) {
       fbLiveList = cachedFbKv.danhSach.filter(kiemTraFanpageKhongLoDanhTinh);
     }
 
     const lucNow = Date.now();
-    if (env.FB_PAGE_ID || env.PANCAKE_PAGE_ID) {
-      await ghiJSON(env.DON_KV, KEY_FB_CACHE_KV, { luc: lucNow, danhSach: fbLiveList }, 3600);
+    // Chỉ ghi KV khi upstream thành công; fallback giữ nguyên luc cũ để không kéo dài TTL dữ liệu cũ/lỗi.
+    if (listUpstreamOk) {
+      await ghiJSON(env.DON_KV, KEY_FB_CACHE_KV, {
+        luc: listTatCaOk ? lucNow : Number(cachedFbKv?.luc ?? 0),
+        danhSach: fbLiveList,
+      }, 3600);
+    }
+    if (coMeta && (metaTkOk || metaBaiVietOk)) {
       await ghiJSON(env.DON_KV, KEY_FB_THONG_KE_KV, {
-        luc: lucNow,
+        luc: (metaTkOk && metaBaiVietOk) ? lucNow : Number(cachedThongKe?.luc ?? 0),
         thongKe: thongKeFanpage,
         thongKeBaiViet,
       }, 3600);
@@ -283,7 +302,7 @@ export const onRequestGet = async ({ request, env }: { request?: Request; env: E
   if (tongMuaConHan) {
     soNguoiDaMua = Math.max(0, Math.floor(Number(cachedTongMua!.soNguoiDaMua)));
   } else if (env.PANCAKE_API_KEY && env.PANCAKE_SHOP_ID) {
-    const kqDem = await demSoNguoiDaMuaPancake(env, 10);
+    const kqDem = await demSoNguoiDaMuaPancake(env, 20);
     if (kqDem.ok) {
       soNguoiDaMua = kqDem.soNguoiDaMua;
       await ghiJSON(env.DON_KV, KEY_TONG_MUA_KV, { luc: Date.now(), soNguoiDaMua }, 86_400);
