@@ -3,6 +3,7 @@ import LandingLayout from '../../layouts/LandingLayout.astro';
 import FormDatHangLP from '../../components/FormDatHangLP.astro';
 import KhoiMuaKemLP from '../../components/KhoiMuaKemLP.astro';
 import GioiThieuSanPham from '../../components/GioiThieuSanPham.astro';
+import NhanUuDaiCuoiNam from '../../components/NhanUuDaiCuoiNam.astro';
 import { LANDING_PAGES, type CauHinhLP } from '../../lib/landing-pages';
 import { laySanPham, giaVN, taoUrlTheoMau } from '../../lib/san-pham';
 import { layGioiThieuSp } from '../../lib/gioi-thieu-sp';
@@ -50,6 +51,7 @@ const laAnhVuong = (duongDan?: string) => {
   return Boolean(m.width && m.height && m.width === m.height);
 };
 
+const tietKiem = sp.giaGoc && sp.giaGoc > sp.giaBan ? sp.giaGoc - sp.giaBan : 0;
 const tieuDeHero = lp.tieuDeMua ?? sp.ten;
 const nhanTinhNang = lp.nhanTinhNangMua ?? ['12 × 10 cm', '1 ngăn tiền + 2 khe thẻ', 'Nhận khắc tên'];
 const kichThuocNgan = nhanTinhNang[0] ?? '';
@@ -178,6 +180,8 @@ const lpConfig = {
               })}
             </div>
 
+            <NhanUuDaiCuoiNam giaGoc={sp.giaGoc} giaBan={sp.giaBan} />
+
             {anhTrinhChieu.length > 1 && (
               <div class="pointer-events-none absolute inset-x-3 bottom-2.5 z-10 flex items-center justify-between gap-2">
                 <div class="pointer-events-auto flex items-center gap-0.5 bg-than/75 px-2 py-1 backdrop-blur-xs" role="tablist" aria-label="Chọn ảnh sản phẩm">
@@ -253,13 +257,18 @@ const lpConfig = {
             {tieuDeHero}
           </h1>
 
-          <!-- Giá ưu đãi + giá gốc gạch (đồng bộ thẻ sản phẩm sau LL-M29) -->
-          <div class="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 md:mt-3.5 md:border-y md:border-[#D4CEC3] md:py-3">
-            <b data-mua-gia class="font-sans text-[24px] font-bold leading-none tracking-tight text-[#6E0E14] sm:text-3xl">
+          <!-- Giá bán + giá gạch + tiết kiệm từ products.csv -->
+          <div class="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 md:mt-4 md:border-y md:border-[#D4CEC3] md:py-3.5">
+            <b data-mua-gia class="font-sans text-[24px] font-bold leading-none tracking-tight text-than sm:text-3xl">
               {giaVN(sp.giaBan)}
             </b>
             {sp.giaGoc && sp.giaGoc > sp.giaBan && (
-              <del class="text-sm font-normal text-than/55 sm:text-[15px]">{giaVN(sp.giaGoc)}</del>
+              <s class="text-sm text-than/60 sm:text-[15px]">{giaVN(sp.giaGoc)}</s>
+            )}
+            {tietKiem > 0 && (
+              <span class="border border-trang/60 bg-[#FAF6EC] px-2 py-0.5 text-xs font-semibold text-dasang">
+                Tiết kiệm {giaVN(tietKiem)}
+              </span>
             )}
           </div>
 

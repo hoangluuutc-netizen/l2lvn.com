@@ -61,7 +61,8 @@ describe('Landing Page Hướng C (VD-NM)', () => {
     assert.ok(muaMain.includes(giaVN(sp.giaBan)), `thiếu giá bán ${giaVN(sp.giaBan)}`);
     if (sp.giaGoc && sp.giaGoc > sp.giaBan) {
       assert.ok(muaMain.includes(giaVN(sp.giaGoc)), `thiếu giá gốc ${giaVN(sp.giaGoc)}`);
-      assert.ok(!muaMain.includes(`Tiết kiệm ${giaVN(sp.giaGoc - sp.giaBan)}`), 'không lặp dòng Tiết kiệm ở đầu trang');
+      assert.match(muaMain, /data-nhan-uu-dai-cuoi-nam/, 'thiếu nhãn ưu đãi cuối năm đè ảnh đầu trang');
+      assert.ok(muaMain.includes(`Tiết kiệm ${giaVN(sp.giaGoc - sp.giaBan)}`), 'thiếu dòng Tiết kiệm ở đầu trang');
     }
     assert.doesNotMatch(muaMain, /mua-cv-so-sanh/, 'đã bỏ bảng so sánh');
     assert.doesNotMatch(muaMain, /data-mua-hop-qua|data-mua-goi-sl/, 'chọn màu/số lượng/hộp quà chỉ ở trong form');
