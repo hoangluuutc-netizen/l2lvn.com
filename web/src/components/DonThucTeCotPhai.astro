@@ -15,25 +15,25 @@ const anhHopLe = (src: string | undefined) => Boolean(src && src.length > 1 && s
 const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
 ---
 <div class="ll-rail-khung flex h-full flex-col border-l border-trang/25 bg-[#1F0E0E] text-[#F5F0E6]" data-no-sua-chu data-feed-rail>
-  <div class="border-b border-trang/20 bg-[#170A0A]/90 px-3.5 py-3">
-    <div class="flex items-center justify-between gap-1.5">
-      <p class="whitespace-nowrap text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#F2CE74] 2xl:text-[11px] 2xl:tracking-[0.12em]">
-        Live Prestige Feed
+  <div class="border-b border-trang/20 bg-[#170A0A]/90 px-2.5 py-2.5">
+    <div class="flex items-center justify-between gap-1">
+      <p class="truncate text-[11px] font-bold uppercase tracking-[0.04em] text-[#F2CE74]">
+        Prestige Feed
       </p>
-      <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap border border-emerald-400/35 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.04em] text-emerald-300">
+      <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap border border-emerald-400/35 bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-300">
         <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-        Ẩn danh K1
+        Ẩn danh
       </span>
     </div>
-    <p class="mt-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-[#CFC8BC]/80">
-      Cuộn tự động · Rê chuột để dừng
+    <p class="mt-0.5 truncate text-[11px] font-medium text-[#CFC8BC]/80">
+      Cuộn tự động · Rê để dừng
     </p>
   </div>
 
   <!-- Dải tóm tắt: đồ thị tượng trưng (trang trí, không trục, không con số) thay cho bộ đếm (chủ shop chốt 21/12/2026) -->
   <div class="grid grid-cols-2 divide-x divide-trang/20 border-b border-trang/20 bg-white/[0.02] text-center">
-    <div class="flex flex-col items-center justify-center px-2 py-2" data-feed-do-thi>
-      <svg class="ll-do-thi h-7 w-[92px]" viewBox="0 0 92 28" fill="none" aria-hidden="true" focusable="false">
+    <div class="flex flex-col items-center justify-center px-1.5 py-2" data-feed-do-thi>
+      <svg class="ll-do-thi h-6 w-[76px]" viewBox="0 0 92 28" fill="none" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="ll-do-thi-nen" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#F2CE74" stop-opacity="0.32" />
@@ -44,17 +44,17 @@ const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
         <path class="ll-do-thi-duong" d="M2 24 L14 21 L26 22 L38 16 L50 17 L62 11 L74 9 L88 3" stroke="#F2CE74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" />
         <circle class="ll-do-thi-diem" cx="88" cy="3" r="2.4" fill="#F2CE74" />
       </svg>
-      <p class="mt-1 text-[10px] text-[#CFC8BC]/80">Đơn thật &amp; tương tác</p>
+      <p class="mt-1 text-[11px] leading-tight text-[#CFC8BC]/80">Đơn thực tế</p>
     </div>
-    <div class="px-2 py-2.5">
-      <p data-fb-dem class="font-serif text-base font-bold leading-tight text-[#F5F0E6]">12 tháng</p>
-      <p data-fb-dem-phu class="mt-0.5 text-[10px] text-[#CFC8BC]/80">Bảo hành đồ da L&amp;L</p>
+    <div class="px-1.5 py-2">
+      <p data-fb-dem class="font-serif text-[15px] font-bold leading-tight text-[#F5F0E6]">12 tháng</p>
+      <p data-fb-dem-phu class="mt-0.5 text-[11px] leading-tight text-[#CFC8BC]/80">Bảo hành da</p>
     </div>
   </div>
 
   <!-- Dải cuộn dọc liên tục: Đơn hàng thật (Pancake POS) + Tương tác Fanpage (Kiểu 1, KHÔNG có thời gian) -->
   <div
-    class="ll-feed-viewport ll-rail-cuon relative flex-1 overflow-hidden px-3 py-3"
+    class="ll-feed-viewport ll-rail-cuon relative flex-1 overflow-hidden px-2 py-2.5"
     data-feed-viewport
     data-tinh={coMucFeed ? '0' : '1'}
   >
@@ -68,15 +68,15 @@ const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
       {coMucFeed ? (
         [0, 1].map((banSao) => (
           <div
-            class:list={['flex flex-col gap-2.5 pb-2.5', banSao === 1 && 'll-feed-ban-sao']}
+            class:list={['flex flex-col gap-2 pb-2', banSao === 1 && 'll-feed-ban-sao']}
             aria-hidden={banSao === 1 ? 'true' : undefined}
             inert={banSao === 1 ? true : undefined}
           >
             {feedHopNhat.map((muc) => (
               muc.loai === 'fanpage' ? (
-                <article data-feed-loai="fanpage" data-feed-hanh-dong={muc.hanhDong} class="border border-trang/25 bg-trang/[0.06] px-2.5 py-2 transition hover:border-[#F2CE74]/60">
-                  <div class="flex items-center gap-2.5">
-                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#F2CE74]/40 bg-[#F2CE74]/12 text-[#F2CE74]" aria-hidden="true">
+                <article data-feed-loai="fanpage" data-feed-hanh-dong={muc.hanhDong} class="border border-trang/25 bg-trang/[0.06] px-2 py-2 transition hover:border-[#F2CE74]/60">
+                  <div class="flex items-center gap-2">
+                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#F2CE74]/40 bg-[#F2CE74]/12 text-[#F2CE74]" aria-hidden="true">
                       {muc.hanhDong === 'like' ? (
                         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>
                       ) : muc.hanhDong === 'comment' ? (
@@ -91,31 +91,28 @@ const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
                       <p class="truncate text-xs font-semibold leading-snug text-[#F2CE74]">{muc.hienThiKhach}</p>
                       <p class="mt-0.5 truncate text-[11px] font-medium text-[#E5DEC9]">{muc.nhanHanhDong}</p>
                     </div>
-                    <span class="shrink-0 border border-trang/30 bg-[#170A0A]/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-trang">
-                      FB
-                    </span>
                   </div>
                 </article>
               ) : (
-                <article data-feed-loai="don-hang" class="border border-trang/20 bg-white/[0.03] p-2.5 transition hover:border-trang/50">
-                  <div class="flex items-center gap-2 text-[10px]">
-                    <span class="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.06em] text-emerald-300">
+                <article data-feed-loai="don-hang" class="border border-trang/20 bg-white/[0.03] p-2 transition hover:border-trang/50">
+                  <div class="flex items-center gap-1.5 text-[11px]">
+                    <span class="inline-flex items-center gap-1 font-semibold text-emerald-300">
                       <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
                       {muc.trangThaiNhan}
                     </span>
                   </div>
-                  <div class="mt-2 flex items-start gap-2.5">
+                  <div class="mt-1.5 flex items-start gap-2">
                     <div class="min-w-0 flex-1">
-                      <p class="text-xs font-semibold leading-snug text-[#F2CE74]">{muc.hienThiKhach}</p>
+                      <p class="truncate text-xs font-semibold leading-snug text-[#F2CE74]">{muc.hienThiKhach}</p>
                       <a
                         href={muc.urlSanPham}
                         tabindex={banSao === 1 ? -1 : undefined}
-                        class="mt-0.5 line-clamp-2 block text-[11.5px] leading-snug text-[#E5DEC9] transition hover:text-[#F2CE74]"
+                        class="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-[#E5DEC9] transition hover:text-[#F2CE74]"
                       >
                         {muc.tenSanPham}{muc.mau ? ` · ${muc.mau}` : ''}
                       </a>
                       {muc.nhanXetDaDuyet && (
-                        <p class="mt-1.5 border-l border-trang/45 pl-2 text-[11px] italic leading-snug text-[#CFC8BC]">
+                        <p class="mt-1 border-l border-trang/45 pl-1.5 text-[11px] italic leading-snug text-[#CFC8BC]">
                           “{muc.nhanXetDaDuyet}”
                         </p>
                       )}
@@ -124,11 +121,11 @@ const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
                       <a
                         href={muc.urlSanPham}
                         tabindex={banSao === 1 ? -1 : undefined}
-                        class="h-12 w-12 shrink-0 overflow-hidden border border-trang/25 bg-dasam"
+                        class="h-10 w-10 shrink-0 overflow-hidden border border-trang/25 bg-dasam"
                       >
                         <img
                           src={muc.anh}
-                          {...thuocTinhAnh(muc.anh, 96, 96, '48px')}
+                          {...thuocTinhAnh(muc.anh, 80, 80, '40px')}
                           alt={muc.tenSanPham}
                           loading="lazy"
                           decoding="async"
@@ -143,59 +140,59 @@ const thoiLuongCuon = `${Math.max(26, Math.round(feedHopNhat.length * 4.5))}s`;
           </div>
         ))
       ) : (
-        <div class="flex flex-col gap-2.5">
-          <div class="border border-trang/25 bg-white/[0.03] p-3">
-            <p class="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#F2CE74]">
-              ✦ Chuẩn bảo mật danh tính
+        <div class="flex flex-col gap-2">
+          <div class="border border-trang/25 bg-white/[0.03] p-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#F2CE74]">
+              ✦ Chuẩn ẩn danh
             </p>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#E5DEC9]">
+            <p class="mt-1 text-[11px] leading-relaxed text-[#E5DEC9]">
               L&amp;L chỉ hiển thị đơn hàng thực tế và tương tác Fanpage thật theo chuẩn ẩn danh Kiểu 1
-              (<span class="font-semibold text-[#F2CE74]">Anh L.H.T.</span>) — không công khai họ tên đầy đủ, SĐT hay địa chỉ.
+              (<span class="font-semibold text-[#F2CE74]">Anh L.H.T.</span>).
             </p>
           </div>
 
-          <div class="space-y-2">
-            <p class="px-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-trang">
-              Dòng sản phẩm nổi bật
+          <div class="space-y-1.5">
+            <p class="px-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-trang">
+              Sản phẩm nổi bật
             </p>
             {sanPhamNoiBat.slice(0, 3).map((sp) => (
-              <a href={sp.url} class="group flex items-center gap-2.5 border border-trang/20 bg-white/[0.03] p-2 transition hover:border-[#F2CE74]">
+              <a href={sp.url} class="group flex items-center gap-2 border border-trang/20 bg-white/[0.03] p-1.5 transition hover:border-[#F2CE74]">
                 {anhHopLe(sp.anh[0]) && (
                   <img
                     src={sp.anh[0]}
-                    {...thuocTinhAnh(sp.anh[0]!, 96, 96, '48px')}
+                    {...thuocTinhAnh(sp.anh[0]!, 80, 80, '40px')}
                     alt={sp.ten}
                     loading="lazy"
                     decoding="async"
-                    class="h-12 w-12 shrink-0 border border-trang/25 object-cover"
+                    class="h-10 w-10 shrink-0 border border-trang/25 object-cover"
                   />
                 )}
                 <div class="min-w-0 flex-1">
-                  <p class="line-clamp-1 text-xs font-semibold text-[#F5F0E6] group-hover:text-[#F2CE74]">{sp.ten}</p>
+                  <p class="line-clamp-1 text-xs font-semibold text-[#F5F0E6] group-hover:text-[#F2CE74]">{sp.ten.split(' - ')[0]?.trim() || sp.ten}</p>
                   <p class="mt-0.5 text-[11px] font-bold text-[#F2CE74]">{giaVN(sp.giaBan)}</p>
                 </div>
               </a>
             ))}
           </div>
 
-          <ul class="space-y-1.5 border border-trang/20 bg-white/[0.02] p-3 text-[11.5px] text-[#CFC8BC]">
-            <li class="flex items-start gap-2"><span class="text-[#F2CE74]" aria-hidden="true">✦</span><span>Kiểm tra hàng khi nhận (COD)</span></li>
-            <li class="flex items-start gap-2"><span class="text-[#F2CE74]" aria-hidden="true">✦</span><span>Miễn phí giao hàng toàn quốc</span></li>
-            <li class="flex items-start gap-2"><span class="text-[#F2CE74]" aria-hidden="true">✦</span><span>Đổi trả trong 3 ngày nếu lỗi NSX</span></li>
+          <ul class="space-y-1 border border-trang/20 bg-white/[0.02] p-2.5 text-[11px] text-[#CFC8BC]">
+            <li class="flex items-start gap-1.5"><span class="text-[#F2CE74]" aria-hidden="true">✦</span><span>Kiểm hàng khi nhận (COD)</span></li>
+            <li class="flex items-start gap-1.5"><span class="text-[#F2CE74]" aria-hidden="true">✦</span><span>Miễn phí giao toàn quốc</span></li>
+            <li class="flex items-start gap-1.5"><span class="text-[#F2CE74]" aria-hidden="true">✦</span><span>Đổi trả 3 ngày lỗi NSX</span></li>
           </ul>
         </div>
       )}
     </div>
   </div>
 
-  <div class="border-t border-trang/20 bg-[#170A0A]/90 px-3.5 py-2.5">
+  <div class="border-t border-trang/20 bg-[#170A0A]/90 px-2.5 py-2">
     <a
       href={SHOP.zalo}
       target="_blank"
       rel="noopener"
-      class="flex min-h-9 items-center justify-center gap-1.5 border border-[#F2CE74]/45 bg-[#F2CE74]/10 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#F2CE74] transition hover:bg-[#F2CE74] hover:text-than"
+      class="flex min-h-9 items-center justify-center gap-1 border border-[#F2CE74]/45 bg-[#F2CE74]/10 px-2.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#F2CE74] transition hover:bg-[#F2CE74] hover:text-than"
     >
-      <span>Tư vấn &amp; xem mẫu qua Zalo</span>
+      <span class="truncate">Tư vấn qua Zalo</span>
       <span aria-hidden="true">→</span>
     </a>
   </div>

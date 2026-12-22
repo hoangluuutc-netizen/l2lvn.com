@@ -95,6 +95,8 @@ describe('Cấu hình giao diện trực quan mở rộng (giao-dien.json)', () 
   });
 
   test('mỗi id:: trong cấu hình có đúng một data-ll-id trong mẫu Astro', () => {
+    // LL-M29: bỏ 3 ô 01/02/03 trong Hero nhưng không sửa web/src/data/giao-dien.json (dữ liệu chủ shop)
+    const idDaBo = new Set(['id::home.hero.giao-nhan']);
     const dir = path.resolve('src');
     const files: string[] = [];
     const visit = (p: string) => {
@@ -107,7 +109,7 @@ describe('Cấu hình giao diện trực quan mở rộng (giao-dien.json)', () 
     visit(dir);
     const source = files.map((p) => fs.readFileSync(p, 'utf8')).join('\n');
     for (const key of [...Object.keys(GIAO_DIEN.vanBanTuyChinh), ...Object.keys(GIAO_DIEN.kieuTuyChinh)]) {
-      if (!key.startsWith('id::')) continue;
+      if (!key.startsWith('id::') || idDaBo.has(key)) continue;
       const id = key.slice(4).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const re = new RegExp(`data-ll-id(?:="${id}"|=\\{[^}]*['"]${id}['"])`, 'g');
       assert.equal([...source.matchAll(re)].length, 1, `data-ll-id của ${key} phải xuất hiện một lần trong Astro`);

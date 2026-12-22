@@ -653,7 +653,8 @@ describe('Lookbook & HTML build bố cục 3 cột Desktop + Mobile Phương án
     assert.match(html, /data-ticker-track/);
     assert.match(html, /data-mobile-story-bar/);
     assert.match(html, /data-mobile-ticker-wrap/);
-    assert.match(html, /data-mobile-carousel/);
+    // LL-M29: bỏ dải Lookbook carousel lặp lại trên điện thoại (chỉ giữ hàng ảnh tròn đầu trang)
+    assert.doesNotMatch(html, /data-mobile-carousel/);
     assert.match(html, /id="ll-modal-lookbook"/);
     assert.match(html, /id="ll-sheet-don-thuc-te"/);
     assert.match(html, /data-nut-thu-gon-cot/);

@@ -1,6 +1,5 @@
 ---
 import HinhMinhHoa from './HinhMinhHoa.astro';
-import NhanUuDaiCuoiNam from './NhanUuDaiCuoiNam.astro';
 import { giaVN, maMau, khoangGiaCua, nhanSize, taoUrlTheoMau, type SanPham } from '../lib/san-pham';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
 import { chu } from '../lib/sua-chu-toan-trang';
@@ -8,6 +7,7 @@ interface Props { sp: SanPham; uuTien?: boolean; chuyenTrang?: boolean; mauUuTie
 const { sp, uuTien = false, chuyenTrang = true, mauUuTien, theCuoiLe = false } = Astro.props;
 const hetHang = sp.tonKho <= 0;
 const coUuDai = Boolean(sp.giaGoc && sp.giaGoc > sp.giaBan);
+const tenNgan = sp.ten.split(' - ')[0]?.trim() || sp.ten;
 const sizeText = nhanSize(sp);
 const bienThe = sp.bienThe.length ? sp.bienThe : [];
 const coNhieuMau = bienThe.length > 1;
@@ -47,17 +47,13 @@ const soMauThem = Math.max(0, bienThe.length - 4);
         fetchpriority={uuTien ? 'high' : undefined}
         decoding="async"
         style={tenChuyenTrang ? `view-transition-name:${tenChuyenTrang}` : undefined}
-        class:list={[
-          'h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]',
-          coUuDai ? 'object-[50%_66%]' : 'object-[50%_54%]',
-        ]}
+        class="h-full w-full object-cover object-[50%_54%] transition duration-500 ease-out group-hover:scale-[1.03]"
       />
     ) : (
       <span class="grid h-full place-items-center transition duration-300 group-hover:-translate-y-0.5">
         <HinhMinhHoa hinh={sp.danhMuc.hinh} mau={sp.mau[0] ? maMau(sp.mau[0]) : undefined} class="h-1/2 w-1/2" nhan={`Hình minh họa ${sp.ten}`} />
       </span>
     )}
-    {coUuDai && <NhanUuDaiCuoiNam giaGoc={sp.giaGoc} giaBan={sp.giaBan} gon />}
     {hetHang && (
       <span class="absolute inset-x-0 bottom-0 z-20 bg-than/90 py-1.5 text-center text-xs hoa font-semibold text-[#F5F0E6]">Tạm hết hàng</span>
     )}
@@ -65,8 +61,17 @@ const soMauThem = Math.max(0, bienThe.length - 4);
 
   <div class="the-sp-than flex flex-1 flex-col p-3.5 sm:p-4">
     <p data-ll-id={`san-pham.${sp.sku}.danh-muc`} class="text-xs font-semibold uppercase tracking-[0.12em] text-dasang">{chu(`san-pham.${sp.sku}.danh-muc`, sp.danhMuc.ten)}</p>
-    <h3 class="the-sp-tieu-de mt-1.5 line-clamp-2 font-sans text-[17px] font-semibold leading-snug text-than">
-      <a data-ll-id={`san-pham.${sp.sku}.ten`} data-link-sp data-href-goc={linkSp} href={linkSp} class="after:absolute after:inset-0 after:content-[''] group-hover:text-dasang">{chu(`san-pham.${sp.sku}.ten`, sp.ten)}</a>
+    <h3 class="the-sp-tieu-de mt-1.5 font-sans text-[15px] font-semibold leading-snug text-than sm:text-[17px]">
+      <a
+        data-ll-id={`san-pham.${sp.sku}.ten`}
+        data-link-sp
+        data-href-goc={linkSp}
+        href={linkSp}
+        title={sp.ten}
+        class="after:absolute after:inset-0 after:content-[''] group-hover:text-dasang"
+      >
+        {chu(`san-pham.${sp.sku}.ten`, tenNgan)}
+      </a>
     </h3>
     {coNhieuMau && (
       <div
@@ -110,18 +115,17 @@ const soMauThem = Math.max(0, bienThe.length - 4);
       {sp.khacTen && <p class="text-xs font-semibold text-dasang">✦ Nhận khắc chữ theo yêu cầu</p>}
       {coUuDai ? (
         <div class="space-y-2 border-t border-[#D4CEC3] pt-2.5">
-          <div class="flex items-baseline justify-between gap-1.5">
-            <span class="whitespace-nowrap text-[10px] font-medium text-than/70 sm:text-[11px]">Giá niêm yết</span>
-            <b class="the-sp-gia whitespace-nowrap text-[13px] font-bold text-than sm:text-base">{giaVN(sp.giaGoc!)}</b>
+          <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <b class="the-sp-gia whitespace-nowrap text-base font-bold text-[#6E0E14] sm:text-[17px]">{giaVN(sp.giaBan)}</b>
+            <del class="whitespace-nowrap text-xs font-normal text-than/55">{giaVN(sp.giaGoc!)}</del>
           </div>
           <a
             href={linkSp}
             data-link-sp
             data-href-goc={linkSp}
-            class="ll-btn-uu-dai-vang relative z-10 block w-full px-1.5 py-2 text-center no-underline sm:px-2"
+            class="nut-toi relative z-10 flex min-h-11 w-full px-3 text-xs"
           >
-            <span class="block whitespace-nowrap text-[9.5px] font-bold leading-tight text-[#240C0A] sm:text-xs">Đặt hàng với ưu đãi còn</span>
-            <span class="mt-0.5 block text-[12.5px] font-extrabold leading-tight text-[#6E0E14] sm:text-sm">{giaVN(sp.giaBan)} →</span>
+            Đặt hàng
           </a>
         </div>
       ) : (
