@@ -340,6 +340,15 @@ try {
 
       if (width === 1280) {
         soDoBaoCao['form_1280'] = doForm;
+        const haiCot1280 = await page.evaluate(() => {
+          const anh = document.querySelector('[data-mua-dai-sp]')?.getBoundingClientRect();
+          const form = document.querySelector('[data-lp-form]')?.getBoundingClientRect();
+          return {
+            traiPhai: Boolean(anh && form && anh.right <= form.left + 2 && anh.width >= 320),
+            khongSoSanh: !document.querySelector('.mua-cv-so-sanh'),
+            khongHopQuaNgoai: !document.querySelector('[data-mua-hop-qua]'),
+          };
+        });
         const gon1280 =
           doForm.tieuDeTop >= doForm.headerBottom &&
           doForm.formHeight > 0 &&
@@ -349,11 +358,14 @@ try {
           !doForm.tuyChonMo &&
           doForm.minCaoO >= 44 &&
           doForm.minCoChu >= 16 &&
-          doForm.scrollWidth <= doForm.innerWidth;
+          doForm.scrollWidth <= doForm.innerWidth &&
+          haiCot1280.traiPhai &&
+          haiCot1280.khongSoSanh &&
+          haiCot1280.khongHopQuaNgoai;
         kt(
-          `1280×${height} form cuộn được, đủ ${soMuaKemTheoCsv} sản phẩm CSV, ô ≥44px/16px, đồng ý tích sẵn`,
+          `1280×${height} form 2 cột (ảnh trái, form phải), bỏ bảng so sánh, đủ ${soMuaKemTheoCsv} sản phẩm CSV, ô ≥44px/16px`,
           gon1280,
-          `form=${doForm.formHeight}px, nút bottom=${doForm.nutDatBottom}/${doForm.docHeight}, muaKem=${doForm.skusMuaKem.join(',')}, ô=${doForm.cacO.join(';')}`
+          `form=${doForm.formHeight}px, haiCot=${JSON.stringify(haiCot1280)}, muaKem=${doForm.skusMuaKem.join(',')}, ô=${doForm.cacO.join(';')}`
         );
 
         if (chupAnh) {
@@ -462,7 +474,7 @@ try {
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.waitForTimeout(250);
         const anDau = await page.locator('[data-mua-sticky]').getAttribute('data-an');
-        await page.evaluate(() => window.scrollTo(0, 1100));
+        await page.locator('[data-gioi-thieu-sp]').scrollIntoViewIfNeeded();
         await page.waitForTimeout(250);
         const hienGiua = await page.locator('[data-mua-sticky]').getAttribute('data-an');
         await page.locator('#dat-hang-ngay').scrollIntoViewIfNeeded();
@@ -472,15 +484,18 @@ try {
         await page.waitForTimeout(250);
         const anFooter = await page.locator('[data-mua-sticky]').getAttribute('data-an');
         kt(
-          '390px thanh dính đáy hiện sau màn 1, ẩn ở đầu trang, form và chân trang',
+          '390px thanh dính đáy hiện sau form, ẩn ở đầu trang, form và chân trang',
           anDau === '1' && hienGiua === '0' && anForm === '1' && anFooter === '1',
           `đầu=${anDau}, giữa=${hienGiua}, form=${anForm}, footer=${anFooter}`
         );
 
-        // Kiểm tra đồng bộ chọn gói + hộp quà với form đặt hàng & <details> tự mở
+        // Bấm nút Đặt hàng ở #chon-goi (bắn AddToCart) rồi chọn SL=2 và hộp quà ngay trong form
+        await page.locator('[data-mua-toi-form]').click();
+        await page.waitForTimeout(200);
         const detailsTruoc = await page.locator('[data-lp-tuy-chon]').evaluate((el) => el.open);
-        await page.locator('[data-mua-goi-sl="2"]').click();
-        await page.locator('[data-mua-hop-qua]').check();
+        await page.locator('[data-lp-form] [data-sl-tang]').click();
+        await page.locator('[data-lp-tuy-chon] summary').click();
+        await page.locator('[data-lp-form] input[name="hopQua"]').check();
         const dongBo = await page.evaluate(() => ({
           sl: document.querySelector('[data-lp-form] input[name="soLuong"]')?.value,
           tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
@@ -493,7 +508,7 @@ try {
           detailsMo: Boolean(document.querySelector('[data-lp-tuy-chon]')?.open),
         }));
         kt(
-          '390px chọn gói, hộp quà đồng bộ, hiện cọc/COD và tùy chọn tự mở',
+          '390px chọn số lượng và hộp quà tại form đồng bộ tổng, giá thanh đáy và cọc/COD',
           !detailsTruoc && dongBo.detailsMo && dongBo.sl === '2' && dongBo.tong === tien(tongGoiHai) && dongBo.stickyGia === tien(tongGoiHai) && dongBo.hopQua === true && dongBo.phiHopQua === tien(2 * 30000) && dongBo.coc === '0đ' && dongBo.codConLai === tien(tongGoiHai),
           JSON.stringify({ detailsTruoc, ...dongBo })
         );

@@ -3,9 +3,8 @@ import LandingLayout from '../../layouts/LandingLayout.astro';
 import FormDatHangLP from '../../components/FormDatHangLP.astro';
 import KhoiMuaKemLP from '../../components/KhoiMuaKemLP.astro';
 import GioiThieuSanPham from '../../components/GioiThieuSanPham.astro';
-import NhanUuDaiCuoiNam from '../../components/NhanUuDaiCuoiNam.astro';
-import { LANDING_PAGES, tinhGiaComboLP, type CauHinhLP } from '../../lib/landing-pages';
-import { laySanPham, giaVN, maMau, taoUrlTheoMau } from '../../lib/san-pham';
+import { LANDING_PAGES, type CauHinhLP } from '../../lib/landing-pages';
+import { laySanPham, giaVN, taoUrlTheoMau } from '../../lib/san-pham';
 import { layGioiThieuSp } from '../../lib/gioi-thieu-sp';
 import { SHOP } from '../../lib/shop';
 import { thuocTinhAnh } from '../../lib/anh-nhieu-co';
@@ -51,9 +50,9 @@ const laAnhVuong = (duongDan?: string) => {
   return Boolean(m.width && m.height && m.width === m.height);
 };
 
-const tietKiem = sp.giaGoc && sp.giaGoc > sp.giaBan ? sp.giaGoc - sp.giaBan : 0;
 const tieuDeHero = lp.tieuDeMua ?? sp.ten;
 const nhanTinhNang = lp.nhanTinhNangMua ?? ['12 × 10 cm', '1 ngăn tiền + 2 khe thẻ', 'Nhận khắc tên'];
+const kichThuocNgan = nhanTinhNang[0] ?? '';
 const danhSachFaq = lp.faqMua ?? lp.faq;
 const danhGia = (lp.danhGia ?? []).filter((d) => d.ten.trim() && d.noiDung.trim());
 const ngayGiao = tinhNgayGiaoDuKien();
@@ -62,12 +61,23 @@ const daiCamKet = `Miễn phí giao toàn quốc · Kiểm hàng trước khi tr
 const diaChiShowroom = SHOP.phapLy.diaChiDayDu || SHOP.diaChi;
 const banDoShowroom = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(diaChiShowroom)}`;
 
-// Ảnh đầu của từng màu cho dải sản phẩm trên form (đổi theo màu khách chọn).
+// Bộ ảnh theo từng màu cho khu form (điện thoại hiện ảnh đầu gọn; máy tính hiện slide ảnh lớn + ảnh nhỏ).
 const anhTheoMau = Object.fromEntries(sp.mau.map((m) => {
-  const src = sp.bienThe.find((b) => b.mau === m)?.anh?.[0] ?? anhMauMacDinh[0] ?? '';
-  return [m, { src, srcset: thuocTinhAnh(src, 640, 800, '80px').srcset ?? '' }];
+  const ds = sp.bienThe.find((b) => b.mau === m)?.anh ?? anhMauMacDinh;
+  const dsAnh = (ds.length ? ds : anhMauMacDinh).slice(0, 4).map((src) => {
+    const meta = thuocTinhAnhMua(src, '(max-width: 1023px) 80px, 480px');
+    const thumbMeta = thuocTinhAnhMua(src, '120px');
+    return {
+      src,
+      srcset: meta.srcset ?? '',
+      thumbSrcset: thumbMeta.srcset ?? '',
+      vuong: laAnhVuong(src),
+    };
+  });
+  return [m, dsAnh];
 }));
-const anhDai = anhTheoMau[mauMacDinh] ?? { src: anhMauMacDinh[0] ?? '', srcset: '' };
+const dsAnhFormMacDinh = anhTheoMau[mauMacDinh] ?? [{ src: anhMauMacDinh[0] ?? '', srcset: '', thumbSrcset: '', vuong: false }];
+const anhDai = dsAnhFormMacDinh[0];
 
 const lpConfig = {
   sku: sp.sku,
@@ -112,8 +122,8 @@ const lpConfig = {
   </div>
 
   <div data-lp-root data-mua-root data-lp-config={JSON.stringify(lpConfig)}>
-    <!-- b. Màn 1: ảnh lớn vuốt được + H1 rõ ràng + giá/tiết kiệm + 3 nhãn + nút chính + ngày nhận dự kiến -->
-    <section id="dau-trang" class="scroll-mt-32 border-b border-[#D4CEC3] bg-[#F8F6F1] pb-5 pt-2 md:py-10">
+    <!-- b. Đầu trang: ảnh lớn vuốt được + H1 + giá 2 phần + 1 dòng kích thước + nút chính + ngày nhận dự kiến -->
+    <section id="dau-trang" class="scroll-mt-12 border-b border-[#D4CEC3] bg-[#F8F6F1] pb-4 pt-2 sm:scroll-mt-16 md:py-8">
       <div class="khung grid items-start gap-3 md:grid-cols-[1.02fr_0.98fr] md:gap-10">
         <!-- Cột ảnh vuốt được 4 ảnh thật -->
         <div class="min-w-0">
@@ -167,8 +177,6 @@ const lpConfig = {
                 );
               })}
             </div>
-
-            <NhanUuDaiCuoiNam giaGoc={sp.giaGoc} giaBan={sp.giaBan} />
 
             {anhTrinhChieu.length > 1 && (
               <div class="pointer-events-none absolute inset-x-3 bottom-2.5 z-10 flex items-center justify-between gap-2">
@@ -245,30 +253,22 @@ const lpConfig = {
             {tieuDeHero}
           </h1>
 
-          <!-- Giá bán + giá gạch + tiết kiệm từ products.csv -->
-          <div class="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 md:mt-4 md:border-y md:border-[#D4CEC3] md:py-3.5">
-            <b data-mua-gia class="font-sans text-[24px] font-bold leading-none tracking-tight text-than sm:text-3xl">
+          <!-- Giá ưu đãi + giá gốc gạch (đồng bộ thẻ sản phẩm sau LL-M29) -->
+          <div class="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 md:mt-3.5 md:border-y md:border-[#D4CEC3] md:py-3">
+            <b data-mua-gia class="font-sans text-[24px] font-bold leading-none tracking-tight text-[#6E0E14] sm:text-3xl">
               {giaVN(sp.giaBan)}
             </b>
-            {sp.giaGoc && (
-              <s class="text-sm text-than/60 sm:text-[15px]">{giaVN(sp.giaGoc)}</s>
-            )}
-            {tietKiem > 0 && (
-              <span class="border border-trang/60 bg-[#FAF6EC] px-2 py-0.5 text-xs font-semibold text-dasang">
-                Tiết kiệm {giaVN(tietKiem)}
-              </span>
+            {sp.giaGoc && sp.giaGoc > sp.giaBan && (
+              <del class="text-sm font-normal text-than/55 sm:text-[15px]">{giaVN(sp.giaGoc)}</del>
             )}
           </div>
 
-          <!-- 3 nhãn tính năng ngắn -->
-          <ul class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-semibold text-than/85 md:mt-4 md:gap-2">
-            {nhanTinhNang.map((nhan, i) => (
-              <li class="inline-flex items-center gap-2">
-                {i > 0 && <span class="text-dasang md:hidden" aria-hidden="true">·</span>}
-                <span class="md:border md:border-[#D4CEC3] md:bg-white md:px-3 md:py-1.5">{nhan}</span>
-              </li>
-            ))}
-          </ul>
+          <!-- 1 dòng kích thước ngắn gọn -->
+          {kichThuocNgan && (
+            <p class="mt-1.5 text-[13px] font-medium text-than/80 md:mt-3 md:text-sm">
+              Kích thước: {kichThuocNgan}
+            </p>
+          )}
 
           <!-- Nút hành động chính -->
           {CO_DAT_HANG ? (
@@ -317,238 +317,211 @@ const lpConfig = {
       </div>
     </section>
 
-    <!-- c. Chọn gói & Hộp quà (đồng bộ 2 chiều với form đặt hàng) -->
-    <section id="chon-goi" class="border-b border-[#D4CEC3] bg-white py-5 md:py-12">
-      <div class="khung">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4CEC3] pb-2">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Chọn gói ưu đãi</p>
-            <h2 class="tieu-de mt-0.5">{sp.khacTen ? 'Chọn số lượng và khắc tên' : 'Chọn số lượng và hộp quà'}</h2>
-          </div>
-          <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-than/85 sm:text-sm">
-            <span>Màu:</span>
-            {sp.mau.map((m) => (
-              <span class:list={['inline-flex items-center gap-1 text-than', m.toLowerCase() === mauMacDinh.toLowerCase() && 'font-bold underline decoration-trang underline-offset-4']}>
-                <i class="h-3 w-3 border border-than/35" style={`background:${maMau(m)}`} aria-hidden="true"></i>
-                {m}
-              </span>
-            ))}
-          </p>
-        </div>
-
-        <p class="mt-2 text-[15px] leading-snug text-than/85">
-          Nhập mã quà tặng chào đón sản phẩm mới <strong class="text-than">"LL838"</strong> để nhận ưu đãi giảm <strong class="text-than">5% tổng đơn hàng thanh toán</strong> · Miễn phí giao toàn quốc.
-        </p>
-
-        <div class="mt-3 grid gap-3 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
-          <!-- Danh sách gói -->
-          <div class="space-y-2">
-            {lp.goiChonNhanh.map((g, i) => {
-              const kq = tinhGiaComboLP(sp.giaBan, g.sl, lp.combo);
-              return CO_DAT_HANG ? (
-                <button
-                  type="button"
-                  data-mua-goi-sl={g.sl}
-                  aria-pressed={i === 0 ? 'true' : 'false'}
+    <!-- c. Form đặt hàng 1 bước (máy tính ≥1024 chia 2 cột: trái ảnh ví dính sticky theo màu chọn, phải form) -->
+    <section id="dat-hang-ngay" class="scroll-mt-12 border-b border-[#D4CEC3] bg-kem py-2.5 sm:scroll-mt-16 lg:py-6">
+      <div class="khung max-w-6xl">
+        {CO_DAT_HANG ? (
+          <div class="grid items-start gap-2.5 lg:grid-cols-[0.9fr_1.1fr] lg:gap-7">
+            <div
+              data-mua-dai-sp
+              data-anh-theo-mau={JSON.stringify(anhTheoMau)}
+              class="flex items-center gap-3 border border-[#D4CEC3] bg-white p-2 sm:p-2.5 lg:sticky lg:top-20 lg:block lg:p-3.5"
+            >
+              <div class="relative shrink-0 lg:aspect-[4/5] lg:w-full lg:overflow-hidden lg:border lg:border-[#D4CEC3] lg:bg-white">
+                <img
+                  data-mua-dai-anh
+                  src={anhDai.src}
+                  srcset={anhDai.srcset || undefined}
+                  sizes="(max-width: 1023px) 80px, 480px"
+                  width="480"
+                  height="600"
+                  alt={`${sp.ten} màu ${mauMacDinh}`}
+                  decoding="async"
                   class:list={[
-                    'flex min-h-12 w-full items-center justify-between gap-3 border px-3 py-2 text-left transition sm:p-4',
-                    i === 0 ? 'border-than bg-than text-[#F5F0E6]' : 'border-[#D4CEC3] bg-[#F8F6F1] text-than hover:border-than',
+                    'h-[72px] w-[72px] shrink-0 lg:h-full lg:w-full',
+                    anhDai.vuong ? 'bg-white object-contain' : 'object-cover object-[50%_58%]',
                   ]}
-                >
-                  <span class="min-w-0">
-                    <span class="flex flex-wrap items-center gap-1.5">
-                      <b class="text-[15px] font-semibold leading-tight">{g.nhan}</b>
-                      {g.noiBat && (
-                        <span class="bg-trang px-1.5 py-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-than">
-                          Chọn nhiều
-                        </span>
-                      )}
+                />
+                {dsAnhFormMacDinh.length > 1 && (
+                  <div class="pointer-events-none absolute inset-x-2.5 bottom-2.5 hidden items-center justify-between gap-2 lg:flex">
+                    <div class="pointer-events-auto flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        data-mua-form-prev
+                        aria-label="Ảnh trước"
+                        class="grid h-11 w-11 place-items-center bg-than/80 text-lg text-[#F5F0E6] transition hover:bg-than"
+                      >
+                        ‹
+                      </button>
+                      <button
+                        type="button"
+                        data-mua-form-next
+                        aria-label="Ảnh sau"
+                        class="grid h-11 w-11 place-items-center bg-than/80 text-lg text-[#F5F0E6] transition hover:bg-than"
+                      >
+                        ›
+                      </button>
+                    </div>
+                    <span
+                      data-mua-form-so-anh
+                      class="bg-than/80 px-2.5 py-1 text-xs font-semibold tabular-nums text-[#F5F0E6]"
+                    >
+                      1 / {dsAnhFormMacDinh.length}
                     </span>
-                    <span class="mt-0.5 block text-xs opacity-85">{g.phuDe}</span>
-                  </span>
-                  <span class="shrink-0 text-right">
-                    <b class="block text-base font-bold">{giaVN(kq.tongThanhToan)}</b>
-                    {kq.giamCombo > 0 && <s class="text-xs opacity-75">{giaVN(kq.tamTinhGoc)}</s>}
-                  </span>
-                </button>
-              ) : (
-                <div class="flex items-center justify-between gap-3 border border-[#D4CEC3] bg-[#F8F6F1] px-3 py-2 text-than sm:p-4">
-                  <span class="min-w-0">
-                    <span class="flex flex-wrap items-center gap-1.5">
-                      <b class="text-[15px] font-semibold leading-tight">{g.nhan}</b>
-                      {g.noiBat && (
-                        <span class="bg-trang px-1.5 py-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-than">
-                          Chọn nhiều
-                        </span>
-                      )}
-                    </span>
-                    <span class="mt-0.5 block text-xs text-than/75">{g.phuDe}</span>
-                  </span>
-                  <span class="shrink-0 text-right">
-                    <b class="block text-base font-bold">{giaVN(kq.tongThanhToan)}</b>
-                    {kq.giamCombo > 0 && <s class="text-xs text-than/60">{giaVN(kq.tamTinhGoc)}</s>}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          <!-- Khắc tên & Hộp quà -->
-          <div class="border border-[#D4CEC3] bg-[#F8F6F1] p-3 sm:p-5">
-            {sp.khacTen && (
-              <div>
-                <div class="flex items-center justify-between gap-3 border border-trang/40 bg-than px-3 py-1.5 text-[#F5F0E6]">
-                  <span class="text-xs font-semibold uppercase tracking-[0.1em] text-[#CFC8BC]">Xem trước chữ khắc</span>
-                  <span data-mua-xem-khac class="font-serif text-xl font-semibold tracking-wide text-trang sm:text-2xl">Minh Anh</span>
-                </div>
-                {CO_DAT_HANG && (
-                  <label class="mt-2 block">
-                    <span class="text-xs font-semibold uppercase tracking-[0.08em] text-than">Khắc tên lên ví (tùy chọn, tối đa 20 ký tự)</span>
-                    <input
-                      type="text"
-                      maxlength="20"
-                      data-mua-khac-ten
-                      placeholder="Ví dụ: Minh Anh, 12/12..."
-                      class="o-nhap mt-1"
-                    />
-                  </label>
+                  </div>
                 )}
-                <p class="mt-1.5 text-xs leading-snug text-than/80">
-                  Khắc tên +50.000đ/sản phẩm · Cọc COD 200.000đ/sản phẩm khắc, trừ vào tổng đơn.
-                </p>
               </div>
-            )}
 
-            {CO_DAT_HANG ? (
-              <label class="mt-2 flex min-h-11 cursor-pointer items-center gap-2.5 border border-[#D4CEC3] bg-white px-3 py-1.5 text-[15px] font-medium text-than">
-                <input type="checkbox" data-mua-hop-qua class="h-5 w-5 shrink-0 accent-than" />
-                <span>Hộp quà + thiệp L&amp;L +30.000đ/hộp</span>
-              </label>
-            ) : (
-              <p class="mt-2 border border-[#D4CEC3] bg-white px-3 py-2 text-[15px] text-than/85">
-                Có thể chọn hộp quà + thiệp với phí 30.000đ/hộp.
-              </p>
-            )}
-
-            {CO_DAT_HANG ? (
-              <a href="#dat-hang-ngay" data-mua-toi-form class="nut-toi mt-3 hidden w-full text-center lg:inline-flex">
-                Điền địa chỉ nhận hàng ↓
-              </a>
-            ) : (
-              <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh mt-2.5 w-full text-center">
-                Nhắn Zalo nhận tư vấn
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- d. Khối giới thiệu sản phẩm "vòng tròn + video" (mẫu v6) -->
-    {gioiThieu && <GioiThieuSanPham sp={spGioiThieu} duLieu={gioiThieu} />}
-
-    <!-- e. Bảng so sánh: 2 cột gọn không tràn ngang trên điện thoại, 3 cột trên máy tính -->
-    <section class="mua-cv-so-sanh border-y border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
-      <div class="khung">
-        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">So sánh thực tế</p>
-        <h2 class="tieu-de mt-0.5">{lp.tenSoSanh.tieuDe}</h2>
-
-        <!-- Điện thoại: bảng gọn 2 cột, không cuộn ngang -->
-        <div class="mt-3 border border-[#D4CEC3] bg-white md:hidden" data-mua-so-sanh-mobile>
-          <div class="grid grid-cols-2 border-b border-[#D4CEC3] text-xs font-semibold uppercase tracking-[0.06em]">
-            <div class="bg-than px-2.5 py-1.5 text-trang">Ví L&amp;L ({sp.sku})</div>
-            <div class="border-l border-[#D4CEC3] bg-kem px-2.5 py-1.5 text-than/80">{lp.tenSoSanh.doiChungNgan}</div>
-          </div>
-          {lp.soSanh.map((row) => (
-            <div class="border-b border-[#D4CEC3] last:border-b-0">
-              <p class="border-b border-[#D4CEC3]/70 bg-kem/70 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.06em] text-than">
-                {row.tieuChi}
-              </p>
-              <div class="grid grid-cols-2 text-[15px] leading-snug">
-                <div class="bg-[#FAF6EC] px-2.5 py-1.5 font-medium text-than">
-                  <span class="mr-1 font-bold text-dasang" aria-hidden="true">✓</span>{row.ll}
+              {dsAnhFormMacDinh.length > 1 && (
+                <div data-mua-form-thumbs class="mt-2.5 hidden grid-cols-4 gap-2 lg:grid">
+                  {dsAnhFormMacDinh.map((anh, i) => (
+                    <button
+                      type="button"
+                      data-mua-form-thumb={i}
+                      aria-label={`Xem ảnh góc ${i + 1}`}
+                      aria-pressed={i === 0 ? 'true' : 'false'}
+                      class:list={[
+                        'aspect-square overflow-hidden border-2 bg-white transition',
+                        i === 0 ? 'border-than' : 'border-[#D4CEC3] hover:border-than/70',
+                      ]}
+                    >
+                      <img
+                        src={anh.src}
+                        srcset={anh.thumbSrcset || undefined}
+                        sizes="120px"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        class:list={['h-full w-full', anh.vuong ? 'bg-white object-contain' : 'object-cover']}
+                      />
+                    </button>
+                  ))}
                 </div>
-                <div class="border-l border-[#D4CEC3] bg-white px-2.5 py-1.5 text-than/80">
-                  {row.thongThuong}
+              )}
+
+              <div class="min-w-0 flex-1 lg:mt-3">
+                <p class="font-serif text-[18px] font-semibold leading-[1.15] text-than lg:text-[22px]">{sp.ten}</p>
+                <div class="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 lg:mt-1.5">
+                  <p class="text-[15px] text-than/85">
+                    <b class="font-bold text-[#6E0E14]">{giaVN(sp.giaBan)}</b>
+                    {sp.giaGoc && sp.giaGoc > sp.giaBan && (
+                      <del class="ml-1.5 text-xs text-than/55">{giaVN(sp.giaGoc)}</del>
+                    )} · <span data-mua-dai-mau>{mauMacDinh}</span>
+                  </p>
+                  <a href="#dau-trang" data-mua-dai-xem class="inline-flex min-h-8 items-center text-[13px] font-semibold text-dasang underline underline-offset-4 hover:text-than">
+                    Xem ảnh và chi tiết
+                  </a>
                 </div>
               </div>
             </div>
-          ))}
-        </div>
 
-        <!-- Máy tính: bảng 3 cột rõ ràng -->
-        <div class="mt-5 hidden border border-[#D4CEC3] bg-white md:block">
-          <table class="w-full border-collapse text-left text-[15px]">
-            <thead>
-              <tr class="border-b border-[#D4CEC3]">
-                <th class="w-1/4 bg-kem px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-than">Tiêu chí</th>
-                <th class="w-2/5 bg-than px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-trang">{lp.tenSoSanh.ll} ({sp.sku})</th>
-                <th class="bg-kem px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-than/80">{lp.tenSoSanh.doiChung}</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-[#D4CEC3]">
-              {lp.soSanh.map((row) => (
-                <tr>
-                  <td class="px-4 py-3 font-semibold text-than">{row.tieuChi}</td>
-                  <td class="bg-[#FAF6EC] px-4 py-3 font-medium text-than">
-                    <span class="mr-1.5 font-bold text-dasang" aria-hidden="true">✓</span>{row.ll}
-                  </td>
-                  <td class="px-4 py-3 text-than/80">{row.thongThuong}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            <FormDatHangLP sp={sp} lp={lp} anGoiChonNhanh ngayGiaoTomTat={ngayGiao.tomTat} />
+          </div>
+        ) : (
+          <FormDatHangLP sp={sp} lp={lp} anGoiChonNhanh ngayGiaoTomTat={ngayGiao.tomTat} />
+        )}
+      </div>
+    </section>
+
+    <!-- Mở trang là vào thẳng form nhận hàng (chủ shop yêu cầu 17/12/2026). Bỏ qua khi link có #... hoặc khách bấm Quay lại. -->
+    {CO_DAT_HANG && (
+      <script is:inline>
+        (function () {
+          var form = document.getElementById('dat-hang-ngay');
+          var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+          if (!form || location.hash || (nav && nav.type === 'back_forward')) return;
+          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+          var dung = false;
+          var toiForm = function () { if (!dung) form.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+          var ngung = function () { dung = true; };
+          ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (ten) {
+            window.addEventListener(ten, ngung, { once: true, passive: true });
+          });
+          toiForm();
+          document.addEventListener('DOMContentLoaded', toiForm, { once: true });
+          window.addEventListener('load', function () {
+            toiForm();
+            setTimeout(function () {
+              toiForm();
+              ngung();
+              if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+            }, 400);
+          }, { once: true });
+        })();
+      </script>
+    )}
+
+    <!-- d. Khối giới thiệu sản phẩm "vòng tròn + video" và 1 bảng thông số duy nhất -->
+    {gioiThieu && <GioiThieuSanPham sp={spGioiThieu} duLieu={gioiThieu} anThongSoDiem />}
+
+    <!-- e. Giới thiệu gói ưu đãi gọn + 1 nút cuộn tới form (màu, số lượng, hộp quà chọn tại form) -->
+    <section id="chon-goi" class="border-y border-[#D4CEC3] bg-white py-3 md:py-7">
+      <div class="khung flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-6">
+        <div class="min-w-0">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Ưu đãi khi đặt hàng</p>
+          <p class="mt-0.5 text-[14px] leading-snug text-than/90 sm:text-[15px]">
+            Nhập mã <strong class="text-than">LL838</strong> giảm <strong class="text-than">5%</strong> tổng đơn · Mua từ {lp.combo.giamTuSoLuong} sản phẩm giảm thêm <strong class="text-than">{giaVN(lp.combo.soTienGiam)}/đơn</strong> · Miễn phí giao toàn quốc.
+          </p>
         </div>
+        {CO_DAT_HANG ? (
+          <a href="#dat-hang-ngay" data-mua-toi-form class="nut-chinh shrink-0 text-center md:px-7">
+            Đặt hàng
+          </a>
+        ) : (
+          <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh shrink-0 text-center md:px-7">
+            Nhắn Zalo nhận tư vấn
+          </a>
+        )}
       </div>
     </section>
 
     <!-- f. Cam kết bảo hành 12 tháng đồ da, đổi trả, kiểm hàng COD & Kho hàng trưng bày Hà Nội (dải tối duy nhất) -->
-    <section class="mua-cv-cam-ket bg-than py-6 text-[#F5F0E6] md:py-14">
+    <section class="mua-cv-cam-ket bg-than py-4 text-[#F5F0E6] md:py-10">
       <div class="khung">
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-trang">Cam kết minh bạch từ L&amp;L</p>
         <h2 class="tieu-de mt-0.5 text-[#F5F0E6]">Bảo hành 12 tháng đồ da &amp; Kho hàng trưng bày xem tận tay</h2>
 
-        <div class="mt-3.5 grid gap-2.5 md:grid-cols-3 md:gap-4">
-          <article class="border border-trang/35 bg-da p-3 sm:p-5">
-            <h3 class="font-sans text-[16px] font-semibold text-[#F5F0E6]">01 · Bảo hành 12 tháng đồ da</h3>
-            <p class="mt-1 text-[15px] leading-snug text-[#D4CEC3]">
+        <div class="mt-2.5 grid gap-1.5 md:grid-cols-3 md:gap-4">
+          <article class="border border-trang/35 bg-da p-2.5 sm:p-4">
+            <h3 class="font-sans text-[15px] font-semibold text-[#F5F0E6] sm:text-[16px]">01 · Bảo hành 12 tháng đồ da</h3>
+            <p class="mt-0.5 text-[13px] leading-snug text-[#D4CEC3] sm:text-[15px]">
               Bảo hành 12 tháng đồng nhất cho dòng {lp.tenSoSanh.dongBaoHanh} {sp.sku} (không áp dụng hư hỏng do tác động từ phía khách hàng); hỗ trợ qua Zalo hoặc tại kho hàng và trưng bày.
             </p>
           </article>
 
-          <article class="border border-trang/35 bg-da p-3 sm:p-5">
-            <h3 class="font-sans text-[16px] font-semibold text-[#F5F0E6]">02 · Đổi trả trong 3 ngày</h3>
-            <p class="mt-1 text-[15px] leading-snug text-[#D4CEC3]">
+          <article class="border border-trang/35 bg-da p-2.5 sm:p-4">
+            <h3 class="font-sans text-[15px] font-semibold text-[#F5F0E6] sm:text-[16px]">02 · Đổi trả trong 3 ngày</h3>
+            <p class="mt-0.5 text-[13px] leading-snug text-[#D4CEC3] sm:text-[15px]">
               Đổi trả miễn phí trong 3 ngày nếu lỗi sản xuất hoặc giao nhầm mẫu; hoàn tiền chuyển khoản trong 3 ngày làm việc.
             </p>
           </article>
 
-          <article class="border border-trang/35 bg-da p-3 sm:p-5">
-            <h3 class="font-sans text-[16px] font-semibold text-[#F5F0E6]">03 · Kiểm hàng COD · Miễn phí ship</h3>
-            <p class="mt-1 text-[15px] leading-snug text-[#D4CEC3]">
+          <article class="border border-trang/35 bg-da p-2.5 sm:p-4">
+            <h3 class="font-sans text-[15px] font-semibold text-[#F5F0E6] sm:text-[16px]">03 · Kiểm hàng COD · Miễn phí ship</h3>
+            <p class="mt-0.5 text-[13px] leading-snug text-[#D4CEC3] sm:text-[15px]">
               Miễn phí giao toàn quốc. Mở hộp kiểm tra đúng mẫu, màu {mauMacDinh.toLowerCase()} và chất da bò thật rồi mới trả tiền.
             </p>
           </article>
         </div>
 
-        <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-sm">
           <a href="/chinh-sach/bao-hanh" class="inline-flex min-h-11 items-center font-semibold text-trang underline underline-offset-4 hover:brightness-110">Chính sách bảo hành</a>
           <a href="/chinh-sach/doi-tra" class="inline-flex min-h-11 items-center font-semibold text-trang underline underline-offset-4 hover:brightness-110">Chính sách đổi trả</a>
           <a href="/chinh-sach/van-chuyen" class="inline-flex min-h-11 items-center font-semibold text-trang underline underline-offset-4 hover:brightness-110">Chính sách giao hàng</a>
         </div>
 
         <!-- Showroom thật tại Hà Nội -->
-        <div class="mt-2.5 grid items-center gap-3.5 border border-trang/40 bg-da p-3.5 sm:p-6 md:mt-4 md:grid-cols-[1.2fr_0.8fr]">
+        <div class="mt-1.5 grid items-center gap-2.5 border border-trang/40 bg-da p-2.5 sm:p-5 md:mt-4 md:grid-cols-[1.2fr_0.8fr]">
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.14em] text-trang">Địa chỉ kho hàng và trưng bày</p>
-            <h3 class="mt-0.5 font-serif text-[22px] font-semibold leading-tight text-[#F5F0E6] sm:text-[26px]">Ghé xem và cầm thử da thật tận tay</h3>
-            <p class="mt-1 text-[15px] leading-snug text-[#EAE4D9]">{diaChiShowroom}</p>
-            <p class="mt-1 text-sm text-[#CFC8BC]">
+            <h3 class="mt-0.5 font-serif text-[19px] font-semibold leading-tight text-[#F5F0E6] sm:text-[26px]">Ghé xem và cầm thử da thật tận tay</h3>
+            <p class="mt-0.5 text-[13px] leading-snug text-[#EAE4D9] sm:text-[15px]">{diaChiShowroom}</p>
+            <p class="mt-0.5 text-xs text-[#CFC8BC] sm:text-sm">
               Mở cửa: {SHOP.gioLamViec} · {SHOP.nguoiBan} ·{' '}
               <a href={`tel:${SHOP.dienThoaiSo}`} class="font-semibold text-[#F5F0E6] underline">{SHOP.dienThoai}</a>
             </p>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-2 gap-2">
             <a href={banDoShowroom} target="_blank" rel="noopener" class="nut-chinh px-3 text-center">
               Xem bản đồ
             </a>
@@ -580,78 +553,11 @@ const lpConfig = {
       </section>
     )}
 
-    <!-- g. Form đặt hàng 1 bước dùng chung FormDatHangLP (gọn 1 màn hình ở 390×700 và 1280×800) -->
-    <section id="dat-hang-ngay" class="scroll-mt-14 bg-kem py-2.5 md:scroll-mt-16 md:py-10">
-      <div class="khung max-w-5xl">
-        {CO_DAT_HANG && (
-          <div
-            data-mua-dai-sp
-            data-anh-theo-mau={JSON.stringify(anhTheoMau)}
-            class="mb-2 flex items-center gap-3 border border-[#D4CEC3] bg-white p-2 sm:p-2.5 md:mb-3 md:gap-4"
-          >
-            <img
-              data-mua-dai-anh
-              src={anhDai.src}
-              srcset={anhDai.srcset || undefined}
-              sizes="80px"
-              width="80"
-              height="80"
-              alt={`${sp.ten} màu ${mauMacDinh}`}
-              decoding="async"
-              class="h-[72px] w-[72px] shrink-0 object-cover object-[50%_58%] md:h-20 md:w-20"
-            />
-            <div class="min-w-0 flex-1">
-              <p class="font-serif text-[18px] font-semibold leading-[1.15] text-than md:text-[22px]">{sp.ten}</p>
-              <div class="mt-0.5 flex flex-wrap items-center justify-between gap-x-3">
-                <p class="text-[15px] text-than/85">
-                  <b class="font-bold text-than">{giaVN(sp.giaBan)}</b>
-                  {sp.giaGoc && <s class="ml-1.5 text-xs text-than/55">{giaVN(sp.giaGoc)}</s>} · <span data-mua-dai-mau>{mauMacDinh}</span>
-                </p>
-                <a href="#dau-trang" data-mua-dai-xem class="inline-flex min-h-8 items-center text-[13px] font-semibold text-dasang underline underline-offset-4 hover:text-than">
-                  Xem ảnh và chi tiết
-                </a>
-              </div>
-            </div>
-          </div>
-        )}
-        <FormDatHangLP sp={sp} lp={lp} anGoiChonNhanh chiaHaiCotMayTinh ngayGiaoTomTat={ngayGiao.tomTat} />
-      </div>
-    </section>
-
-    <!-- Mở trang là vào thẳng form nhận hàng (chủ shop yêu cầu 17/12/2026). Bỏ qua khi link có #... hoặc khách bấm Quay lại. -->
-    {CO_DAT_HANG && (
-      <script is:inline>
-        (function () {
-          var form = document.getElementById('dat-hang-ngay');
-          var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-          if (!form || location.hash || (nav && nav.type === 'back_forward')) return;
-          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-          var dung = false;
-          var toiForm = function () { if (!dung) form.scrollIntoView({ behavior: 'instant', block: 'start' }); };
-          var ngung = function () { dung = true; };
-          ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (ten) {
-            window.addEventListener(ten, ngung, { once: true, passive: true });
-          });
-          toiForm();
-          // Chỉnh lại khi font/ảnh phía trên tải xong; khách đã chạm hoặc cuộn thì thôi.
-          document.addEventListener('DOMContentLoaded', toiForm, { once: true });
-          window.addEventListener('load', function () {
-            toiForm();
-            setTimeout(function () {
-              toiForm();
-              ngung();
-              if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
-            }, 400);
-          }, { once: true });
-        })();
-      </script>
-    )}
-
-    <!-- g2. Thường được mua kèm: dưới phần đặt hàng, trên Câu hỏi thường gặp -->
+    <!-- g. Thường được mua kèm -->
     <KhoiMuaKemLP chiaHaiCotMayTinh />
 
     <!-- h. FAQ dạng <details> -->
-    <section class="mua-cv-faq border-t border-[#D4CEC3] bg-[#F8F6F1] py-5 md:py-12">
+    <section class="mua-cv-faq border-t border-[#D4CEC3] bg-[#F8F6F1] py-4 md:py-10">
       <div class="khung max-w-3xl">
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Giải đáp nhanh</p>
         <h2 class="tieu-de mt-0.5">Câu hỏi thường gặp</h2>
@@ -695,25 +601,27 @@ const lpConfig = {
 <style>
   [data-mua-root] :global(.gt-khoi) {
     content-visibility: auto;
-    contain-intrinsic-size: auto 1160px;
-  }
-  .mua-cv-so-sanh {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 700px;
+    contain-intrinsic-size: auto 980px;
   }
   .mua-cv-cam-ket {
     content-visibility: auto;
-    contain-intrinsic-size: auto 870px;
+    contain-intrinsic-size: auto 760px;
   }
   .mua-cv-faq {
     content-visibility: auto;
-    contain-intrinsic-size: auto 360px;
+    contain-intrinsic-size: auto 340px;
+  }
+  @media (max-width: 820px) {
+    [data-mua-root] :global(.gt-khung) { padding: 24px 16px 0; }
+    [data-mua-root] :global(.gt-so-do) { margin-top: 16px; row-gap: 14px; }
+    [data-mua-root] :global(.gt-chi-tiet) { min-height: 0; padding: 14px 14px 12px; }
+    [data-mua-root] :global(.gt-thong-so) { margin: 18px -16px 0; }
+    [data-mua-root] :global(.gt-thong-so div) { padding: 12px 10px; }
   }
   @media (min-width: 768px) {
     [data-mua-root] :global(.gt-khoi) { contain-intrinsic-size: auto 720px; }
-    .mua-cv-so-sanh { contain-intrinsic-size: auto 410px; }
-    .mua-cv-cam-ket { contain-intrinsic-size: auto 500px; }
-    .mua-cv-faq { contain-intrinsic-size: auto 380px; }
+    .mua-cv-cam-ket { contain-intrinsic-size: auto 480px; }
+    .mua-cv-faq { contain-intrinsic-size: auto 360px; }
   }
   @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
     [data-mua-dai-cam-ket] .mua-dai-chu-chinh {
@@ -863,12 +771,8 @@ const lpConfig = {
     }, { passive: true });
   }
 
-  // 4. Đồng bộ 2 chiều: chọn gói + khắc tên + hộp quà ở khối (c) <-> FormDatHangLP
+  // 4. Khởi tạo form khi tương tác + bắn AddToCart ở nút CTA cuộn tới form
   const form = document.querySelector<HTMLFormElement>('[data-lp-form]');
-  const dsGoiNgoai = [...document.querySelectorAll<HTMLButtonElement>('[data-mua-goi-sl]')];
-  const oKhacNgoai = document.querySelector<HTMLInputElement>('[data-mua-khac-ten]');
-  const xemKhacNgoai = document.querySelector<HTMLElement>('[data-mua-xem-khac]');
-  const hopQuaNgoai = document.querySelector<HTMLInputElement>('[data-mua-hop-qua]');
 
   const banAddToCart = (sl: number) => {
     if (!cfg) return;
@@ -883,74 +787,8 @@ const lpConfig = {
     });
   };
 
-  const capNhatGoiNgoai = (sl: number) => {
-    dsGoiNgoai.forEach((b) => {
-      const chon = Number(b.dataset.muaGoiSl) === sl;
-      b.setAttribute('aria-pressed', String(chon));
-      b.classList.toggle('border-than', chon);
-      b.classList.toggle('bg-than', chon);
-      b.classList.toggle('text-[#F5F0E6]', chon);
-      b.classList.toggle('border-[#D4CEC3]', !chon);
-      b.classList.toggle('bg-[#F8F6F1]', !chon);
-      b.classList.toggle('text-than', !chon);
-    });
-  };
-
   if (form) {
     const oSlForm = form.querySelector<HTMLInputElement>('input[name="soLuong"]');
-    const oKhacForm = form.querySelector<HTMLInputElement>('input[name="khacTen"]');
-    const hopQuaForm = form.querySelector<HTMLInputElement>('input[name="hopQua"]');
-
-    dsGoiNgoai.forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        await baoDamKhoiTaoLP();
-        const sl = Number(btn.dataset.muaGoiSl) || 1;
-        const nutForm = form.querySelector<HTMLButtonElement>(`[data-goi-sl="${sl}"]`);
-        if (nutForm) {
-          nutForm.click();
-        } else if (oSlForm) {
-          oSlForm.value = String(sl);
-          oSlForm.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        capNhatGoiNgoai(sl);
-        banAddToCart(sl);
-      });
-    });
-
-    const dongBoTuForm = () => {
-      if (oSlForm) capNhatGoiNgoai(Number(oSlForm.value) || 1);
-    };
-    form.querySelectorAll<HTMLButtonElement>('[data-goi-sl], [data-sl-giam], [data-sl-tang]').forEach((b) => {
-      b.addEventListener('click', () => queueMicrotask(dongBoTuForm));
-    });
-    oSlForm?.addEventListener('change', dongBoTuForm);
-
-    oKhacNgoai?.addEventListener('input', async () => {
-      await baoDamKhoiTaoLP();
-      const v = oKhacNgoai.value.trim();
-      if (xemKhacNgoai) xemKhacNgoai.textContent = v || 'Minh Anh';
-      if (oKhacForm) {
-        oKhacForm.value = oKhacNgoai.value;
-        oKhacForm.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-    });
-    oKhacForm?.addEventListener('input', () => {
-      if (oKhacNgoai) oKhacNgoai.value = oKhacForm.value;
-      const v = oKhacForm.value.trim();
-      if (xemKhacNgoai) xemKhacNgoai.textContent = v || 'Minh Anh';
-    });
-
-    hopQuaNgoai?.addEventListener('change', async () => {
-      await baoDamKhoiTaoLP();
-      if (hopQuaForm) {
-        hopQuaForm.checked = hopQuaNgoai.checked;
-        hopQuaForm.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    });
-    hopQuaForm?.addEventListener('change', () => {
-      if (hopQuaNgoai) hopQuaNgoai.checked = hopQuaForm.checked;
-    });
-
     document.querySelectorAll<HTMLElement>('[data-mua-hero-cta], [data-mua-sticky-cta], [data-mua-toi-form]').forEach((cta) => {
       cta.addEventListener('click', () => {
         baoDamKhoiTaoLP();
@@ -961,21 +799,73 @@ const lpConfig = {
     form.addEventListener('pointerdown', () => { baoDamKhoiTaoLP(); }, { once: true });
   }
 
-  // 4b. Dải sản phẩm trên form: ảnh và tên màu đổi theo màu khách chọn
+  // 4b. Cột ảnh khu form: đổi ảnh chính, số ảnh và dải ảnh nhỏ theo màu khách chọn trong form
+  type AnhForm = { src: string; srcset: string; thumbSrcset: string; vuong: boolean };
   const daiSp = document.querySelector<HTMLElement>('[data-mua-dai-sp]');
   if (daiSp) {
-    const bang: Record<string, { src: string; srcset: string }> = JSON.parse(daiSp.dataset.anhTheoMau || '{}');
+    const bang: Record<string, AnhForm[]> = JSON.parse(daiSp.dataset.anhTheoMau || '{}');
     const anhDai = daiSp.querySelector<HTMLImageElement>('[data-mua-dai-anh]');
     const chuMau = daiSp.querySelector<HTMLElement>('[data-mua-dai-mau]');
-    document.querySelector('[data-lp-form]')?.addEventListener('change', (e) => {
-      const o = e.target as HTMLInputElement;
-      if (o.name !== 'mau' || !bang[o.value]) return;
-      if (chuMau) chuMau.textContent = o.value;
+    const soAnhForm = daiSp.querySelector<HTMLElement>('[data-mua-form-so-anh]');
+    const btnPrev = daiSp.querySelector<HTMLButtonElement>('[data-mua-form-prev]');
+    const btnNext = daiSp.querySelector<HTMLButtonElement>('[data-mua-form-next]');
+    const dsThumbForm = [...daiSp.querySelectorAll<HTMLButtonElement>('[data-mua-form-thumb]')];
+
+    let mauHienTai = chuMau?.textContent?.trim() || cfg?.mauMacDinh || Object.keys(bang)[0] || '';
+    let idxHienTai = 0;
+
+    const hienAnhForm = (idx: number) => {
+      const ds = bang[mauHienTai] ?? [];
+      if (!ds.length) return;
+      idxHienTai = ((idx % ds.length) + ds.length) % ds.length;
+      const muc = ds[idxHienTai];
       if (anhDai) {
-        anhDai.srcset = bang[o.value].srcset;
-        anhDai.src = bang[o.value].src;
-        anhDai.alt = `${cfg?.ten ?? ''} màu ${o.value}`;
+        anhDai.srcset = muc.srcset;
+        anhDai.src = muc.src;
+        anhDai.alt = `${cfg?.ten ?? ''} màu ${mauHienTai}`;
+        anhDai.classList.toggle('object-contain', muc.vuong);
+        anhDai.classList.toggle('bg-white', muc.vuong);
+        anhDai.classList.toggle('object-cover', !muc.vuong);
       }
+      if (soAnhForm) soAnhForm.textContent = `${idxHienTai + 1} / ${ds.length}`;
+      dsThumbForm.forEach((btn, i) => {
+        const active = i === idxHienTai;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('border-than', active);
+        btn.classList.toggle('border-[#D4CEC3]', !active);
+      });
+    };
+
+    const doiMauAnhForm = (mau: string) => {
+      const ds = bang[mau];
+      if (!ds?.length) return;
+      mauHienTai = mau;
+      if (chuMau) chuMau.textContent = mau;
+      dsThumbForm.forEach((btn, i) => {
+        const muc = ds[i];
+        btn.hidden = !muc;
+        if (!muc) return;
+        const img = btn.querySelector('img');
+        if (img) {
+          img.srcset = muc.thumbSrcset;
+          img.src = muc.src;
+          img.classList.toggle('object-contain', muc.vuong);
+          img.classList.toggle('bg-white', muc.vuong);
+          img.classList.toggle('object-cover', !muc.vuong);
+        }
+      });
+      hienAnhForm(0);
+    };
+
+    dsThumbForm.forEach((btn) => {
+      btn.addEventListener('click', () => hienAnhForm(Number(btn.dataset.muaFormThumb) || 0));
+    });
+    btnPrev?.addEventListener('click', () => hienAnhForm(idxHienTai - 1));
+    btnNext?.addEventListener('click', () => hienAnhForm(idxHienTai + 1));
+
+    form?.addEventListener('change', (e) => {
+      const o = e.target as HTMLInputElement;
+      if (o.name === 'mau') doiMauAnhForm(o.value);
     });
   }
 

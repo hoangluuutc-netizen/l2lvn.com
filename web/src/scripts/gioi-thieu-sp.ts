@@ -102,7 +102,7 @@ function khoiTaoChonDiem(root: HTMLElement): void {
   const nutDiem = [...root.querySelectorAll<HTMLButtonElement>('[data-gt-diem]')];
   const duLieuEl = root.querySelector<HTMLScriptElement>('[data-gt-du-lieu]');
 
-  if (!ct || !ctSo || !ctTen || !ctMoTa || !ctTs || !nutDiem.length || !duLieuEl?.textContent) {
+  if (!ct || !ctSo || !ctTen || !ctMoTa || !nutDiem.length || !duLieuEl?.textContent) {
     return;
   }
 
@@ -136,15 +136,17 @@ function khoiTaoChonDiem(root: HTMLElement): void {
     ctTen.textContent = d.tieuDe;
     ctMoTa.textContent = d.moTa;
 
-    ctTs.replaceChildren();
-    d.thongSo.forEach((o) => {
-      const li = document.createElement('li');
-      const b = document.createElement('b');
-      b.textContent = o.nhan;
-      li.append(b, document.createTextNode(o.giaTri));
-      ctTs.appendChild(li);
-    });
-    ctTs.hidden = d.thongSo.length === 0;
+    if (ctTs) {
+      ctTs.replaceChildren();
+      d.thongSo.forEach((o) => {
+        const li = document.createElement('li');
+        const b = document.createElement('b');
+        b.textContent = o.nhan;
+        li.append(b, document.createTextNode(o.giaTri));
+        ctTs.appendChild(li);
+      });
+      ctTs.hidden = d.thongSo.length === 0;
+    }
     canMuiTen(idx);
   };
 
