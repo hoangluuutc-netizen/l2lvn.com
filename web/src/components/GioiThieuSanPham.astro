@@ -12,9 +12,10 @@ interface Props {
   sp: SanPham;
   duLieu: DuLieuGioiThieu;
   class?: string;
+  anThongSoDiem?: boolean;
 }
 
-const { sp, duLieu, class: className } = Astro.props;
+const { sp, duLieu, class: className, anThongSoDiem = false } = Astro.props;
 
 // Kiểm tra bắt buộc lúc build: đủ 4 điểm và mỗi chỉ số ảnh phải trỏ tới ảnh thật (≥ 4 ảnh)
 kiemTraGioiThieuSp(sp.sku, duLieu, sp.anh);
@@ -47,7 +48,12 @@ const metaBiaMacDinh = thuocTinhAnh(anhBiaMacDinh, 800, 450, '(max-width: 820px)
 
 const diemDau = dsDiem[0];
 const duLieuJsonAnToan = JSON.stringify(
-  dsDiem.map(({ soLaMa, tieuDe, moTa, thongSo }) => ({ soLaMa, tieuDe, moTa, thongSo }))
+  dsDiem.map(({ soLaMa, tieuDe, moTa, thongSo }) => ({
+    soLaMa,
+    tieuDe,
+    moTa,
+    thongSo: anThongSoDiem ? [] : thongSo,
+  }))
 ).replace(/</g, '\\u003c');
 ---
 
@@ -194,14 +200,16 @@ const duLieuJsonAnToan = JSON.stringify(
             <div class="gt-so-ct" data-gt-ct-so>Điểm {diemDau.soLaMa}</div>
             <h3 data-gt-ct-ten>{diemDau.tieuDe}</h3>
             <p data-gt-ct-mota>{diemDau.moTa}</p>
-            <ul data-gt-ct-ts hidden={diemDau.thongSo.length === 0}>
-              {diemDau.thongSo.map((o) => (
-                <li>
-                  <b>{o.nhan}</b>
-                  {o.giaTri}
-                </li>
-              ))}
-            </ul>
+            {!anThongSoDiem && (
+              <ul data-gt-ct-ts hidden={diemDau.thongSo.length === 0}>
+                {diemDau.thongSo.map((o) => (
+                  <li>
+                    <b>{o.nhan}</b>
+                    {o.giaTri}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </div>

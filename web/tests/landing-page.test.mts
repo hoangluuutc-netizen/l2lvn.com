@@ -61,8 +61,12 @@ describe('Landing Page Hướng C (VD-NM)', () => {
     assert.ok(muaMain.includes(giaVN(sp.giaBan)), `thiếu giá bán ${giaVN(sp.giaBan)}`);
     if (sp.giaGoc && sp.giaGoc > sp.giaBan) {
       assert.ok(muaMain.includes(giaVN(sp.giaGoc)), `thiếu giá gốc ${giaVN(sp.giaGoc)}`);
-      assert.ok(muaMain.includes(`Tiết kiệm ${giaVN(sp.giaGoc - sp.giaBan)}`));
+      assert.ok(!muaMain.includes(`Tiết kiệm ${giaVN(sp.giaGoc - sp.giaBan)}`), 'không lặp dòng Tiết kiệm ở đầu trang');
     }
+    assert.doesNotMatch(muaMain, /mua-cv-so-sanh/, 'đã bỏ bảng so sánh');
+    assert.doesNotMatch(muaMain, /data-mua-hop-qua|data-mua-goi-sl/, 'chọn màu/số lượng/hộp quà chỉ ở trong form');
+    assert.doesNotMatch(muaMain, /data-gt-ct-ts/, 'không lặp khối thông số trong Điểm I…');
+    assert.match(muaMain, /data-gt-dai/, 'giữ 1 bảng thông số tối');
     assert.match(muaMain, /href="\/chinh-sach\/doi-tra"/);
     assert.ok(muaMain.includes(SHOP.phapLy.diaChiDayDu), 'thiếu địa chỉ showroom đầy đủ');
     assert.doesNotMatch(muaMain, /data-mua-danh-gia/, 'khối đánh giá phải ẩn khi danhGia rỗng');
