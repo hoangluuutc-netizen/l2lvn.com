@@ -1,9 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import CamKet from '../components/CamKet.astro';
 import BannerNoel from '../components/BannerNoel.astro';
 import TheSanPham from '../components/TheSanPham.astro';
-import NhanUuDaiCuoiNam from '../components/NhanUuDaiCuoiNam.astro';
 import HinhMinhHoa from '../components/HinhMinhHoa.astro';
 import LookbookCotTrai from '../components/LookbookCotTrai.astro';
 import DonThucTeCotPhai from '../components/DonThucTeCotPhai.astro';
@@ -30,6 +28,7 @@ const spMoi = SKU_TUYEN_CHON_MOI
   .filter((s): s is (typeof sp)[number] => Boolean(s));
 const noiBat = spMoi.length ? spMoi : (conHang.length ? conHang : sp).slice(0, 8);
 const heroSp = sp.find((s) => s.sku.toUpperCase() === 'VD-NM') ?? noiBat[0];
+const heroTenNgan = heroSp ? (heroSp.ten.split(' - ')[0]?.trim() || heroSp.ten) : '';
 const taoDanhSachAnhHero = (item: typeof heroSp) => {
   if (!item) return [];
   const ds: { src: string; mau: string }[] = [];
@@ -65,8 +64,8 @@ const { feedHopNhat } = layFeedHopNhatTinh(sp);
 
   <!-- Hero · Travertine & Brushed Brass -->
   <section class="overflow-x-clip bg-than text-[#F5F0E6]">
-    <div class="khung grid items-center gap-5 py-6 md:grid-cols-[1.16fr_0.84fr] md:gap-10 md:py-12 lg:py-14">
-      <div class="min-w-0">
+    <div class="khung grid items-center gap-4 py-4 md:grid-cols-[1.16fr_0.84fr] md:gap-10 md:py-12 lg:py-14">
+      <div class="order-2 min-w-0 md:order-1">
         <span data-ll-id="home.hero.nhan" class="inline-block border-b border-trang/45 pb-1 text-[13px] font-semibold uppercase tracking-[0.14em] text-trang" style={kieu('home.hero.nhan')}>
           {chu('home.hero.nhan', 'XIN KÍNH CHÀO QUÝ KHÁCH !')}
         </span>
@@ -75,23 +74,8 @@ const { feedHopNhat } = layFeedHopNhatTinh(sp);
           <span class="mt-2 block font-sans text-sm font-semibold uppercase tracking-[0.16em] text-[#F5F0E6]/90 sm:text-base md:text-lg" data-sua-chu="tieuDeHero2">{GIAO_DIEN.noiDung.tieuDeHero2}</span>
         </h1>
         <p class="mt-3 max-w-xl text-sm leading-relaxed text-[#CFC8BC] md:mt-5 md:text-base" data-sua-chu="moTaHero">
-          {GIAO_DIEN.noiDung.moTaHero}
+          Ví và túi da bò thật, chế tác thủ công, phom gọn và đường may tinh giản.
         </p>
-
-        <div class="mt-4 grid grid-cols-3 divide-x divide-white/15 border border-white/15 bg-white/[0.03] md:mt-7">
-          <div class="px-2 py-2.5 sm:px-4 sm:py-3.5">
-            <span class="block text-xs font-semibold uppercase tracking-[0.04em] text-trang sm:tracking-[0.12em]">01 · Chất liệu</span>
-            <strong class="mt-0.5 block text-xs font-semibold leading-snug text-[#F5F0E6] sm:mt-1">Đồ da cao cấp tuyển chọn</strong>
-          </div>
-          <div class="px-2 py-2.5 sm:px-4 sm:py-3.5">
-            <span class="block text-xs font-semibold uppercase tracking-[0.04em] text-trang sm:tracking-[0.12em]">02 · Bảo hành</span>
-            <strong class="mt-0.5 block text-xs font-semibold leading-snug text-[#F5F0E6] sm:mt-1">Bảo hành 12 tháng đồ da</strong>
-          </div>
-          <div class="px-2 py-2.5 sm:px-4 sm:py-3.5">
-            <span class="block text-xs font-semibold uppercase tracking-[0.04em] text-trang sm:tracking-[0.12em]">03 · Giao nhận</span>
-            <strong data-ll-id="home.hero.giao-nhan" class="mt-0.5 block whitespace-pre-line text-xs font-semibold leading-snug text-[#F5F0E6] sm:mt-1" style={kieu('home.hero.giao-nhan')}>{chu('home.hero.giao-nhan', '· Hỏa tốc HN (có phí)\n· Miễn Phí CPN Toàn Quốc')}</strong>
-          </div>
-        </div>
 
         <div class="mt-5 flex flex-wrap gap-2.5 md:mt-7 md:gap-3">
           <a href="#bo-suu-tap" class="nut-chinh whitespace-nowrap px-4 text-xs sm:px-7 sm:text-[13px]">Xem bộ sưu tập →</a>
@@ -100,7 +84,7 @@ const { feedHopNhat } = layFeedHopNhatTinh(sp);
       </div>
 
       {heroSp && (
-        <a href={heroSp.url} class="group block min-w-0 max-w-full border border-trang/35 bg-da p-2.5 transition duration-300 hover:border-trang md:p-3">
+        <a href={heroSp.url} class="group order-1 block min-w-0 max-w-full border border-trang/35 bg-da p-2.5 transition duration-300 hover:border-trang md:order-2 md:p-3">
           <div class="anh-nang-da relative aspect-[4/3.2] overflow-hidden bg-than md:aspect-[4/4.5]" data-anh-nang data-hero-slide>
             {anhHeroSlides.length ? (
               <>
@@ -115,12 +99,11 @@ const { feedHopNhat } = layFeedHopNhatTinh(sp);
                     data-hero-slide-item={idx}
                     data-hero-mau={slide.mau}
                     class:list={[
-                      'absolute inset-0 h-full w-full object-cover object-[50%_64%] transition-all duration-700 ease-in-out group-hover:scale-[1.03] md:object-[50%_62%]',
+                      'absolute inset-0 h-full w-full object-cover object-[50%_58%] transition-all duration-700 ease-in-out group-hover:scale-[1.03] md:object-[50%_56%]',
                       idx === 0 ? 'z-10 opacity-100' : 'z-0 opacity-0',
                     ]}
                   />
                 ))}
-                <NhanUuDaiCuoiNam giaGoc={heroSp.giaGoc} giaBan={heroSp.giaBan} />
                 {anhHeroSlides.length > 1 && (
                   <div class="pointer-events-none absolute inset-x-0 bottom-2.5 z-20 flex items-center justify-center gap-1.5" aria-hidden="true">
                     {anhHeroSlides.map((_, idx) => (
@@ -141,8 +124,8 @@ const { feedHopNhat } = layFeedHopNhatTinh(sp);
               </span>
             )}
           </div>
-          <div class="px-1.5 pb-0.5 pt-2.5 md:pb-1 md:pt-3.5">
-            <div class="flex items-center justify-between gap-3">
+          <div class="px-1.5 pb-1 pt-2.5 md:pt-3.5">
+            <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <p class="text-xs font-semibold uppercase tracking-[0.12em] text-trang">
                   {heroSp.danhMuc.ten} · {heroSp.sku}
@@ -150,18 +133,18 @@ const { feedHopNhat } = layFeedHopNhatTinh(sp);
                     <span data-hero-ten-mau class="text-[#F5F0E6]/75"> · {anhHeroSlides[0].mau}</span>
                   )}
                 </p>
-                <p class="mt-0.5 truncate text-sm font-semibold text-[#F5F0E6]">{heroSp.ten}</p>
+                <p class="mt-0.5 text-sm font-semibold leading-snug text-[#F5F0E6]" title={heroSp.ten}>{heroTenNgan}</p>
               </div>
-              <span class="shrink-0 text-sm font-bold text-[#F5F0E6]">
-                {heroSp.giaGoc && heroSp.giaGoc > heroSp.giaBan ? giaVN(heroSp.giaGoc) : giaVN(heroSp.giaBan)}
-              </span>
+              <div class="shrink-0 text-right">
+                <b class="block whitespace-nowrap text-base font-bold leading-tight text-[#F2CE74]">{giaVN(heroSp.giaBan)}</b>
+                {heroSp.giaGoc && heroSp.giaGoc > heroSp.giaBan && (
+                  <del class="block whitespace-nowrap text-xs font-normal text-[#F5F0E6]/55">{giaVN(heroSp.giaGoc)}</del>
+                )}
+              </div>
             </div>
-            {heroSp.giaGoc && heroSp.giaGoc > heroSp.giaBan && (
-              <div class="ll-btn-uu-dai-vang mt-2.5 flex items-center justify-center gap-1.5 px-3 py-2 text-center text-xs font-bold">
-                <span>Đặt hàng với ưu đãi còn</span>
-                <strong class="text-sm font-extrabold text-[#6E0E14]">{giaVN(heroSp.giaBan)} →</strong>
-              </div>
-            )}
+            <span class="nut-chinh mt-2.5 flex min-h-11 w-full text-xs">
+              Đặt hàng
+            </span>
           </div>
         </a>
       )}
@@ -170,9 +153,6 @@ const { feedHopNhat } = layFeedHopNhatTinh(sp);
 
   <!-- Mobile Phương án A: Thanh Ticker 1 dòng đơn hàng thật & Fanpage ẩn danh Kiểu 1 (chạm mở Bottom Sheet) -->
   <LookbookDiDong viTri="ticker" feedHopNhat={feedHopNhat} />
-
-  <!-- Dải cam kết -->
-  <CamKet />
 
   <!-- Bộ sưu tập chọn lọc & chọn nhanh danh mục -->
   <section id="bo-suu-tap" class="khung py-10 md:py-16" data-hien-len>
@@ -206,9 +186,6 @@ const { feedHopNhat } = layFeedHopNhatTinh(sp);
       {noiBat.map((s) => <TheSanPham sp={s} mauUuTien={mauUuTienTheoSku.get(s.sku.toUpperCase())} />)}
     </div>
   </section>
-
-  <!-- Mobile Phương án A: Carousel Lookbook ngang xen kẽ sau bộ sưu tập sản phẩm -->
-  <LookbookDiDong viTri="carousel" lookbook={lookbook} />
 
   <!-- Chiến dịch Quà tặng Noel (bật/tắt nhanh qua PUBLIC_NOEL_BANNER) -->
   <BannerNoel />
@@ -251,7 +228,6 @@ const { feedHopNhat } = layFeedHopNhatTinh(sp);
 
       <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5 md:mt-7 md:gap-3">
         <a href="/chinh-sach/bao-hanh" class="nut-chinh">Xem chi tiết bảo hành →</a>
-        <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-vien-kem">Hỗ trợ qua Zalo · {SHOP.dienThoai}</a>
       </div>
     </div>
   </section>

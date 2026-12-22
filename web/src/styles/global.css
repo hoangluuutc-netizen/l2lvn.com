@@ -524,7 +524,7 @@
 @media (min-width: 1280px) {
   .ll-shell-3cot {
     display: grid;
-    grid-template-columns: 218px minmax(0, 1fr) 228px;
+    grid-template-columns: 200px minmax(0, 1fr) 204px;
     align-items: start;
   }
   .ll-shell-3cot[data-thu-gon="1"] {
@@ -551,28 +551,28 @@
   }
   /* Dịch cụm nút nổi Zalo/Gọi và nút thu gọn 2 cột vào trong rìa cột giữa để không che 2 thanh bên */
   body[data-co-3cot="1"]:not([data-thu-gon-cot="1"]) [data-nut-noi] {
-    right: 234px;
+    right: 212px;
     bottom: 10px;
   }
   body[data-co-3cot="1"]:not([data-thu-gon-cot="1"]) [data-nut-thu-gon-cot] {
-    left: 228px;
+    left: 208px;
     bottom: 12px;
   }
 }
 
 @media (min-width: 1440px) {
   .ll-shell-3cot {
-    grid-template-columns: 260px minmax(0, 1fr) 280px;
+    grid-template-columns: 214px minmax(0, 1fr) 220px;
   }
   .ll-shell-3cot:not([data-thu-gon="1"]) .ll-trung-tam h1 {
     font-size: clamp(34px, 3.3vw, var(--ll-hero-size, 56px)) !important;
   }
   body[data-co-3cot="1"]:not([data-thu-gon-cot="1"]) [data-nut-noi] {
-    right: 292px;
+    right: 230px;
     bottom: 16px;
   }
   body[data-co-3cot="1"]:not([data-thu-gon-cot="1"]) [data-nut-thu-gon-cot] {
-    left: 272px;
+    left: 224px;
     bottom: 16px;
   }
 }

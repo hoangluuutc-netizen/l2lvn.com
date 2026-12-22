@@ -1,6 +1,6 @@
 # Bàn giao — L&L (l2lvn.com)
 
-- **Ngày:** 14/12/2026 · **Agent:** Codex — LL-M19 · **Nhánh:** `task/LL-M19`
+- **Ngày:** 22/12/2026 · **Agent:** agy-chuan — LL-M29 · **Nhánh:** `task/LL-M29` (bàn giao ở `docs/ban-giao/LL-M29.md`)
 - **Trạng thái:** Đợt 1–4 rà soát 12/12 đã xong. Audit đã kiểm có mạng: giữ nguyên lockfile (xem `docs/bao-mat-thu-vien.md`).
 
 ## Kiến trúc và lệnh

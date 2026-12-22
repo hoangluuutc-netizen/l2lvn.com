@@ -46,16 +46,22 @@ describe('Nâng cấp Luxury Editorial L&L', () => {
     assert.ok(CHIEN_DICH_NOEL.tieuDe.length > 10);
   });
 
-  test('HTML build: hiệu ứng A3.1 trên ảnh SP giảm giá và 4 menu rê chuột xổ mục con', (t) => {
+  test('HTML build: thẻ SP gọn giá 2 phần (không nhãn đè ảnh), đầu trang 1 dải thông báo và 4 menu rê chuột xổ mục con', (t) => {
     const dist = path.join(process.cwd(), 'dist');
     const homePath = path.join(dist, 'index.html');
     if (!fs.existsSync(homePath)) { t.skip('Chạy npm run build trước.'); return; }
     const home = fs.readFileSync(homePath, 'utf8');
-    assert.match(home, /data-nhan-uu-dai-cuoi-nam/);
-    assert.match(home, /Ưu đãi đặc quyền/);
-    assert.match(home, /Giảm Giá Cuối Năm/);
-    assert.match(home, /-800\.000đ/);
-    assert.match(home, /Đặt hàng với ưu đãi còn/);
+    // LL-M29: bỏ nhãn ưu đãi cuối năm đè lên ảnh và chữ "Giá niêm yết", giữ giá gốc gạch ngang + giá ưu đãi + nút "Đặt hàng"
+    assert.doesNotMatch(home, /data-nhan-uu-dai-cuoi-nam/);
+    assert.doesNotMatch(home, /Giá niêm yết/);
+    assert.doesNotMatch(home, /Đặt hàng với ưu đãi còn/);
+    assert.match(home, /<del[^>]*>1\.090\.000đ<\/del>/);
+    assert.match(home, />290\.000đ</);
+    assert.match(home, />Đặt hàng</);
+    // LL-M29: bỏ dải chữ chạy CamKet và dòng thông báo thứ nhất trên đầu trang
+    assert.doesNotMatch(home, /aria-label="Cam kết của LUXURY AND LIFESTYLE"/);
+    assert.doesNotMatch(home, /data-sua-chu="thongBaoVe1"/);
+    assert.match(home, /data-sua-chu="thongBaoVe2"/);
     const headerHtml = home.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
     assert.equal([...headerHtml.matchAll(/data-menu-hover/g)].length, 4, 'Header cần đủ 4 nhóm menu rê chuột (Ví da, Túi đựng tài liệu, Quà tặng, Doanh nghiệp)');
     assert.match(home, /href="\/qua-tang#qua-cho-anh"/);
