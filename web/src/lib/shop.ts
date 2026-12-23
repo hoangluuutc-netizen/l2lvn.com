@@ -16,7 +16,7 @@ export const SHOP = {
   zalo: 'https://zalo.me/0353458838',
   messenger: null as string | null,
   khieuNai: {
-    phanHoiTrong: '48 giờ làm việc',
+    phanHoiTrong: '48 giờ',
   },
   shopee: null as string | null,
   tiktok: null as string | null,
@@ -32,7 +32,7 @@ export const SHOP = {
     // Địa chỉ kho hàng và trưng bày: bản đồ, ghé xem hàng, nhận khiếu nại tại chỗ
     diaChiDayDu: 'B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội',
     // Địa chỉ chủ sở hữu (thường trú) — trùng hồ sơ thông báo Bộ Công Thương
-    diaChiChuSoHuu: 'Thôn Bình Hà, Thanh Bình Thịnh, Đức Thọ, Hà Tĩnh',
+    diaChiChuSoHuu: 'Căn hộ 1904, Tòa HH03A, Tổ dân phố Thanh Hà 1, Xã Bình Minh, Thành phố Hà Nội',
     linkThongBaoBCT: null as string | null,
   },
 } as const;

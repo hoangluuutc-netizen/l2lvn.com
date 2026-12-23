@@ -85,6 +85,12 @@ describe('Landing Page Hướng C (VD-NM)', () => {
     assert.match(muaMain, /autocomplete="tel"/);
     assert.match(muaMain, /autocomplete="street-address"/);
     assert.match(muaMain, /href="\/chinh-sach\/bao-mat"/);
+    assert.match(muaMain, /href="\/chinh-sach\/quyen-nghia-vu"[^>]*>Điều khoản<\/a>/);
+    const muaFooter = muaHtml.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? '';
+    assert.match(muaFooter, /Xem toàn bộ sản phẩm l2lvn\.com/);
+    assert.doesNotMatch(muaFooter, /gian hàng/i);
+    assert.match(muaFooter, /<div class="mt-1\.5"[^>]*>Chủ sở hữu:/);
+    assert.ok(muaFooter.includes(SHOP.phapLy.diaChiChuSoHuu), 'chân trang LP thiếu địa chỉ chủ sở hữu mới');
 
     // Kiểm tra _redirects chuyển /lp/* sang /mua/:splat 301 và sitemap không chứa /mua/ hoặc /lp/
     const redirects = fs.readFileSync(path.join(dist, '_redirects'), 'utf8');

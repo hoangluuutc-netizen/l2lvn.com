@@ -3,6 +3,7 @@
 > Cập nhật: 23/12/2026.
 
 ## Đang ở đâu
+- **23/12: LL-M34** (nhánh `task/LL-M34`, chưa gộp/đẩy): bổ sung 3 trang chính sách mới (`/chinh-sach/gia`, `/chinh-sach/dieu-kien-cung-cap`, `/chinh-sach/quyen-nghia-vu`), cập nhật 6 trang chính sách hiện có, đổi địa chỉ chủ sở hữu sang Hà Nội (`Căn hộ 1904, Tòa HH03A, Tổ dân phố Thanh Hà 1, Xã Bình Minh, Thành phố Hà Nội`), sửa lỗi ghi đè dòng chủ sở hữu trên chân trang Landing Page, thêm khối Hỗ trợ trực tuyến ở `/lien-he` và thông báo đồng ý khi đặt hàng. `npm test` 196/196, build 38 trang, E2E `giao-dien.mjs` 23/23, `mua-lp.mjs` 30/30; chụp 26 ảnh nghiệm thu 390/1280px. Chờ Claude nghiệm thu và trình chủ shop.
 - **23/12: LL-M32 Vòng 2** (nhánh `task/LL-M32`, đã đẩy 23/12, main 0ac74b3; tệp Excel gốc đã thay bằng bản đúng giá 23/12): đồng bộ 8 SKU từ bản sao Excel đã sửa; VN-SB `390.000đ`, VD-SV `590.000đ`, thêm CD-LT `2.500.000đ` vào Cặp da. Đã chép 3 ảnh CD-LT sang thư mục SKU mới, sửa ánh xạ mô tả ảnh VD-NM và VN-SB, bỏ redirect danh mục Cặp da; `npm test` 195/195, build 35 trang. Không chạy lệnh Pancake, không sửa Excel gốc.
 - **22/12: LL-M29 + LL-M30 + LL-M31** (đã gộp `main`, đã đẩy): trang chủ và 3 landing tinh gọn theo phương án A+B (giữ 2 cột chạy hai bên, thu nhỏ); nhãn ưu đãi cuối năm −800.000đ giữ như cũ. Chưa rà mức giảm 1.090.000→290.000đ (~73%) theo luật khuyến mại.
 - **21/12: LL-M28** (đã gộp `main`, chủ shop duyệt đẩy): landing `/mua/vi-dung-slim-vertical` (VD-SV, Xanh Navy). Chờ chủ shop bổ sung độ dày, khối lượng, hộp quà mặc định.

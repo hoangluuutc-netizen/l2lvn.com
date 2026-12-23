@@ -83,5 +83,33 @@ const coHuongDanSize = coDanhMucCanHuongDanSize();
         </a>
       </div>
     </section>
+
+    <section class="mt-8 border border-than/15 bg-white p-6 md:mt-10 md:p-8">
+      <p class="text-xs font-semibold hoa text-dasang">Kênh tiếp nhận</p>
+      <h2 class="tieu-de mt-2">Hỗ trợ trực tuyến</h2>
+      <p class="mt-2 text-sm leading-relaxed text-than/80">
+        L&amp;L tiếp nhận tư vấn sản phẩm, tra cứu đơn hàng, bảo hành và phản ánh trực tuyến qua các kênh sau:
+      </p>
+      <dl class="mt-4 space-y-2.5 border-t border-than/10 pt-4 text-sm">
+        <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
+          <dt class="w-36 shrink-0 text-than/70">Zalo</dt>
+          <dd class="font-semibold"><a href={SHOP.zalo} target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-dasang">{SHOP.dienThoai}</a> ({SHOP.gioLamViec})</dd>
+        </div>
+        <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
+          <dt class="w-36 shrink-0 text-than/70">Điện thoại</dt>
+          <dd class="font-semibold"><a href={`tel:${SHOP.dienThoaiSo}`} class="underline underline-offset-4 hover:text-dasang">{SHOP.dienThoai}</a> ({SHOP.gioLamViec})</dd>
+        </div>
+        {SHOP.phapLy.email && (
+          <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
+            <dt class="w-36 shrink-0 text-than/70">Email</dt>
+            <dd class="font-semibold"><a href={`mailto:${SHOP.phapLy.email}`} class="underline underline-offset-4 hover:text-dasang">{SHOP.phapLy.email}</a> (nhận 24/7, phản hồi trong {SHOP.khieuNai.phanHoiTrong})</dd>
+          </div>
+        )}
+        <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
+          <dt class="w-36 shrink-0 text-than/70">Giờ làm việc</dt>
+          <dd class="font-semibold">{SHOP.gioLamViec}</dd>
+        </div>
+      </dl>
+    </section>
   </div>
 </Base>

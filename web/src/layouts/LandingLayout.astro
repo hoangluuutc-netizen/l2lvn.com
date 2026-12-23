@@ -130,19 +130,22 @@ const TrinhChinhTrucQuan = import.meta.env.DEV
       <div>
         <p class="text-xs font-semibold hoa text-trang">Chính sách &amp; Cửa hàng</p>
         <ul class="mt-2 space-y-1.5 text-xs">
-          <li><a href="/" class="hover:text-trang">Xem toàn bộ gian hàng l2lvn.com →</a></li>
+          <li><a href="/" class="hover:text-trang">Xem toàn bộ sản phẩm l2lvn.com →</a></li>
+          <li><a href="/chinh-sach/gia" class="hover:text-trang">Chính sách giá</a></li>
+          <li><a href="/chinh-sach/dieu-kien-cung-cap" class="hover:text-trang">Điều kiện &amp; hạn chế cung cấp hàng hóa</a></li>
+          <li><a href="/chinh-sach/quyen-nghia-vu" class="hover:text-trang">Quyền &amp; nghĩa vụ các bên</a></li>
           <li><a href="/chinh-sach/van-chuyen" class="hover:text-trang">Giao hàng hỏa tốc · Miễn phí toàn quốc</a></li>
           <li><a href="/chinh-sach/doi-tra" class="hover:text-trang">Đổi trả &amp; hoàn tiền</a></li>
           <li><a href="/chinh-sach/bao-hanh" class="text-[#F5F0E6] hover:text-trang">Bảo hành đồ da chất lượng cao (12 tháng)</a></li>
           <li><a href="/chinh-sach/thanh-toan" class="hover:text-trang">Chuyển khoản · COD · Cọc QR</a></li>
           <li><a href="/chinh-sach/bao-mat" class="hover:text-trang">Bảo mật thông tin</a></li>
-          <li><a href="/chinh-sach/khieu-nai" class="hover:text-trang">Tiếp nhận &amp; giải quyết khiếu nại</a></li>
+          <li><a href="/chinh-sach/khieu-nai" class="hover:text-trang">Tiếp nhận &amp; giải quyết phản ánh, yêu cầu, khiếu nại</a></li>
         </ul>
       </div>
     </div>
     <div class="khung border-t border-white/10 pt-4 text-xs text-[#C2BBB0]">
       © {nam} {SHOP.ten} · Chuyển khoản, COD hoặc thanh toán cọc trả trước qua mã QR
-      {SHOP.phapLy.chuSoHuu && <p class="mt-1.5">Chủ sở hữu: {SHOP.phapLy.chuSoHuu} ({SHOP.phapLy.loaiChuThe}){SHOP.phapLy.maSoThue && ` · MST cá nhân: ${SHOP.phapLy.maSoThue}`} · Địa chỉ chủ sở hữu: {SHOP.phapLy.diaChiChuSoHuu}{SHOP.phapLy.email && ` · Email: ${SHOP.phapLy.email}`}</p>}
+      {SHOP.phapLy.chuSoHuu && <div class="mt-1.5">Chủ sở hữu: {SHOP.phapLy.chuSoHuu} ({SHOP.phapLy.loaiChuThe}){SHOP.phapLy.maSoThue && ` · MST cá nhân: ${SHOP.phapLy.maSoThue}`} · Địa chỉ chủ sở hữu: {SHOP.phapLy.diaChiChuSoHuu}{SHOP.phapLy.email && ` · Email: ${SHOP.phapLy.email}`}</div>}
     </div>
   </footer>
   {SHOP.phapLy.linkThongBaoBCT && <div class="khung -mt-6 pb-6"><a href={SHOP.phapLy.linkThongBaoBCT} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-xs underline underline-offset-4"><img src="/da-thong-bao-bct.png" alt="Đã thông báo Bộ Công Thương" class="mr-2 h-10 w-auto" onerror="this.hidden=true" />Đã thông báo Bộ Công Thương</a></div>}

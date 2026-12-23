@@ -18,7 +18,7 @@ export function getStaticPaths() {
 }
 const { trang } = Astro.props as { trang: TrangChinhSach };
 ---
-<Base title={`Chính sách ${trang.ten.toLowerCase()}`} description={trang.moTa}>
+<Base title={trang.tieuDe ?? `Chính sách ${trang.ten.toLowerCase()}`} description={trang.moTa}>
   <Breadcrumb muc={[{ ten: 'Chính sách' }, { ten: trang.ten }]} />
   <div class="khung mt-6 grid gap-8 md:grid-cols-[250px_1fr]">
     <nav aria-label="Các chính sách" class="order-2 md:order-1">

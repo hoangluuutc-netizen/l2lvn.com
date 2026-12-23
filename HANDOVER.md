@@ -1,7 +1,7 @@
 # Bàn giao — L&L (l2lvn.com)
 
-- **Ngày:** 22/12/2026 · **Agent:** agy-chuan — LL-M31 · **Nhánh:** `task/LL-M31` (bàn giao ở `docs/ban-giao/LL-M31.md`)
-- **Trạng thái:** Đợt 1–4 rà soát 12/12 đã xong. Audit đã kiểm có mạng: giữ nguyên lockfile (xem `docs/bao-mat-thu-vien.md`).
+- **Ngày:** 23/12/2026 · **Agent:** agy-chuan — LL-M34 · **Nhánh:** `task/LL-M34`
+- **Trạng thái:** Đã hoàn tất mục 1–8 của `TASK_LL-M34.md` (bổ sung chính sách thông báo Bộ Công Thương), đã commit trên nhánh `task/LL-M34`, chưa merge/push/deploy. Chờ Claude nghiệm thu (mục 8 cuối) và trình chủ shop (mục 9–10).
 
 ## Kiến trúc và lệnh
 
@@ -87,3 +87,14 @@
 - `bo-qua-anh.csv` bỏ VD-NM Đen `7.png` và `11.jpg`; ảnh WebP thứ 12 là `14.png` có nhãn kích thước 10,5 × 8,5 cm.
 - Kiểm ảnh: `vd-nm-nau-bo-3.webp` là ảnh ghi kích thước 10,5 × 8,5 cm, trước đó bị gán cho mô tả ảnh khác; sửa ánh xạ khối giới thiệu và e2e. VN-SB: mô tả 2 ngăn + 6 ngăn thẻ chuyển sang ảnh ví mở `vn-sb-xanh-navy-5.webp`. `giao-dien.json` không có tham chiếu WebP; các ảnh CSV đều tồn tại. 17 WebP mồ côi chưa xóa: `td-d01-1..4.webp`, `vi-nguyen-mieng-doc.webp`, `vn-uw-n01-1..4.webp`, `vnu-d01-1..4.webp`, `vnu-d02-1..4.webp`.
 - `npm test`: **195/195**. `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm run build`: **35 trang**, có `/san-pham/cd-lt` và `/danh-muc/cap-da`. Không chạy lệnh Pancake, không sửa Excel gốc, không commit/push.
+
+## task/LL-M34
+
+### LL-M34 — Bổ sung chính sách thông báo Bộ Công Thương (23/12/2026)
+
+- **Mục 1:** Đổi địa chỉ chủ sở hữu sang `Căn hộ 1904, Tòa HH03A, Tổ dân phố Thanh Hà 1, Xã Bình Minh, Thành phố Hà Nội` tại `shop.ts`, `giao-dien.json` (`global::footer::div[1]>p[1]>span[2]`, giữ nguyên mọi khóa khác) và `nang-cap-luxury.test.mts`. Giữ nguyên địa chỉ kho B1.1 Thanh Hà B Cienco5 và test mẫu `trichTinhThanh`.
+- **Mục 2–6:** Thêm trường tùy chọn `tieuDe?: string` vào `TrangChinhSach` và dùng trong `[slug].astro` để tránh lặp tiêu đề. Thêm 3 trang mới: `/chinh-sach/gia`, `/chinh-sach/dieu-kien-cung-cap`, `/chinh-sach/quyen-nghia-vu`. Đổi `SHOP.khieuNai.phanHoiTrong` thành `'48 giờ'`, cập nhật `/chinh-sach/khieu-nai` (kênh tiếp nhận, 4 bước, 5 thời hạn, công cụ hỗ trợ) và bổ sung đầy đủ 5 trang hiện có (`van-chuyen` có VNPost, `doi-tra` thêm quy trình + đổi ý khi nhận + hoàn tiền, `thanh-toan` dẫn sang Chính sách giá + quy định hoàn cọc/hoàn tiền, `bao-mat` thêm biện pháp bảo vệ & tiếp nhận yêu cầu, `bao-hanh` thêm cặp da).
+- **Đối chiếu 6d (`don-thuc-te.ts` & `DonThucTeCotPhai.astro`):** Đơn hàng ẩn danh khớp đúng câu chữ mục 6d (xưng hô, chữ cái viết tắt, tỉnh/thành, sản phẩm, trạng thái đơn, nhận xét đã duyệt nếu có; không hiển thị họ tên đầy đủ, SĐT, địa chỉ, thời gian). Lưu ý báo Claude: `DonThucTeCotPhai.astro` còn có thể hiển thị tương tác Fanpage ẩn danh (xưng hô + chữ cái viết tắt + hành động thích/bình luận/chia sẻ/theo dõi), không tự sửa câu theo yêu cầu.
+- **Mục 7:** Cập nhật `Footer.astro` và `LandingLayout.astro` (thêm 3 liên kết mới, đổi tên liên kết khiếu nại; `LandingLayout.astro` đổi `<p>` dòng chủ sở hữu thành `<div>` để tránh `giao-dien.json` ghi đè, đổi "gian hàng" → "sản phẩm"). Thêm khối "Hỗ trợ trực tuyến" sau khối cửa hàng trong `lien-he.astro`. Thêm đoạn đồng ý kèm 4 liên kết dưới nút Đặt hàng ở `dat-hang.astro` (giữ ô ẩn `dongY`) và gắn liên kết `/chinh-sach/quyen-nghia-vu` cho chữ "Điều khoản" ở `FormDatHangLP.astro`.
+- **Kiểm tra (mục 8):** `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm run build` đạt **38 trang**; `npm test` đạt **196/196**; E2E `giao-dien.mjs` đạt **23/23** và `mua-lp.mjs` đạt **30/30** (chân trang LP giữ nguyên Chủ sở hữu, MST cá nhân, địa chỉ mới sau khi chữ tùy chỉnh chạy xong). Rà soát `web/dist`: `Đức Thọ` chỉ còn trong `web/dist/dvhc.json`; `sàn giao dịch`/`sàn thương mại`/`gian hàng`/`người bán khác` chỉ còn đúng câu cho phép ở `chinh-sach/gia.html`.
+- **Ảnh nghiệm thu:** Đã chụp 26 ảnh (390px và 1280px) cho 9 trang chính sách, chân trang chính, chân trang `/mua/vi-da-nguyen-mieng` sau 3 giây, `/lien-he` và `/dat-hang` (có 1 SP trong giỏ) lưu tại `D:\AI\_DIEU_PHOI\ket-qua-agy\LL-M34\anh`. Không merge, không push, không deploy, không mở web thật.

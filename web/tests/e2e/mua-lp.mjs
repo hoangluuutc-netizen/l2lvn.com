@@ -489,6 +489,16 @@ try {
           `đầu=${anDau}, giữa=${hienGiua}, form=${anForm}, footer=${anFooter}`
         );
 
+        await page.waitForTimeout(2000);
+        const footerText390 = await page.locator('footer').innerText();
+        kt(
+          '390px sau khi chữ tùy chỉnh chạy xong, chân trang LP vẫn còn Chủ sở hữu, MST cá nhân và địa chỉ mới',
+          footerText390.includes('Chủ sở hữu') &&
+            footerText390.includes('MST cá nhân') &&
+            footerText390.includes('Căn hộ 1904, Tòa HH03A, Tổ dân phố Thanh Hà 1, Xã Bình Minh, Thành phố Hà Nội'),
+          footerText390.slice(-220)
+        );
+
         // Bấm nút Đặt hàng ở #chon-goi (bắn AddToCart) rồi chọn SL=2 và hộp quà ngay trong form
         await page.locator('[data-mua-toi-form]').click();
         await page.waitForTimeout(200);
