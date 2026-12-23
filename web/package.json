@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "sua-loi-windows": "npm install --no-save --force @astrojs/compiler-binding-wasm32-wasi@0.5.3",
+    "pretest": "node tools/chep-anh.mjs",
     "test": "node --import ./tests/nap-json.mjs --test \"tests/*.test.mts\"",
     "test:e2e": "node tests/e2e/giao-dien.mjs && node tests/e2e/san-pham-di-dong.mjs",
     "test:e2e:cai": "npm install --prefix tests/e2e",
