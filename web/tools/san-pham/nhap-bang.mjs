@@ -45,7 +45,14 @@ function docCua(root, relative, headersDefault = []) {
   return { file, headers: rows.columns ?? (rows[0] ? Object.keys(rows[0]) : headersDefault), rows };
 }
 
-function validate(products, colors, root) {
+const soSanhAnh = (a, b) => {
+  const so = Number.parseInt(a, 10) - Number.parseInt(b, 10);
+  if (so) return so;
+  const uuTien = { '.jpg': 0, '.jpeg': 1, '.png': 2, '.webp': 3, '.heic': 4 };
+  return (uuTien[path.extname(a).toLowerCase()] ?? 99) - (uuTien[path.extname(b).toLowerCase()] ?? 99) || a.localeCompare(b, 'en');
+};
+
+function validate(products, colors, root, skippedImages, firstImages) {
   const errors = [];
   const skuCounts = new Map();
   for (const p of products) if (p.sku && p.apply) skuCounts.set(p.sku, (skuCounts.get(p.sku) ?? 0) + 1);
@@ -70,13 +77,18 @@ function validate(products, colors, root) {
       const dir = path.join(root, 'products', 'anh-goc', sku, tenMauThuong(c.color));
       c.folder = path.relative(root, dir).split(path.sep).join('/') + '/';
       let files = [];
-      try { files = fs.readdirSync(dir).filter((f) => anhDuoiChoPhep.test(f) && /^\d+\.(jpe?g|png|webp|heic)$/i.test(f)).sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10)); }
+      try { files = fs.readdirSync(dir).filter((f) => anhDuoiChoPhep.test(f) && /^\d+\.(jpe?g|png|webp|heic)$/i.test(f)).sort(soSanhAnh); }
       catch { /* missing directory is reported below */ }
-      c.files = files;
-      c.status = files.length >= SO_ANH_TOI_THIEU_MOI_MAU ? `✅ ${files.length} ảnh` : `⚠️ thiếu ${Math.max(0, SO_ANH_TOI_THIEU_MOI_MAU - files.length)} ảnh`;
-      if (files.length < SO_ANH_TOI_THIEU_MOI_MAU) p.errors.push(`${sku} · màu ${c.color}: mới có ${files.length}/${SO_ANH_TOI_THIEU_MOI_MAU} ảnh, thêm ảnh vào ${c.folder}`);
-      if (files.length > SO_ANH_TOI_DA_MOI_MAU) p.errors.push(`${sku} · màu ${c.color}: có ${files.length} ảnh, tối đa ${SO_ANH_TOI_DA_MOI_MAU}.`);
-      c.imagePaths = files.map((f) => path.join(dir, f));
+      const ignored = skippedImages.filter((item) => item.sku === sku && item.mau === c.color).map((item) => item.tep);
+      const beforeLimit = files.filter((file) => !ignored.includes(file));
+      const firstImage = firstImages.find((item) => item.sku === sku && item.mau === c.color)?.tep;
+      if (firstImage && beforeLimit.includes(firstImage)) beforeLimit.splice(beforeLimit.indexOf(firstImage), 1), beforeLimit.unshift(firstImage);
+      c.ignoredFiles = ignored.filter((file) => files.includes(file));
+      c.omittedFiles = beforeLimit.slice(SO_ANH_TOI_DA_MOI_MAU);
+      c.files = beforeLimit.slice(0, SO_ANH_TOI_DA_MOI_MAU);
+      c.status = c.files.length >= SO_ANH_TOI_THIEU_MOI_MAU ? `✅ ${c.files.length} ảnh` : `⚠️ thiếu ${Math.max(0, SO_ANH_TOI_THIEU_MOI_MAU - c.files.length)} ảnh`;
+      if (c.files.length < SO_ANH_TOI_THIEU_MOI_MAU) p.errors.push(`${sku} · màu ${c.color}: mới có ${c.files.length}/${SO_ANH_TOI_THIEU_MOI_MAU} ảnh, thêm ảnh vào ${c.folder}`);
+      c.imagePaths = c.files.map((f) => path.join(dir, f));
     }
   }
   for (const p of products) if (p.errors?.length) errors.push(`${p.sku || '(thiếu SKU)'}: ${p.errors.join(' ')}`);
@@ -99,6 +111,8 @@ export async function nhapBang({ root = ROOT_MAC_DINH, dryRun = false, workbookP
   const { wb, sanPham, mauVaAnh } = await docBang(workbookPath);
   const current = docCua(root, 'products/products.csv', cotSanPham);
   const variant = docCua(root, 'products/mau-anh.csv', ['sku', 'mau', 'thu_tu', 'ton_kho', 'anh']);
+  const skippedImages = docCua(root, 'products/bo-qua-anh.csv', ['sku', 'mau', 'tep', 'ly_do']).rows;
+  const firstImages = docCua(root, 'products/anh-dau.csv', ['sku', 'mau', 'tep']).rows;
   const products = sanPham.rows.map(({ rowNum, values: v }) => ({
     rowNum, operation: clean(v['Thao tác']), apply: clean(v['Áp dụng web']).toLowerCase() !== 'không', sku: clean(v['Mã SKU']),
     name: clean(v['Tên']), category: clean(v['Danh mục']), price: v['Giá bán'] === null || v['Giá bán'] === '' ? NaN : Number(v['Giá bán']),
@@ -106,7 +120,11 @@ export async function nhapBang({ root = ROOT_MAC_DINH, dryRun = false, workbookP
     engrave: clean(v['Khắc tên']), description: clean(v['Kích thước & mô tả thật']), origin: clean(v['Xuất xứ']), video: clean(v['Video/ghi chú']),
   })).filter((p) => p.sku && p.operation !== 'Chỉ 2dragon');
   const colors = mauVaAnh.rows.map(({ rowNum, values: v }) => ({ rowNum, sku: clean(v['Mã SKU']), order: Number(v['Thứ tự màu']), color: clean(v['Tên màu']), stock: Number(v['Tồn kho màu']) || 0 })).filter((c) => c.sku);
-  const issues = validate(products, colors, root);
+  const issues = validate(products, colors, root, skippedImages, firstImages);
+  for (const c of colors) {
+    for (const file of c.ignoredFiles ?? []) issues.push(`${c.sku} · màu ${c.color}: bỏ qua ${file} theo products/bo-qua-anh.csv.`);
+    for (const file of c.omittedFiles ?? []) issues.push(`${c.sku} · màu ${c.color}: vượt giới hạn 12 ảnh, bỏ khỏi lần nhập: ${file}.`);
+  }
   for (const p of products) {
     for (const c of colors.filter((color) => color.sku === p.sku)) {
       for (const imagePath of c.imagePaths ?? []) {
@@ -162,7 +180,9 @@ export async function nhapBang({ root = ROOT_MAC_DINH, dryRun = false, workbookP
     const existing = existingBySku.get(p.sku) ?? {};
     const first = variantRows[0];
     const row = {
-      ...existing, sku: p.sku, ten: p.name, danh_muc: p.category, gia_ban: String(p.price), gia_goc: p.originalPrice === null ? '' : String(p.originalPrice),
+      ...existing, sku: p.sku, ten: p.name, danh_muc: p.category,
+      gia_ban: String(p.price),
+      gia_goc: p.originalPrice === null ? '' : String(p.originalPrice),
       mau: variantRows.map((v) => v.mau).join('|'), size: p.size, chat_lieu: p.material, ton_kho: String(variantRows.reduce((sum, v) => sum + Number(v.ton_kho), 0)),
       khac_ten: p.engrave.toLowerCase() === 'có' ? 'co' : 'khong', anh: first.anh,
       video: p.video ? (p.video.toUpperCase() === 'XOA' ? '' : p.video) : (existingBySku.get(p.sku)?.video ?? ''),
@@ -179,6 +199,7 @@ export async function nhapBang({ root = ROOT_MAC_DINH, dryRun = false, workbookP
     `Sản phẩm được cập nhật: ${accepted.length}`,
     `Sản phẩm đã xóa khỏi danh sách: ${removes.length}`,
     `Sản phẩm chưa đạt, giữ nguyên dữ liệu đang có: ${errorsBySku.size}`,
+    ...issues.map((issue) => `⚠️ ${issue}`),
     ...[...errorsBySku.entries()].map(([sku, errs]) => `- ${sku}: ${errs.join(' ')}`),
   ].join('\r\n');
   if (!dryRun) {
@@ -199,29 +220,27 @@ export async function nhapBang({ root = ROOT_MAC_DINH, dryRun = false, workbookP
     }
     fs.mkdirSync(path.dirname(path.join(root, 'products/BAO-CAO-CAP-NHAT.txt')), { recursive: true });
     fs.writeFileSync(path.join(root, 'products/BAO-CAO-CAP-NHAT.txt'), `${report}\r\n`, 'utf8');
-    try {
-      for (const c of colors) {
-        const row = mauVaAnh.ws.getRow(c.rowNum);
-        row.getCell(6).value = c.files?.length ?? 0;
-        row.getCell(7).value = c.status ?? 'Bỏ qua';
-      }
-      await wb.xlsx.writeFile(workbookPath);
-    } catch {
-      console.warn('Không ghi được trạng thái vào Excel. Đóng Excel rồi chạy lại để cập nhật trạng thái.');
-    }
   }
   return { report, accepted: accepted.length, rejected: errorsBySku.size, removed: removes.length, issues, dryRun };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const dryRun = process.argv.includes('--thu');
+  const args = process.argv.slice(2);
+  const dryRun = args.includes('--thu');
+  const bangIndex = args.indexOf('--bang');
+  if (bangIndex >= 0 && !args[bangIndex + 1]) {
+    console.error('Thiếu đường dẫn sau --bang.');
+    process.exitCode = 1;
+  }
   try {
-    const result = await nhapBang({ dryRun });
+    const workbookPath = bangIndex >= 0 ? path.resolve(ROOT_MAC_DINH, args[bangIndex + 1]) : undefined;
+    if (process.exitCode) throw new Error('Cú pháp: nhap-bang.mjs [--thu] [--bang <tệp>]');
+    const result = await nhapBang({ dryRun, workbookPath });
     console.log(result.report);
     if (dryRun) console.log('\nChế độ --thu: không ghi tệp nào.');
     else {
       if (result.rejected) console.log('\nSản phẩm chưa đạt được giữ nguyên dữ liệu hiện có.');
-      if (result.accepted > 0) console.log('\n💡 Nhắc đồng bộ giá Pancake POS: Nếu có sửa giá bán, chạy thêm "npm --prefix web run pancake:dong-bo-gia" (cần $env:PANCAKE_API_KEY).');
+      if (result.accepted > 0) console.log('\nGiá đã nhập theo bảng được chọn; chưa thực hiện đồng bộ giá POS.');
     }
   } catch (e) {
     console.error(`Không thể cập nhật sản phẩm: ${e instanceof Error ? e.message : e}`);

@@ -341,7 +341,7 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
       globalThis.fetch = fetchCuTest;
     }
   });
-  test('đồng bộ tồn kho POS vào giỏ hàng và xuất bảng thống kê gian hàng chuẩn 7 SP / 13 mẫu mã', () => {
+  test('đồng bộ tồn kho POS vào giỏ hàng và xuất bảng thống kê gian hàng chuẩn 8 SP / 14 mẫu mã', () => {
     const bang = new Map([
       ['VD-NM', {
         sku: 'VD-NM', ten: 'Ví Đứng', gia: 490_000, giaGoc: null, mau: ['Xanh Navy', 'Nâu bò'], size: [],
@@ -354,8 +354,8 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
     assert.equal(bang.get('VD-NM')!.tonKho, 73);
 
     const gianHang = docDuLieuGianHang();
-    assert.equal(gianHang.tongHop.soSanPham, 7);
-    assert.equal(gianHang.tongHop.soMauMa, 13);
+    assert.equal(gianHang.tongHop.soSanPham, 8);
+    assert.equal(gianHang.tongHop.soMauMa, 14);
     const payloadDau = taoPayloadSanPhamPancake(gianHang.sanPham[0]);
     assert.equal(payloadDau.product.custom_id, 'VD-NM');
     assert.equal(payloadDau.product.variations[0].custom_id, 'VD-NM|Xanh Navy|MAC-DINH');

@@ -23,6 +23,8 @@ export interface ThongSoNho {
 export interface DiemGioiThieu {
   /** Chỉ số ảnh trong sp.anh (0-based: 0 = ảnh 1, 1 = ảnh 2, 2 = ảnh 3, 3 = ảnh 4). */
   anh: number;
+  /** Chỉ số ảnh riêng khi bộ ảnh đang dùng là màu Nâu bò (thứ tự ảnh khác các màu còn lại). */
+  anhNauBo?: number;
   tieuDe: string;
   /** Nhãn gọn hiển thị dưới vòng tròn trên máy tính (mặc định dùng tieuDe). */
   tenVong?: string;
@@ -100,12 +102,13 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
       },
       {
         anh: 1,
+        anhNauBo: 2,
         tieuDe: 'Dáng đứng gọn gàng, cứng cáp',
-        moTa: 'Kích thước Cao 10 × Ngang 8,5 cm vừa vặn túi quần trước và túi áo vest; càng dùng lâu da càng mềm tay và lên màu bóng đẹp tự nhiên.',
-        thongSo: [{ nhan: 'Kích thước', giaTri: 'Cao 10 × Ngang 8,5 cm' }],
+        moTa: 'Kích thước Cao 10,5 × Ngang 8,5 cm vừa vặn túi quần trước và túi áo vest; càng dùng lâu da càng mềm tay và lên màu bóng đẹp tự nhiên.',
+        thongSo: [{ nhan: 'Kích thước', giaTri: 'Cao 10,5 × Ngang 8,5 cm' }],
       },
       {
-        anh: 2,
+        anh: 4,
         tieuDe: 'Nguyên miếng, không cắt ghép, không chỉ may',
         tenVong: 'Nguyên miếng, không chỉ may',
         moTa: 'Cắt liền mạch từ một mảnh da bò duy nhất và gấp khóa cấu trúc vững chãi — loại bỏ hoàn toàn nỗi lo đứt chỉ, bong mép viền.',
@@ -119,7 +122,7 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
       },
     ],
     dai: [
-      { nhan: 'Kích thước', giaTri: 'Cao 10 × Ngang 8,5 cm' },
+      { nhan: 'Kích thước', giaTri: 'Cao 10,5 × Ngang 8,5 cm' },
       { nhan: 'Cấu trúc ngăn', giaTri: '01 ngăn lớn + 2 khe đựng thẻ' },
       { nhan: 'Chất liệu', giaTri: 'Da bò cao cấp nguyên miếng' },
       { nhan: 'Màu sắc', giaTri: 'Nâu bò · Xanh Navy · Đen' },
@@ -142,8 +145,8 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
       {
         anh: 3,
         tieuDe: 'Kích thước gọn gàng, ôm túi',
-        moTa: 'Kích thước Ngang 11 × Cao 8,2 cm mỏng gọn vừa túi quần âu và túi áo vest, mang nhẹ tay suốt cả ngày dài.',
-        thongSo: [{ nhan: 'Kích thước', giaTri: 'Ngang 11 × Cao 8,2 cm' }],
+        moTa: 'Kích thước Ngang 10,5 × Cao 8,0 cm mỏng gọn vừa túi quần âu và túi áo vest, mang nhẹ tay suốt cả ngày dài.',
+        thongSo: [{ nhan: 'Kích thước', giaTri: 'Ngang 10,5 × Cao 8,0 cm' }],
       },
       {
         anh: 5,
@@ -153,14 +156,14 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
         thongSo: [{ nhan: 'Xuất xứ', giaTri: 'Việt Nam' }],
       },
       {
-        anh: 1,
+        anh: 4,
         tieuDe: '2 ngăn lớn + 6 ngăn thẻ khoa học',
         moTa: 'Thiết kế 2 ngăn tiền rộng rãi kết hợp 6 ngăn thẻ sắp xếp gọn gàng cho CCCD, thẻ ngân hàng và danh thiếp.',
         thongSo: [{ nhan: 'Ngăn chứa', giaTri: '2 ngăn rộng + 6 ngăn thẻ' }],
       },
     ],
     dai: [
-      { nhan: 'Kích thước', giaTri: 'Ngang 11 × Cao 8,2 cm' },
+      { nhan: 'Kích thước', giaTri: 'Ngang 10,5 × Cao 8,0 cm' },
       { nhan: 'Cấu trúc ngăn', giaTri: '2 ngăn rộng rãi + 6 ngăn thẻ' },
       { nhan: 'Chất liệu', giaTri: 'Da bò cao cấp' },
       { nhan: 'Màu sắc', giaTri: 'Xanh Navy · Nâu sẫm · Đen' },

@@ -29,7 +29,7 @@ const khoaMua = hetHang || hetMau;
         type="button"
         data-dat-ngay-day
         disabled={khoaMua}
-        class="nut-chinh min-h-11 min-w-0 flex-1 whitespace-nowrap px-2.5 text-xs"
+        class="nut-chinh min-h-11 min-w-0 flex-1 whitespace-nowrap px-1.5 text-xs"
       >
         Đặt ngay
       </button>
@@ -45,7 +45,7 @@ const khoaMua = hetHang || hetMau;
         hetHang ? 'nut-chinh min-w-0 flex-1 px-3' : 'nut-toi shrink-0 px-2.5',
       ]}
     >
-      {hetHang ? 'Tạm hết hàng' : hetMau ? 'Hết màu này' : '+ Giỏ hàng'}
+      {hetHang ? 'Tạm hết hàng' : hetMau ? 'Hết màu này' : giaBan >= 1_000_000 ? '+ Giỏ' : '+ Giỏ hàng'}
     </button>
 
     <div class="flex shrink-0 items-center gap-1.5">

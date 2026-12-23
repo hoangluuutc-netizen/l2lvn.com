@@ -1,7 +1,6 @@
 /danh-muc/giay /tim-kiem 302
 /danh-muc/dep /tim-kiem 302
 /danh-muc/that-lung /tim-kiem 302
-/danh-muc/cap-da /tim-kiem 302
 /mua/vi-da-nguyen-khoi /mua/vi-da-nguyen-mieng 301
 /lp/vi-da-nguyen-khoi /mua/vi-da-nguyen-mieng 301
 /lp/* /mua/:splat 301

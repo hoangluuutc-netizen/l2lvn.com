@@ -41,6 +41,21 @@ describe('Khối giới thiệu sản phẩm (gioi-thieu-sp)', () => {
     }
   });
 
+  test('VD-NM ánh xạ mô tả kích thước tới ảnh kích thước 10,5 × 8,5 cm', () => {
+    const vdNm = GIOI_THIEU_SP['VD-NM'];
+    assert.equal(vdNm.diem[1].anh, 1, 'Xanh Navy: ảnh kích thước là ảnh 2');
+    assert.equal(vdNm.diem[1].anhNauBo, 2, 'Nâu bò: ảnh kích thước là ảnh 3');
+    assert.match(vdNm.diem[1].moTa, /Cao 10,5 × Ngang 8,5 cm/);
+    assert.equal(vdNm.diem[2].anh, 4);
+    assert.match(vdNm.diem[2].tieuDe, /^Nguyên miếng/);
+  });
+
+  test('VN-SB ánh xạ mô tả ngăn chứa tới ảnh ví mở', () => {
+    const vnSb = GIOI_THIEU_SP['VN-SB'];
+    assert.equal(vnSb.diem[3].anh, 4);
+    assert.match(vnSb.diem[3].moTa, /2 ngăn tiền rộng rãi kết hợp 6 ngăn thẻ/);
+  });
+
   test('kiemTraGioiThieuSp báo lỗi rõ khi thiếu ảnh, thiếu điểm hoặc chỉ số ảnh sai', () => {
     const mauHopLe = GIOI_THIEU_SP['VN.UW.N01'];
     const bonAnh = ['/anh-sp/a1.webp', '/anh-sp/a2.webp', '/anh-sp/a3.webp', '/anh-sp/a4.webp'];

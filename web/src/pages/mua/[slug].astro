@@ -19,6 +19,12 @@ export function getStaticPaths() {
 const { lp } = Astro.props as { lp: CauHinhLP };
 const sp = laySanPham().find((s) => s.sku === lp.sku);
 if (!sp) throw new Error(`Không tìm thấy sản phẩm SKU "${lp.sku}" trong products.csv cho trang /mua/${lp.slug}`);
+const moTaSeo = lp.moTaSeo.replace(
+  '{gia}',
+  sp.giaGoc && sp.giaGoc > sp.giaBan
+    ? `giá ưu đãi ${giaVN(sp.giaBan)} (giá gốc ${giaVN(sp.giaGoc)})`
+    : `giá ${giaVN(sp.giaBan)}`,
+);
 const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.mauMacDinh!.toLowerCase())) || sp.mau[0] || '';
 const bienTheMacDinh = sp.bienThe.find((b) => b.mau.toLowerCase() === mauMacDinh.toLowerCase()) ?? sp.bienThe[0];
 const anhMauMacDinh = bienTheMacDinh?.anh?.length ? bienTheMacDinh.anh : sp.anh;
@@ -93,7 +99,7 @@ const lpConfig = {
 ---
 <LandingLayout
   title={lp.tieuDeSeo}
-  description={lp.moTaSeo}
+  description={moTaSeo}
   anhChiaSe={lp.anhBia ?? anhTrinhChieu[0] ?? '/og-mac-dinh.png'}
   metaPixelId={lp.metaPixelId}
   noindex

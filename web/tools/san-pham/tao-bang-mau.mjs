@@ -89,12 +89,12 @@ for (const [colorName, argb] of Object.entries(swatches)) mau.addConditionalForm
 guide.columns = [{ width: 110 }];
 guide.addRow(['HƯỚNG DẪN CẬP NHẬT SẢN PHẨM L&L']);
 guide.addRow(['1. Điền hoặc sửa thông tin tại SanPham; giữ nguyên mã SKU.']);
-guide.addRow(['2. Điền ít nhất 3 dòng màu cho mỗi sản phẩm tại MauVaAnh; mỗi màu cần ít nhất 4 và tối đa 12 ảnh.']);
+guide.addRow(['2. Điền ít nhất 1 dòng màu cho mỗi sản phẩm tại MauVaAnh; mỗi màu cần ít nhất 3 ảnh, tối đa 12 ảnh được nhập.']);
 guide.addRow(['3. Kéo ảnh gốc vào thư mục hiển thị ở cột Thư mục ảnh; đặt tên 1.jpg, 2.png… theo thứ tự.']);
 guide.addRow(['4. Bấm CAP-NHAT-SAN-PHAM.bat ở thư mục dự án và chờ hoàn tất.']);
 guide.addRow(['5. Đọc products/BAO-CAO-CAP-NHAT.txt để xem sản phẩm nào được cập nhật hoặc cần bổ sung.']);
 guide.addRow(['6. Cột Video/ghi chú để trống sẽ giữ video hiện có; nhập XOA nếu muốn bỏ video.']);
-guide.addRow(['Mẫu hiện có bốn sản phẩm, mỗi sản phẩm một màu. Hãy bổ sung màu 2–3 trước khi nhập.']);
+guide.addRow(['Mỗi sản phẩm có thể có từ 1 màu trở lên.']);
 guide.getRow(1).font = { bold: true, size: 16, color: { argb: 'FF7A5C22' } };
 for (const row of guide.getRows(2, guide.rowCount - 1) ?? []) row.height = 28;
 await workbook.xlsx.writeFile(path.join(root, 'products/BANG-CAP-NHAT-SAN-PHAM-V2.xlsx'));

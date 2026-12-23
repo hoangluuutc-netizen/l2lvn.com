@@ -68,3 +68,22 @@
 - Webhook Pancake ghi KV trước rồi chuyển tiếp mã đơn/trạng thái tới Apps Script khi có đủ endpoint và secret; lỗi gọi Apps Script không làm webhook lỗi. Bổ sung hướng dẫn triển khai Apps Script phiên bản mới và cấu hình secret.
 - `npm.cmd test`: đạt **179/179**. `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm run build`: đạt **32 trang**. `git diff --check`: đạt. Không commit/push.
 - Chưa thử trên Apps Script, Cloudflare hoặc Pancake thật. Trước khi dùng cần dán hai tệp Apps Script, triển khai phiên bản mới giữ URL cũ, đồng bộ `APPS_SCRIPT_SECRET` với `BI_MAT` và bật sự kiện `orders` trong webhook Pancake.
+
+## task/LL-M32
+
+### LL-M32 — Nhập sản phẩm và ảnh (23/12/2026)
+
+- Bộ nhập nhận sản phẩm chỉ có 1 màu, áp dụng `products/bo-qua-anh.csv` trước giới hạn 12 ảnh, sắp ảnh trùng số theo JPG trước PNG, và dùng `products/anh-dau.csv` chọn ảnh đại diện. Không ghi trạng thái ngược vào Excel.
+- Nhập thật: cập nhật 7 SKU; CLT-D bị loại vì thiếu dữ liệu màu/khắc tên. Ảnh mỗi màu: VD-NM (Xanh Navy 12, Nâu bò 12, Đen 12); VD-SV (Xanh Navy 12, Nâu sẫm 11, Đen 12); VN-SB (Xanh Navy 12, Nâu sẫm 11, Đen 11); VN.UW.N01, TD.D01, VNU.D01, VNU.D02 mỗi mẫu 1 màu × 4 ảnh.
+- Giá bán/giá gốc 7 SKU giữ nguyên như `main`; VN-SB cập nhật kích thước 10,5 × 8,0 cm. Tổng `products/anh`: 48.198.838 → 66.152.480 byte. Báo cáo nhập ghi tên ảnh bị bỏ do cấu hình hoặc vượt 12 ảnh.
+- `npm test`: **190/190**. `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm run build`: **33 trang**. Không chạy lệnh Pancake, không sửa Excel, không commit/push.
+
+### LL-M32 — Vòng 2 (23/12/2026)
+
+- Tạo `products/BANG-CAP-NHAT-SAN-PHAM-V2-da-sua.xlsx`; Excel gốc giữ nguyên. Bản sao đổi VN-SB `390.000đ`, VD-SV `590.000đ`, VD-NM `Cao 10,5 × Ngang 8,5 cm`, đổi CLT-D sang CD-LT và điền dữ liệu đã xác nhận; sheet HuongDan ghi ngưỡng 3 ảnh/màu. `nhap-bang.mjs` nhận `--bang <tệp>` và ghi giá/giá gốc theo bảng được chọn.
+- Nhập thật 8 SKU. Giá bán/giá gốc: VD-NM `290.000/1.090.000đ`; VN-SB `390.000/1.090.000đ`; VD-SV `590.000/1.090.000đ`; VN.UW.N01 `490.000/đang cập nhật`; VNU.D01 `390.000/đang cập nhật`; VNU.D02 `390.000/đang cập nhật`; TD.D01 `1.499.000/đang cập nhật`; CD-LT `2.500.000/3.800.000đ`. CLT-D không còn trong products.csv.
+- CD-LT dùng tên `Cặp Da Laptop L&L MILANO – Da Bò Hạt Đen`, danh mục Cặp da, màu Đen, tồn 1, không khắc tên, xuất xứ Việt Nam. Chỉ chép 1.jpg–3.jpg từ `anh-goc/cap-lap-top/den` sang `anh-goc/CD-LT/den`; ảnh gốc và thư mục cũ giữ nguyên.
+- Số ảnh màu: VD-NM Xanh Navy 12, Nâu bò 12, Đen 12; VD-SV Xanh Navy 12, Nâu sẫm 11, Đen 12; VN-SB Xanh Navy 12, Nâu sẫm 11, Đen 11; VN.UW.N01 Nâu sẫm 4; TD.D01 Đen 4; VNU.D01 Đen 4; VNU.D02 Đen 4; CD-LT Đen 3.
+- `bo-qua-anh.csv` bỏ VD-NM Đen `7.png` và `11.jpg`; ảnh WebP thứ 12 là `14.png` có nhãn kích thước 10,5 × 8,5 cm.
+- Kiểm ảnh: `vd-nm-nau-bo-3.webp` là ảnh ghi kích thước 10,5 × 8,5 cm, trước đó bị gán cho mô tả ảnh khác; sửa ánh xạ khối giới thiệu và e2e. VN-SB: mô tả 2 ngăn + 6 ngăn thẻ chuyển sang ảnh ví mở `vn-sb-xanh-navy-5.webp`. `giao-dien.json` không có tham chiếu WebP; các ảnh CSV đều tồn tại. 17 WebP mồ côi chưa xóa: `td-d01-1..4.webp`, `vi-nguyen-mieng-doc.webp`, `vn-uw-n01-1..4.webp`, `vnu-d01-1..4.webp`, `vnu-d02-1..4.webp`.
+- `npm test`: **195/195**. `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm run build`: **35 trang**, có `/san-pham/cd-lt` và `/danh-muc/cap-da`. Không chạy lệnh Pancake, không sửa Excel gốc, không commit/push.

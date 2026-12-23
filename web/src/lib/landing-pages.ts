@@ -79,7 +79,7 @@ const FAQ_VN_SB: CauHinhLP['faq'] = [
   },
   {
     hoi: 'Ví đựng được những gì?',
-    dap: 'Ví có 2 ngăn rộng để tiền mặt, giấy tờ và 6 ngăn để thẻ cho CCCD, thẻ ngân hàng, danh thiếp. Kích thước Ngang 11 × Cao 8,2 cm, vừa túi quần và túi áo vest.',
+    dap: 'Ví có 2 ngăn rộng để tiền mặt, giấy tờ và 6 ngăn để thẻ cho CCCD, thẻ ngân hàng, danh thiếp. Kích thước Ngang 10,5 × Cao 8,0 cm, vừa túi quần và túi áo vest.',
   },
   {
     hoi: 'Ba màu của ví có khác nhau về bề mặt da không?',
@@ -121,17 +121,16 @@ export const LANDING_PAGES: CauHinhLP[] = [
     mauMacDinh: 'Nâu bò',
     anhBia: '/lp-vd-nm-bia.webp',
     tieuDeSeo: 'Ví Nguyên Miếng VD-NM — LUXURY AND LIFESTYLE',
-    moTaSeo:
-      'Ví Nguyên Miếng VD-NM màu Nâu bò, kích thước Cao 10cm × Ngang 8,5cm, giá ưu đãi 290.000đ (giá gốc 1.090.000đ). Nhập mã LL838 giảm thêm 5%, miễn phí ship toàn quốc.',
+    moTaSeo: 'Ví Nguyên Miếng VD-NM màu Nâu bò, kích thước Cao 10,5cm × Ngang 8,5cm, {gia}. Nhập mã LL838 giảm thêm 5%, miễn phí ship toàn quốc.',
     nhanTren: 'VÍ NGUYÊN MIẾNG · MÃ VD-NM · MÀU NÂU BÒ',
     tieuDeChinh: 'NHẤT PHIẾN BÌ, NHẤT ĐAO TRẢM, NHẤT PHONG THÁI',
     tieuDeMua: 'Ví da bò nguyên miếng, không đường may',
-    nhanTinhNangMua: ['Cao 10 × Ngang 8,5 cm', '1 ngăn lớn + 2 khe thẻ', '3 màu: Nâu bò · Xanh Navy · Đen'],
+    nhanTinhNangMua: ['Cao 10,5 × Ngang 8,5 cm', '1 ngăn lớn + 2 khe thẻ', '3 màu: Nâu bò · Xanh Navy · Đen'],
     cauChuyen:
       'Chế tác từ một tấm da bò cao cấp, cắt liền mạch, gấp nếp nguyên miếng vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
     diemNoiBatHero: [
       'Một tấm da bò cao cấp nguyên miếng — không chắp vá, không đường may, không lo bung chỉ',
-      'Dáng đứng gọn gàng Cao 10cm × Ngang 8,5cm — 01 ngăn lớn rộng rãi + 2 khe thẻ tiện lợi',
+      'Dáng đứng gọn gàng Cao 10,5cm × Ngang 8,5cm — 01 ngăn lớn rộng rãi + 2 khe thẻ tiện lợi',
       'Nhập mã quà tặng chào đón sản phẩm mới "LL838" giảm ngay 5% tổng đơn · Kiểm hàng COD',
     ],
     tenSoSanh: {
@@ -177,7 +176,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         tieuChi: 'Độ gọn khi bỏ túi',
-        ll: 'Dáng đứng tối giản Cao 10 × Ngang 8,5 cm, phẳng gọn túi quần trước/sau',
+        ll: 'Dáng đứng tối giản Cao 10,5 × Ngang 8,5 cm, phẳng gọn túi quần trước/sau',
         thongThuong: 'Dày cộm nhiều lớp lót vải, nhanh mất phom',
       },
       {
@@ -243,17 +242,16 @@ export const LANDING_PAGES: CauHinhLP[] = [
     mauMacDinh: 'Xanh Navy',
     metaPixelId: '1190719283450945',
     tieuDeSeo: 'Ví Ngang Slim Bifold Da Nappa VN-SB — LUXURY AND LIFESTYLE',
-    moTaSeo:
-      'Ví Ngang Slim Bifold da Nappa VN-SB màu Xanh Navy, Ngang 11 × Cao 8,2 cm, 2 ngăn rộng và 6 ngăn thẻ, giá ưu đãi 290.000đ (giá gốc 1.090.000đ). Nhập mã LL838 giảm thêm 5%.',
+    moTaSeo: 'Ví Ngang Slim Bifold da Nappa VN-SB màu Xanh Navy, Ngang 10,5 × Cao 8,0 cm, 2 ngăn rộng và 6 ngăn thẻ, {gia}. Nhập mã LL838 giảm thêm 5%.',
     nhanTren: 'VÍ NGANG SLIM BIFOLD · MÃ VN-SB · XANH NAVY',
     tieuDeChinh: 'MỎNG GỌN TRONG TÚI, CHỈN CHU KHI MỞ RA',
     tieuDeMua: 'Ví ngang da Nappa, mỏng gọn mà đủ 6 ngăn thẻ',
-    nhanTinhNangMua: ['Ngang 11 × Cao 8,2 cm', '2 ngăn rộng + 6 ngăn thẻ', '3 màu: Xanh Navy · Nâu sẫm · Đen'],
+    nhanTinhNangMua: ['Ngang 10,5 × Cao 8,0 cm', '2 ngăn rộng + 6 ngăn thẻ', '3 màu: Xanh Navy · Nâu sẫm · Đen'],
     cauChuyen:
       'Dáng ví ngang quen thuộc, làm mỏng và gọn theo phong cách Ý. Toàn bộ ví bằng da bò cao cấp, huy hiệu L&L dập chìm ở góc, đủ chỗ cho tiền mặt, giấy tờ và những tấm thẻ dùng hằng ngày.',
     diemNoiBatHero: [
       'Toàn bộ ví bằng da bò cao cấp, cả mặt ngoài lẫn bên trong',
-      'Ngang 11 × Cao 8,2 cm, 2 ngăn rộng rãi và 6 ngăn để thẻ',
+      'Ngang 10,5 × Cao 8,0 cm, 2 ngăn rộng rãi và 6 ngăn để thẻ',
       'Nhập mã "LL838" giảm 5% tổng đơn · Kiểm hàng COD',
     ],
     tenSoSanh: {
@@ -294,7 +292,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         tieuChi: 'Độ gọn khi bỏ túi',
-        ll: 'Dáng mỏng Ngang 11 × Cao 8,2 cm, vừa túi quần và túi áo vest',
+        ll: 'Dáng mỏng Ngang 10,5 × Cao 8,0 cm, vừa túi quần và túi áo vest',
         thongThuong: 'Nhiều mẫu dày, cộm túi khi đựng thẻ',
       },
       {
@@ -322,7 +320,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     mauMacDinh: 'Xanh Navy',
     metaPixelId: '1190719283450945',
     tieuDeSeo: 'Ví Đứng Slim Vertical Da Nappa VD-SV — LUXURY AND LIFESTYLE',
-    moTaSeo: 'Ví Đứng Slim Vertical da Nappa VD-SV màu Xanh Navy, Cao 10,5 × Ngang 9,0 cm, 2 ngăn rộng và 6 ngăn thẻ, giá 290.000đ (giá gốc 1.090.000đ). Nhập mã LL838 giảm thêm 5%.',
+    moTaSeo: 'Ví Đứng Slim Vertical da Nappa VD-SV màu Xanh Navy, Cao 10,5 × Ngang 9,0 cm, 2 ngăn rộng và 6 ngăn thẻ, {gia}. Nhập mã LL838 giảm thêm 5%.',
     nhanTren: 'VÍ ĐỨNG SLIM VERTICAL · MÃ VD-SV · XANH NAVY',
     tieuDeChinh: 'DÁNG ĐỨNG GỌN GÀNG, CHỈN CHU MỌI NGÀY',
     tieuDeMua: 'Ví đứng da Nappa, dáng dọc thanh lịch',

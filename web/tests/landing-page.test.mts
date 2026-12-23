@@ -158,4 +158,48 @@ describe('Mọi Landing Page', () => {
     assert.equal(ten.length, 2);
     for (const x of ten) assert.match(x, /Da Nappa$/);
   });
+
+  test('giá 8 SKU khớp bảng Vòng 2 và CD-LT nằm trong danh mục Cặp da', () => {
+    const expected = new Map([
+      ['VD-NM', [290000, 1090000]], ['VN-SB', [390000, 1090000]], ['VD-SV', [590000, 1090000]],
+      ['VN.UW.N01', [490000, null]], ['VNU.D01', [390000, null]], ['VNU.D02', [390000, null]],
+      ['TD.D01', [1499000, null]], ['CD-LT', [2500000, 3800000]],
+    ]);
+    const products = laySanPham();
+    for (const [sku, [sale, original]] of expected) {
+      const sp = products.find((item) => item.sku === sku);
+      assert.ok(sp, `thiếu SKU ${sku}`);
+      assert.equal(sp.giaBan, sale, `${sku} giá bán`);
+      assert.equal(sp.giaGoc, original, `${sku} giá gốc`);
+    }
+    const laptop = products.find((item) => item.sku === 'CD-LT')!;
+    assert.equal(laptop.danhMuc.slug, 'cap-da');
+    assert.deepEqual(laptop.mau, ['Đen']);
+    assert.equal(laptop.tonKho, 1);
+    assert.equal(laptop.khacTen, false);
+  });
+
+  test('mô tả SEO ba landing được lấp giá bán và giá gốc từ products.csv lúc dựng trang', () => {
+    for (const sku of ['VD-NM', 'VN-SB', 'VD-SV']) {
+      const lp = LANDING_PAGES.find((item) => item.sku === sku)!;
+      const sp = laySanPham().find((item) => item.sku === sku)!;
+      assert.ok(lp.moTaSeo.includes('{gia}'));
+      const file = path.join(process.cwd(), 'dist', 'mua', `${lp.slug}.html`);
+      if (!fs.existsSync(file)) continue;
+      const html = fs.readFileSync(file, 'utf8');
+      assert.ok(html.includes(giaVN(sp.giaBan)));
+      if (sp.giaGoc) assert.ok(html.includes(giaVN(sp.giaGoc)));
+      assert.doesNotMatch(html, /\{gia\}/);
+    }
+  });
+
+  test('sản phẩm CD-LT và danh mục Cặp da được dựng', (t) => {
+    const productFile = path.join(process.cwd(), 'dist', 'san-pham', 'cd-lt.html');
+    const categoryFile = path.join(process.cwd(), 'dist', 'danh-muc', 'cap-da.html');
+    if (!fs.existsSync(productFile) || !fs.existsSync(categoryFile)) { t.skip('Chạy npm run build để kiểm tra trang CD-LT.'); return; }
+    const productHtml = fs.readFileSync(productFile, 'utf8');
+    const categoryHtml = fs.readFileSync(categoryFile, 'utf8');
+    assert.match(productHtml, /Cặp Da Laptop L&amp;L MILANO/);
+    assert.match(categoryHtml, /Cặp Da Laptop L&amp;L MILANO/);
+  });
 });

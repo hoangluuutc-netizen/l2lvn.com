@@ -101,10 +101,10 @@ try {
 
     for (const duongDan of ['/mua/vi-da-nguyen-mieng', '/san-pham/vn.uw.n01']) {
       const laLandingNguyenMieng = duongDan.startsWith('/mua/');
-      const anhDau = laLandingNguyenMieng ? 'vd-nm-nau-bo-1.webp' : 'vn-uw-n01-1.webp';
+      const anhDau = laLandingNguyenMieng ? 'vd-nm-nau-bo-1.webp' : 'vn-uw-n01-nau-sam-1.webp';
       const anhDiem = laLandingNguyenMieng
-        ? ['vd-nm-nau-bo-1.webp', 'vd-nm-nau-bo-2.webp', 'vd-nm-nau-bo-3.webp', 'vd-nm-nau-bo-4.webp']
-        : ['vn-uw-n01-1.webp', 'vn-uw-n01-4.webp', 'vn-uw-n01-2.webp', 'vn-uw-n01-3.webp'];
+        ? ['vd-nm-nau-bo-1.webp', 'vd-nm-nau-bo-3.webp', 'vd-nm-nau-bo-5.webp', 'vd-nm-nau-bo-4.webp']
+        : ['vn-uw-n01-nau-sam-1.webp', 'vn-uw-n01-nau-sam-4.webp', 'vn-uw-n01-nau-sam-2.webp', 'vn-uw-n01-nau-sam-3.webp'];
       const res = await page.goto(new URL(duongDan, base).href, { waitUntil: 'domcontentloaded' });
       const khoi = page.locator('[data-gioi-thieu-sp]');
       await khoi.waitFor({ timeout: 5000 });
@@ -179,11 +179,11 @@ try {
       }));
 
       kt(
-        `${width}×${height} ${duongDan}: rê/chạm vòng III đổi tấm sang "Nguyên miếng…" và đúng ảnh 2`,
+        `${width}×${height} ${duongDan}: rê/chạm vòng III đổi tấm sang "Nguyên miếng…" và đúng ảnh được ánh xạ`,
         sauChon3.so === 'Điểm III' &&
           sauChon3.ten.startsWith('Nguyên miếng') &&
           sauChon3.pressed === 'true' &&
-          sauChon3.anh3.includes(laLandingNguyenMieng ? 'vd-nm-nau-bo-3.webp' : 'vn-uw-n01-2.webp'),
+          sauChon3.anh3.includes(laLandingNguyenMieng ? 'vd-nm-nau-bo-5.webp' : 'vn-uw-n01-nau-sam-2.webp'),
         `${sauChon3.so} · "${sauChon3.ten}" · ảnh=${sauChon3.anh3}`
       );
 
@@ -292,7 +292,7 @@ try {
           await res.text(),
           (cid) =>
             `<div class="gt-video" data-gt-video data-gt-video-loai="mp4" data-gt-video-src="/anh-sp/thu-nghiem.mp4" data-gt-ten="Ví Da Nguyên Khối" data-gt-trang-thai="cho" role="button" tabindex="0" aria-label="Phát video giới thiệu Ví Da Nguyên Khối"${cid}>` +
-            `<div class="gt-man-hinh" data-gt-man-hinh${cid}><video data-gt-video-el src="/anh-sp/thu-nghiem.mp4" poster="/anh-sp/vn-uw-n01-1.webp" playsinline preload="none"${cid}></video></div>` +
+            `<div class="gt-man-hinh" data-gt-man-hinh${cid}><video data-gt-video-el src="/anh-sp/thu-nghiem.mp4" poster="/anh-sp/vn-uw-n01-nau-sam-1.webp" playsinline preload="none"${cid}></video></div>` +
             `<div class="gt-phu" data-gt-phu${cid}><span class="gt-nut-phat" data-gt-nut-phat aria-hidden="true"${cid}><svg viewBox="0 0 24 24"${cid}><path data-gt-icon-phat d="M6 4l14 8-14 8z"${cid}></path></svg></span></div>` +
             `<div class="gt-chu-v"${cid}>Video giới thiệu<b${cid}>Ví Da Nguyên Khối</b></div>` +
             `<button class="gt-tieng" data-gt-tieng type="button"${cid}>Bật tiếng</button>` +

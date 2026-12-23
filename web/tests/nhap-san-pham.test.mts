@@ -59,6 +59,68 @@ test('ảnh được sắp theo số, gồm trường hợp 7 ảnh và 10 sau 9
   assert.deepEqual(tenImgs.map((name) => Number(name.match(/-(\d+)\.webp$/)?.[1])), [1,2,3,4,5,6,7,8,9,10]);
 });
 
+test('một màu được chấp nhận; trên 12 ảnh chỉ nhập 12 và ghi rõ ảnh bị bỏ', async () => {
+  const { root, workbookPath } = await setup({ colors: 1, count: 14 });
+  const beforeWorkbook = fs.readFileSync(workbookPath);
+  const result = await nhapBang({ root, workbookPath });
+  assert.equal(result.accepted, 1);
+  assert.match(result.report, /vượt giới hạn 12 ảnh, bỏ khỏi lần nhập: 13\.png/);
+  assert.match(result.report, /vượt giới hạn 12 ảnh, bỏ khỏi lần nhập: 14\.png/);
+  const images = readCsv(path.join(root, 'products/mau-anh.csv')).find((p) => p.sku === sku)?.anh.split('|') ?? [];
+  assert.equal(images.length, 12);
+  assert.deepEqual(fs.readFileSync(workbookPath), beforeWorkbook);
+});
+
+test('danh sách bỏ qua áp dụng trước giới hạn và ảnh đầu tùy chọn được đưa lên đầu', async () => {
+  const { root, workbookPath } = await setup({ colors: 1, count: 13 });
+  fs.writeFileSync(path.join(root, 'products/bo-qua-anh.csv'), 'sku,mau,tep,ly_do\nTEST.A01,Đen,1.png,ảnh thử\nTEST.A01,Đen,13.png,ảnh thử\n');
+  fs.writeFileSync(path.join(root, 'products/anh-dau.csv'), 'sku,mau,tep\nTEST.A01,Đen,8.png\n');
+  const result = await nhapBang({ root, workbookPath });
+  assert.equal(result.accepted, 1);
+  assert.match(result.report, /bỏ qua 1\.png theo products\/bo-qua-anh\.csv/);
+  assert.match(result.report, /bỏ qua 13\.png theo products\/bo-qua-anh\.csv/);
+  const images = readCsv(path.join(root, 'products/mau-anh.csv')).find((p) => p.sku === sku)?.anh.split('|') ?? [];
+  assert.equal(images.length, 11);
+  const firstPixels = await sharp(path.join(root, 'products/anh', images[0])).raw().toBuffer();
+  const sourcePixels = await sharp(path.join(root, 'products/anh-goc', sku, 'den', '8.png')).raw().toBuffer();
+  assert.equal(firstPixels.length, sourcePixels.length);
+  assert.ok([...firstPixels].every((value, index) => Math.abs(value - sourcePixels[index]) <= 5));
+});
+
+test('VN-SB style duplicate number sorts JPG before PNG', async () => {
+  const { root, workbookPath } = await setup({ colors: 1, count: 3 });
+  const dir = path.join(root, 'products/anh-goc', sku, 'den');
+  await sharp({ create: { width: 24, height: 18, channels: 3, background: { r: 10, g: 20, b: 30 } } }).jpeg().toFile(path.join(dir, '3.jpg'));
+  const result = await nhapBang({ root, workbookPath });
+  assert.equal(result.accepted, 1);
+  const images = readCsv(path.join(root, 'products/mau-anh.csv')).find((p) => p.sku === sku)?.anh.split('|') ?? [];
+  assert.equal(images.length, 4);
+  assert.match(images[2], /-3\.webp$/);
+  assert.match(images[3], /-4\.webp$/);
+  const raw = async (file: string) => sharp(file).raw().toBuffer();
+  const distance = (left: Buffer, right: Buffer) => [...left].reduce((sum, value, index) => sum + Math.abs(value - right[index]), 0);
+  const jpg = await raw(path.join(dir, '3.jpg'));
+  const png = await raw(path.join(dir, '3.png'));
+  const third = await raw(path.join(root, 'products/anh', images[2]));
+  const fourth = await raw(path.join(root, 'products/anh', images[3]));
+  assert.ok(distance(third, jpg) < distance(third, png));
+  assert.ok(distance(fourth, png) < distance(fourth, jpg));
+});
+
+test('nhập giá bán và giá gốc đã xác nhận trong bảng Excel', async () => {
+  const { root, workbookPath } = await setup({
+    colors: 1,
+    videoExisting: 'video-cu.mp4',
+    productRows: [['Sửa', 'Có', sku, 'Ví thử nghiệm cập nhật', 'Ví da nam', 999000, 1499000, '', 'Da bò', 'Không', 'Kích thước mẫu', 'Việt Nam', '']],
+  });
+  const result = await nhapBang({ root, workbookPath });
+  assert.equal(result.accepted, 1);
+  const row = readCsv(path.join(root, 'products/products.csv')).find((p) => p.sku === sku);
+  assert.equal(row?.gia_ban, '999000');
+  assert.equal(row?.gia_goc, '1499000');
+  assert.equal(row?.ten, 'Ví thử nghiệm cập nhật');
+});
+
 test('Video/ghi chú để trống giữ video cũ; XOA chủ động xóa video', async () => {
   const giữ = await setup({ videoExisting: 'video-cu.mp4', productRows: [['Sửa', 'Có', sku, 'Ví thử nghiệm', 'Ví da nam', 490000, null, '', 'Da bò', 'Không', 'Kích thước mẫu', 'Việt Nam', '']] });
   await nhapBang(giữ);
@@ -69,20 +131,18 @@ test('Video/ghi chú để trống giữ video cũ; XOA chủ động xóa video
   assert.equal(readCsv(path.join(xoa.root, 'products/products.csv')).find((p) => p.sku === sku)?.video, '');
 });
 
-test('2 màu không lên; sản phẩm cũ giữ nguyên và báo thiếu màu', async () => {
+test('2 màu được nhận và giữ đúng số màu', async () => {
   const { root, workbookPath } = await setup({ colors: 2 });
-  const original = fs.readFileSync(path.join(root, 'products/products.csv'));
   const result = await nhapBang({ root, workbookPath });
-  assert.equal(result.accepted, 0); assert.match(result.report, /Chưa đủ 3 màu/);
-  assert.deepEqual(fs.readFileSync(path.join(root, 'products/products.csv')), original);
-  assert.equal(readCsv(path.join(root, 'products/products.csv')).some((p) => p.sku === sku), false);
+  assert.equal(result.accepted, 1);
+  assert.equal(readCsv(path.join(root, 'products/products.csv')).find((p) => p.sku === sku)?.mau, 'Đen|Nâu bò');
 });
 
-test('màu có 3 ảnh không lên và báo chính xác thư mục ảnh', async () => {
-  const { root, workbookPath } = await setup({ colors: 3, count: 3 });
+test('màu có 2 ảnh không lên và báo chính xác thư mục ảnh', async () => {
+  const { root, workbookPath } = await setup({ colors: 3, count: 2 });
   const result = await nhapBang({ root, workbookPath });
   assert.equal(result.accepted, 0);
-  assert.match(result.report, /TEST\.A01 · màu Đen: mới có 3\/4 ảnh, thêm ảnh vào products\/anh-goc\/TEST\.A01\/den\//);
+  assert.match(result.report, /TEST\.A01 · màu Đen: mới có 2\/3 ảnh, thêm ảnh vào products\/anh-goc\/TEST\.A01\/den\//);
 });
 
 test('SKU trùng và giá bán sai đều bị từ chối', async () => {
@@ -114,7 +174,7 @@ test('san-pham.ts đọc màu-ảnh hiện có và fallback khi thiếu tệp bi
   assert.equal(current[0].bienThe.length, 3);
   assert.ok(current[0].bienThe[0].anh.length >= 4);
   const vnUw = current.find((s) => s.sku === 'VN.UW.N01')!;
-  assert.equal(current.at(-1)?.sku, 'VN.UW.N01');
+  assert.equal(current.at(-1)?.sku, 'CD-LT');
   assert.equal(vnUw.bienThe.length, 1);
   assert.equal(vnUw.bienThe[0].anh.length, 4);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'll-m8-fallback-'));
