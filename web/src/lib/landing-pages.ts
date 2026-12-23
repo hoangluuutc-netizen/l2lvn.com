@@ -131,7 +131,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     diemNoiBatHero: [
       'Một tấm da bò cao cấp nguyên miếng — không chắp vá, không đường may, không lo bung chỉ',
       'Dáng đứng gọn gàng Cao 10,5cm × Ngang 8,5cm — 01 ngăn lớn rộng rãi + 2 khe thẻ tiện lợi',
-      'Nhập mã quà tặng chào đón sản phẩm mới "LL838" giảm ngay 5% tổng đơn · Kiểm hàng COD',
+      'Nhập mã quà tặng chào đón sản phẩm mới "LL838" giảm ngay 5% tiền hàng · Kiểm hàng COD',
     ],
     tenSoSanh: {
       tieuDe: 'Ví nguyên miếng L&L và ví khâu thường',
@@ -141,7 +141,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       dongBaoHanh: 'ví da bò nguyên miếng',
     },
     combo: {
-      quaTang: 'Nhập mã quà tặng chào đón sản phẩm mới "LL838" để được khuyến mãi giảm 5% tổng đơn hàng thanh toán',
+      quaTang: 'Nhập mã quà tặng chào đón sản phẩm mới "LL838" để được khuyến mãi giảm 5% tiền hàng',
       giamTuSoLuong: PHI_DICH_VU.giamTuSoLuong,
       soTienGiam: PHI_DICH_VU.soTienGiamDon,
     },
@@ -149,7 +149,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       {
         sl: 1,
         nhan: '1 Ví Nguyên Miếng',
-        phuDe: 'Nhập mã LL838 giảm 5% tổng đơn · Miễn phí ship toàn quốc',
+        phuDe: 'Nhập mã LL838 giảm 5% tiền hàng · Miễn phí ship toàn quốc',
       },
       {
         sl: 2,
@@ -197,7 +197,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Ưu đãi nhập mã LL838 giảm 5% và giảm 50.000đ từ 2 sản phẩm áp dụng thế nào?',
-        dap: 'Mọi đơn đặt sản phẩm mới đều được nhập mã "LL838" tại ô mã giảm giá để giảm ngay 5% tổng đơn hàng thanh toán và miễn phí giao hàng toàn quốc. Khi mua từ 2 sản phẩm bất kỳ của L&L, hệ thống giảm trước 50.000đ cho cả đơn, sau đó áp dụng thêm mã LL838 giảm 5% trên phần tiền hàng còn lại.',
+        dap: 'Mọi đơn đặt sản phẩm mới đều được nhập mã "LL838" tại ô mã giảm giá để giảm ngay 5% tiền hàng và miễn phí giao hàng toàn quốc. Khi mua từ 2 sản phẩm bất kỳ của L&L, hệ thống giảm trước 50.000đ cho cả đơn, sau đó áp dụng thêm mã LL838 giảm 5% trên phần tiền hàng còn lại.',
       },
       {
         hoi: 'Ví không có đường may thì có bị bung khi đựng nhiều tiền và thẻ không?',
@@ -219,7 +219,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       },
       {
         hoi: 'Ưu đãi nhập mã LL838 giảm 5% và giảm 50.000đ từ 2 sản phẩm áp dụng thế nào?',
-        dap: 'Mọi đơn đặt sản phẩm mới đều được nhập mã "LL838" tại ô mã giảm giá để giảm ngay 5% tổng đơn hàng thanh toán và miễn phí giao hàng toàn quốc. Khi mua từ 2 sản phẩm bất kỳ của L&L, hệ thống giảm trước 50.000đ cho cả đơn, sau đó áp dụng thêm mã LL838 giảm 5% trên phần tiền hàng còn lại.',
+        dap: 'Mọi đơn đặt sản phẩm mới đều được nhập mã "LL838" tại ô mã giảm giá để giảm ngay 5% tiền hàng và miễn phí giao hàng toàn quốc. Khi mua từ 2 sản phẩm bất kỳ của L&L, hệ thống giảm trước 50.000đ cho cả đơn, sau đó áp dụng thêm mã LL838 giảm 5% trên phần tiền hàng còn lại.',
       },
       {
         hoi: 'Ví không có đường may thì có bị bung khi đựng nhiều tiền và thẻ không?',
@@ -252,7 +252,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     diemNoiBatHero: [
       'Toàn bộ ví bằng da bò cao cấp, cả mặt ngoài lẫn bên trong',
       'Ngang 10,5 × Cao 8,0 cm, 2 ngăn rộng rãi và 6 ngăn để thẻ',
-      'Nhập mã "LL838" giảm 5% tổng đơn · Kiểm hàng COD',
+      'Nhập mã "LL838" giảm 5% tiền hàng · Kiểm hàng COD',
     ],
     tenSoSanh: {
       tieuDe: 'Ví ngang Slim Bifold L&L và ví ngang thông thường',
@@ -262,7 +262,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       dongBaoHanh: 'ví ngang da Nappa',
     },
     combo: {
-      quaTang: 'Nhập mã quà tặng chào đón sản phẩm mới "LL838" để được khuyến mãi giảm 5% tổng đơn hàng thanh toán',
+      quaTang: 'Nhập mã quà tặng chào đón sản phẩm mới "LL838" để được khuyến mãi giảm 5% tiền hàng',
       giamTuSoLuong: PHI_DICH_VU.giamTuSoLuong,
       soTienGiam: PHI_DICH_VU.soTienGiamDon,
     },
@@ -270,7 +270,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
       {
         sl: 1,
         nhan: '1 Ví Slim Bifold',
-        phuDe: 'Nhập mã LL838 giảm 5% tổng đơn · Miễn phí ship toàn quốc',
+        phuDe: 'Nhập mã LL838 giảm 5% tiền hàng · Miễn phí ship toàn quốc',
       },
       {
         sl: 2,
@@ -329,7 +329,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
     diemNoiBatHero: [
       'Da bò cao cấp kiểu dáng thanh lịch, phong cách Ý',
       'Dáng đứng Cao 10,5 × Ngang 9,0 cm, gồm 2 ngăn rộng và 6 ngăn để thẻ',
-      'Nhập mã "LL838" giảm 5% tổng đơn · Kiểm hàng COD',
+      'Nhập mã "LL838" giảm 5% tiền hàng · Kiểm hàng COD',
     ],
     tenSoSanh: {
       tieuDe: 'Ví Đứng Slim Vertical L&L và ví đứng thông thường',
@@ -339,12 +339,12 @@ export const LANDING_PAGES: CauHinhLP[] = [
       dongBaoHanh: 'ví đứng da Nappa',
     },
     combo: {
-      quaTang: 'Nhập mã quà tặng chào đón sản phẩm mới "LL838" để được khuyến mãi giảm 5% tổng đơn hàng thanh toán',
+      quaTang: 'Nhập mã quà tặng chào đón sản phẩm mới "LL838" để được khuyến mãi giảm 5% tiền hàng',
       giamTuSoLuong: PHI_DICH_VU.giamTuSoLuong,
       soTienGiam: PHI_DICH_VU.soTienGiamDon,
     },
     goiChonNhanh: [
-      { sl: 1, nhan: '1 Ví Đứng Slim Vertical', phuDe: 'Nhập mã LL838 giảm 5% tổng đơn · Miễn phí ship toàn quốc' },
+      { sl: 1, nhan: '1 Ví Đứng Slim Vertical', phuDe: 'Nhập mã LL838 giảm 5% tiền hàng · Miễn phí ship toàn quốc' },
       { sl: 2, nhan: 'Combo 2 Ví (Tiết kiệm 50.000đ)', phuDe: 'Giảm 50.000đ từ 2 sản phẩm + nhập mã LL838 giảm thêm 5% · Miễn phí ship', noiBat: true },
       { sl: 3, nhan: 'Combo 3 Ví (Tiết kiệm 50.000đ)', phuDe: 'Giảm 50.000đ từ 2 sản phẩm + nhập mã LL838 giảm thêm 5% · Miễn phí ship' },
     ],
