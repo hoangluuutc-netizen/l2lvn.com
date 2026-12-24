@@ -6,7 +6,7 @@
 ## 1. Dự án là gì
 - Mục tiêu: website bán đồ da L&L (ví da nam, ví da nữ, túi đựng tài liệu), giao diện Luxury Editorial tối giản. Tách từ bản nền 2Dragon; không đưa tên, logo, màu 2Dragon vào nội dung cho khách.
 - Người dùng: khách mua trên điện thoại (nam 23–50, nữ 20–45), mua dùng + quà tặng; doanh nghiệp đặt quà.
-- Công nghệ: Astro 7 + Tailwind 4 (thư mục `web/`), dữ liệu `products/products.csv`, Cloudflare Pages + Pages Functions (payOS), đơn → Google Sheets (Apps Script `docs/apps-script/Code.gs`).
+- Công nghệ: Astro 7 + Tailwind 4 (thư mục `web/`), dữ liệu `products/products.csv`, Cloudflare Pages + Pages Functions; đơn → Pancake POS (chính), bản theo dõi ở Google Sheets (Apps Script `docs/apps-script/Code.gs`); payOS bật sau.
 - Lệnh (chạy trong `web/`):
   - Cài: `npm install` rồi **`npm run sua-loi-windows`** (máy Windows này chặn trình biên dịch native của Astro 7)
   - Chạy thử: `npm run dev` · Build: `npm run build` · Unit test: `npm test`
