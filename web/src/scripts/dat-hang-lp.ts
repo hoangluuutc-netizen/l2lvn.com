@@ -179,6 +179,10 @@ export async function khoiTaoLandingPage() {
   const elDsMuaKem = document.querySelector<HTMLElement>('[data-lp-mua-kem-ds]');
   const elLoiMoiMuaThem = document.querySelector<HTMLElement>('[data-lp-loi-moi-mua-them]');
   const stickyGia = document.querySelector<HTMLElement>('[data-sticky-gia]');
+  const elSheetSlHien = form.querySelector<HTMLElement>('[data-sheet-sl-hien]');
+  const elSheetGia = form.querySelector<HTMLElement>('[data-sheet-tom-tat-gia]');
+  const nutSheetGiam = form.querySelector<HTMLButtonElement>('[data-sheet-sl-giam]');
+  const nutSheetTang = form.querySelector<HTMLButtonElement>('[data-sheet-sl-tang]');
   let maGiamGia = '';
   const oMaGiamGia = form.querySelector<HTMLInputElement>('[data-lp-ma-giam-gia]');
   const loiMaGiamGia = form.querySelector<HTMLElement>('[data-lp-loi-ma]');
@@ -301,6 +305,9 @@ export async function khoiTaoLandingPage() {
       ? 'Chuyển khoản qua QR toàn bộ tổng đơn; không thu cọc riêng.'
       : 'COD có khắc tên cần thanh toán cọc trước qua QR.';
     oSl.value = String(kq.slChinh);
+    if (elSheetSlHien) elSheetSlHien.textContent = String(kq.slChinh);
+    if (elSheetGia) elSheetGia.textContent = giaVN(phi.tong);
+    if (elTomTatDong) elTomTatDong.classList.toggle('hidden', kq.dong.length <= 1);
     veTomTatDong(kq);
     elTamTinh.textContent = giaVN(kq.tamTinh);
     elTamTinh.classList.toggle('hidden', kq.giamCombo <= 0);
@@ -352,6 +359,8 @@ export async function khoiTaoLandingPage() {
   );
   nutGiam.addEventListener('click', () => { capNhatGia(Number(oSl.value) - 1); banInitiate(); });
   nutTang.addEventListener('click', () => { capNhatGia(Number(oSl.value) + 1); banInitiate(); });
+  nutSheetGiam?.addEventListener('click', () => { capNhatGia(Number(oSl.value) - 1); banInitiate(); });
+  nutSheetTang?.addEventListener('click', () => { capNhatGia(Number(oSl.value) + 1); banInitiate(); });
   oSl.addEventListener('change', () => { capNhatGia(Number(oSl.value)); banInitiate(); });
   form.addEventListener('input', (e) => { if ((e.target as HTMLInputElement).name === 'khacTen') capNhatGia(); });
   form.addEventListener('change', (e) => {
@@ -540,6 +549,8 @@ export async function khoiTaoLandingPage() {
   }
   form.addEventListener('focusin', () => { taiDvhc(); }, { once: true });
   form.addEventListener('pointerdown', () => { taiDvhc(); }, { once: true });
+  if (formSec?.dataset.sheetMo === '1') taiDvhc();
+  formSec?.addEventListener('ll:sheet-mo', () => { taiDvhc(); });
   document.querySelectorAll<HTMLElement>('a[href="#dat-hang-ngay"]').forEach((a) => {
     a.addEventListener('click', () => { taiDvhc(); }, { once: true });
   });

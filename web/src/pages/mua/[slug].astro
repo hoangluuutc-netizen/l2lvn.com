@@ -145,7 +145,7 @@ const lpConfig = {
   <div
     slot="truocHeader"
     data-mua-dai-cam-ket
-    class="h-7 overflow-hidden border-b border-trang/25 bg-dasam text-xs font-medium leading-7 tracking-[0.02em] text-[#EAE4D9] md:h-auto md:py-1.5 md:leading-tight"
+    class="h-6 overflow-hidden border-b border-trang/25 bg-dasam text-[11px] font-medium leading-6 tracking-[0.02em] text-[#EAE4D9] md:h-auto md:py-1.5 md:text-xs md:leading-tight"
   >
     <div class="mua-dai-chay flex h-full w-max items-center md:mx-auto md:w-full md:justify-center md:px-4">
       <span class="mua-dai-chu-chinh shrink-0 whitespace-nowrap px-3 md:whitespace-normal md:text-center">{daiCamKet}</span>
@@ -154,9 +154,9 @@ const lpConfig = {
   </div>
 
   <div data-lp-root data-mua-root data-lp-config={JSON.stringify(lpConfig)}>
-    <!-- b. Đầu trang: ảnh lớn vuốt được + H1 + giá 2 phần + 1 dòng kích thước + chọn màu + nút chính + ngày nhận dự kiến -->
-    <section id="dau-trang" data-anh-hero-theo-mau={JSON.stringify(anhHeroTheoMau)} class="scroll-mt-12 border-b border-[#D4CEC3] bg-[#F8F6F1] pb-4 pt-2 sm:scroll-mt-16 md:py-8">
-      <div class="khung grid items-start gap-3 md:grid-cols-[1.02fr_0.98fr] md:gap-10">
+    <!-- b. Đầu trang: ảnh lớn vuốt được + H1 + giá 2 phần + chọn màu + nút chính (vừa 1 khung trên điện thoại) -->
+    <section id="dau-trang" data-anh-hero-theo-mau={JSON.stringify(anhHeroTheoMau)} class="scroll-mt-12 border-b border-[#D4CEC3] bg-[#F8F6F1] pb-3 pt-1.5 sm:scroll-mt-16 md:py-8">
+      <div class="khung grid items-start gap-2 md:grid-cols-[1.02fr_0.98fr] md:gap-10">
         <!-- Cột ảnh vuốt được 4 ảnh thật -->
         <div class="min-w-0">
           <div class="relative overflow-hidden border border-[#D4CEC3] bg-white">
@@ -172,7 +172,7 @@ const lpConfig = {
                 return (
                   <div
                     data-mua-slide={i}
-                    class="relative h-[306px] w-full shrink-0 snap-start snap-always bg-white sm:h-[380px] md:aspect-[4/5] md:h-auto"
+                    class="relative h-[min(40svh,340px)] w-full shrink-0 snap-start snap-always bg-white md:aspect-[4/5] md:h-auto"
                   >
                     {i === 0 ? (
                       <img
@@ -210,7 +210,7 @@ const lpConfig = {
               })}
             </div>
 
-            <NhanUuDaiCuoiNam giaGoc={sp.giaGoc} giaBan={sp.giaBan} />
+            <NhanUuDaiCuoiNam giaGoc={sp.giaGoc} giaBan={sp.giaBan} class="mua-nhan-uu-dai" />
 
             {anhTrinhChieu.length > 1 && (
               <div class="pointer-events-none absolute inset-x-3 bottom-2.5 z-10 flex items-center justify-between gap-2">
@@ -275,40 +275,40 @@ const lpConfig = {
           )}
         </div>
 
-        <!-- Cột thông tin chính (theo mẫu trang sản phẩm) -->
-        <div class="min-w-0 md:pt-1">
-          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold hoa text-dasang">
+        <!-- Cột thông tin chính (theo mẫu trang sản phẩm; trên điện thoại đẩy nút vàng lên trên mô tả để vừa 1 khung) -->
+        <div class="flex min-w-0 flex-col md:pt-1">
+          <div class="order-1 flex flex-wrap items-center gap-2 text-[11px] font-semibold leading-tight hoa text-dasang md:gap-3 md:text-xs">
             <span>{sp.danhMuc.ten}</span>
             <span class="text-than/35">·</span>
             <span>Mã {sp.sku}</span>
           </div>
 
-          <h1 data-mua-h1 class="tieu-de mt-2">{sp.ten}</h1>
+          <h1 data-mua-h1 class="tieu-de order-2 mt-0.5 line-clamp-2 md:mt-2 md:line-clamp-none">{sp.ten}</h1>
 
-          <div class="mt-3 flex flex-wrap items-baseline gap-2.5 md:mt-4">
+          <div class="order-3 mt-1.5 flex max-w-full flex-nowrap items-center gap-1 whitespace-nowrap md:mt-4 md:flex-wrap md:items-baseline md:gap-2.5 md:whitespace-normal">
             {coUuDai ? (
               <>
-                <span class="text-xs font-semibold uppercase tracking-[0.08em] text-than/70">Giá niêm yết:</span>
-                <p data-mua-gia class="text-2xl font-bold text-than md:text-3xl">{giaVN(sp.giaGoc!)}</p>
+                <span class="shrink-0 text-[10px] font-semibold text-than/70 md:text-xs md:uppercase md:tracking-[0.08em]">Giá niêm yết:</span>
+                <p data-mua-gia class="shrink-0 text-[15px] font-bold leading-none text-than md:text-3xl">{giaVN(sp.giaGoc!)}</p>
                 <span
                   data-mua-uu-dai
-                  class="rounded-[2px] border border-[#DFAA37] bg-[#6E1016] px-2.5 py-0.5 text-xs font-bold text-[#FFE484]"
+                  class="min-w-0 truncate rounded-[2px] border border-[#DFAA37] bg-[#6E1016] px-1 py-0.5 text-[9.5px] font-bold leading-tight tracking-[-0.01em] text-[#FFE484] md:px-2.5 md:text-xs md:tracking-normal"
                 >
                   ✦ Ưu đãi đặc quyền -{giaVN(mucGiam)}
                 </span>
               </>
             ) : (
-              <p data-mua-gia class="text-2xl font-bold text-than md:text-3xl">{giaVN(sp.giaBan)}</p>
+              <p data-mua-gia class="text-[20px] font-bold leading-none text-than md:text-3xl">{giaVN(sp.giaBan)}</p>
             )}
           </div>
 
           <!-- Chọn màu ở đầu trang dạng thẻ chữ nhật (đồng bộ 2 chiều với form đặt hàng) -->
           {bienTheMau.length > 0 && (
-            <div data-mua-hero-mau-khung class="mt-4">
-              <p class="flex flex-wrap items-center gap-2 text-xs font-semibold text-than">
+            <div data-mua-hero-mau-khung class="order-4 mt-1.5 md:mt-4">
+              <p class="flex flex-wrap items-center gap-2 text-[11px] font-semibold leading-tight text-than md:text-xs">
                 <span>Màu: <strong data-mua-hero-mau-ten class="font-semibold text-than">{mauMacDinh}</strong></span>
               </p>
-              <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Chọn màu sản phẩm">
+              <div class="mt-1 flex flex-nowrap gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-2 md:flex-wrap md:gap-2 md:overflow-visible" role="group" aria-label="Chọn màu sản phẩm">
                 {bienTheMau.map((bt) => {
                   const dangChon = bt.mau.toLowerCase() === mauMacDinh.toLowerCase();
                   const hetMau = bt.tonKho <= 0;
@@ -320,12 +320,12 @@ const lpConfig = {
                       aria-pressed={dangChon ? 'true' : 'false'}
                       disabled={hetMau || undefined}
                       class:list={[
-                        'chip gap-2',
+                        'chip min-h-10 shrink-0 gap-1.5 px-2.5 text-xs md:min-h-11 md:gap-2 md:px-4 md:text-sm',
                         hetMau ? 'cursor-not-allowed opacity-65 line-through decoration-than/50' : 'cursor-pointer',
                       ]}
                     >
                       <i
-                        class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/65 shadow-[0_0_0_1px_rgba(21,20,18,0.28)]"
+                        class="h-3 w-3 shrink-0 rounded-full border border-white/65 shadow-[0_0_0_1px_rgba(21,20,18,0.28)] md:h-3.5 md:w-3.5"
                         style={`background:${bt.maMau}`}
                       ></i>
                       <span>{bt.mau}</span>
@@ -337,13 +337,13 @@ const lpConfig = {
           )}
 
           {moTaCanhGia && (
-            <p data-mo-ta-canh-gia class="mt-3 text-sm leading-relaxed text-than/80 md:mt-4 md:text-base">
+            <p data-mo-ta-canh-gia class="order-6 mt-3 text-sm leading-relaxed text-than/80 md:order-5 md:mt-4 md:text-base">
               {moTaCanhGia}
             </p>
           )}
 
           <!-- Tóm tắt 2 cột Chất liệu & Bảo hành như trang SP -->
-          <div class="mt-4 grid grid-cols-2 gap-2.5 border-y border-than/15 py-3.5 text-xs md:mt-5 md:py-4">
+          <div class="order-7 mt-3 grid grid-cols-2 gap-2.5 border-y border-than/15 py-3 text-xs md:order-6 md:mt-5 md:py-4">
             <div>
               <span class="block text-xs font-semibold hoa text-dasang">Chất liệu</span>
               <strong class="mt-0.5 block font-semibold text-than">Da bò cao cấp</strong>
@@ -356,12 +356,12 @@ const lpConfig = {
 
           <!-- Nút hành động chính -->
           {CO_DAT_HANG ? (
-            <div class="mt-4 md:mt-6">
+            <div class="order-5 mt-2.5 md:order-7 md:mt-6">
               {coUuDai ? (
                 <a
                   href="#dat-hang-ngay"
                   data-mua-hero-cta
-                  class="ll-btn-uu-dai-vang flex min-h-12 w-full cursor-pointer items-center justify-center gap-1.5 px-5 py-3 text-center text-sm font-bold"
+                  class="ll-btn-uu-dai-vang flex min-h-12 w-full cursor-pointer items-center justify-center gap-1.5 px-4 py-2.5 text-center text-sm font-bold md:px-5 md:py-3"
                 >
                   <span>Đặt hàng với ưu đãi còn</span>
                   <strong class="text-base font-extrabold text-[#6E0E14]">{giaVN(sp.giaBan)} →</strong>
@@ -377,7 +377,7 @@ const lpConfig = {
               )}
             </div>
           ) : (
-            <div class="mt-4 grid grid-cols-2 gap-2.5 md:mt-6" data-mua-hero-lien-he>
+            <div class="order-5 mt-2.5 grid grid-cols-2 gap-2.5 md:order-7 md:mt-6" data-mua-hero-lien-he>
               <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh px-3 text-center">
                 Nhắn Zalo
               </a>
@@ -390,14 +390,14 @@ const lpConfig = {
           <!-- Ngày nhận dự kiến tính theo hôm nay -->
           <p
             data-mua-ngay-giao
-            class="mt-2.5 text-[13px] leading-snug text-than/80 md:mt-3 md:text-sm"
+            class="order-8 mt-2.5 text-[13px] leading-snug text-than/80 md:mt-3 md:text-sm"
           >
             <strong class="font-semibold text-than">Dự kiến nhận:</strong>{' '}
             <span data-mua-ngay-giao-text>{ngayGiao.tomTat}</span>
           </p>
 
-          <!-- Tóm tắt ưu đãi trên máy tính -->
-          <div class="mt-5 hidden border border-[#D4CEC3] bg-white p-4 text-[15px] leading-relaxed text-than/85 md:block">
+          <!-- Tóm tắt ưu đãi (dưới nút vàng trên điện thoại, giữ nguyên trên máy tính) -->
+          <div class="order-9 mt-3 border border-[#D4CEC3] bg-white p-3 text-xs leading-relaxed text-than/85 md:mt-5 md:p-4 md:text-[15px]">
             <div class="flex items-center justify-between gap-2">
               <p class="text-xs font-semibold uppercase tracking-[0.14em] text-dasang">Ưu đãi chào đón sản phẩm mới</p>
               <a href={linkChiTietMacDinh} class="text-xs font-semibold text-than underline underline-offset-4 hover:text-dasang">Xem chi tiết {mauMacDinh} →</a>
@@ -412,15 +412,20 @@ const lpConfig = {
       </div>
     </section>
 
-    <!-- c. Form đặt hàng 1 bước (máy tính ≥1024 chia 2 cột: trái ảnh ví dính sticky theo màu chọn, phải form) -->
-    <section id="dat-hang-ngay" class="scroll-mt-12 border-b border-[#D4CEC3] bg-kem py-2.5 sm:scroll-mt-16 lg:py-6">
-      <div class="khung max-w-6xl">
+    <!-- c. Form đặt hàng 1 bước (điện thoại <768px: bottom sheet toàn màn; máy tính ≥768px: inline như LL-M36) -->
+    <section
+      id="dat-hang-ngay"
+      tabindex="-1"
+      data-mua-sheet={CO_DAT_HANG ? '' : undefined}
+      class="scroll-mt-12 border-b border-[#D4CEC3] bg-kem py-2.5 outline-none sm:scroll-mt-16 lg:py-6"
+    >
+      <div class="mua-sheet-khung khung max-w-6xl">
         {CO_DAT_HANG ? (
-          <div class="grid items-start gap-2.5 lg:grid-cols-[0.9fr_1.1fr] lg:gap-7">
+          <div class="mua-sheet-luoi grid items-start gap-2.5 lg:grid-cols-[0.9fr_1.1fr] lg:gap-7">
             <div
               data-mua-dai-sp
               data-anh-theo-mau={JSON.stringify(anhTheoMau)}
-              class="flex items-center gap-3 border border-[#D4CEC3] bg-white p-2 sm:p-2.5 lg:sticky lg:top-20 lg:block lg:p-3.5"
+              class="hidden items-center gap-3 border border-[#D4CEC3] bg-white p-2 sm:p-2.5 md:flex lg:sticky lg:top-20 lg:block lg:p-3.5"
             >
               <div class="relative shrink-0 lg:aspect-[4/5] lg:w-full lg:overflow-hidden lg:border lg:border-[#D4CEC3] lg:bg-white">
                 <img
@@ -510,7 +515,7 @@ const lpConfig = {
               </div>
             </div>
 
-            <FormDatHangLP sp={sp} lp={lp} anGoiChonNhanh ngayGiaoTomTat={ngayGiao.tomTat} />
+            <FormDatHangLP sp={sp} lp={lp} anGoiChonNhanh ngayGiaoTomTat={ngayGiao.tomTat} anhDaiSrc={anhDai.src} anhDaiVuong={anhDai.vuong} />
           </div>
         ) : (
           <FormDatHangLP sp={sp} lp={lp} anGoiChonNhanh ngayGiaoTomTat={ngayGiao.tomTat} />
@@ -692,7 +697,119 @@ const lpConfig = {
     .mua-cv-cam-ket { contain-intrinsic-size: auto 480px; }
     .mua-cv-faq { contain-intrinsic-size: auto 360px; }
   }
+  @media (max-width: 767px) {
+    [data-mua-h1] {
+      font-size: 20px;
+      line-height: 1.2;
+    }
+    [data-mua-root] :global(.mua-nhan-uu-dai) {
+      inset-inline: 0.375rem;
+      top: 0.375rem;
+    }
+    [data-mua-root] :global(.mua-nhan-uu-dai .ll-sheen-uu-dai) {
+      padding: 0.25rem 0.5rem;
+    }
+    /* Bottom sheet toàn màn hình trên điện thoại (<768px) dùng chính #dat-hang-ngay */
+    #dat-hang-ngay[data-mua-sheet] {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: #fff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      visibility: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(100%);
+      transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease, visibility 0s linear 280ms;
+    }
+    #dat-hang-ngay[data-mua-sheet][data-sheet-mo="1"] {
+      visibility: visible;
+      pointer-events: auto;
+      opacity: 1;
+      transform: translateY(0);
+      transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease, visibility 0s linear 0s;
+    }
+    #dat-hang-ngay[data-mua-sheet] > .mua-sheet-khung {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0%;
+      min-height: 0;
+      max-width: none;
+      padding: 0;
+    }
+    #dat-hang-ngay[data-mua-sheet] .mua-sheet-luoi {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0%;
+      min-height: 0;
+      gap: 0;
+    }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-form-khung) {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0%;
+      min-height: 0;
+      border: 0;
+      padding: 0;
+    }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-sheet-dau) {
+      flex-shrink: 0;
+      padding: 2px 8px 2px 12px;
+      background: #fff;
+    }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-sheet-than) {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px 12px;
+    }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-sheet-chan) {
+      flex-shrink: 0;
+      margin-top: 0;
+      padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px));
+      background: #fff;
+      border-top: 1px solid #D4CEC3;
+    }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-sheet-luoi) {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 0;
+    }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-sheet-cot-1),
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-sheet-cot-2) {
+      display: contents;
+    }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-s-ord-1) { order: 1; }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-s-ord-2) { order: 2; }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-s-ord-3) { order: 3; }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-s-ord-4) { order: 4; }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-s-ord-5) { order: 5; }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-s-ord-6) { order: 6; }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-s-ord-7) { order: 7; }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-s-ord-8) { order: 8; }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-s-ord-9) { order: 9; }
+    #dat-hang-ngay[data-mua-sheet] :global(.lp-s-ord-10) { order: 10; }
+    #dat-hang-ngay[data-mua-sheet] :global(.o-nhap-gon) {
+      min-height: 38px;
+      height: 38px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+  }
   @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+    #dat-hang-ngay[data-mua-sheet],
+    #dat-hang-ngay[data-mua-sheet][data-sheet-mo="1"] {
+      transition: none !important;
+    }
     [data-mua-dai-cam-ket] .mua-dai-chu-chinh {
       white-space: nowrap !important;
       overflow: hidden;
@@ -894,11 +1011,119 @@ const lpConfig = {
     danhDauSlide(0);
   };
 
-  // 4. Khởi tạo form khi tương tác + bắn AddToCart ở nút CTA cuộn mượt tới form (không tự focus ô nhập)
+  // 4. Khởi tạo form khi tương tác, khung đặt hàng mobile (<768px) + bắn AddToCart ở nút CTA (không tự focus ô nhập)
   const form = document.querySelector<HTMLFormElement>('[data-lp-form]');
+  const formSec = document.getElementById('dat-hang-ngay');
   const tenMauHero = document.querySelector<HTMLElement>('[data-mua-hero-mau-ten]');
   const dsNutMauHero = [...document.querySelectorAll<HTMLButtonElement>('[data-mua-hero-mau]')];
   let mauDangChon = tenMauHero?.textContent?.trim() || cfg?.mauMacDinh || '';
+
+  const mqDiDong = window.matchMedia('(max-width: 767px)');
+  const laDiDong = () => mqDiDong.matches;
+  const maBox = form?.querySelector<HTMLDetailsElement>('[data-lp-ma-box]') ?? null;
+  if (laDiDong() && maBox) maBox.open = false;
+
+  let sheetDangMo = false;
+  let daDayHistory = false;
+  let dangDongBangBack = false;
+  let nutMoTruocDo: HTMLElement | null = null;
+  let capNhatStickyFn = () => {};
+
+  const layPhanTuFocusDuoc = (khung: HTMLElement) => {
+    const sel = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+    return [...khung.querySelectorAll<HTMLElement>(sel)].filter(
+      (el) => el.offsetParent !== null && !el.closest('[aria-hidden="true"]')
+    );
+  };
+
+  const moKhungDatHang = (tuyChon: { trigger?: HTMLElement | null; dayHistory?: boolean } = {}) => {
+    if (!formSec || !formSec.hasAttribute('data-mua-sheet') || !laDiDong()) return;
+    baoDamKhoiTaoLP();
+    if (sheetDangMo) return;
+    sheetDangMo = true;
+    nutMoTruocDo = tuyChon.trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    formSec.setAttribute('role', 'dialog');
+    formSec.setAttribute('aria-modal', 'true');
+    formSec.setAttribute('aria-labelledby', 'lp-sheet-tieu-de');
+    formSec.dataset.sheetMo = '1';
+    document.documentElement.classList.add('khoa-cuon');
+    formSec.dispatchEvent(new CustomEvent('ll:sheet-mo'));
+    formSec.focus({ preventScroll: true });
+    if (tuyChon.dayHistory !== false && !daDayHistory) {
+      history.pushState({ ...(history.state && typeof history.state === 'object' ? history.state : {}), llSheetDatHang: true }, '', location.href);
+      daDayHistory = true;
+    }
+    capNhatStickyFn();
+  };
+
+  const dongKhungDatHang = (tuyChon: { tuPopstate?: boolean; giuHistory?: boolean } = {}) => {
+    if (!formSec || !sheetDangMo) return;
+    sheetDangMo = false;
+    delete formSec.dataset.sheetMo;
+    formSec.removeAttribute('role');
+    formSec.removeAttribute('aria-modal');
+    formSec.removeAttribute('aria-labelledby');
+    document.documentElement.classList.remove('khoa-cuon');
+    capNhatStickyFn();
+    if (nutMoTruocDo && nutMoTruocDo.isConnected) {
+      nutMoTruocDo.focus({ preventScroll: true });
+    }
+    nutMoTruocDo = null;
+    if (tuyChon.tuPopstate) {
+      daDayHistory = false;
+    } else if (!tuyChon.giuHistory && daDayHistory) {
+      daDayHistory = false;
+      dangDongBangBack = true;
+      history.back();
+    }
+  };
+
+  formSec?.querySelector<HTMLButtonElement>('[data-mua-sheet-dong]')?.addEventListener('click', () => {
+    dongKhungDatHang();
+  });
+
+  window.addEventListener('popstate', () => {
+    if (dangDongBangBack) {
+      dangDongBangBack = false;
+      return;
+    }
+    if (sheetDangMo) dongKhungDatHang({ tuPopstate: true });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!sheetDangMo || !formSec) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dongKhungDatHang();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const ds = layPhanTuFocusDuoc(formSec);
+      if (!ds.length) return;
+      const dau = ds[0];
+      const cuoi = ds[ds.length - 1];
+      const hienTai = document.activeElement as HTMLElement | null;
+      if (e.shiftKey) {
+        if (!hienTai || hienTai === formSec || hienTai === dau || !formSec.contains(hienTai)) {
+          e.preventDefault();
+          cuoi.focus();
+        }
+      } else if (hienTai === cuoi || (hienTai && !formSec.contains(hienTai))) {
+        e.preventDefault();
+        dau.focus();
+      }
+    }
+  });
+
+  mqDiDong.addEventListener('change', (e) => {
+    if (!e.matches) {
+      if (sheetDangMo) dongKhungDatHang({ giuHistory: true });
+      if (maBox) maBox.open = true;
+    } else if (maBox && !form?.querySelector<HTMLInputElement>('[data-lp-ma-giam-gia]')?.value.trim()) {
+      maBox.open = false;
+    }
+    capNhatStickyFn();
+  });
 
   const banAddToCart = (sl: number) => {
     if (!cfg) return;
@@ -920,6 +1145,10 @@ const lpConfig = {
         e.preventDefault();
         baoDamKhoiTaoLP();
         banAddToCart(Number(oSlForm?.value) || 1);
+        if (laDiDong()) {
+          moKhungDatHang({ trigger: cta, dayHistory: true });
+          return;
+        }
         const giamChuyenDong = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         document.getElementById('dat-hang-ngay')?.scrollIntoView({
           behavior: giamChuyenDong ? 'instant' : 'smooth',
@@ -929,6 +1158,14 @@ const lpConfig = {
     });
     form.addEventListener('focusin', () => { baoDamKhoiTaoLP(); }, { once: true });
     form.addEventListener('pointerdown', () => { baoDamKhoiTaoLP(); }, { once: true });
+
+    const moNeuCoHash = () => {
+      if (location.hash === '#dat-hang-ngay' && laDiDong()) {
+        moKhungDatHang({ trigger: null, dayHistory: true });
+      }
+    };
+    moNeuCoHash();
+    window.addEventListener('hashchange', moNeuCoHash);
   }
 
   // 4b. Cột ảnh khu form & đồng bộ 2 chiều màu đầu trang ↔ radio name="mau" trong form
@@ -939,6 +1176,8 @@ const lpConfig = {
     const bang: Record<string, AnhForm[]> = JSON.parse(daiSp.dataset.anhTheoMau || '{}');
     const anhDai = daiSp.querySelector<HTMLImageElement>('[data-mua-dai-anh]');
     const chuMau = daiSp.querySelector<HTMLElement>('[data-mua-dai-mau]');
+    const sheetAnh = document.querySelector<HTMLImageElement>('[data-sheet-tom-tat-anh]');
+    const sheetMau = document.querySelector<HTMLElement>('[data-sheet-tom-tat-mau]');
     const soAnhForm = daiSp.querySelector<HTMLElement>('[data-mua-form-so-anh]');
     const btnPrev = daiSp.querySelector<HTMLButtonElement>('[data-mua-form-prev]');
     const btnNext = daiSp.querySelector<HTMLButtonElement>('[data-mua-form-next]');
@@ -960,6 +1199,13 @@ const lpConfig = {
         anhDai.classList.toggle('bg-white', muc.vuong);
         anhDai.classList.toggle('object-cover', !muc.vuong);
       }
+      if (sheetAnh && idxHienTai === 0) {
+        sheetAnh.src = muc.src;
+        sheetAnh.alt = `${cfg?.ten ?? ''} màu ${mauHienTai}`;
+        sheetAnh.classList.toggle('object-contain', muc.vuong);
+        sheetAnh.classList.toggle('bg-white', muc.vuong);
+        sheetAnh.classList.toggle('object-cover', !muc.vuong);
+      }
       if (soAnhForm) soAnhForm.textContent = `${idxHienTai + 1} / ${ds.length}`;
       dsThumbForm.forEach((btn, i) => {
         const active = i === idxHienTai;
@@ -974,6 +1220,7 @@ const lpConfig = {
       if (!ds?.length) return;
       mauHienTai = mau;
       if (chuMau) chuMau.textContent = mau;
+      if (sheetMau) sheetMau.textContent = mau;
       dsThumbForm.forEach((btn, i) => {
         const muc = ds[i];
         btn.hidden = !muc;
@@ -1038,10 +1285,9 @@ const lpConfig = {
     if (o.name === 'mau' && o.value) chonMau(o.value, 'form');
   });
 
-  // 5. Thanh mua dính đáy: hiện sau khi lướt qua nút ở màn 1, ẩn khi tới form hoặc chân trang
+  // 5. Thanh mua dính đáy: hiện sau khi lướt qua nút ở màn 1, ẩn khi khung đặt hàng đang mở hoặc ở chân trang
   const stickyBar = document.querySelector<HTMLElement>('[data-mua-sticky]');
   const heroCta = document.querySelector<HTMLElement>('[data-mua-hero-cta]');
-  const formSec = document.getElementById('dat-hang-ngay');
   const footerEl = document.querySelector<HTMLElement>('footer');
 
   if (stickyBar && heroCta && formSec) {
@@ -1050,10 +1296,11 @@ const lpConfig = {
 
     const capNhatSticky = () => {
       const daQuaHero = heroCta.getBoundingClientRect().bottom < 0;
-      const hien = daQuaHero && !dangThayForm && !dangThayFooter;
+      const hien = daQuaHero && !sheetDangMo && (laDiDong() || !dangThayForm) && !dangThayFooter;
       stickyBar.dataset.an = hien ? '0' : '1';
       stickyBar.setAttribute('aria-hidden', hien ? 'false' : 'true');
     };
+    capNhatStickyFn = capNhatSticky;
 
     if ('IntersectionObserver' in window) {
       const obsForm = new IntersectionObserver(

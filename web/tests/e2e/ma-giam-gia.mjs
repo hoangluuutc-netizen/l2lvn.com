@@ -57,7 +57,12 @@ try {
     await page.screenshot({ path: path.join(outDir, `dat-hang-${width}.png`), fullPage: true });
 
     await page.goto(`${base}/mua/vi-da-nguyen-mieng`, { waitUntil: 'networkidle' });
-    await page.locator('[data-lp-form]').scrollIntoViewIfNeeded();
+    if (!(await page.locator('[data-lp-form]').isVisible())) {
+      await page.locator('[data-mua-hero-cta]').click();
+      await page.locator('#dat-hang-ngay[role="dialog"]').waitFor({ state: 'visible', timeout: 5000 });
+    } else {
+      await page.locator('[data-lp-form]').scrollIntoViewIfNeeded();
+    }
     if (!(await page.locator('[data-lp-ma-giam-gia]').isVisible())) {
       await page.locator('[data-lp-form] summary').filter({ hasText: 'Mã quà tặng chào đón SP mới' }).click();
     }
