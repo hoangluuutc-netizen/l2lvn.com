@@ -57,13 +57,17 @@ describe('Landing Page Hướng C (VD-NM)', () => {
     assert.match(muaHead, /rel="preload"[^>]*as="image"[^>]*lp-vd-nm-bia\.webp/);
     assert.ok(muaMain.includes('lp-vd-nm-bia-390.webp 390w'), 'thiếu srcset 390w cho ảnh LCP');
     assert.ok(muaMain.includes('lp-vd-nm-bia-768.webp 768w'), 'thiếu srcset 768w cho ảnh LCP');
-    assert.match(muaMain, /<h1[^>]*>[\s\S]*?Ví da bò nguyên miếng, không đường may[\s\S]*?<\/h1>/);
+    assert.match(muaMain, /<h1[^>]*>[\s\S]*?Ví Nguyên Miếng - Unibody Wallet - Da Bò Sáp, Da Navy[\s\S]*?<\/h1>/);
     assert.ok(muaMain.includes(giaVN(sp.giaBan)), `thiếu giá bán ${giaVN(sp.giaBan)}`);
     if (sp.giaGoc && sp.giaGoc > sp.giaBan) {
       assert.ok(muaMain.includes(giaVN(sp.giaGoc)), `thiếu giá gốc ${giaVN(sp.giaGoc)}`);
+      assert.ok(muaMain.includes('Giá niêm yết:'), 'thiếu nhãn Giá niêm yết ở đầu trang');
       assert.match(muaMain, /data-nhan-uu-dai-cuoi-nam/, 'thiếu nhãn ưu đãi cuối năm đè ảnh đầu trang');
-      assert.ok(muaMain.includes(`Tiết kiệm ${giaVN(sp.giaGoc - sp.giaBan)}`), 'thiếu dòng Tiết kiệm ở đầu trang');
+      assert.ok(muaMain.includes(`✦ Ưu đãi đặc quyền -${giaVN(sp.giaGoc - sp.giaBan)}`), 'thiếu nhãn Ưu đãi đặc quyền ở đầu trang');
+      assert.match(muaMain, /class="[^"]*ll-btn-uu-dai-vang[^"]*"/, 'thiếu nút vàng ưu đãi ở đầu trang');
+      assert.ok(muaMain.includes('Đặt hàng với ưu đãi còn'), 'thiếu chữ Đặt hàng với ưu đãi còn');
     }
+    assert.doesNotMatch(muaMain, /Thêm vào giỏ hàng/i, 'landing không có nút Thêm vào giỏ hàng');
     assert.doesNotMatch(muaMain, /mua-cv-so-sanh/, 'đã bỏ bảng so sánh');
     assert.doesNotMatch(muaMain, /data-mua-hop-qua|data-mua-goi-sl/, 'số lượng/hộp quà chỉ ở trong form');
     assert.doesNotMatch(muaMain, /scrollRestoration\s*=\s*['"]manual['"]/, 'bỏ tự nhảy tới form khi mở trang (LL-M35)');
@@ -139,6 +143,8 @@ describe('Landing Page Hướng C (VD-NM)', () => {
     assert.ok(vdSvHead.includes('https://www.facebook.com/tr?id=1190719283450945'), 'vi-dung-slim-vertical thiếu Pixel noscript');
     assert.ok(vdSvMain.includes('Da Nappa'), 'thiếu tên Da Nappa');
     assert.ok(vdSvMain.includes(giaVN(vdSvSp.giaBan)), 'thiếu giá VD-SV từ CSV');
+    assert.ok(vdSvMain.includes('1.290.000đ'), 'thiếu giá niêm yết 1.290.000đ của VD-SV');
+    assert.ok(vdSvMain.includes('✦ Ưu đãi đặc quyền -700.000đ'), 'thiếu nhãn ưu đãi -700.000đ của VD-SV');
     assert.match(vdSvMain, /name="mau"[^>]*value="Xanh Navy"[^>]*checked|checked[^>]*name="mau"[^>]*value="Xanh Navy"/, 'màu mặc định phải là Xanh Navy');
     assert.ok(vdSvMain.includes('vd-sv-xanh-navy-1.webp'), 'ảnh đầu phải thuộc bộ ảnh Xanh Navy thật');
     assert.doesNotMatch(vdSvMain, /100%|tốt nhất|số 1|cao cấp nhất|rẻ nhất|bền vĩnh viễn/i);
@@ -160,6 +166,14 @@ describe('Mọi Landing Page', () => {
       assert.ok(main.includes(`màu ${lp.mauMacDinh!.toLowerCase()} và chất da bò thật`));
       assert.doesNotMatch(main, /scrollRestoration\s*=\s*['"]manual['"]/, `${lp.slug}: bỏ tự nhảy tới form khi mở trang`);
       assert.match(main, /data-mua-hero-mau-khung/, `${lp.slug}: thiếu hàng chọn màu đầu trang`);
+      assert.ok(main.includes(sp.ten), `${lp.slug}: H1 phải dùng tên sản phẩm từ CSV`);
+      assert.ok(main.includes(`Mã ${sp.sku}`), `${lp.slug}: thiếu dòng Mã ${sp.sku}`);
+      if (sp.giaGoc && sp.giaGoc > sp.giaBan) {
+        assert.ok(main.includes('Giá niêm yết:'), `${lp.slug}: thiếu nhãn Giá niêm yết`);
+        assert.ok(main.includes(`✦ Ưu đãi đặc quyền -${giaVN(sp.giaGoc - sp.giaBan)}`), `${lp.slug}: thiếu nhãn Ưu đãi đặc quyền`);
+        assert.match(main, /ll-btn-uu-dai-vang/, `${lp.slug}: thiếu nút vàng ưu đãi`);
+      }
+      assert.match(main, /class="[^"]*\bchip\b[^"]*"/, `${lp.slug}: nút màu đầu trang phải là dạng thẻ .chip`);
       for (const m of sp.mau) {
         assert.ok(main.includes(`data-mua-hero-mau="${m}"`), `${lp.slug}: thiếu ô màu ${m} ở đầu trang`);
       }
@@ -179,7 +193,7 @@ describe('Mọi Landing Page', () => {
 
   test('giá 8 SKU khớp bảng Vòng 2 và CD-LT nằm trong danh mục Cặp da', () => {
     const expected = new Map([
-      ['VD-NM', [290000, 1090000]], ['VN-SB', [390000, 1090000]], ['VD-SV', [590000, 1090000]],
+      ['VD-NM', [290000, 1090000]], ['VN-SB', [390000, 1090000]], ['VD-SV', [590000, 1290000]],
       ['VN.UW.N01', [490000, null]], ['VNU.D01', [390000, null]], ['VNU.D02', [390000, null]],
       ['TD.D01', [1499000, null]], ['CD-LT', [2500000, 3800000]],
     ]);
