@@ -65,7 +65,10 @@ describe('Landing Page Hướng C (VD-NM)', () => {
       assert.ok(muaMain.includes(`Tiết kiệm ${giaVN(sp.giaGoc - sp.giaBan)}`), 'thiếu dòng Tiết kiệm ở đầu trang');
     }
     assert.doesNotMatch(muaMain, /mua-cv-so-sanh/, 'đã bỏ bảng so sánh');
-    assert.doesNotMatch(muaMain, /data-mua-hop-qua|data-mua-goi-sl/, 'chọn màu/số lượng/hộp quà chỉ ở trong form');
+    assert.doesNotMatch(muaMain, /data-mua-hop-qua|data-mua-goi-sl/, 'số lượng/hộp quà chỉ ở trong form');
+    assert.doesNotMatch(muaMain, /scrollRestoration\s*=\s*['"]manual['"]/, 'bỏ tự nhảy tới form khi mở trang (LL-M35)');
+    assert.match(muaMain, /data-mua-hero-mau-khung/, 'thiếu hàng chọn màu ở đầu trang');
+    assert.match(muaMain, /data-mua-hero-mau="Nâu bò"[^>]*aria-pressed="true"/, 'màu mặc định Nâu bò phải được chọn sẵn ở đầu trang');
     assert.doesNotMatch(muaMain, /data-gt-ct-ts/, 'không lặp khối thông số trong Điểm I…');
     assert.match(muaMain, /data-gt-dai/, 'giữ 1 bảng thông số tối');
     assert.match(muaMain, /href="\/chinh-sach\/doi-tra"/);
@@ -155,6 +158,15 @@ describe('Mọi Landing Page', () => {
       const main = fs.readFileSync(file, 'utf8').match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
       assert.ok(main.includes(giaVN(sp.giaBan)));
       assert.ok(main.includes(`màu ${lp.mauMacDinh!.toLowerCase()} và chất da bò thật`));
+      assert.doesNotMatch(main, /scrollRestoration\s*=\s*['"]manual['"]/, `${lp.slug}: bỏ tự nhảy tới form khi mở trang`);
+      assert.match(main, /data-mua-hero-mau-khung/, `${lp.slug}: thiếu hàng chọn màu đầu trang`);
+      for (const m of sp.mau) {
+        assert.ok(main.includes(`data-mua-hero-mau="${m}"`), `${lp.slug}: thiếu ô màu ${m} ở đầu trang`);
+      }
+      assert.ok(
+        new RegExp(`data-mua-hero-mau="${lp.mauMacDinh}"[^>]*aria-pressed="true"`).test(main),
+        `${lp.slug}: màu mặc định ${lp.mauMacDinh} phải được chọn sẵn ở đầu trang`
+      );
       if (lp.sku !== 'VD-NM') assert.doesNotMatch(main, /nguyên khối|không đường may|VD-NM/i);
     });
   }

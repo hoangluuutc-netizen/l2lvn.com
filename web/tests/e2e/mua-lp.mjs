@@ -182,44 +182,115 @@ try {
     page.on('response', (r) => { if (r.status() >= 400) failedResponses.push(`${r.status()} ${r.url()}`); });
 
     if (!cheDoTatDatHang) {
-      // LL-M22: mở link quảng cáo là vào thẳng form; kéo lên vẫn xem được phần trên; link có #... thì ở đầu trang.
+      // LL-M35: mở trang ở đầu trang sản phẩm (scrollY ≈ 0), chọn màu đầu trang đồng bộ 2 chiều với form,
+      // bấm "Đặt hàng ngay" mới cuộn xuống #dat-hang-ngay (không tự focus ô nhập); link #dat-hang-ngay vào thẳng form.
       const viTri = () => page.evaluate(() => ({
         form: Math.round(document.querySelector('[data-lp-form]').getBoundingClientRect().top),
+        secForm: Math.round(document.getElementById('dat-hang-ngay').getBoundingClientRect().top),
         header: Math.round(document.querySelector('header').getBoundingClientRect().bottom),
         y: Math.round(scrollY),
       }));
       await page.goto(new URL(`/mua/${SLUG}?utm_source=fb`, base).href, { waitUntil: 'load' });
-      await page.waitForTimeout(900);
+      await page.waitForTimeout(450);
       const luc = await viTri();
-      const pixel = await page.evaluate(() => (window.__pixelCalls ?? []).map((c) => c.ten));
-      await page.mouse.move(width / 2, height / 2);
-      await page.mouse.wheel(0, -900);
-      await page.waitForTimeout(700);
-      const keo = await viTri();
-      await page.evaluate(() => document.getElementById('dat-hang-ngay').scrollIntoView({ behavior: 'instant', block: 'start' }));
+      const pixelDau = await page.evaluate(() => (window.__pixelCalls ?? []).map((c) => c.ten));
+      const mauDauInfo = await page.evaluate(() => {
+        const nut = [...document.querySelectorAll('[data-mua-hero-mau]')];
+        const minTouch = Math.min(...nut.map((el) => {
+          const r = el.getBoundingClientRect();
+          return Math.min(Math.round(r.width), Math.round(r.height));
+        }));
+        const slide0 = document.querySelector('[data-mua-slide="0"] img');
+        return {
+          soNut: nut.length,
+          minTouch,
+          mauChon: nut.find((el) => el.getAttribute('aria-pressed') === 'true')?.getAttribute('data-mua-hero-mau') ?? '',
+          nhan: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim() ?? '',
+          src0: slide0?.currentSrc || slide0?.src || '',
+        };
+      });
+      kt(
+        `${width}×${height} mở trang ở đầu trang (scrollY ≈ 0), chưa tính InitiateCheckout, có ô màu ≥44px`,
+        luc.y <= 5 && !pixelDau.includes('InitiateCheckout') && mauDauInfo.soNut >= 2 && mauDauInfo.minTouch >= 44 && mauDauInfo.mauChon === mauDauInfo.nhan,
+        JSON.stringify({ luc, pixelDau, mauDauInfo })
+      );
+
+      // Bấm ô màu chưa chọn đầu tiên ở đầu trang → ảnh đầu trang đổi + radio form đổi
+      const nutMauThuHai = page.locator('[data-mua-hero-mau][aria-pressed="false"]').first();
+      const mauThuHai = await nutMauThuHai.getAttribute('data-mua-hero-mau');
+      await nutMauThuHai.click();
+      await page.waitForTimeout(350);
+      const sauChonHero = await page.evaluate(() => {
+        const slide0 = document.querySelector('[data-mua-slide="0"] img');
+        const dai = document.querySelector('[data-mua-dai-anh]');
+        return {
+          src0: slide0?.currentSrc || slide0?.src || '',
+          tai0: Boolean(slide0?.complete && slide0?.naturalWidth > 0),
+          nhanHero: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim() ?? '',
+          radioForm: document.querySelector('[data-lp-form] input[name="mau"]:checked')?.value ?? '',
+          daiMau: document.querySelector('[data-mua-dai-mau]')?.textContent?.trim() ?? '',
+          daiSrc: dai?.currentSrc || dai?.src || '',
+        };
+      });
+      kt(
+        `${width}×${height} bấm ô màu đầu trang (${mauThuHai}) → ảnh đầu trang đổi và radio form đổi theo`,
+        sauChonHero.tai0 && sauChonHero.src0 !== mauDauInfo.src0 && sauChonHero.nhanHero === mauThuHai && sauChonHero.radioForm === mauThuHai && sauChonHero.daiMau === mauThuHai,
+        JSON.stringify(sauChonHero)
+      );
+
+      // Bấm "Đặt hàng ngay" → cuộn xuống #dat-hang-ngay, radio đúng màu, không tự focus ô nhập
+      await page.locator('[data-mua-hero-cta]').click();
+      await page.waitForTimeout(450);
+      const sauBamCta = await page.evaluate(() => ({
+        secForm: Math.round(document.getElementById('dat-hang-ngay').getBoundingClientRect().top),
+        header: Math.round(document.querySelector('header').getBoundingClientRect().bottom),
+        radioForm: document.querySelector('[data-lp-form] input[name="mau"]:checked')?.value ?? '',
+        activeTag: document.activeElement?.tagName ?? '',
+        y: Math.round(scrollY),
+      }));
+      kt(
+        `${width}×${height} bấm "Đặt hàng ngay" → #dat-hang-ngay trong màn hình, đúng màu, không tự focus ô nhập`,
+        sauBamCta.secForm >= sauBamCta.header - 10 && sauBamCta.secForm < height / 2 && sauBamCta.radioForm === mauThuHai && !['INPUT', 'SELECT', 'TEXTAREA'].includes(sauBamCta.activeTag),
+        JSON.stringify(sauBamCta)
+      );
+
+      // Đổi màu trong form sang "Đen" → ảnh form đổi và ô màu đầu trang đổi theo
       const docDai = () => page.evaluate(() => {
         const a = document.querySelector('[data-mua-dai-anh]');
-        return { src: a.currentSrc || a.src, tai: a.complete && a.naturalWidth > 0, mau: document.querySelector('[data-mua-dai-mau]').textContent, top: Math.round(a.getBoundingClientRect().top) };
+        const slide0 = document.querySelector('[data-mua-slide="0"] img');
+        return {
+          src: a.currentSrc || a.src,
+          tai: a.complete && a.naturalWidth > 0,
+          mau: document.querySelector('[data-mua-dai-mau]').textContent?.trim(),
+          heroPressed: document.querySelector('[data-mua-hero-mau="Đen"]')?.getAttribute('aria-pressed'),
+          heroNhan: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim(),
+          heroSrc0: slide0?.currentSrc || slide0?.src || '',
+        };
       });
       const dai1 = await docDai();
       await page.locator('[data-lp-form] input[name="mau"][value="Đen"]').check();
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(400);
       const dai2 = await docDai();
       await page.locator('[data-mua-dai-xem]').click();
-      await page.waitForTimeout(1500);
+      await page.waitForTimeout(600);
       const anhDau = await page.evaluate(() => Math.round(document.querySelector('[data-mua-slide="0"]').getBoundingClientRect().top));
       kt(
-        `${width}×${height} dải ảnh ví trên form: có ảnh, đổi theo màu, nút xem chi tiết về đầu trang`,
-        dai1.tai && dai1.top >= luc.header && dai2.tai && dai2.mau === 'Đen' && /-den-1/.test(dai2.src) && dai1.src !== dai2.src && anhDau >= 0 && anhDau < 250,
+        `${width}×${height} đổi màu trong form (Đen) → ảnh form và ô màu đầu trang đồng bộ, nút xem chi tiết về đầu trang`,
+        dai1.tai && dai2.tai && dai2.mau === 'Đen' && /-den-1/.test(dai2.src) && dai2.heroPressed === 'true' && dai2.heroNhan === 'Đen' && /-den-1/.test(dai2.heroSrc0) && anhDau >= 0 && anhDau < 250,
         JSON.stringify({ dai1, dai2, anhDau })
       );
+
+      // Mở link có #dat-hang-ngay → trình duyệt tự tới form
+      await page.goto(new URL(`/mua/${SLUG}?utm_source=hash#dat-hang-ngay`, base).href, { waitUntil: 'load' });
+      await page.waitForTimeout(350);
+      const hashForm = await viTri();
       kt(
-        `${width}×${height} mở trang vào thẳng form, chưa tính InitiateCheckout, kéo lên không bị giật về`,
-        luc.form >= luc.header && luc.form < height / 3 && !pixel.includes('InitiateCheckout') && keo.y < luc.y - 400,
-        JSON.stringify({ luc, keo, pixel })
+        `${width}×${height} mở link #dat-hang-ngay → vào thẳng form`,
+        hashForm.y > 200 && hashForm.secForm >= hashForm.header - 10 && hashForm.secForm < height / 2,
+        JSON.stringify(hashForm)
       );
     }
-    const res = await page.goto(new URL(`/mua/${SLUG}#dau-trang`, base).href, { waitUntil: 'domcontentloaded' });
+    const res = await page.goto(new URL(`/mua/${SLUG}`, base).href, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(350);
 
     const doDac = await page.evaluate(() => {
@@ -484,7 +555,7 @@ try {
         await page.waitForTimeout(250);
         const anFooter = await page.locator('[data-mua-sticky]').getAttribute('data-an');
         kt(
-          '390px thanh dính đáy hiện sau form, ẩn ở đầu trang, form và chân trang',
+          '390px thanh dính đáy hiện khi qua nút đầu trang, ẩn ở đầu trang, form và chân trang',
           anDau === '1' && hienGiua === '0' && anForm === '1' && anFooter === '1',
           `đầu=${anDau}, giữa=${hienGiua}, form=${anForm}, footer=${anFooter}`
         );
