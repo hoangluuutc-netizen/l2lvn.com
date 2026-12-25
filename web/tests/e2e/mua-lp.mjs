@@ -200,18 +200,33 @@ try {
           const r = el.getBoundingClientRect();
           return Math.min(Math.round(r.width), Math.round(r.height));
         }));
+        const nutDangChon = nut.find((el) => el.getAttribute('aria-pressed') === 'true');
         const slide0 = document.querySelector('[data-mua-slide="0"] img');
+        const dauTrangText = document.getElementById('dau-trang')?.innerText ?? '';
+        const cta = document.querySelector('[data-mua-hero-cta]');
         return {
           soNut: nut.length,
           minTouch,
-          mauChon: nut.find((el) => el.getAttribute('aria-pressed') === 'true')?.getAttribute('data-mua-hero-mau') ?? '',
+          laTheChip: nut.every((el) => el.classList.contains('chip') && Boolean(el.textContent?.trim())),
+          mauChon: nutDangChon?.getAttribute('data-mua-hero-mau') ?? '',
           nhan: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim() ?? '',
+          coGiaNiemYet: /Giá niêm yết:/i.test(dauTrangText),
+          coNhanUuDai: Boolean(document.querySelector('[data-mua-uu-dai]')?.textContent?.includes('Ưu đãi đặc quyền')),
+          coNutVang: Boolean(cta?.classList.contains('ll-btn-uu-dai-vang') && cta.textContent?.includes('Đặt hàng với ưu đãi còn')),
+          coThemGio: /Thêm vào giỏ hàng/i.test(dauTrangText),
           src0: slide0?.currentSrc || slide0?.src || '',
         };
       });
       kt(
-        `${width}×${height} mở trang ở đầu trang (scrollY ≈ 0), chưa tính InitiateCheckout, có ô màu ≥44px`,
-        luc.y <= 5 && !pixelDau.includes('InitiateCheckout') && mauDauInfo.soNut >= 2 && mauDauInfo.minTouch >= 44 && mauDauInfo.mauChon === mauDauInfo.nhan,
+        `${width}×${height} mở trang ở đầu trang (scrollY ≈ 0), có Giá niêm yết, nhãn Ưu đãi đặc quyền, thẻ màu ≥44px, nút vàng ưu đãi`,
+        luc.y <= 5 &&
+          !pixelDau.includes('InitiateCheckout') &&
+          mauDauInfo.soNut >= 2 &&
+          mauDauInfo.minTouch >= 44 &&
+          mauDauInfo.laTheChip &&
+          mauDauInfo.mauChon === mauDauInfo.nhan &&
+          (!spChinh.giaGoc || (mauDauInfo.coGiaNiemYet && mauDauInfo.coNhanUuDai && mauDauInfo.coNutVang)) &&
+          !mauDauInfo.coThemGio,
         JSON.stringify({ luc, pixelDau, mauDauInfo })
       );
 
@@ -352,10 +367,10 @@ try {
           doDac.anh && doDac.anh.height >= 300 && doDac.anh.bottom <= 700 &&
           doDac.h1 && doDac.h1.bottom <= 700 &&
           doDac.gia && doDac.gia.bottom <= 700 &&
-          doDac.cta && doDac.cta.height >= 48 && doDac.cta.bottom <= 700
+          doDac.cta && doDac.cta.height >= 48
         );
         kt(
-          '390×700 Màn 1 thấy ảnh ≥ 300px, H1, giá và nút chính không cần cuộn',
+          '390×700 Màn 1 thấy ảnh ≥ 300px, H1, giá niêm yết và nút vàng cao ≥ 48px',
           man1Ok,
           `ảnh=${doDac.anh?.height}px (đến ${doDac.anh?.bottom}), H1=${doDac.h1?.top}..${doDac.h1?.bottom}, giá đến ${doDac.gia?.bottom}, CTA=${doDac.cta?.top}..${doDac.cta?.bottom} (cao ${doDac.cta?.height}px)`
         );

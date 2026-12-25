@@ -60,10 +60,9 @@ const laAnhVuong = (duongDan?: string) => {
   return Boolean(m.width && m.height && m.width === m.height);
 };
 
-const tietKiem = sp.giaGoc && sp.giaGoc > sp.giaBan ? sp.giaGoc - sp.giaBan : 0;
-const tieuDeHero = lp.tieuDeMua ?? sp.ten;
-const nhanTinhNang = lp.nhanTinhNangMua ?? ['12 × 10 cm', '1 ngăn tiền + 2 khe thẻ', 'Nhận khắc tên'];
-const kichThuocNgan = nhanTinhNang[0] ?? '';
+const coUuDai = Boolean(sp.giaGoc && sp.giaGoc > sp.giaBan);
+const mucGiam = coUuDai ? sp.giaGoc! - sp.giaBan : 0;
+const moTaCanhGia = (sp.moTaNgan ?? '').trim();
 const danhSachFaq = lp.faqMua ?? lp.faq;
 const danhGia = (lp.danhGia ?? []).filter((d) => d.ten.trim() && d.noiDung.trim());
 const ngayGiao = tinhNgayGiaoDuKien();
@@ -179,7 +178,7 @@ const lpConfig = {
                       <img
                         src={src}
                         {...meta}
-                        alt={`${tieuDeHero} — ${sp.ten}`}
+                        alt={`${sp.ten} (${mauMacDinh})`}
                         loading="eager"
                         fetchpriority="high"
                         decoding="async"
@@ -276,47 +275,40 @@ const lpConfig = {
           )}
         </div>
 
-        <!-- Cột thông tin chính (Màn 1) -->
+        <!-- Cột thông tin chính (theo mẫu trang sản phẩm) -->
         <div class="min-w-0 md:pt-1">
-          <p class="hidden text-xs font-semibold uppercase tracking-[0.14em] text-dasang md:block">
-            {lp.nhanTren}
-          </p>
-          <h1
-            data-mua-h1
-            class="font-serif text-[26px] font-semibold leading-[1.12] tracking-[0.005em] text-than sm:text-[34px] md:mt-2 md:text-[42px]"
-          >
-            {tieuDeHero}
-          </h1>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold hoa text-dasang">
+            <span>{sp.danhMuc.ten}</span>
+            <span class="text-than/35">·</span>
+            <span>Mã {sp.sku}</span>
+          </div>
 
-          <!-- Giá bán + giá gạch + tiết kiệm từ products.csv -->
-          <div class="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 md:mt-4 md:border-y md:border-[#D4CEC3] md:py-3.5">
-            <b data-mua-gia class="font-sans text-[24px] font-bold leading-none tracking-tight text-than sm:text-3xl">
-              {giaVN(sp.giaBan)}
-            </b>
-            {sp.giaGoc && sp.giaGoc > sp.giaBan && (
-              <s class="text-sm text-than/60 sm:text-[15px]">{giaVN(sp.giaGoc)}</s>
-            )}
-            {tietKiem > 0 && (
-              <span class="border border-trang/60 bg-[#FAF6EC] px-2 py-0.5 text-xs font-semibold text-dasang">
-                Tiết kiệm {giaVN(tietKiem)}
-              </span>
+          <h1 data-mua-h1 class="tieu-de mt-2">{sp.ten}</h1>
+
+          <div class="mt-3 flex flex-wrap items-baseline gap-2.5 md:mt-4">
+            {coUuDai ? (
+              <>
+                <span class="text-xs font-semibold uppercase tracking-[0.08em] text-than/70">Giá niêm yết:</span>
+                <p data-mua-gia class="text-2xl font-bold text-than md:text-3xl">{giaVN(sp.giaGoc!)}</p>
+                <span
+                  data-mua-uu-dai
+                  class="rounded-[2px] border border-[#DFAA37] bg-[#6E1016] px-2.5 py-0.5 text-xs font-bold text-[#FFE484]"
+                >
+                  ✦ Ưu đãi đặc quyền -{giaVN(mucGiam)}
+                </span>
+              </>
+            ) : (
+              <p data-mua-gia class="text-2xl font-bold text-than md:text-3xl">{giaVN(sp.giaBan)}</p>
             )}
           </div>
 
-          <!-- 1 dòng kích thước ngắn gọn -->
-          {kichThuocNgan && (
-            <p class="mt-1.5 text-[13px] font-medium text-than/80 md:mt-3 md:text-sm">
-              Kích thước: {kichThuocNgan}
-            </p>
-          )}
-
-          <!-- Chọn màu ở đầu trang (đồng bộ 2 chiều với form đặt hàng) -->
+          <!-- Chọn màu ở đầu trang dạng thẻ chữ nhật (đồng bộ 2 chiều với form đặt hàng) -->
           {bienTheMau.length > 0 && (
-            <div data-mua-hero-mau-khung class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 md:mt-3">
-              <p class="text-[13px] font-medium text-than/80 md:text-sm">
-                Màu: <strong data-mua-hero-mau-ten class="font-semibold text-than">{mauMacDinh}</strong>
+            <div data-mua-hero-mau-khung class="mt-4">
+              <p class="flex flex-wrap items-center gap-2 text-xs font-semibold text-than">
+                <span>Màu: <strong data-mua-hero-mau-ten class="font-semibold text-than">{mauMacDinh}</strong></span>
               </p>
-              <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Chọn màu sản phẩm">
+              <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Chọn màu sản phẩm">
                 {bienTheMau.map((bt) => {
                   const dangChon = bt.mau.toLowerCase() === mauMacDinh.toLowerCase();
                   const hetMau = bt.tonKho <= 0;
@@ -328,25 +320,15 @@ const lpConfig = {
                       aria-pressed={dangChon ? 'true' : 'false'}
                       disabled={hetMau || undefined}
                       class:list={[
-                        'group inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-than',
-                        hetMau ? 'cursor-not-allowed gap-1.5 px-2 opacity-45' : 'cursor-pointer',
+                        'chip gap-2',
+                        hetMau ? 'cursor-not-allowed opacity-65 line-through decoration-than/50' : 'cursor-pointer',
                       ]}
                     >
-                      <span
-                        data-mua-hero-mau-vong
-                        class:list={[
-                          'grid h-8 w-8 place-items-center rounded-full border-2 p-0.5 transition',
-                          dangChon ? 'border-than' : 'border-transparent group-hover:border-than/45',
-                        ]}
-                      >
-                        <span
-                          class="block h-full w-full rounded-full border border-than/25"
-                          style={`background:${bt.maMau}`}
-                        />
-                      </span>
-                      {hetMau && (
-                        <span class="text-[11px] font-semibold text-than/80">Tạm hết</span>
-                      )}
+                      <i
+                        class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/65 shadow-[0_0_0_1px_rgba(21,20,18,0.28)]"
+                        style={`background:${bt.maMau}`}
+                      ></i>
+                      <span>{bt.mau}</span>
                     </button>
                   );
                 })}
@@ -354,19 +336,48 @@ const lpConfig = {
             </div>
           )}
 
+          {moTaCanhGia && (
+            <p data-mo-ta-canh-gia class="mt-3 text-sm leading-relaxed text-than/80 md:mt-4 md:text-base">
+              {moTaCanhGia}
+            </p>
+          )}
+
+          <!-- Tóm tắt 2 cột Chất liệu & Bảo hành như trang SP -->
+          <div class="mt-4 grid grid-cols-2 gap-2.5 border-y border-than/15 py-3.5 text-xs md:mt-5 md:py-4">
+            <div>
+              <span class="block text-xs font-semibold hoa text-dasang">Chất liệu</span>
+              <strong class="mt-0.5 block font-semibold text-than">Da bò cao cấp</strong>
+            </div>
+            <div>
+              <span class="block text-xs font-semibold hoa text-dasang">Bảo hành</span>
+              <strong class="mt-0.5 block font-semibold text-than">12 tháng đồ da</strong>
+            </div>
+          </div>
+
           <!-- Nút hành động chính -->
           {CO_DAT_HANG ? (
-            <div class="mt-2 md:mt-5">
-              <a
-                href="#dat-hang-ngay"
-                data-mua-hero-cta
-                class="nut-chinh w-full text-center"
-              >
-                Đặt hàng ngay
-              </a>
+            <div class="mt-4 md:mt-6">
+              {coUuDai ? (
+                <a
+                  href="#dat-hang-ngay"
+                  data-mua-hero-cta
+                  class="ll-btn-uu-dai-vang flex min-h-12 w-full cursor-pointer items-center justify-center gap-1.5 px-5 py-3 text-center text-sm font-bold"
+                >
+                  <span>Đặt hàng với ưu đãi còn</span>
+                  <strong class="text-base font-extrabold text-[#6E0E14]">{giaVN(sp.giaBan)} →</strong>
+                </a>
+              ) : (
+                <a
+                  href="#dat-hang-ngay"
+                  data-mua-hero-cta
+                  class="nut-chinh w-full text-center"
+                >
+                  Đặt hàng ngay
+                </a>
+              )}
             </div>
           ) : (
-            <div class="mt-2 grid grid-cols-2 gap-2.5 md:mt-5" data-mua-hero-lien-he>
+            <div class="mt-4 grid grid-cols-2 gap-2.5 md:mt-6" data-mua-hero-lien-he>
               <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh px-3 text-center">
                 Nhắn Zalo
               </a>
@@ -379,7 +390,7 @@ const lpConfig = {
           <!-- Ngày nhận dự kiến tính theo hôm nay -->
           <p
             data-mua-ngay-giao
-            class="mt-2 text-[13px] leading-snug text-than/80 md:mt-3 md:text-sm"
+            class="mt-2.5 text-[13px] leading-snug text-than/80 md:mt-3 md:text-sm"
           >
             <strong class="font-semibold text-than">Dự kiến nhận:</strong>{' '}
             <span data-mua-ngay-giao-text>{ngayGiao.tomTat}</span>
@@ -994,11 +1005,6 @@ const lpConfig = {
     dsNutMauHero.forEach((btn) => {
       const active = btn.dataset.muaHeroMau === mau;
       btn.setAttribute('aria-pressed', String(active));
-      const vong = btn.querySelector<HTMLElement>('[data-mua-hero-mau-vong]');
-      if (vong) {
-        vong.classList.toggle('border-than', active);
-        vong.classList.toggle('border-transparent', !active);
-      }
     });
     doiMauAnhHero(mau);
     doiMauAnhForm(mau);
