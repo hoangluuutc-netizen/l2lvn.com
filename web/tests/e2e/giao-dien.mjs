@@ -176,9 +176,16 @@ try {
         );
       }
 
-      await page.goto(new URL('/mua/vi-da-nguyen-mieng', base).href, { waitUntil: 'domcontentloaded' });
-      await page.locator('[data-lp-form]').waitFor();
-      await page.evaluate(() => document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
+      await page.goto(new URL('/mua/vi-da-nguyen-mieng', base).href, { waitUntil: 'load' });
+      if (width < 768) {
+        await page.locator('[data-mua-hero-cta]').waitFor({ state: 'visible' });
+        await page.locator('[data-mua-hero-cta]').click();
+        await page.locator('#dat-hang-ngay[role="dialog"]').waitFor({ state: 'visible', timeout: 5000 });
+      }
+      await page.locator('[data-lp-form]').waitFor({ state: 'visible' });
+      if (width >= 768) {
+        await page.evaluate(() => document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
+      }
       const lpConsentDefaultChecked = await page.locator('[data-lp-form] input[name="dongY"]').isChecked();
       await page.locator('input[name="hoTen"]').fill('Khách kiểm thử');
       await page.locator('input[name="sdt"]').fill('0353458838');

@@ -46,3 +46,11 @@
 
 - Không đụng `web/src/data/giao-dien.json`, giá/dữ liệu sản phẩm, payload gửi đơn, `/san-pham/*`, `/dat-hang`, `package.json`, nhật ký hay hiện trạng.
 - Đề nghị Claude chạy trọn kịch bản nghiệm thu: `mua-lp.mjs` ×3 landing, `bien-the-mau.mjs`, `ma-giam-gia.mjs`, `giao-dien.mjs`, `san-pham-di-dong.mjs`, kiểm ảnh `390×700`, `360×640` và `1440px`.
+
+## Vòng 2 (25/12/2026)
+
+- **Nguyên nhân:** Ở bề rộng `< 768px`, form landing `[data-lp-form]` nằm trong khung đặt hàng toàn màn (`#dat-hang-ngay`) vốn ẩn cho tới khi bấm nút CTA, nên `web/tests/e2e/giao-dien.mjs` bị hết thời gian 30s tại `page.locator('[data-lp-form]').waitFor()`. Không có lỗi ở mã giao diện.
+- **Đã sửa:** `web/tests/e2e/giao-dien.mjs` — ở bề rộng `< 768px`, chờ trang tải xong (`waitUntil: 'load'`), bấm `[data-mua-hero-cta]` và chờ `#dat-hang-ngay[role="dialog"]` + `[data-lp-form]` hiện trước khi kiểm tra đầy đủ các khẳng định cũ (đồng ý tích sẵn, nạp tỉnh/xã, bỏ tích đồng ý bị chặn và hiện lỗi, bẫy bot `website` ẩn/không tab được, gửi đơn giả lập thành công về `/cam-on` với `website === ''`). Bề rộng `1280px` và mã giao diện giữ nguyên.
+- **Kiểm tra:**
+  - `node web/tests/e2e/giao-dien.mjs` → **Đạt 23/23** (exit 0).
+  - `npm.cmd --prefix web test` → **Đạt 196/196** (`0 fail`, `0 skipped`, exit 0).
