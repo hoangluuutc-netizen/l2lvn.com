@@ -14,6 +14,8 @@ interface Props {
   anGoiChonNhanh?: boolean;
   chiaHaiCotMayTinh?: boolean;
   ngayGiaoTomTat?: string;
+  anhDaiSrc?: string;
+  anhDaiVuong?: boolean;
 }
 
 const {
@@ -22,6 +24,8 @@ const {
   anGoiChonNhanh = false,
   chiaHaiCotMayTinh = false,
   ngayGiaoTomTat = '',
+  anhDaiSrc = '',
+  anhDaiVuong = false,
 } = Astro.props;
 
 const nhanTuyChon = sp.khacTen
@@ -34,17 +38,70 @@ const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.m
     data-lp-form
     novalidate
     class:list={[
-      'min-w-0 max-w-full border-2 border-than bg-white',
+      'lp-form-khung min-w-0 max-w-full border-2 border-than bg-white',
       chiaHaiCotMayTinh ? 'p-3 sm:p-4 lg:px-5 lg:py-4' : 'p-3.5 sm:p-5',
     ]}
   >
     <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-    <div class="flex items-baseline justify-between gap-2 border-b border-[#D4CEC3] pb-1.5 sm:pb-2.5">
-      <h3 data-lp-tieu-de class="font-sans text-[18px] font-semibold leading-tight text-than sm:text-[20px]">
+    <div class="lp-sheet-dau flex items-center justify-between gap-2 border-b border-[#D4CEC3] pb-1.5 sm:pb-2.5 md:items-baseline">
+      <h3 id="lp-sheet-tieu-de" data-lp-tieu-de class="font-sans text-[17px] font-semibold leading-tight text-than md:text-[20px]">
         Thông tin nhận hàng
       </h3>
-      <p class="shrink-0 text-xs font-semibold text-dasang">Nhanh 30 giây</p>
+      <p class="hidden shrink-0 text-xs font-semibold text-dasang md:block">Nhanh 30 giây</p>
+      <button
+        type="button"
+        data-mua-sheet-dong
+        aria-label="Đóng khung đặt hàng"
+        class="grid h-11 w-11 shrink-0 place-items-center text-xl leading-none text-than transition hover:bg-kem md:hidden"
+      >
+        ✕
+      </button>
     </div>
+
+    <div class="lp-sheet-than">
+      {anhDaiSrc && (
+        <div data-sheet-tom-tat class="mb-1.5 flex items-center gap-2 border border-[#D4CEC3] bg-[#F8F6F1] px-2 py-1 md:hidden">
+          <img
+            data-sheet-tom-tat-anh
+            src={anhDaiSrc}
+            width="38"
+            height="38"
+            alt={`${sp.ten} màu ${mauMacDinh}`}
+            decoding="async"
+            class:list={[
+              'h-[38px] w-[38px] shrink-0 border border-[#D4CEC3]',
+              anhDaiVuong ? 'bg-white object-contain' : 'object-cover object-[50%_58%]',
+            ]}
+          />
+          <div class="min-w-0 flex-1">
+            <p data-sheet-tom-tat-ten class="truncate text-[13px] font-semibold leading-tight text-than">{sp.ten}</p>
+            <p class="mt-0.5 flex items-baseline gap-1.5 text-xs leading-tight text-than/80">
+              <span data-sheet-tom-tat-mau class="truncate">{mauMacDinh}</span>
+              <span>·</span>
+              <b data-sheet-tom-tat-gia class="shrink-0 font-bold text-[#6E0E14]">{giaVN(sp.giaBan)}</b>
+            </p>
+          </div>
+          <div class="flex shrink-0 items-center gap-0.5">
+            <button
+              type="button"
+              data-sheet-sl-giam
+              aria-label="Giảm số lượng"
+              class="grid h-9 w-8 place-items-center border border-than/30 bg-white text-sm font-bold text-than"
+            >
+              −
+            </button>
+            <span data-sheet-sl-hien class="grid h-9 w-7 place-items-center border border-than/30 bg-white text-sm font-bold tabular-nums text-than">1</span>
+            <button
+              type="button"
+              data-sheet-sl-tang
+              aria-label="Tăng số lượng"
+              class="grid h-9 w-8 place-items-center border border-than/30 bg-white text-sm font-bold text-than"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      )}
 
     <!-- Khối chọn gói ưu đãi (ẩn ở /mua/ nhưng giữ DOM để đồng bộ 2 chiều với khối chọn gói phía trên) -->
     <div class:list={[anGoiChonNhanh ? 'hidden' : 'mt-2.5']}>
@@ -83,14 +140,14 @@ const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.m
 
     <div
       class:list={[
-        'mt-2 grid gap-2 sm:mt-2.5 sm:gap-3',
+        'lp-sheet-luoi mt-1.5 grid gap-1.5 md:mt-2.5 md:gap-3',
         chiaHaiCotMayTinh && 'lg:mt-2.5 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-5',
       ]}
     >
       <!-- Cột 1: Địa chỉ nhận hàng & yêu cầu tùy chọn -->
-      <div class="min-w-0 space-y-2 sm:space-y-2.5">
+      <div class="lp-sheet-cot-1 min-w-0 space-y-1.5 md:space-y-2.5">
         <!-- Họ tên + Số điện thoại cùng 1 hàng cả trên điện thoại -->
-        <div class="grid grid-cols-2 gap-2">
+        <div class="lp-s-ord-1 grid grid-cols-2 gap-2">
           <div class="min-w-0">
             <label for={`lp-ho-ten-${lp.slug}`} class="block text-xs font-semibold leading-tight text-than">Họ tên *</label>
             <input
@@ -119,7 +176,7 @@ const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.m
         </div>
 
         <!-- Tỉnh/Thành + Phường/Xã cùng 1 hàng -->
-        <div class="grid grid-cols-2 gap-2">
+        <div class="lp-s-ord-2 grid grid-cols-2 gap-2">
           <div class="min-w-0">
             <label for={`lp-tinh-${lp.slug}`} class="block text-xs font-semibold leading-tight text-than">Tỉnh / Thành *</label>
             <select id={`lp-tinh-${lp.slug}`} name="tinh" disabled class="o-nhap-gon mt-0.5">
@@ -143,7 +200,7 @@ const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.m
         </div>
 
         <!-- Địa chỉ 1 hàng -->
-        <div class="min-w-0">
+        <div class="lp-s-ord-3 min-w-0">
           <label for={`lp-dia-chi-${lp.slug}`} class="block text-xs font-semibold leading-tight text-than">Địa chỉ nhận hàng *</label>
           <input
             id={`lp-dia-chi-${lp.slug}`}
@@ -157,8 +214,8 @@ const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.m
         </div>
 
         <!-- Mục tùy chọn gom vào 1 <details> mặc định đóng; tự mở khi đã có giá trị -->
-        <details data-lp-tuy-chon class="group border border-dashed border-than/35 bg-[#F8F6F1]">
-          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-semibold leading-snug text-than [&::-webkit-details-marker]:hidden sm:px-3">
+        <details data-lp-tuy-chon class="lp-s-ord-9 group border border-dashed border-than/35 bg-[#F8F6F1]">
+          <summary class="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1 text-xs font-semibold leading-snug text-than [&::-webkit-details-marker]:hidden md:min-h-11 md:py-1.5 sm:px-3">
             <span>{nhanTuyChon}</span>
             <span class="shrink-0 text-base leading-none text-dasang transition group-open:rotate-45" aria-hidden="true">+</span>
           </summary>
@@ -207,23 +264,23 @@ const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.m
       <!-- Cột 2 (máy tính): Màu/Số lượng + Thanh toán + Tóm tắt đơn + Đồng ý + Nút Đặt hàng -->
       <div
         class:list={[
-          'min-w-0 space-y-2 sm:space-y-2',
+          'lp-sheet-cot-2 min-w-0 space-y-1.5 md:space-y-2',
           chiaHaiCotMayTinh && 'lg:border lg:border-[#D4CEC3] lg:bg-[#FAF6EC]/70 lg:p-3',
         ]}
       >
         <!-- Màu & số lượng gọn 1 hàng -->
-        <div class="flex flex-wrap items-center justify-between gap-2 border border-[#D4CEC3] bg-[#F8F6F1] px-2.5 py-0.5 text-xs sm:text-sm lg:bg-white">
-          <div class="flex flex-wrap items-center gap-2">
+        <div class="lp-s-ord-4 flex flex-wrap items-center justify-between gap-2 border border-[#D4CEC3] bg-[#F8F6F1] px-2.5 py-0.5 text-xs sm:text-sm lg:bg-white">
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 md:gap-2">
             <span class="font-semibold text-than/75">Màu:</span>
             {sp.mau.map((m) => (
-              <label class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-semibold text-than">
+              <label class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 font-semibold text-than md:min-h-11">
                 <input type="radio" name="mau" value={m} checked={m.toLowerCase() === mauMacDinh.toLowerCase()} class="accent-than" />
                 <i class="h-3 w-3 border border-than/30" style={`background:${maMau(m)}`}></i>
                 <span>{m}</span>
               </label>
             ))}
           </div>
-          <div class="flex items-center gap-1">
+          <div class="hidden items-center gap-1 md:flex">
             <span class="mr-0.5 font-semibold text-than/75">SL:</span>
             <button
               type="button"
@@ -254,20 +311,20 @@ const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.m
         </div>
 
         <!-- Thanh toán COD / Chuyển khoản: 2 ô nhỏ cùng hàng -->
-        <div class="grid grid-cols-2 gap-2 text-xs sm:text-[13px]">
-          <label class="flex min-h-11 cursor-pointer items-center gap-1.5 border border-[#D4CEC3] bg-white px-2.5 font-semibold text-than transition has-[:checked]:border-than has-[:checked]:bg-[#F8F6F1]">
+        <div class="lp-s-ord-5 grid grid-cols-2 gap-2 text-xs sm:text-[13px]">
+          <label class="flex min-h-9 cursor-pointer items-center gap-1.5 border border-[#D4CEC3] bg-white px-2 font-semibold text-than transition has-[:checked]:border-than has-[:checked]:bg-[#F8F6F1] md:min-h-11 md:px-2.5">
             <input type="radio" name="thanhToan" value="COD" checked class="shrink-0 accent-than" />
             <span class="leading-tight">COD (Kiểm hàng)</span>
           </label>
-          <label class="flex min-h-11 cursor-pointer items-center gap-1.5 border border-[#D4CEC3] bg-white px-2.5 font-semibold text-than transition has-[:checked]:border-than has-[:checked]:bg-[#F8F6F1]">
+          <label class="flex min-h-9 cursor-pointer items-center gap-1.5 border border-[#D4CEC3] bg-white px-2 font-semibold text-than transition has-[:checked]:border-than has-[:checked]:bg-[#F8F6F1] md:min-h-11 md:px-2.5">
             <input type="radio" name="thanhToan" value="CK" class="shrink-0 accent-than" />
             <span class="leading-tight">Chuyển khoản QR</span>
           </label>
         </div>
 
         <!-- Tóm tắt tiền -->
-        <div class="border border-[#D4CEC3] bg-[#FAF6EC] px-2.5 py-1.5 lg:bg-white lg:p-2.5">
-          <ul data-lp-tom-tat-dong class="mb-1.5 space-y-0.5 border-b border-[#D4CEC3]/70 pb-1.5 text-xs text-than/90">
+        <div class="lp-s-ord-6 border border-[#D4CEC3] bg-[#FAF6EC] px-2.5 py-1.5 lg:bg-white lg:p-2.5">
+          <ul data-lp-tom-tat-dong class="mb-1 hidden space-y-0.5 border-b border-[#D4CEC3]/70 pb-1 text-xs text-than/90 md:mb-1.5 md:block md:pb-1.5">
             <li class="flex items-baseline justify-between gap-2">
               <span class="flex min-w-0 items-baseline gap-1">
                 <span class="truncate">{sp.ten}{mauMacDinh ? ` · ${mauMacDinh}` : ''}</span>
@@ -304,8 +361,8 @@ const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.m
         </div>
 
         <!-- Ô đồng ý tích sẵn (khách vẫn bỏ tích được) -->
-        <div>
-          <label class="flex cursor-pointer items-start gap-2 text-xs leading-snug text-than/80">
+        <div class="lp-s-ord-7">
+          <label class="flex cursor-pointer items-start gap-1.5 text-[11px] leading-tight text-than/80 md:gap-2 md:text-xs md:leading-snug">
             <input type="checkbox" name="dongY" checked class="mt-0.5 h-4 w-4 shrink-0 accent-than" />
             <span>
               Bấm Đặt hàng là quý khách đồng ý với <a href="/chinh-sach/quyen-nghia-vu" target="_blank" rel="noopener" class="font-semibold underline">Điều khoản</a> và <a href="/chinh-sach/bao-mat" target="_blank" rel="noopener" class="font-semibold underline">Chính sách bảo mật</a> của L&amp;L.
@@ -314,27 +371,35 @@ const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.m
           <p data-loi="dongY" class="mt-1 hidden text-xs text-red-700"></p>
         </div>
 
-        <p data-loi-chung class="hidden border border-red-300 bg-red-50 p-2.5 text-xs text-red-800"></p>
+        <p data-loi-chung class="lp-s-ord-8 hidden border border-red-300 bg-red-50 p-2.5 text-xs text-red-800"></p>
 
-        <details open>
-          <summary class="min-h-0 cursor-pointer py-0 text-[11px] font-semibold leading-none text-than">Mã quà tặng chào đón SP mới (LL838 — giảm 5%)</summary>
-          <div class="mt-1 flex gap-2">
-            <input data-lp-ma-giam-gia autocomplete="off" class="o-nhap-gon min-w-0 flex-1 uppercase" placeholder="Nhập mã LL838" aria-label="Mã giảm giá" />
-            <button type="button" data-lp-ap-ma class="nut-phu min-h-11 px-3">Áp dụng</button>
-            <button type="button" data-lp-bo-ma class="nut-phu hidden min-h-11 px-3">Bỏ</button>
+        <details data-lp-ma-box open class="lp-s-ord-10 group border border-dashed border-than/35 bg-[#F8F6F1] md:border-0 md:bg-transparent">
+          <summary class="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1 text-xs font-semibold leading-snug text-than [&::-webkit-details-marker]:hidden md:block md:min-h-0 md:px-0 md:py-0 md:text-[11px] md:leading-none">
+            <span>Mã quà tặng chào đón SP mới (LL838 — giảm 5%)</span>
+            <span class="shrink-0 text-base leading-none text-dasang transition group-open:rotate-45 md:hidden" aria-hidden="true">+</span>
+          </summary>
+          <div class="border-t border-[#D4CEC3] bg-white p-2 md:mt-1 md:border-0 md:bg-transparent md:p-0">
+            <div class="flex gap-2">
+              <input data-lp-ma-giam-gia autocomplete="off" class="o-nhap-gon min-w-0 flex-1 uppercase" placeholder="Nhập mã LL838" aria-label="Mã giảm giá" />
+              <button type="button" data-lp-ap-ma class="nut-phu min-h-11 px-3">Áp dụng</button>
+              <button type="button" data-lp-bo-ma class="nut-phu hidden min-h-11 px-3">Bỏ</button>
+            </div>
+            <p data-lp-trang-thai-ma class="mt-1 text-xs font-semibold text-dasang" aria-live="polite"></p>
+            <p data-lp-loi-ma class="mt-1 hidden text-xs text-red-700" role="alert"></p>
           </div>
-          <p data-lp-trang-thai-ma class="mt-1 text-xs font-semibold text-dasang" aria-live="polite"></p>
-          <p data-lp-loi-ma class="mt-1 hidden text-xs text-red-700" role="alert"></p>
         </details>
-
-        <button type="submit" data-lp-nut-dat class="nut-chinh w-full">
-          Đặt hàng · {giaVN(sp.giaBan)}
-        </button>
-
-        <p data-lp-thanh-toan-copy class="text-center text-xs leading-snug text-than/70">
-          L&amp;L gọi/nhắn Zalo xác nhận đơn ({SHOP.gioLamViec}). COD có khắc tên cần thanh toán cọc qua QR.
-        </p>
       </div>
+    </div>
+    </div>
+
+    <div class="lp-sheet-chan mt-2 md:mt-2.5">
+      <button type="submit" data-lp-nut-dat class="nut-chinh w-full">
+        Đặt hàng · {giaVN(sp.giaBan)}
+      </button>
+
+      <p data-lp-thanh-toan-copy class="mt-2 hidden text-center text-xs leading-snug text-than/70 md:block">
+        L&amp;L gọi/nhắn Zalo xác nhận đơn ({SHOP.gioLamViec}). COD có khắc tên cần thanh toán cọc qua QR.
+      </p>
     </div>
   </form>
 ) : (

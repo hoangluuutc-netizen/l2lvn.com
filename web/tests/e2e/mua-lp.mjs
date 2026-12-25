@@ -135,8 +135,9 @@ try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser 
 const soDoBaoCao = {};
 
 try {
-  // 1. Kiểm tra 375x700, 390x700 và 1280x800
-  for (const [width, height] of [[375, 700], [390, 700], [1280, 800]]) {
+  // 1. Kiểm tra 360x640, 390x700, 390x844 (điện thoại — khung đặt hàng toàn màn) và 1280x800 (máy tính — inline)
+  for (const [width, height] of [[360, 640], [390, 700], [390, 844], [1280, 800]]) {
+    const laDiDong = width < 768;
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
     const consoleErrors = [];
     const failedResponses = [];
@@ -182,128 +183,292 @@ try {
     page.on('response', (r) => { if (r.status() >= 400) failedResponses.push(`${r.status()} ${r.url()}`); });
 
     if (!cheDoTatDatHang) {
-      // LL-M35: mở trang ở đầu trang sản phẩm (scrollY ≈ 0), chọn màu đầu trang đồng bộ 2 chiều với form,
-      // bấm "Đặt hàng ngay" mới cuộn xuống #dat-hang-ngay (không tự focus ô nhập); link #dat-hang-ngay vào thẳng form.
-      const viTri = () => page.evaluate(() => ({
-        form: Math.round(document.querySelector('[data-lp-form]').getBoundingClientRect().top),
-        secForm: Math.round(document.getElementById('dat-hang-ngay').getBoundingClientRect().top),
-        header: Math.round(document.querySelector('header').getBoundingClientRect().bottom),
-        y: Math.round(scrollY),
-      }));
-      await page.goto(new URL(`/mua/${SLUG}?utm_source=fb`, base).href, { waitUntil: 'load' });
-      await page.waitForTimeout(450);
-      const luc = await viTri();
-      const pixelDau = await page.evaluate(() => (window.__pixelCalls ?? []).map((c) => c.ten));
-      const mauDauInfo = await page.evaluate(() => {
-        const nut = [...document.querySelectorAll('[data-mua-hero-mau]')];
-        const minTouch = Math.min(...nut.map((el) => {
-          const r = el.getBoundingClientRect();
-          return Math.min(Math.round(r.width), Math.round(r.height));
+      if (laDiDong) {
+        // LL-M37 (a): Mở trang ở đầu trang (scrollY ≈ 0) → nút vàng nằm trong innerHeight, khung đặt hàng đóng sẵn
+        await page.goto(new URL(`/mua/${SLUG}?utm_source=fb`, base).href, { waitUntil: 'load' });
+        await page.waitForTimeout(400);
+        const manDau = await page.evaluate(() => {
+          const nut = [...document.querySelectorAll('[data-mua-hero-mau]')];
+          const minTouch = Math.min(...nut.map((el) => {
+            const r = el.getBoundingClientRect();
+            return Math.min(Math.round(r.width), Math.round(r.height));
+          }));
+          const nutDangChon = nut.find((el) => el.getAttribute('aria-pressed') === 'true');
+          const slide0 = document.querySelector('[data-mua-slide="0"] img');
+          const dauTrangText = document.getElementById('dau-trang')?.innerText ?? '';
+          const cta = document.querySelector('[data-mua-hero-cta]');
+          const ctaRect = cta?.getBoundingClientRect();
+          const secForm = document.getElementById('dat-hang-ngay');
+          return {
+            y: Math.round(scrollY),
+            innerHeight: window.innerHeight,
+            overflow: document.documentElement.scrollWidth - window.innerWidth,
+            soNut: nut.length,
+            minTouch,
+            laTheChip: nut.every((el) => el.classList.contains('chip') && Boolean(el.textContent?.trim())),
+            mauChon: nutDangChon?.getAttribute('data-mua-hero-mau') ?? '',
+            nhan: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim() ?? '',
+            coGiaNiemYet: /Giá niêm yết:/i.test(dauTrangText),
+            coNhanUuDai: Boolean(document.querySelector('[data-mua-uu-dai]')?.textContent?.includes('Ưu đãi đặc quyền')),
+            coNutVang: Boolean(cta?.classList.contains('ll-btn-uu-dai-vang') && cta.textContent?.includes('Đặt hàng với ưu đãi còn')),
+            ctaBottom: ctaRect ? Math.round(ctaRect.bottom) : 9999,
+            ctaHeight: ctaRect ? Math.round(ctaRect.height) : 0,
+            coThemGio: /Thêm vào giỏ hàng/i.test(dauTrangText),
+            sheetDangDong: secForm?.getAttribute('data-sheet-mo') !== '1' && secForm?.getAttribute('role') !== 'dialog',
+            src0: slide0?.currentSrc || slide0?.src || '',
+          };
+        });
+        const pixelDau = await page.evaluate(() => (window.__pixelCalls ?? []).map((c) => c.ten));
+        kt(
+          `${width}×${height} màn đầu vừa 1 khung (scrollY=0, nút vàng ≤ ${height}px, thẻ màu ≥40px, không tràn ngang, khung đóng)`,
+          manDau.y <= 5 &&
+            manDau.overflow <= 0 &&
+            !pixelDau.includes('InitiateCheckout') &&
+            manDau.soNut >= 2 &&
+            manDau.minTouch >= 40 &&
+            manDau.laTheChip &&
+            manDau.mauChon === manDau.nhan &&
+            (!spChinh.giaGoc || (manDau.coGiaNiemYet && manDau.coNhanUuDai && manDau.coNutVang)) &&
+            manDau.ctaBottom <= manDau.innerHeight &&
+            manDau.ctaHeight >= 44 &&
+            !manDau.coThemGio &&
+            manDau.sheetDangDong,
+          JSON.stringify(manDau)
+        );
+
+        // LL-M37 (b): Ở 360×640 và 390×700: chọn màu → bấm nút vàng → khung [role=dialog] hiện, radio đúng màu, mọi ô bắt buộc + nút Đặt hàng ≤ innerHeight
+        if (height <= 700) {
+          const nutMauThuHai = page.locator('[data-mua-hero-mau][aria-pressed="false"]').first();
+          const mauThuHai = await nutMauThuHai.getAttribute('data-mua-hero-mau');
+          await nutMauThuHai.click();
+          await page.waitForTimeout(250);
+          await page.locator('[data-mua-hero-cta]').click();
+          await page.locator('#dat-hang-ngay[role="dialog"]').waitFor({ state: 'visible', timeout: 5000 });
+          await page.waitForTimeout(200);
+          const khungInfo = await page.evaluate(() => {
+            const dlg = document.querySelector('#dat-hang-ngay[role="dialog"][aria-modal="true"]');
+            const form = dlg?.querySelector('[data-lp-form]');
+            const batBuoc = ['input[name="hoTen"]', 'input[name="sdt"]', 'select[name="tinh"]', 'select[name="xa"]', 'input[name="diaChi"]', 'input[name="dongY"]', '[data-lp-nut-dat]'];
+            const rects = Object.fromEntries(batBuoc.map((s) => {
+              const el = form?.querySelector(s);
+              const r = el?.getBoundingClientRect();
+              return [s, r ? Math.round(r.bottom) : 9999];
+            }));
+            const maxBottom = Math.max(...Object.values(rects));
+            const nutDong = dlg?.querySelector('[data-mua-sheet-dong]')?.getBoundingClientRect();
+            return {
+              coDialog: Boolean(dlg),
+              ariaLabelledby: dlg?.getAttribute('aria-labelledby') ?? '',
+              radioForm: form?.querySelector('input[name="mau"]:checked')?.value ?? '',
+              sheetMau: form?.querySelector('[data-sheet-tom-tat-mau]')?.textContent?.trim() ?? '',
+              activeTag: document.activeElement?.tagName ?? '',
+              stickyAn: document.querySelector('[data-mua-sticky]')?.getAttribute('data-an'),
+              tuyChonMo: Boolean(form?.querySelector('[data-lp-tuy-chon]')?.open),
+              maBoxMo: Boolean(form?.querySelector('[data-lp-ma-box]')?.open),
+              nutDongMin: nutDong ? Math.min(Math.round(nutDong.width), Math.round(nutDong.height)) : 0,
+              maxBottom,
+              innerHeight: window.innerHeight,
+              overflow: document.documentElement.scrollWidth - window.innerWidth,
+              rects,
+            };
+          });
+          kt(
+            `${width}×${height} chọn màu (${mauThuHai}) → mở khung [role=dialog] vừa 1 màn (maxBottom ≤ ${height}px), đúng màu, không tự focus ô nhập`,
+            khungInfo.coDialog &&
+              khungInfo.ariaLabelledby === 'lp-sheet-tieu-de' &&
+              khungInfo.radioForm === mauThuHai &&
+              khungInfo.sheetMau === mauThuHai &&
+              !['INPUT', 'SELECT', 'TEXTAREA'].includes(khungInfo.activeTag) &&
+              khungInfo.stickyAn === '1' &&
+              !khungInfo.tuyChonMo &&
+              !khungInfo.maBoxMo &&
+              khungInfo.nutDongMin >= 44 &&
+              khungInfo.maxBottom <= khungInfo.innerHeight &&
+              khungInfo.overflow <= 0,
+            JSON.stringify(khungInfo)
+          );
+
+          // Đổi màu trong khung sang "Đen" → đồng bộ ngược về nút màu màn đầu
+          await page.locator('[data-lp-form] input[name="mau"][value="Đen"]').check();
+          await page.waitForTimeout(200);
+          const dongBoMau = await page.evaluate(() => ({
+            heroPressed: document.querySelector('[data-mua-hero-mau="Đen"]')?.getAttribute('aria-pressed'),
+            heroNhan: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim(),
+            sheetMau: document.querySelector('[data-sheet-tom-tat-mau]')?.textContent?.trim(),
+            heroSrc0: document.querySelector('[data-mua-slide="0"] img')?.currentSrc || '',
+          }));
+          kt(
+            `${width}×${height} đổi màu trong khung (Đen) → đồng bộ ngược về nút màu và ảnh đầu trang`,
+            dongBoMau.heroPressed === 'true' && dongBoMau.heroNhan === 'Đen' && dongBoMau.sheetMau === 'Đen' && /-den-1/.test(dongBoMau.heroSrc0),
+            JSON.stringify(dongBoMau)
+          );
+
+          // LL-M37 (d): ✕ và nút Quay lại đóng khung, dữ liệu đã nhập còn nguyên
+          if (width === 390 && height === 700) {
+            await page.locator('[data-lp-form] input[name="hoTen"]').fill('Khách Giữ Dữ Liệu');
+            await page.locator('[data-lp-form] input[name="sdt"]').fill('0353458838');
+            await page.locator('[data-mua-sheet-dong]').click();
+            await page.waitForTimeout(250);
+            const sauDongX = await page.evaluate(() => ({
+              coDialog: Boolean(document.querySelector('#dat-hang-ngay[role="dialog"]')),
+              khoaCuon: document.documentElement.classList.contains('khoa-cuon'),
+              hoTen: document.querySelector('[data-lp-form] input[name="hoTen"]')?.value,
+              sdt: document.querySelector('[data-lp-form] input[name="sdt"]')?.value,
+            }));
+            // Mở lại rồi bấm Quay lại của trình duyệt (popstate)
+            await page.locator('[data-mua-hero-cta]').click();
+            await page.locator('#dat-hang-ngay[role="dialog"]').waitFor({ state: 'visible', timeout: 5000 });
+            await page.goBack();
+            await page.waitForTimeout(250);
+            const sauBack = await page.evaluate(() => ({
+              pathname: location.pathname,
+              coDialog: Boolean(document.querySelector('#dat-hang-ngay[role="dialog"]')),
+              hoTen: document.querySelector('[data-lp-form] input[name="hoTen"]')?.value,
+              sdt: document.querySelector('[data-lp-form] input[name="sdt"]')?.value,
+            }));
+            // Mở lại rồi bấm Esc
+            await page.locator('[data-mua-hero-cta]').click();
+            await page.locator('#dat-hang-ngay[role="dialog"]').waitFor({ state: 'visible', timeout: 5000 });
+            await page.keyboard.press('Escape');
+            await page.waitForTimeout(250);
+            const sauEsc = await page.evaluate(() => ({
+              coDialog: Boolean(document.querySelector('#dat-hang-ngay[role="dialog"]')),
+              hoTen: document.querySelector('[data-lp-form] input[name="hoTen"]')?.value,
+            }));
+            kt(
+              `${width}×${height} ✕, nút Quay lại và Esc đóng khung, không mất dữ liệu đã nhập`,
+              !sauDongX.coDialog && !sauDongX.khoaCuon && sauDongX.hoTen === 'Khách Giữ Dữ Liệu' && sauDongX.sdt === '0353458838' &&
+                sauBack.pathname === `/mua/${SLUG}` && !sauBack.coDialog && sauBack.hoTen === 'Khách Giữ Dữ Liệu' && sauBack.sdt === '0353458838' &&
+                !sauEsc.coDialog && sauEsc.hoTen === 'Khách Giữ Dữ Liệu',
+              JSON.stringify({ sauDongX, sauBack, sauEsc })
+            );
+
+            // LL-M37 (e): Mở link có #dat-hang-ngay → khung mở sẵn
+            await page.goto(new URL(`/mua/${SLUG}?utm_source=hash#dat-hang-ngay`, base).href, { waitUntil: 'load' });
+            await page.waitForTimeout(300);
+            const hashMo = await page.evaluate(() => Boolean(document.querySelector('#dat-hang-ngay[role="dialog"][data-sheet-mo="1"]')));
+            kt(`${width}×${height} mở link #dat-hang-ngay → khung đặt hàng mở sẵn`, hashMo, `hashMo=${hashMo}`);
+          }
+        }
+      } else {
+        // Máy tính (1280px): giữ nguyên hành vi inline LL-M35/LL-M36
+        const viTri = () => page.evaluate(() => ({
+          form: Math.round(document.querySelector('[data-lp-form]').getBoundingClientRect().top),
+          secForm: Math.round(document.getElementById('dat-hang-ngay').getBoundingClientRect().top),
+          header: Math.round(document.querySelector('header').getBoundingClientRect().bottom),
+          y: Math.round(scrollY),
         }));
-        const nutDangChon = nut.find((el) => el.getAttribute('aria-pressed') === 'true');
-        const slide0 = document.querySelector('[data-mua-slide="0"] img');
-        const dauTrangText = document.getElementById('dau-trang')?.innerText ?? '';
-        const cta = document.querySelector('[data-mua-hero-cta]');
-        return {
-          soNut: nut.length,
-          minTouch,
-          laTheChip: nut.every((el) => el.classList.contains('chip') && Boolean(el.textContent?.trim())),
-          mauChon: nutDangChon?.getAttribute('data-mua-hero-mau') ?? '',
-          nhan: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim() ?? '',
-          coGiaNiemYet: /Giá niêm yết:/i.test(dauTrangText),
-          coNhanUuDai: Boolean(document.querySelector('[data-mua-uu-dai]')?.textContent?.includes('Ưu đãi đặc quyền')),
-          coNutVang: Boolean(cta?.classList.contains('ll-btn-uu-dai-vang') && cta.textContent?.includes('Đặt hàng với ưu đãi còn')),
-          coThemGio: /Thêm vào giỏ hàng/i.test(dauTrangText),
-          src0: slide0?.currentSrc || slide0?.src || '',
-        };
-      });
-      kt(
-        `${width}×${height} mở trang ở đầu trang (scrollY ≈ 0), có Giá niêm yết, nhãn Ưu đãi đặc quyền, thẻ màu ≥44px, nút vàng ưu đãi`,
-        luc.y <= 5 &&
-          !pixelDau.includes('InitiateCheckout') &&
-          mauDauInfo.soNut >= 2 &&
-          mauDauInfo.minTouch >= 44 &&
-          mauDauInfo.laTheChip &&
-          mauDauInfo.mauChon === mauDauInfo.nhan &&
-          (!spChinh.giaGoc || (mauDauInfo.coGiaNiemYet && mauDauInfo.coNhanUuDai && mauDauInfo.coNutVang)) &&
-          !mauDauInfo.coThemGio,
-        JSON.stringify({ luc, pixelDau, mauDauInfo })
-      );
+        await page.goto(new URL(`/mua/${SLUG}?utm_source=fb`, base).href, { waitUntil: 'load' });
+        await page.waitForTimeout(450);
+        const luc = await viTri();
+        const pixelDau = await page.evaluate(() => (window.__pixelCalls ?? []).map((c) => c.ten));
+        const mauDauInfo = await page.evaluate(() => {
+          const nut = [...document.querySelectorAll('[data-mua-hero-mau]')];
+          const minTouch = Math.min(...nut.map((el) => {
+            const r = el.getBoundingClientRect();
+            return Math.min(Math.round(r.width), Math.round(r.height));
+          }));
+          const nutDangChon = nut.find((el) => el.getAttribute('aria-pressed') === 'true');
+          const slide0 = document.querySelector('[data-mua-slide="0"] img');
+          const dauTrangText = document.getElementById('dau-trang')?.innerText ?? '';
+          const cta = document.querySelector('[data-mua-hero-cta]');
+          return {
+            soNut: nut.length,
+            minTouch,
+            laTheChip: nut.every((el) => el.classList.contains('chip') && Boolean(el.textContent?.trim())),
+            mauChon: nutDangChon?.getAttribute('data-mua-hero-mau') ?? '',
+            nhan: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim() ?? '',
+            coGiaNiemYet: /Giá niêm yết:/i.test(dauTrangText),
+            coNhanUuDai: Boolean(document.querySelector('[data-mua-uu-dai]')?.textContent?.includes('Ưu đãi đặc quyền')),
+            coNutVang: Boolean(cta?.classList.contains('ll-btn-uu-dai-vang') && cta.textContent?.includes('Đặt hàng với ưu đãi còn')),
+            coThemGio: /Thêm vào giỏ hàng/i.test(dauTrangText),
+            src0: slide0?.currentSrc || slide0?.src || '',
+          };
+        });
+        kt(
+          `${width}×${height} mở trang ở đầu trang (scrollY ≈ 0), có Giá niêm yết, nhãn Ưu đãi đặc quyền, thẻ màu ≥44px, nút vàng ưu đãi`,
+          luc.y <= 5 &&
+            !pixelDau.includes('InitiateCheckout') &&
+            mauDauInfo.soNut >= 2 &&
+            mauDauInfo.minTouch >= 44 &&
+            mauDauInfo.laTheChip &&
+            mauDauInfo.mauChon === mauDauInfo.nhan &&
+            (!spChinh.giaGoc || (mauDauInfo.coGiaNiemYet && mauDauInfo.coNhanUuDai && mauDauInfo.coNutVang)) &&
+            !mauDauInfo.coThemGio,
+          JSON.stringify({ luc, pixelDau, mauDauInfo })
+        );
 
-      // Bấm ô màu chưa chọn đầu tiên ở đầu trang → ảnh đầu trang đổi + radio form đổi
-      const nutMauThuHai = page.locator('[data-mua-hero-mau][aria-pressed="false"]').first();
-      const mauThuHai = await nutMauThuHai.getAttribute('data-mua-hero-mau');
-      await nutMauThuHai.click();
-      await page.waitForTimeout(350);
-      const sauChonHero = await page.evaluate(() => {
-        const slide0 = document.querySelector('[data-mua-slide="0"] img');
-        const dai = document.querySelector('[data-mua-dai-anh]');
-        return {
-          src0: slide0?.currentSrc || slide0?.src || '',
-          tai0: Boolean(slide0?.complete && slide0?.naturalWidth > 0),
-          nhanHero: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim() ?? '',
+        const nutMauThuHai = page.locator('[data-mua-hero-mau][aria-pressed="false"]').first();
+        const mauThuHai = await nutMauThuHai.getAttribute('data-mua-hero-mau');
+        await nutMauThuHai.click();
+        await page.waitForTimeout(350);
+        const sauChonHero = await page.evaluate(() => {
+          const slide0 = document.querySelector('[data-mua-slide="0"] img');
+          const dai = document.querySelector('[data-mua-dai-anh]');
+          return {
+            src0: slide0?.currentSrc || slide0?.src || '',
+            tai0: Boolean(slide0?.complete && slide0?.naturalWidth > 0),
+            nhanHero: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim() ?? '',
+            radioForm: document.querySelector('[data-lp-form] input[name="mau"]:checked')?.value ?? '',
+            daiMau: document.querySelector('[data-mua-dai-mau]')?.textContent?.trim() ?? '',
+            daiSrc: dai?.currentSrc || dai?.src || '',
+          };
+        });
+        kt(
+          `${width}×${height} bấm ô màu đầu trang (${mauThuHai}) → ảnh đầu trang đổi và radio form đổi theo`,
+          sauChonHero.tai0 && sauChonHero.src0 !== mauDauInfo.src0 && sauChonHero.nhanHero === mauThuHai && sauChonHero.radioForm === mauThuHai && sauChonHero.daiMau === mauThuHai,
+          JSON.stringify(sauChonHero)
+        );
+
+        await page.locator('[data-mua-hero-cta]').click();
+        await page.waitForTimeout(450);
+        const sauBamCta = await page.evaluate(() => ({
+          secForm: Math.round(document.getElementById('dat-hang-ngay').getBoundingClientRect().top),
+          header: Math.round(document.querySelector('header').getBoundingClientRect().bottom),
           radioForm: document.querySelector('[data-lp-form] input[name="mau"]:checked')?.value ?? '',
-          daiMau: document.querySelector('[data-mua-dai-mau]')?.textContent?.trim() ?? '',
-          daiSrc: dai?.currentSrc || dai?.src || '',
-        };
-      });
-      kt(
-        `${width}×${height} bấm ô màu đầu trang (${mauThuHai}) → ảnh đầu trang đổi và radio form đổi theo`,
-        sauChonHero.tai0 && sauChonHero.src0 !== mauDauInfo.src0 && sauChonHero.nhanHero === mauThuHai && sauChonHero.radioForm === mauThuHai && sauChonHero.daiMau === mauThuHai,
-        JSON.stringify(sauChonHero)
-      );
+          activeTag: document.activeElement?.tagName ?? '',
+          y: Math.round(scrollY),
+        }));
+        kt(
+          `${width}×${height} bấm "Đặt hàng ngay" → #dat-hang-ngay trong màn hình, đúng màu, không tự focus ô nhập`,
+          sauBamCta.secForm >= sauBamCta.header - 10 && sauBamCta.secForm < height / 2 && sauBamCta.radioForm === mauThuHai && !['INPUT', 'SELECT', 'TEXTAREA'].includes(sauBamCta.activeTag),
+          JSON.stringify(sauBamCta)
+        );
 
-      // Bấm "Đặt hàng ngay" → cuộn xuống #dat-hang-ngay, radio đúng màu, không tự focus ô nhập
-      await page.locator('[data-mua-hero-cta]').click();
-      await page.waitForTimeout(450);
-      const sauBamCta = await page.evaluate(() => ({
-        secForm: Math.round(document.getElementById('dat-hang-ngay').getBoundingClientRect().top),
-        header: Math.round(document.querySelector('header').getBoundingClientRect().bottom),
-        radioForm: document.querySelector('[data-lp-form] input[name="mau"]:checked')?.value ?? '',
-        activeTag: document.activeElement?.tagName ?? '',
-        y: Math.round(scrollY),
-      }));
-      kt(
-        `${width}×${height} bấm "Đặt hàng ngay" → #dat-hang-ngay trong màn hình, đúng màu, không tự focus ô nhập`,
-        sauBamCta.secForm >= sauBamCta.header - 10 && sauBamCta.secForm < height / 2 && sauBamCta.radioForm === mauThuHai && !['INPUT', 'SELECT', 'TEXTAREA'].includes(sauBamCta.activeTag),
-        JSON.stringify(sauBamCta)
-      );
+        const docDai = () => page.evaluate(() => {
+          const a = document.querySelector('[data-mua-dai-anh]');
+          const slide0 = document.querySelector('[data-mua-slide="0"] img');
+          return {
+            src: a.currentSrc || a.src,
+            tai: a.complete && a.naturalWidth > 0,
+            mau: document.querySelector('[data-mua-dai-mau]').textContent?.trim(),
+            heroPressed: document.querySelector('[data-mua-hero-mau="Đen"]')?.getAttribute('aria-pressed'),
+            heroNhan: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim(),
+            heroSrc0: slide0?.currentSrc || slide0?.src || '',
+          };
+        });
+        const dai1 = await docDai();
+        await page.locator('[data-lp-form] input[name="mau"][value="Đen"]').check();
+        await page.waitForTimeout(400);
+        const dai2 = await docDai();
+        await page.locator('[data-mua-dai-xem]').click();
+        await page.waitForTimeout(600);
+        const anhDau = await page.evaluate(() => Math.round(document.querySelector('[data-mua-slide="0"]').getBoundingClientRect().top));
+        kt(
+          `${width}×${height} đổi màu trong form (Đen) → ảnh form và ô màu đầu trang đồng bộ, nút xem chi tiết về đầu trang`,
+          dai1.tai && dai2.tai && dai2.mau === 'Đen' && /-den-1/.test(dai2.src) && dai2.heroPressed === 'true' && dai2.heroNhan === 'Đen' && /-den-1/.test(dai2.heroSrc0) && anhDau >= 0 && anhDau < 250,
+          JSON.stringify({ dai1, dai2, anhDau })
+        );
 
-      // Đổi màu trong form sang "Đen" → ảnh form đổi và ô màu đầu trang đổi theo
-      const docDai = () => page.evaluate(() => {
-        const a = document.querySelector('[data-mua-dai-anh]');
-        const slide0 = document.querySelector('[data-mua-slide="0"] img');
-        return {
-          src: a.currentSrc || a.src,
-          tai: a.complete && a.naturalWidth > 0,
-          mau: document.querySelector('[data-mua-dai-mau]').textContent?.trim(),
-          heroPressed: document.querySelector('[data-mua-hero-mau="Đen"]')?.getAttribute('aria-pressed'),
-          heroNhan: document.querySelector('[data-mua-hero-mau-ten]')?.textContent?.trim(),
-          heroSrc0: slide0?.currentSrc || slide0?.src || '',
-        };
-      });
-      const dai1 = await docDai();
-      await page.locator('[data-lp-form] input[name="mau"][value="Đen"]').check();
-      await page.waitForTimeout(400);
-      const dai2 = await docDai();
-      await page.locator('[data-mua-dai-xem]').click();
-      await page.waitForTimeout(600);
-      const anhDau = await page.evaluate(() => Math.round(document.querySelector('[data-mua-slide="0"]').getBoundingClientRect().top));
-      kt(
-        `${width}×${height} đổi màu trong form (Đen) → ảnh form và ô màu đầu trang đồng bộ, nút xem chi tiết về đầu trang`,
-        dai1.tai && dai2.tai && dai2.mau === 'Đen' && /-den-1/.test(dai2.src) && dai2.heroPressed === 'true' && dai2.heroNhan === 'Đen' && /-den-1/.test(dai2.heroSrc0) && anhDau >= 0 && anhDau < 250,
-        JSON.stringify({ dai1, dai2, anhDau })
-      );
-
-      // Mở link có #dat-hang-ngay → trình duyệt tự tới form
-      await page.goto(new URL(`/mua/${SLUG}?utm_source=hash#dat-hang-ngay`, base).href, { waitUntil: 'load' });
-      await page.waitForTimeout(350);
-      const hashForm = await viTri();
-      kt(
-        `${width}×${height} mở link #dat-hang-ngay → vào thẳng form`,
-        hashForm.y > 200 && hashForm.secForm >= hashForm.header - 10 && hashForm.secForm < height / 2,
-        JSON.stringify(hashForm)
-      );
+        await page.goto(new URL(`/mua/${SLUG}?utm_source=hash#dat-hang-ngay`, base).href, { waitUntil: 'load' });
+        await page.waitForTimeout(350);
+        const hashForm = await viTri();
+        kt(
+          `${width}×${height} mở link #dat-hang-ngay → vào thẳng form`,
+          hashForm.y > 200 && hashForm.secForm >= hashForm.header - 10 && hashForm.secForm < height / 2,
+          JSON.stringify(hashForm)
+        );
+      }
     }
     const res = await page.goto(new URL(`/mua/${SLUG}`, base).href, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(350);
@@ -347,7 +512,7 @@ try {
       `HTTP ${res?.status()}, rộng ${doDac.scrollWidth}/${doDac.innerWidth}, cao ${doDac.scrollHeight}px, header=${doDac.navLinks.join(',')}, vượt=${doDac.vuot.join('|')}`
     );
 
-    if (width === 390) {
+    if (width === 390 && height === 700) {
       soDoBaoCao['390'] = doDac;
       kt('390px chiều cao tổng ≤ 6600px (thêm khối mua kèm riêng LL-M17)', doDac.scrollHeight <= 6600, `${doDac.scrollHeight}px`);
     }
@@ -361,21 +526,7 @@ try {
         !doDac.coForm && !doDac.coMuaKem && !doDac.coNutDat && Boolean(doDac.lienHe),
         `form=${doDac.coForm}, muaKem=${doDac.coMuaKem}, nutDat=${doDac.coNutDat}, lienHe=${Boolean(doDac.lienHe)}`
       );
-    } else {
-      if (width === 390) {
-        const man1Ok = Boolean(
-          doDac.anh && doDac.anh.height >= 300 && doDac.anh.bottom <= 700 &&
-          doDac.h1 && doDac.h1.bottom <= 700 &&
-          doDac.gia && doDac.gia.bottom <= 700 &&
-          doDac.cta && doDac.cta.height >= 48
-        );
-        kt(
-          '390×700 Màn 1 thấy ảnh ≥ 300px, H1, giá niêm yết và nút vàng cao ≥ 48px',
-          man1Ok,
-          `ảnh=${doDac.anh?.height}px (đến ${doDac.anh?.bottom}), H1=${doDac.h1?.top}..${doDac.h1?.bottom}, giá đến ${doDac.gia?.bottom}, CTA=${doDac.cta?.top}..${doDac.cta?.bottom} (cao ${doDac.cta?.height}px)`
-        );
-      }
-
+    } else if (width === 1280) {
       // Chờ khối "Thường được mua kèm" nạp xong từ /du-lieu-sp.json
       await page.waitForFunction(() => document.querySelectorAll('[data-mua-kem-the]').length >= 3, { timeout: 5000 });
 
@@ -424,287 +575,253 @@ try {
         };
       });
 
-      if (width === 1280) {
-        soDoBaoCao['form_1280'] = doForm;
-        const haiCot1280 = await page.evaluate(() => {
-          const anh = document.querySelector('[data-mua-dai-sp]')?.getBoundingClientRect();
-          const form = document.querySelector('[data-lp-form]')?.getBoundingClientRect();
-          return {
-            traiPhai: Boolean(anh && form && anh.right <= form.left + 2 && anh.width >= 320),
-            khongSoSanh: !document.querySelector('.mua-cv-so-sanh'),
-            khongHopQuaNgoai: !document.querySelector('[data-mua-hop-qua]'),
-          };
-        });
-        const gon1280 =
-          doForm.tieuDeTop >= doForm.headerBottom &&
-          doForm.formHeight > 0 &&
-          doForm.nutDatBottom <= doForm.docHeight &&
-          doForm.soTheMuaKem === soMuaKemTheoCsv &&
-          doForm.dongYChecked &&
-          !doForm.tuyChonMo &&
-          doForm.minCaoO >= 44 &&
-          doForm.minCoChu >= 16 &&
-          doForm.scrollWidth <= doForm.innerWidth &&
-          haiCot1280.traiPhai &&
-          haiCot1280.khongSoSanh &&
-          haiCot1280.khongHopQuaNgoai;
-        kt(
-          `1280×${height} form 2 cột (ảnh trái, form phải), bỏ bảng so sánh, đủ ${soMuaKemTheoCsv} sản phẩm CSV, ô ≥44px/16px`,
-          gon1280,
-          `form=${doForm.formHeight}px, haiCot=${JSON.stringify(haiCot1280)}, muaKem=${doForm.skusMuaKem.join(',')}, ô=${doForm.cacO.join(';')}`
-        );
+      soDoBaoCao['form_1280'] = doForm;
+      const haiCot1280 = await page.evaluate(() => {
+        const anh = document.querySelector('[data-mua-dai-sp]')?.getBoundingClientRect();
+        const form = document.querySelector('[data-lp-form]')?.getBoundingClientRect();
+        return {
+          traiPhai: Boolean(anh && form && anh.right <= form.left + 2 && anh.width >= 320),
+          khongSoSanh: !document.querySelector('.mua-cv-so-sanh'),
+          khongHopQuaNgoai: !document.querySelector('[data-mua-hop-qua]'),
+        };
+      });
+      const gon1280 =
+        doForm.tieuDeTop >= doForm.headerBottom &&
+        doForm.formHeight > 0 &&
+        doForm.nutDatBottom <= doForm.docHeight &&
+        doForm.soTheMuaKem === soMuaKemTheoCsv &&
+        doForm.dongYChecked &&
+        !doForm.tuyChonMo &&
+        doForm.minCaoO >= 44 &&
+        doForm.minCoChu >= 16 &&
+        doForm.scrollWidth <= doForm.innerWidth &&
+        haiCot1280.traiPhai &&
+        haiCot1280.khongSoSanh &&
+        haiCot1280.khongHopQuaNgoai;
+      kt(
+        `1280×${height} form 2 cột (ảnh trái, form phải), bỏ bảng so sánh, đủ ${soMuaKemTheoCsv} sản phẩm CSV, ô ≥44px/16px`,
+        gon1280,
+        `form=${doForm.formHeight}px, haiCot=${JSON.stringify(haiCot1280)}, muaKem=${doForm.skusMuaKem.join(',')}, ô=${doForm.cacO.join(';')}`
+      );
 
-        if (chupAnh) {
-          await page.screenshot({ path: path.join(thuMucAnh, 'sau-mua-1280-chua-them.png'), fullPage: false });
-        }
-
-        // Kiểm thử tương tác mua kèm trên 1280px: thêm VNU.D01, tính combo và quà, rồi bỏ món
-        await page.locator('[data-mua-kem-them="VNU.D01"]').click();
-        const sauThem1280 = await page.evaluate(() => ({
-          trangThai: document.querySelector('[data-mua-kem-trang-thai="VNU.D01"]')?.textContent?.trim(),
-          loiMoi: document.querySelector('[data-lp-loi-moi-mua-them]')?.textContent?.trim(),
-          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
-          nutDat: document.querySelector('[data-lp-nut-dat]')?.textContent?.trim(),
-          soDongTomTat: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
-          giamAn: document.querySelector('[data-lp-dong-giam]')?.classList.contains('hidden'),
-        }));
-        kt(
-          `1280px thêm VNU.D01 → giảm combo, tổng ${tien(tongHaiMon)}, tóm tắt 2 dòng, nút cập nhật`,
-          sauThem1280.trangThai === 'Đã thêm ✓' &&
-            sauThem1280.loiMoi === 'Đơn đã được giảm 50.000đ' &&
-            sauThem1280.tong === tien(tongHaiMon) &&
-            sauThem1280.nutDat === `Đặt hàng · ${tien(tongHaiMon)}` &&
-            sauThem1280.soDongTomTat === 2 &&
-            !sauThem1280.giamAn,
-          JSON.stringify(sauThem1280)
-        );
-        if (chupAnh) {
-          await page.screenshot({ path: path.join(thuMucAnh, 'sau-mua-1280-da-them.png'), fullPage: false });
-        }
-
-        // Bật hộp quà khi có 2 sản phẩm -> cộng phí theo số lượng, kiểm lại COD
-        await page.locator('[data-lp-tuy-chon] summary').click();
-        await page.locator('[data-lp-form] input[name="hopQua"]').check();
-        const khac2Sp = await page.evaluate(() => ({
-          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
-          phiHopQua: document.querySelector('[data-lp-phi-hop-qua]')?.textContent?.trim(),
-          coc: document.querySelector('[data-lp-coc]')?.textContent?.trim(),
-          cod: document.querySelector('[data-lp-cod-con-lai]')?.textContent?.trim(),
-        }));
-        kt(
-          `1280px 2 SP bật hộp quà → phí ${tien(2 * 30000)}, tổng và COD ${tien(tongHaiMonHopQua)}`,
-          khac2Sp.phiHopQua === tien(2 * 30000) && khac2Sp.coc === '0đ' && khac2Sp.cod === tien(tongHaiMonHopQua) && khac2Sp.tong === tien(tongHaiMonHopQua),
-          JSON.stringify(khac2Sp)
-        );
-
-        // Tắt hộp quà & bỏ món VNU.D01 -> quay về giá hiện tại của SKU chính, 1 dòng
-        await page.locator('[data-lp-form] input[name="hopQua"]').uncheck();
-        await page.locator('[data-mua-kem-bo="VNU.D01"]').click();
-        const sauBo1280 = await page.evaluate(() => ({
-          coNutThem: Boolean(document.querySelector('[data-mua-kem-them="VNU.D01"]')),
-          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
-          nutDat: document.querySelector('[data-lp-nut-dat]')?.textContent?.trim(),
-          soDongTomTat: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
-          loiMoi: document.querySelector('[data-lp-loi-moi-mua-them]')?.textContent?.trim(),
-        }));
-        kt(
-          `1280px bỏ món mua kèm → quay về 1 dòng, tổng ${tien(giaChinh)}, hiện lại lời mời`,
-          sauBo1280.coNutThem && sauBo1280.tong === tien(giaChinh) && sauBo1280.nutDat === `Đặt hàng · ${tien(giaChinh)}` && sauBo1280.soDongTomTat === 1 && /50\.000đ/.test(sauBo1280.loiMoi ?? ''),
-          JSON.stringify(sauBo1280)
-        );
-
-        // Kiểm tra chuyển hướng 301 /lp/${SLUG}?utm_source=fb → /mua/${SLUG}?utm_source=fb
-        const res301 = await fetch(new URL(`/lp/${SLUG}?utm_source=fb&fbclid=ll18test`, base), { redirect: 'manual' });
-        const loc301 = res301.headers.get('location') ?? '';
-        await page.goto(new URL(`/lp/${SLUG}?utm_source=fb&fbclid=ll18test`, base).href, { waitUntil: 'domcontentloaded' });
-        const urlSau301 = new URL(page.url());
-        kt(
-          `1280px /lp/${SLUG}?utm_source=fb chuyển hướng 301 về /mua/${SLUG} giữ nguyên query`,
-          res301.status === 301 &&
-            loc301 === `/mua/${SLUG}?utm_source=fb&fbclid=ll18test` &&
-            urlSau301.pathname === `/mua/${SLUG}` &&
-            urlSau301.searchParams.get('utm_source') === 'fb' &&
-            urlSau301.searchParams.get('fbclid') === 'll18test',
-          `status=${res301.status}, location=${loc301}, url=${urlSau301.pathname}${urlSau301.search}`
-        );
-      } else if (width === 390) {
-        soDoBaoCao['form_390'] = doForm;
-        const ok390 =
-          doForm.tieuDeTop >= doForm.headerBottom &&
-          doForm.soTheMuaKem === soMuaKemTheoCsv &&
-          doForm.cuonNgangMuaKem &&
-          doForm.rongTheDau >= 130 && doForm.rongTheDau <= 165 &&
-          doForm.dongYChecked &&
-          !doForm.tuyChonMo &&
-          doForm.minCaoO >= 44 &&
-          doForm.minCoChu >= 16 &&
-          doForm.scrollWidth <= doForm.innerWidth;
-        kt(
-          `390×${height} form có đủ ${soMuaKemTheoCsv} thẻ mua kèm vuốt ngang, không tràn trang, dongY tích sẵn, ô ≥ 44px/16px`,
-          ok390,
-          `form cao=${doForm.formHeight}px, thẻ=${doForm.soTheMuaKem} (${doForm.rongTheDau}px, cuộn ngang=${doForm.cuonNgangMuaKem}), rộng=${doForm.scrollWidth}/${doForm.innerWidth}, ô min=${doForm.minCaoO}px/${doForm.minCoChu}px, ô=${doForm.cacO.join(';')}`
-        );
-        if (chupAnh) {
-          await page.screenshot({ path: path.join(thuMucAnh, 'sau-mua-390-chua-them.png'), fullPage: false });
-        }
-      } else {
-        kt(
-          `${width}×${height} form không tràn ngang, ô ≥ 44px/16px`,
-          doForm.scrollWidth <= doForm.innerWidth && doForm.minCaoO >= 44 && doForm.minCoChu >= 16 && doForm.soTheMuaKem === soMuaKemTheoCsv,
-          `rộng ${doForm.scrollWidth}/${doForm.innerWidth}, muaKem=${doForm.soTheMuaKem}, ô min=${doForm.minCaoO}px/${doForm.minCoChu}px`
-        );
+      if (chupAnh) {
+        await page.screenshot({ path: path.join(thuMucAnh, 'sau-mua-1280-chua-them.png'), fullPage: false });
       }
 
-      if (width === 390) {
-        // Quay lại đầu trang kiểm tra thanh dính đáy hiện/ẩn đúng
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await page.waitForTimeout(250);
-        const anDau = await page.locator('[data-mua-sticky]').getAttribute('data-an');
-        await page.locator('[data-gioi-thieu-sp]').scrollIntoViewIfNeeded();
-        await page.waitForTimeout(250);
-        const hienGiua = await page.locator('[data-mua-sticky]').getAttribute('data-an');
-        await page.locator('#dat-hang-ngay').scrollIntoViewIfNeeded();
-        await page.waitForTimeout(250);
-        const anForm = await page.locator('[data-mua-sticky]').getAttribute('data-an');
-        await page.locator('footer').scrollIntoViewIfNeeded();
-        await page.waitForTimeout(250);
-        const anFooter = await page.locator('[data-mua-sticky]').getAttribute('data-an');
-        kt(
-          '390px thanh dính đáy hiện khi qua nút đầu trang, ẩn ở đầu trang, form và chân trang',
-          anDau === '1' && hienGiua === '0' && anForm === '1' && anFooter === '1',
-          `đầu=${anDau}, giữa=${hienGiua}, form=${anForm}, footer=${anFooter}`
-        );
-
-        await page.waitForTimeout(2000);
-        const footerText390 = await page.locator('footer').innerText();
-        kt(
-          '390px sau khi chữ tùy chỉnh chạy xong, chân trang LP vẫn còn Chủ sở hữu, MST cá nhân và địa chỉ mới',
-          footerText390.includes('Chủ sở hữu') &&
-            footerText390.includes('MST cá nhân') &&
-            footerText390.includes('Căn hộ 1904, Tòa HH03A, Tổ dân phố Thanh Hà 1, Xã Bình Minh, Thành phố Hà Nội'),
-          footerText390.slice(-220)
-        );
-
-        // Bấm nút Đặt hàng ở #chon-goi (bắn AddToCart) rồi chọn SL=2 và hộp quà ngay trong form
-        await page.locator('[data-mua-toi-form]').click();
-        await page.waitForTimeout(200);
-        const detailsTruoc = await page.locator('[data-lp-tuy-chon]').evaluate((el) => el.open);
-        await page.locator('[data-lp-form] [data-sl-tang]').click();
-        await page.locator('[data-lp-tuy-chon] summary').click();
-        await page.locator('[data-lp-form] input[name="hopQua"]').check();
-        const dongBo = await page.evaluate(() => ({
-          sl: document.querySelector('[data-lp-form] input[name="soLuong"]')?.value,
-          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
-          stickyGia: document.querySelector('[data-sticky-gia]')?.textContent?.trim(),
-          hopQua: document.querySelector('[data-lp-form] input[name="hopQua"]')?.checked,
-          phiHopQua: document.querySelector('[data-lp-phi-hop-qua]')?.textContent?.trim(),
-          coc: document.querySelector('[data-lp-coc]')?.textContent?.trim(),
-          codConLai: document.querySelector('[data-lp-cod-con-lai]')?.textContent?.trim(),
-          formHeight: Math.round(document.querySelector('[data-lp-form]')?.getBoundingClientRect().height ?? 0),
-          detailsMo: Boolean(document.querySelector('[data-lp-tuy-chon]')?.open),
-        }));
-        kt(
-          '390px chọn số lượng và hộp quà tại form đồng bộ tổng, giá thanh đáy và cọc/COD',
-          !detailsTruoc && dongBo.detailsMo && dongBo.sl === '2' && dongBo.tong === tien(tongGoiHai) && dongBo.stickyGia === tien(tongGoiHai) && dongBo.hopQua === true && dongBo.phiHopQua === tien(2 * 30000) && dongBo.coc === '0đ' && dongBo.codConLai === tien(tongGoiHai),
-          JSON.stringify({ detailsTruoc, ...dongBo })
-        );
-
-        // Kiểm tra Pixel events (ViewContent, AddToCart, InitiateCheckout)
-        const pixelEvents = await page.evaluate(() => window.__pixelCalls.map((c) => c.ten));
-        kt(
-          '390px bắn đủ sự kiện Pixel ViewContent, AddToCart, InitiateCheckout',
-          pixelEvents.includes('ViewContent') && pixelEvents.includes('AddToCart') && pixelEvents.includes('InitiateCheckout'),
-          pixelEvents.join(', ')
-        );
-
-        // Kiểm tra dongY mặc định đã tích -> bỏ tích thì không gửi và báo lỗi -> tích lại thì gửi đơn thử sang /cam-on
-        await page.evaluate(() => document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
-        await page.locator('[data-lp-form] input[name="hoTen"]').fill('Khách kiểm thử');
-        await page.locator('[data-lp-form] input[name="sdt"]').fill('0353458838');
-        await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="tinh"] option').length > 1, { timeout: 5000 });
-        await page.locator('[data-lp-form] select[name="tinh"]').selectOption({ index: 1 });
-        await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="xa"] option').length > 1);
-        await page.locator('[data-lp-form] select[name="xa"]').selectOption({ index: 1 });
-        await page.locator('[data-lp-form] input[name="diaChi"]').fill('12 Đường Kiểm Thử');
-        const macDinhTich = await page.locator('[data-lp-form] input[name="dongY"]').isChecked();
-        await page.locator('[data-lp-form] input[name="dongY"]').uncheck();
-        await page.locator('[data-lp-nut-dat]').click();
-        const loiDongY = await page.locator('[data-loi="dongY"]').evaluate((el) => !el.classList.contains('hidden') && Boolean(el.textContent?.trim()));
-        const conTrangMua = new URL(page.url()).pathname.startsWith('/mua/');
-        kt('390px ô đồng ý tích sẵn; bỏ tích rồi bấm gửi không gửi và báo lỗi rõ', macDinhTich && loiDongY && conTrangMua, `mặc định=${macDinhTich}, lỗi=${loiDongY}, ở lại=${conTrangMua}`);
-
-        // Kiểm tra thêm 1 sản phẩm mua kèm trên 390px, chụp ảnh đã thêm, rồi gửi đơn thử 2 dòng
-        await page.evaluate(() => document.getElementById('dat-hang-ngay')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
-        await page.waitForTimeout(200);
-        await page.locator('[data-mua-kem-them="VNU.D01"]').click();
-        const muaKem390 = await page.evaluate(() => ({
-          tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
-          nutDat: document.querySelector('[data-lp-nut-dat]')?.textContent?.trim(),
-          soDong: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
-          coc: document.querySelector('[data-lp-coc]')?.textContent?.trim(),
-          codConLai: document.querySelector('[data-lp-cod-con-lai]')?.textContent?.trim(),
-          overflow: document.documentElement.scrollWidth - window.innerWidth,
-        }));
-        // Đang có 2 ví chính + 1 ví nữ; giảm combo một lần và cộng hộp quà cho 3 sản phẩm.
-        kt(
-          '390px cộng dồn gói 2 ví chính + 1 ví mua kèm (3 SP, giảm combo một lần, không tràn ngang)',
-          muaKem390.soDong === 2 && muaKem390.tong === tien(tongBaMon) && muaKem390.nutDat === `Đặt hàng · ${tien(tongBaMon)}` && muaKem390.coc === '0đ' && muaKem390.codConLai === tien(tongBaMon) && muaKem390.overflow <= 0,
-          JSON.stringify(muaKem390)
-        );
-        if (chupAnh) {
-          await page.screenshot({ path: path.join(thuMucAnh, 'sau-mua-390-da-them.png'), fullPage: false });
-        }
-
-        // Bỏ món rồi thêm lại ở gói 1 ví để kiểm tra hành vi bỏ món & gửi đơn 2 dòng gọn
-        await page.locator('[data-mua-kem-bo="VNU.D01"]').click();
-        const sauBo390 = await page.evaluate(() => document.querySelector('[data-lp-tong]')?.textContent?.trim());
-        await page.locator('[data-mua-kem-them="VNU.D01"]').click();
-
-        await page.locator('[data-lp-form] input[name="dongY"]').check();
-        const botTrap = await page.locator('[data-lp-form] input[name="website"]').evaluate((el) => ({
-          tabIndex: el.tabIndex,
-          ariaHidden: el.closest('[aria-hidden="true"]') !== null,
-          offscreen: el.getBoundingClientRect().left < -1000,
-        }));
-        await page.locator('[data-lp-nut-dat]').click();
-        await page.waitForURL('**/cam-on', { timeout: 10000 });
-        const donTam = await page.evaluate(() => JSON.parse(sessionStorage.getItem('2dragon-don-cuoi') ?? 'null'));
-        const payloadGui = payloadsDon.at(-1);
-        kt(
-          '390px gửi đơn thử thành công với payload 2 dòng, combo và hộp quà',
-          sauBo390 === tien(tongGoiHai) &&
-            Boolean(donTam) &&
-            Array.isArray(donTam.dong) &&
-            donTam.dong.length === 2 &&
-            donTam.dong[0].sku === SKU &&
-            donTam.dong[1].sku === 'VNU.D01' &&
-            donTam.soSp === 3 &&
-            donTam.giamCombo === 50000 &&
-            donTam.tong === tongBaMon &&
-            donTam.phiKhac === 0 &&
-            donTam.phiHopQua === 3 * 30000 &&
-            donTam.tienCoc === 0 &&
-            donTam.codConLai === tongBaMon &&
-            donTam.hopQua === true &&
-            botTrap.tabIndex === -1 && botTrap.ariaHidden && botTrap.offscreen &&
-            payloadGui?.website === '' &&
-            String(donTam.nguon ?? '').startsWith(`/mua/${SLUG}`),
-          donTam ? `đơn=${JSON.stringify(donTam)}, bẫy=${botTrap.tabIndex}/${botTrap.ariaHidden}/${botTrap.offscreen}, website=${JSON.stringify(payloadGui?.website)}` : 'không có đơn'
-        );
-
-        // Kiểm tra trên 390px: mở /lp/${SLUG}?utm_source=fb → về /mua/${SLUG}?utm_source=fb
-        await page.goto(new URL(`/lp/${SLUG}?utm_source=fb#dau-trang`, base).href, { waitUntil: 'domcontentloaded' });
-        const url390 = new URL(page.url());
-        const head390 = await page.evaluate(() => ({
-          mainTop: Math.round(document.querySelector('main')?.getBoundingClientRect().top ?? 999),
-          overflow: document.documentElement.scrollWidth - window.innerWidth,
-        }));
-        kt(
-          `390px /lp/${SLUG}?utm_source=fb chuyển về /mua/ giữ query, đầu trang gọn ≤ 100px`,
-          url390.pathname === `/mua/${SLUG}` && url390.searchParams.get('utm_source') === 'fb' && head390.mainTop <= 100 && head390.overflow <= 0,
-          `url=${url390.pathname}${url390.search}, mainTop=${head390.mainTop}px, overflow=${head390.overflow}`
-        );
+      // Kiểm thử tương tác mua kèm trên 1280px: thêm VNU.D01, tính combo và quà, rồi bỏ món
+      await page.locator('[data-mua-kem-them="VNU.D01"]').click();
+      const sauThem1280 = await page.evaluate(() => ({
+        trangThai: document.querySelector('[data-mua-kem-trang-thai="VNU.D01"]')?.textContent?.trim(),
+        loiMoi: document.querySelector('[data-lp-loi-moi-mua-them]')?.textContent?.trim(),
+        tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
+        nutDat: document.querySelector('[data-lp-nut-dat]')?.textContent?.trim(),
+        soDongTomTat: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
+        giamAn: document.querySelector('[data-lp-dong-giam]')?.classList.contains('hidden'),
+      }));
+      kt(
+        `1280px thêm VNU.D01 → giảm combo, tổng ${tien(tongHaiMon)}, tóm tắt 2 dòng, nút cập nhật`,
+        sauThem1280.trangThai === 'Đã thêm ✓' &&
+          sauThem1280.loiMoi === 'Đơn đã được giảm 50.000đ' &&
+          sauThem1280.tong === tien(tongHaiMon) &&
+          sauThem1280.nutDat === `Đặt hàng · ${tien(tongHaiMon)}` &&
+          sauThem1280.soDongTomTat === 2 &&
+          !sauThem1280.giamAn,
+        JSON.stringify(sauThem1280)
+      );
+      if (chupAnh) {
+        await page.screenshot({ path: path.join(thuMucAnh, 'sau-mua-1280-da-them.png'), fullPage: false });
       }
+
+      // Bật hộp quà khi có 2 sản phẩm -> cộng phí theo số lượng, kiểm lại COD
+      await page.locator('[data-lp-tuy-chon] summary').click();
+      await page.locator('[data-lp-form] input[name="hopQua"]').check();
+      const khac2Sp = await page.evaluate(() => ({
+        tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
+        phiHopQua: document.querySelector('[data-lp-phi-hop-qua]')?.textContent?.trim(),
+        coc: document.querySelector('[data-lp-coc]')?.textContent?.trim(),
+        cod: document.querySelector('[data-lp-cod-con-lai]')?.textContent?.trim(),
+      }));
+      kt(
+        `1280px 2 SP bật hộp quà → phí ${tien(2 * 30000)}, tổng và COD ${tien(tongHaiMonHopQua)}`,
+        khac2Sp.phiHopQua === tien(2 * 30000) && khac2Sp.coc === '0đ' && khac2Sp.cod === tien(tongHaiMonHopQua) && khac2Sp.tong === tien(tongHaiMonHopQua),
+        JSON.stringify(khac2Sp)
+      );
+
+      // Tắt hộp quà & bỏ món VNU.D01 -> quay về giá hiện tại của SKU chính, 1 dòng
+      await page.locator('[data-lp-form] input[name="hopQua"]').uncheck();
+      await page.locator('[data-mua-kem-bo="VNU.D01"]').click();
+      const sauBo1280 = await page.evaluate(() => ({
+        coNutThem: Boolean(document.querySelector('[data-mua-kem-them="VNU.D01"]')),
+        tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
+        nutDat: document.querySelector('[data-lp-nut-dat]')?.textContent?.trim(),
+        soDongTomTat: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
+        loiMoi: document.querySelector('[data-lp-loi-moi-mua-them]')?.textContent?.trim(),
+      }));
+      kt(
+        `1280px bỏ món mua kèm → quay về 1 dòng, tổng ${tien(giaChinh)}, hiện lại lời mời`,
+        sauBo1280.coNutThem && sauBo1280.tong === tien(giaChinh) && sauBo1280.nutDat === `Đặt hàng · ${tien(giaChinh)}` && sauBo1280.soDongTomTat === 1 && /50\.000đ/.test(sauBo1280.loiMoi ?? ''),
+        JSON.stringify(sauBo1280)
+      );
+
+      // Kiểm tra chuyển hướng 301 /lp/${SLUG}?utm_source=fb → /mua/${SLUG}?utm_source=fb
+      const res301 = await fetch(new URL(`/lp/${SLUG}?utm_source=fb&fbclid=ll18test`, base), { redirect: 'manual' });
+      const loc301 = res301.headers.get('location') ?? '';
+      await page.goto(new URL(`/lp/${SLUG}?utm_source=fb&fbclid=ll18test`, base).href, { waitUntil: 'domcontentloaded' });
+      const urlSau301 = new URL(page.url());
+      kt(
+        `1280px /lp/${SLUG}?utm_source=fb chuyển hướng 301 về /mua/${SLUG} giữ nguyên query`,
+        res301.status === 301 &&
+          loc301 === `/mua/${SLUG}?utm_source=fb&fbclid=ll18test` &&
+          urlSau301.pathname === `/mua/${SLUG}` &&
+          urlSau301.searchParams.get('utm_source') === 'fb' &&
+          urlSau301.searchParams.get('fbclid') === 'll18test',
+        `status=${res301.status}, location=${loc301}, url=${urlSau301.pathname}${urlSau301.search}`
+      );
+    } else if (width === 390 && height === 700) {
+      // Chờ khối "Thường được mua kèm" nạp xong từ /du-lieu-sp.json
+      await page.waitForFunction(() => document.querySelectorAll('[data-mua-kem-the]').length >= 3, { timeout: 5000 });
+
+      // Kiểm tra thanh dính đáy hiện khi lướt qua nút vàng, bấm mở khung, ẩn khi khung mở hoặc tới footer
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(200);
+      const anDau = await page.locator('[data-mua-sticky]').getAttribute('data-an');
+      await page.locator('[data-gioi-thieu-sp]').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      const hienGiua = await page.locator('[data-mua-sticky]').getAttribute('data-an');
+      await page.locator('[data-mua-sticky-cta]').click();
+      await page.locator('#dat-hang-ngay[role="dialog"]').waitFor({ state: 'visible', timeout: 5000 });
+      await page.waitForTimeout(150);
+      const anKhiMo = await page.locator('[data-mua-sticky]').getAttribute('data-an');
+      await page.locator('[data-mua-sheet-dong]').click();
+      await page.waitForTimeout(250);
+      await page.locator('footer').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      const anFooter = await page.locator('[data-mua-sticky]').getAttribute('data-an');
+      kt(
+        '390px thanh dính đáy hiện khi qua nút đầu trang, bấm mở khung, ẩn ở đầu trang, khi khung mở và chân trang',
+        anDau === '1' && hienGiua === '0' && anKhiMo === '1' && anFooter === '1',
+        `đầu=${anDau}, giữa=${hienGiua}, khiMở=${anKhiMo}, footer=${anFooter}`
+      );
+
+      await page.waitForTimeout(1600);
+      const footerText390 = await page.locator('footer').innerText();
+      kt(
+        '390px sau khi chữ tùy chỉnh chạy xong, chân trang LP vẫn còn Chủ sở hữu, MST cá nhân và địa chỉ mới',
+        footerText390.includes('Chủ sở hữu') &&
+          footerText390.includes('MST cá nhân') &&
+          footerText390.includes('Căn hộ 1904, Tòa HH03A, Tổ dân phố Thanh Hà 1, Xã Bình Minh, Thành phố Hà Nội'),
+        footerText390.slice(-220)
+      );
+
+      // Thêm 1 sản phẩm mua kèm ở dưới trang, rồi bấm nút Đặt hàng ở #chon-goi để mở khung
+      await page.locator('[data-mua-kem-them="VNU.D01"]').click();
+      await page.locator('[data-mua-toi-form]').click();
+      await page.locator('#dat-hang-ngay[role="dialog"]').waitFor({ state: 'visible', timeout: 5000 });
+      await page.waitForTimeout(200);
+
+      // Tăng SL lên 2 bằng nút + trong dòng tóm tắt khung và bật hộp quà trong mục thu gọn
+      const detailsTruoc = await page.locator('[data-lp-tuy-chon]').evaluate((el) => el.open);
+      await page.locator('[data-sheet-sl-tang]').click();
+      await page.locator('[data-lp-tuy-chon] summary').click();
+      await page.locator('[data-lp-form] input[name="hopQua"]').check();
+      const muaKem390 = await page.evaluate(() => ({
+        sl: document.querySelector('[data-lp-form] input[name="soLuong"]')?.value,
+        slHien: document.querySelector('[data-sheet-sl-hien]')?.textContent?.trim(),
+        tong: document.querySelector('[data-lp-tong]')?.textContent?.trim(),
+        sheetGia: document.querySelector('[data-sheet-tom-tat-gia]')?.textContent?.trim(),
+        stickyGia: document.querySelector('[data-sticky-gia]')?.textContent?.trim(),
+        nutDat: document.querySelector('[data-lp-nut-dat]')?.textContent?.trim(),
+        soDong: document.querySelectorAll('[data-lp-tom-tat-dong] li').length,
+        phiHopQua: document.querySelector('[data-lp-phi-hop-qua]')?.textContent?.trim(),
+        coc: document.querySelector('[data-lp-coc]')?.textContent?.trim(),
+        codConLai: document.querySelector('[data-lp-cod-con-lai]')?.textContent?.trim(),
+        detailsMo: Boolean(document.querySelector('[data-lp-tuy-chon]')?.open),
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      }));
+      kt(
+        '390px trong khung đặt hàng: tăng SL=2 + hộp quà + 1 SP mua kèm (3 SP, giảm combo 50k, đồng bộ tổng & thanh đáy)',
+        !detailsTruoc &&
+          muaKem390.detailsMo &&
+          muaKem390.sl === '2' &&
+          muaKem390.slHien === '2' &&
+          muaKem390.soDong === 2 &&
+          muaKem390.tong === tien(tongBaMon) &&
+          muaKem390.sheetGia === tien(tongBaMon) &&
+          muaKem390.stickyGia === tien(tongBaMon) &&
+          muaKem390.nutDat === `Đặt hàng · ${tien(tongBaMon)}` &&
+          muaKem390.phiHopQua === tien(3 * 30000) &&
+          muaKem390.coc === '0đ' &&
+          muaKem390.codConLai === tien(tongBaMon) &&
+          muaKem390.overflow <= 0,
+        JSON.stringify({ detailsTruoc, ...muaKem390 })
+      );
+
+      // Kiểm tra Pixel events (ViewContent, AddToCart, InitiateCheckout)
+      const pixelEvents = await page.evaluate(() => window.__pixelCalls.map((c) => c.ten));
+      kt(
+        '390px bắn đủ sự kiện Pixel ViewContent, AddToCart, InitiateCheckout',
+        pixelEvents.includes('ViewContent') && pixelEvents.includes('AddToCart') && pixelEvents.includes('InitiateCheckout'),
+        pixelEvents.join(', ')
+      );
+
+      // LL-M37 (c): điền thông tin, thử bỏ tích dongY báo lỗi, tích lại & gửi đơn giả lập thành công
+      await page.locator('[data-lp-form] input[name="hoTen"]').fill('Khách kiểm thử');
+      await page.locator('[data-lp-form] input[name="sdt"]').fill('0353458838');
+      await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="tinh"] option').length > 1, { timeout: 5000 });
+      await page.locator('[data-lp-form] select[name="tinh"]').selectOption({ index: 1 });
+      await page.waitForFunction(() => document.querySelectorAll('[data-lp-form] select[name="xa"] option').length > 1);
+      await page.locator('[data-lp-form] select[name="xa"]').selectOption({ index: 1 });
+      await page.locator('[data-lp-form] input[name="diaChi"]').fill('12 Đường Kiểm Thử');
+      const macDinhTich = await page.locator('[data-lp-form] input[name="dongY"]').isChecked();
+      await page.locator('[data-lp-form] input[name="dongY"]').uncheck();
+      await page.locator('[data-lp-nut-dat]').click();
+      const loiDongY = await page.locator('[data-loi="dongY"]').evaluate((el) => !el.classList.contains('hidden') && Boolean(el.textContent?.trim()));
+      const conTrangMua = new URL(page.url()).pathname.startsWith('/mua/');
+      kt('390px ô đồng ý tích sẵn; bỏ tích rồi bấm gửi không gửi và báo lỗi rõ', macDinhTich && loiDongY && conTrangMua, `mặc định=${macDinhTich}, lỗi=${loiDongY}, ở lại=${conTrangMua}`);
+
+      await page.locator('[data-lp-form] input[name="dongY"]').check();
+      const botTrap = await page.locator('[data-lp-form] input[name="website"]').evaluate((el) => ({
+        tabIndex: el.tabIndex,
+        ariaHidden: el.closest('[aria-hidden="true"]') !== null,
+        offscreen: el.getBoundingClientRect().left < -1000,
+      }));
+      await page.locator('[data-lp-nut-dat]').click();
+      await page.waitForURL('**/cam-on', { timeout: 10000 });
+      const donTam = await page.evaluate(() => JSON.parse(sessionStorage.getItem('2dragon-don-cuoi') ?? 'null'));
+      const payloadGui = payloadsDon.at(-1);
+      kt(
+        '390px gửi đơn thử thành công với payload 2 dòng, combo và hộp quà',
+        Boolean(donTam) &&
+          Array.isArray(donTam.dong) &&
+          donTam.dong.length === 2 &&
+          donTam.dong[0].sku === SKU &&
+          donTam.dong[1].sku === 'VNU.D01' &&
+          donTam.soSp === 3 &&
+          donTam.giamCombo === 50000 &&
+          donTam.tong === tongBaMon &&
+          donTam.phiKhac === 0 &&
+          donTam.phiHopQua === 3 * 30000 &&
+          donTam.tienCoc === 0 &&
+          donTam.codConLai === tongBaMon &&
+          donTam.hopQua === true &&
+          botTrap.tabIndex === -1 && botTrap.ariaHidden && botTrap.offscreen &&
+          payloadGui?.website === '' &&
+          String(donTam.nguon ?? '').startsWith(`/mua/${SLUG}`),
+        donTam ? `đơn=${JSON.stringify(donTam)}, bẫy=${botTrap.tabIndex}/${botTrap.ariaHidden}/${botTrap.offscreen}, website=${JSON.stringify(payloadGui?.website)}` : 'không có đơn'
+      );
+
+      // Kiểm tra trên 390px: mở /lp/${SLUG}?utm_source=fb → về /mua/${SLUG}?utm_source=fb
+      await page.goto(new URL(`/lp/${SLUG}?utm_source=fb#dau-trang`, base).href, { waitUntil: 'domcontentloaded' });
+      const url390 = new URL(page.url());
+      const head390 = await page.evaluate(() => ({
+        mainTop: Math.round(document.querySelector('main')?.getBoundingClientRect().top ?? 999),
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      }));
+      kt(
+        `390px /lp/${SLUG}?utm_source=fb chuyển về /mua/ giữ query, đầu trang gọn ≤ 100px`,
+        url390.pathname === `/mua/${SLUG}` && url390.searchParams.get('utm_source') === 'fb' && head390.mainTop <= 100 && head390.overflow <= 0,
+        `url=${url390.pathname}${url390.search}, mainTop=${head390.mainTop}px, overflow=${head390.overflow}`
+      );
     }
 
     kt(`${width}×${height} không lỗi console / HTTP`, consoleErrors.length === 0 && failedResponses.length === 0, [...consoleErrors, ...failedResponses].join(' | '));

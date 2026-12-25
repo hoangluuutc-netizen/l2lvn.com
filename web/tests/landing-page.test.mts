@@ -73,6 +73,10 @@ describe('Landing Page Hướng C (VD-NM)', () => {
     assert.doesNotMatch(muaMain, /scrollRestoration\s*=\s*['"]manual['"]/, 'bỏ tự nhảy tới form khi mở trang (LL-M35)');
     assert.match(muaMain, /data-mua-hero-mau-khung/, 'thiếu hàng chọn màu ở đầu trang');
     assert.match(muaMain, /data-mua-hero-mau="Nâu bò"[^>]*aria-pressed="true"/, 'màu mặc định Nâu bò phải được chọn sẵn ở đầu trang');
+    assert.match(muaMain, /data-mua-sheet/, 'thiếu khung đặt hàng di động trên #dat-hang-ngay');
+    assert.match(muaMain, /data-mua-sheet-dong/, 'thiếu nút đóng khung đặt hàng di động');
+    assert.match(muaMain, /id="lp-sheet-tieu-de"/, 'thiếu tiêu đề aria-labelledby cho khung đặt hàng');
+    assert.equal((muaMain.match(/<form\b[^>]*data-lp-form/g) ?? []).length, 1, 'không được nhân đôi form đặt hàng');
     assert.doesNotMatch(muaMain, /data-gt-ct-ts/, 'không lặp khối thông số trong Điểm I…');
     assert.match(muaMain, /data-gt-dai/, 'giữ 1 bảng thông số tối');
     assert.match(muaMain, /href="\/chinh-sach\/doi-tra"/);
