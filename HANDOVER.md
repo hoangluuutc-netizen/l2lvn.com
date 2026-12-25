@@ -1,6 +1,6 @@
 # Bàn giao — L&L (l2lvn.com)
 
-- **Ngày:** 23/12/2026 · **Agent:** agy-chuan — LL-M34 · **Nhánh:** `task/LL-M34`
+- **Ngày:** 25/12/2026 · **Agent:** agy-chuan — LL-M35 · **Nhánh:** `task/LL-M35` (bàn giao ở `docs/ban-giao/LL-M35.md`)
 - **Trạng thái:** Đã hoàn tất mục 1–8 của `TASK_LL-M34.md` (bổ sung chính sách thông báo Bộ Công Thương), đã commit trên nhánh `task/LL-M34`, chưa merge/push/deploy. Chờ Claude nghiệm thu (mục 8 cuối) và trình chủ shop (mục 9–10).
 
 ## Kiến trúc và lệnh

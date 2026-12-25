@@ -5,7 +5,7 @@ import KhoiMuaKemLP from '../../components/KhoiMuaKemLP.astro';
 import GioiThieuSanPham from '../../components/GioiThieuSanPham.astro';
 import NhanUuDaiCuoiNam from '../../components/NhanUuDaiCuoiNam.astro';
 import { LANDING_PAGES, type CauHinhLP } from '../../lib/landing-pages';
-import { laySanPham, giaVN, taoUrlTheoMau } from '../../lib/san-pham';
+import { laySanPham, giaVN, maMau, taoUrlTheoMau } from '../../lib/san-pham';
 import { layGioiThieuSp } from '../../lib/gioi-thieu-sp';
 import { SHOP } from '../../lib/shop';
 import { thuocTinhAnh } from '../../lib/anh-nhieu-co';
@@ -26,7 +26,10 @@ const moTaSeo = lp.moTaSeo.replace(
     : `giá ${giaVN(sp.giaBan)}`,
 );
 const mauMacDinh = (lp.mauMacDinh && sp.mau.find((m) => m.toLowerCase() === lp.mauMacDinh!.toLowerCase())) || sp.mau[0] || '';
-const bienTheMacDinh = sp.bienThe.find((b) => b.mau.toLowerCase() === mauMacDinh.toLowerCase()) ?? sp.bienThe[0];
+const bienTheMau = sp.bienThe.length
+  ? sp.bienThe
+  : sp.mau.map((m) => ({ mau: m, maMau: maMau(m), tonKho: sp.tonKho, anh: sp.anh }));
+const bienTheMacDinh = bienTheMau.find((b) => b.mau.toLowerCase() === mauMacDinh.toLowerCase()) ?? bienTheMau[0];
 const anhMauMacDinh = bienTheMacDinh?.anh?.length ? bienTheMacDinh.anh : sp.anh;
 const anhTrinhChieu = [
   ...(lp.anhBia ? [lp.anhBia] : []),
@@ -68,6 +71,28 @@ const xuatXu = sp.xuatXu || 'Việt Nam';
 const daiCamKet = `Miễn phí giao toàn quốc · Kiểm hàng trước khi trả tiền · Bảo hành 12 tháng · Sản xuất tại ${xuatXu}`;
 const diaChiShowroom = SHOP.phapLy.diaChiDayDu || SHOP.diaChi;
 const banDoShowroom = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(diaChiShowroom)}`;
+
+// Bộ ảnh đầu trang theo từng màu (màu mặc định giữ ảnh bìa riêng nếu có).
+const anhHeroTheoMau = Object.fromEntries(bienTheMau.map((bt) => {
+  const ds = bt.anh.length ? bt.anh : anhMauMacDinh;
+  const laMacDinh = bt.mau.toLowerCase() === mauMacDinh.toLowerCase();
+  const dsGoc = [
+    ...(laMacDinh && lp.anhBia ? [lp.anhBia] : []),
+    ...ds.filter((src) => !(laMacDinh && lp.anhBia && src === lp.anhBia)),
+  ].slice(0, 4);
+  const dsAnh = dsGoc.map((src) => {
+    const meta = thuocTinhAnhMua(src, LCP_SIZES);
+    const thumbMeta = thuocTinhAnhMua(src, '12vw');
+    return {
+      src,
+      srcset: meta.srcset ?? '',
+      sizes: meta.sizes ?? LCP_SIZES,
+      thumbSrcset: thumbMeta.srcset ?? '',
+      vuong: laAnhVuong(src),
+    };
+  });
+  return [bt.mau, dsAnh];
+}));
 
 // Bộ ảnh theo từng màu cho khu form (điện thoại hiện ảnh đầu gọn; máy tính hiện slide ảnh lớn + ảnh nhỏ).
 const anhTheoMau = Object.fromEntries(sp.mau.map((m) => {
@@ -130,8 +155,8 @@ const lpConfig = {
   </div>
 
   <div data-lp-root data-mua-root data-lp-config={JSON.stringify(lpConfig)}>
-    <!-- b. Đầu trang: ảnh lớn vuốt được + H1 + giá 2 phần + 1 dòng kích thước + nút chính + ngày nhận dự kiến -->
-    <section id="dau-trang" class="scroll-mt-12 border-b border-[#D4CEC3] bg-[#F8F6F1] pb-4 pt-2 sm:scroll-mt-16 md:py-8">
+    <!-- b. Đầu trang: ảnh lớn vuốt được + H1 + giá 2 phần + 1 dòng kích thước + chọn màu + nút chính + ngày nhận dự kiến -->
+    <section id="dau-trang" data-anh-hero-theo-mau={JSON.stringify(anhHeroTheoMau)} class="scroll-mt-12 border-b border-[#D4CEC3] bg-[#F8F6F1] pb-4 pt-2 sm:scroll-mt-16 md:py-8">
       <div class="khung grid items-start gap-3 md:grid-cols-[1.02fr_0.98fr] md:gap-10">
         <!-- Cột ảnh vuốt được 4 ảnh thật -->
         <div class="min-w-0">
@@ -285,9 +310,53 @@ const lpConfig = {
             </p>
           )}
 
+          <!-- Chọn màu ở đầu trang (đồng bộ 2 chiều với form đặt hàng) -->
+          {bienTheMau.length > 0 && (
+            <div data-mua-hero-mau-khung class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 md:mt-3">
+              <p class="text-[13px] font-medium text-than/80 md:text-sm">
+                Màu: <strong data-mua-hero-mau-ten class="font-semibold text-than">{mauMacDinh}</strong>
+              </p>
+              <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Chọn màu sản phẩm">
+                {bienTheMau.map((bt) => {
+                  const dangChon = bt.mau.toLowerCase() === mauMacDinh.toLowerCase();
+                  const hetMau = bt.tonKho <= 0;
+                  return (
+                    <button
+                      type="button"
+                      data-mua-hero-mau={bt.mau}
+                      aria-label={hetMau ? `Màu ${bt.mau} — Tạm hết` : `Chọn màu ${bt.mau}`}
+                      aria-pressed={dangChon ? 'true' : 'false'}
+                      disabled={hetMau || undefined}
+                      class:list={[
+                        'group inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-than',
+                        hetMau ? 'cursor-not-allowed gap-1.5 px-2 opacity-45' : 'cursor-pointer',
+                      ]}
+                    >
+                      <span
+                        data-mua-hero-mau-vong
+                        class:list={[
+                          'grid h-8 w-8 place-items-center rounded-full border-2 p-0.5 transition',
+                          dangChon ? 'border-than' : 'border-transparent group-hover:border-than/45',
+                        ]}
+                      >
+                        <span
+                          class="block h-full w-full rounded-full border border-than/25"
+                          style={`background:${bt.maMau}`}
+                        />
+                      </span>
+                      {hetMau && (
+                        <span class="text-[11px] font-semibold text-than/80">Tạm hết</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <!-- Nút hành động chính -->
           {CO_DAT_HANG ? (
-            <div class="mt-3 md:mt-5">
+            <div class="mt-2 md:mt-5">
               <a
                 href="#dat-hang-ngay"
                 data-mua-hero-cta
@@ -297,7 +366,7 @@ const lpConfig = {
               </a>
             </div>
           ) : (
-            <div class="mt-3 grid grid-cols-2 gap-2.5 md:mt-5" data-mua-hero-lien-he>
+            <div class="mt-2 grid grid-cols-2 gap-2.5 md:mt-5" data-mua-hero-lien-he>
               <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-chinh px-3 text-center">
                 Nhắn Zalo
               </a>
@@ -438,33 +507,7 @@ const lpConfig = {
       </div>
     </section>
 
-    <!-- Mở trang là vào thẳng form nhận hàng (chủ shop yêu cầu 17/12/2026). Bỏ qua khi link có #... hoặc khách bấm Quay lại. -->
-    {CO_DAT_HANG && (
-      <script is:inline>
-        (function () {
-          var form = document.getElementById('dat-hang-ngay');
-          var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-          if (!form || location.hash || (nav && nav.type === 'back_forward')) return;
-          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-          var dung = false;
-          var toiForm = function () { if (!dung) form.scrollIntoView({ behavior: 'instant', block: 'start' }); };
-          var ngung = function () { dung = true; };
-          ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (ten) {
-            window.addEventListener(ten, ngung, { once: true, passive: true });
-          });
-          toiForm();
-          document.addEventListener('DOMContentLoaded', toiForm, { once: true });
-          window.addEventListener('load', function () {
-            toiForm();
-            setTimeout(function () {
-              toiForm();
-              ngung();
-              if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
-            }, 400);
-          }, { once: true });
-        })();
-      </script>
-    )}
+    <!-- Chủ shop duyệt 25/12/2026: mở trang ở đầu trang sản phẩm để xem ảnh/chọn màu; chỉ cuộn tới #dat-hang-ngay khi link có hash hoặc khách bấm Đặt hàng. -->
 
     <!-- d. Khối giới thiệu sản phẩm "vòng tròn + video" và 1 bảng thông số duy nhất -->
     {gioiThieu && <GioiThieuSanPham sp={spGioiThieu} duLieu={gioiThieu} anThongSoDiem />}
@@ -712,11 +755,17 @@ const lpConfig = {
   }
 
   // 3. Thư viện ảnh vuốt ngang đồng bộ chấm, số ảnh, ảnh nạp lười slide 2-4 và dải ảnh nhỏ máy tính
+  type AnhHero = { src: string; srcset: string; sizes: string; thumbSrcset: string; vuong: boolean };
+  const dauTrang = document.getElementById('dau-trang');
+  const bangHero: Record<string, AnhHero[]> = dauTrang?.dataset.anhHeroTheoMau
+    ? JSON.parse(dauTrang.dataset.anhHeroTheoMau)
+    : {};
   const rayAnh = document.querySelector<HTMLElement>('[data-mua-ray-anh]');
+  const dsSlide = [...document.querySelectorAll<HTMLElement>('[data-mua-slide]')];
   const dsDot = [...document.querySelectorAll<HTMLButtonElement>('[data-mua-dot]')];
   const dsThumb = [...document.querySelectorAll<HTMLButtonElement>('[data-mua-thumb]')];
   const soAnh = document.querySelector<HTMLElement>('[data-mua-so-anh]');
-  const tongAnh = dsDot.length;
+  let tongAnh = dsDot.length;
 
   let daNapSlidePhu = false;
   const napSlidePhu = () => {
@@ -739,6 +788,7 @@ const lpConfig = {
     });
   };
 
+  let danhDauSlide = (_idx: number) => {};
   if (rayAnh && tongAnh > 0) {
     const danhDau = (idx: number) => {
       const chuan = Math.max(0, Math.min(tongAnh - 1, idx));
@@ -762,6 +812,7 @@ const lpConfig = {
         btn.classList.toggle('border-[#D4CEC3]', !active);
       });
     };
+    danhDauSlide = danhDau;
 
     const denAnh = (idx: number) => {
       if (idx > 0) napSlidePhu();
@@ -786,15 +837,64 @@ const lpConfig = {
     }, { passive: true });
   }
 
-  // 4. Khởi tạo form khi tương tác + bắn AddToCart ở nút CTA cuộn tới form
+  const doiMauAnhHero = (mau: string) => {
+    const ds = bangHero[mau];
+    if (!ds?.length || !rayAnh) return;
+    daNapSlidePhu = true;
+    dsSlide.forEach((slide, i) => {
+      const muc = ds[i];
+      slide.hidden = !muc;
+      if (!muc) return;
+      const img = slide.querySelector('img');
+      if (!img) return;
+      delete img.dataset.lazySrc;
+      delete img.dataset.lazySrcset;
+      delete img.dataset.lazySizes;
+      img.src = muc.src;
+      if (muc.srcset) {
+        img.srcset = muc.srcset;
+        img.sizes = muc.sizes;
+      } else {
+        img.removeAttribute('srcset');
+        img.removeAttribute('sizes');
+      }
+      img.alt = i === 0 ? `${cfg?.ten ?? ''} màu ${mau}` : `${cfg?.ten ?? ''} (${mau}) — góc nhìn ${i}`;
+      img.classList.toggle('object-contain', muc.vuong);
+      img.classList.toggle('bg-white', muc.vuong);
+      img.classList.toggle('object-cover', !muc.vuong);
+      img.classList.toggle('object-[50%_54%]', !muc.vuong);
+    });
+    dsDot.forEach((btn, i) => { btn.hidden = !ds[i]; });
+    dsThumb.forEach((btn, i) => {
+      const muc = ds[i];
+      btn.hidden = !muc;
+      if (!muc) return;
+      const img = btn.querySelector('img');
+      if (!img) return;
+      img.src = muc.src;
+      if (muc.thumbSrcset) img.srcset = muc.thumbSrcset;
+      else img.removeAttribute('srcset');
+      img.classList.toggle('object-contain', muc.vuong);
+      img.classList.toggle('bg-white', muc.vuong);
+      img.classList.toggle('object-cover', !muc.vuong);
+    });
+    tongAnh = ds.length;
+    rayAnh.scrollTo({ left: 0, behavior: 'instant' });
+    danhDauSlide(0);
+  };
+
+  // 4. Khởi tạo form khi tương tác + bắn AddToCart ở nút CTA cuộn mượt tới form (không tự focus ô nhập)
   const form = document.querySelector<HTMLFormElement>('[data-lp-form]');
+  const tenMauHero = document.querySelector<HTMLElement>('[data-mua-hero-mau-ten]');
+  const dsNutMauHero = [...document.querySelectorAll<HTMLButtonElement>('[data-mua-hero-mau]')];
+  let mauDangChon = tenMauHero?.textContent?.trim() || cfg?.mauMacDinh || '';
 
   const banAddToCart = (sl: number) => {
     if (!cfg) return;
     const kq = tinhGiaComboLP(cfg.giaBan, sl, cfg.combo);
     window.twoDragonPixel?.('AddToCart', {
       content_ids: [cfg.sku],
-      content_name: cfg.ten,
+      content_name: mauDangChon ? `${cfg.ten} (${mauDangChon})` : cfg.ten,
       content_type: 'product',
       num_items: kq.soLuong,
       value: kq.tongThanhToan,
@@ -805,18 +905,25 @@ const lpConfig = {
   if (form) {
     const oSlForm = form.querySelector<HTMLInputElement>('input[name="soLuong"]');
     document.querySelectorAll<HTMLElement>('[data-mua-hero-cta], [data-mua-sticky-cta], [data-mua-toi-form]').forEach((cta) => {
-      cta.addEventListener('click', () => {
+      cta.addEventListener('click', (e) => {
+        e.preventDefault();
         baoDamKhoiTaoLP();
         banAddToCart(Number(oSlForm?.value) || 1);
+        const giamChuyenDong = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        document.getElementById('dat-hang-ngay')?.scrollIntoView({
+          behavior: giamChuyenDong ? 'instant' : 'smooth',
+          block: 'start',
+        });
       });
     });
     form.addEventListener('focusin', () => { baoDamKhoiTaoLP(); }, { once: true });
     form.addEventListener('pointerdown', () => { baoDamKhoiTaoLP(); }, { once: true });
   }
 
-  // 4b. Cột ảnh khu form: đổi ảnh chính, số ảnh và dải ảnh nhỏ theo màu khách chọn trong form
+  // 4b. Cột ảnh khu form & đồng bộ 2 chiều màu đầu trang ↔ radio name="mau" trong form
   type AnhForm = { src: string; srcset: string; thumbSrcset: string; vuong: boolean };
   const daiSp = document.querySelector<HTMLElement>('[data-mua-dai-sp]');
+  let doiMauAnhForm = (_mau: string) => {};
   if (daiSp) {
     const bang: Record<string, AnhForm[]> = JSON.parse(daiSp.dataset.anhTheoMau || '{}');
     const anhDai = daiSp.querySelector<HTMLImageElement>('[data-mua-dai-anh]');
@@ -851,7 +958,7 @@ const lpConfig = {
       });
     };
 
-    const doiMauAnhForm = (mau: string) => {
+    doiMauAnhForm = (mau: string) => {
       const ds = bang[mau];
       if (!ds?.length) return;
       mauHienTai = mau;
@@ -877,12 +984,53 @@ const lpConfig = {
     });
     btnPrev?.addEventListener('click', () => hienAnhForm(idxHienTai - 1));
     btnNext?.addEventListener('click', () => hienAnhForm(idxHienTai + 1));
-
-    form?.addEventListener('change', (e) => {
-      const o = e.target as HTMLInputElement;
-      if (o.name === 'mau') doiMauAnhForm(o.value);
-    });
   }
+
+  let dangDongBoMau = false;
+  const chonMau = (mau: string, nguon: 'hero' | 'form') => {
+    if (!mau) return;
+    mauDangChon = mau;
+    if (tenMauHero) tenMauHero.textContent = mau;
+    dsNutMauHero.forEach((btn) => {
+      const active = btn.dataset.muaHeroMau === mau;
+      btn.setAttribute('aria-pressed', String(active));
+      const vong = btn.querySelector<HTMLElement>('[data-mua-hero-mau-vong]');
+      if (vong) {
+        vong.classList.toggle('border-than', active);
+        vong.classList.toggle('border-transparent', !active);
+      }
+    });
+    doiMauAnhHero(mau);
+    doiMauAnhForm(mau);
+
+    if (nguon === 'hero' && form) {
+      const radio = form.querySelector<HTMLInputElement>(`input[name="mau"][value="${CSS.escape(mau)}"]`);
+      if (radio && !radio.checked) {
+        dangDongBoMau = true;
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change', { bubbles: true }));
+        dangDongBoMau = false;
+      }
+      const tomTatDau = form.querySelector<HTMLElement>('[data-lp-tom-tat-dong] li:first-child span.truncate');
+      if (tomTatDau && cfg?.ten && !lpInitPromise) {
+        tomTatDau.textContent = `${cfg.ten} · ${mau}`;
+      }
+    }
+  };
+
+  dsNutMauHero.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      const mau = btn.dataset.muaHeroMau;
+      if (mau && mau !== mauDangChon) chonMau(mau, 'hero');
+    });
+  });
+
+  form?.addEventListener('change', (e) => {
+    if (dangDongBoMau) return;
+    const o = e.target as HTMLInputElement;
+    if (o.name === 'mau' && o.value) chonMau(o.value, 'form');
+  });
 
   // 5. Thanh mua dính đáy: hiện sau khi lướt qua nút ở màn 1, ẩn khi tới form hoặc chân trang
   const stickyBar = document.querySelector<HTMLElement>('[data-mua-sticky]');
