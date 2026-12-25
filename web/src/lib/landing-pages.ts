@@ -50,6 +50,8 @@ export interface CauHinhLP {
   anhBia?: string;
   /** Meta Pixel ID riêng cho chiến dịch Facebook Ads của Landing Page này (nếu khác Pixel mặc định toàn web). */
   metaPixelId?: string;
+  /** Link Messenger có mã ref để Botcake gửi đúng mẫu ví; không khai báo thì trang không hiện nút. */
+  messengerUrl?: string;
   tieuDeSeo: string;
   moTaSeo: string;
   nhanTren: string;
@@ -239,6 +241,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
   {
     slug: 'vi-ngang-slim-bifold',
     sku: 'VN-SB',
+    messengerUrl: 'https://m.me/1548545988334126?ref=2600934',
     mauMacDinh: 'Xanh Navy',
     metaPixelId: '1190719283450945',
     tieuDeSeo: 'Ví Ngang Slim Bifold Da Nappa VN-SB — LUXURY AND LIFESTYLE',
@@ -317,6 +320,7 @@ export const LANDING_PAGES: CauHinhLP[] = [
   {
     slug: 'vi-dung-slim-vertical',
     sku: 'VD-SV',
+    messengerUrl: 'https://m.me/1548545988334126?ref=2600935',
     mauMacDinh: 'Xanh Navy',
     metaPixelId: '1190719283450945',
     tieuDeSeo: 'Ví Đứng Slim Vertical Da Nappa VD-SV — LUXURY AND LIFESTYLE',
