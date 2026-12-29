@@ -24,6 +24,61 @@ export const skuTuMaBienThe = (custom: string) => {
   return parsed ? { sku: parsed.sku, mau: parsed.mau, size: parsed.size } : null;
 };
 
+/** Chỉ nhận số nguyên thật (hoặc chuỗi số); null, chuỗi rỗng, kiểu khác là "không rõ", không phải 0. */
+const docSo = (x: unknown): number | null => {
+  const n = typeof x === 'number' ? x : typeof x === 'string' && x.trim() ? Number(x) : NaN;
+  return Number.isInteger(n) ? Math.max(0, n) : null;
+};
+interface SoTon { so: number; sau: number }
+interface TonBienThe { tong?: SoTon; duPhong?: SoTon; kho: Map<string, SoTon> }
+
+/**
+ * Đọc tồn từng biến thể từ payload webhook, cùng thứ tự ưu tiên với `docTonBienThe` (lib-server/pancake.ts):
+ * remain_quantity cấp biến thể → cộng các kho → available/actual_remain_quantity cấp biến thể.
+ * Biến thể không có số thật nào thì không có trong kết quả, để giữ tồn cũ.
+ */
+function docTonTuWebhook(data: unknown): Record<string, number> {
+  const gom = new Map<string, TonBienThe>();
+  // Trùng số cùng loại: nút gần gốc hơn thắng, cùng cấp thì nút sau thắng (không phụ thuộc thứ tự khóa JSON).
+  const chon = (cu: SoTon | undefined, moi: SoTon) => (cu && cu.sau < moi.sau ? cu : moi);
+  const duyet = (node: any, khoaCha: string | null, laDongKho: boolean, sau: number, viTri = 0): void => {
+    if (Array.isArray(node)) { node.forEach((con, i) => duyet(con, khoaCha, laDongKho, sau, i)); return; }
+    if (!node || typeof node !== 'object') return;
+    const cacMa = [node.display_id, node.custom_id, node.variation?.display_id, node.variation?.custom_id]
+      .map((c) => String(c ?? '').trim()).filter(Boolean);
+    const v = cacMa.map(skuTuMaBienThe).find(Boolean);
+    // Nút có mã lạ không được ghi tồn vào sản phẩm cha; riêng dòng kho có mã của kho vẫn thuộc biến thể cha.
+    const khoa = v ? `${v.sku}|${v.mau}|${v.size}` : !cacMa.length || laDongKho ? khoaCha : null;
+    if (khoa) {
+      const ton: TonBienThe = gom.get(khoa) ?? { kho: new Map() };
+      gom.set(khoa, ton);
+      const remain = docSo(node.remain_quantity);
+      const conLai = docSo(node.available_quantity) ?? docSo(node.actual_remain_quantity);
+      if (laDongKho || (node.warehouse_id != null && !Array.isArray(node.variations_warehouses))) {
+        const maKho = String(node.warehouse_id ?? `#${viTri}`);
+        const so = remain ?? conLai;
+        if (so !== null) ton.kho.set(maKho, chon(ton.kho.get(maKho), { so, sau }));
+      } else {
+        if (remain !== null) ton.tong = chon(ton.tong, { so: remain, sau });
+        if (conLai !== null) ton.duPhong = chon(ton.duPhong, { so: conLai, sau });
+      }
+    }
+    for (const [ten, con] of Object.entries(node)) {
+      // Chỉ dòng kho và `variation` được mượn mã của nút này; nút khác (ví dụ `product`) phải có mã riêng.
+      const laKho = ten === 'variations_warehouses';
+      duyet(con, laKho || ten === 'variation' ? khoa : null, laKho, sau + 1);
+    }
+  };
+  duyet(data, null, false, 0);
+  const updates: Record<string, number> = {};
+  for (const [khoa, { tong, kho, duPhong }] of gom) {
+    if (tong) updates[khoa] = tong.so;
+    else if (kho.size) updates[khoa] = [...kho.values()].reduce((n, k) => n + k.so, 0);
+    else if (duPhong) updates[khoa] = duPhong.so;
+  }
+  return updates;
+}
+
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
   const secret = env.PANCAKE_WEBHOOK_SECRET;
   const given = new URL(request.url).searchParams.get('khoa') ?? request.headers.get('X-API-KEY') ?? '';
@@ -69,32 +124,8 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     }
   }
   if (type === 'variations_warehouses' || (!type && data)) {
-    let coCapNhat = false;
-    const updates: Record<string, number> = {};
-    const scan = async (node: any, inheritedCustom = ''): Promise<void> => {
-      if (Array.isArray(node)) { for (const child of node) await scan(child, inheritedCustom); return; }
-      if (!node || typeof node !== 'object') return;
-      const candidates = [node.display_id, node.custom_id, node.variation?.display_id, node.variation?.custom_id];
-      let custom = '';
-      let v: ReturnType<typeof skuTuMaBienThe> = null;
-      for (const c of candidates) {
-        const s = String(c ?? '').trim();
-        if (!s) continue;
-        if (!custom) custom = s;
-        const hit = skuTuMaBienThe(s);
-        if (hit) { custom = s; v = hit; break; }
-      }
-      // Chỉ mượn mã của cấp cha khi nút không có mã riêng; nút có mã lạ không được ghi tồn vào sản phẩm cha.
-      if (!custom) { custom = inheritedCustom; v = skuTuMaBienThe(custom); }
-      const qty = Number(node.remain_quantity ?? node.available_quantity ?? node.actual_remain_quantity);
-      if (v && Number.isInteger(qty)) {
-        updates[`${v.sku}|${v.mau}|${v.size}`] = Math.max(0, qty);
-        coCapNhat = true;
-      }
-      for (const child of Object.values(node)) await scan(child, custom);
-    };
-    await scan(data);
-    if (coCapNhat) {
+    const updates = docTonTuWebhook(data);
+    if (Object.keys(updates).length) {
       let stock: Record<string, number> = {};
       try {
         const grouped = await env.DON_KV.get<{ ton?: Record<string, number> }>('ton:_tat_ca', 'json');

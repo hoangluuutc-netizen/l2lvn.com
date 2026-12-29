@@ -420,19 +420,21 @@ export function docDonPancakeTho(order: any): DonThoDauVao | null {
   const status = Number(order.status);
   if (Number.isFinite(status) && TRANG_THAI_PANCAKE_LOAI.has(status)) return null;
 
-  const firstItem = Array.isArray(order.items) ? order.items[0] : null;
-  if (!firstItem) return null;
-
-  const candidates = [
-    firstItem?.variation_info?.display_id,
-    firstItem?.variation_info?.custom_id,
-    firstItem?.display_id,
-    firstItem?.custom_id,
-  ];
+  // Lấy món đầu tiên có mã bán trên web; quà tặng hoặc món mã lạ đứng trước thì bỏ qua.
+  let monHopLe: any = null;
   let parsed: ReturnType<typeof phanTichMaBienThePancake> = null;
-  for (const c of candidates) {
-    parsed = phanTichMaBienThePancake(String(c ?? ''));
-    if (parsed) break;
+  for (const mon of Array.isArray(order.items) ? order.items : []) {
+    const candidates = [
+      mon?.variation_info?.display_id,
+      mon?.variation_info?.custom_id,
+      mon?.display_id,
+      mon?.custom_id,
+    ];
+    for (const c of candidates) {
+      parsed = phanTichMaBienThePancake(String(c ?? ''));
+      if (parsed) break;
+    }
+    if (parsed) { monHopLe = mon; break; }
   }
   if (!parsed) return null;
   const { sku, mau } = parsed;
@@ -452,8 +454,8 @@ export function docDonPancakeTho(order: any): DonThoDauVao | null {
   ).trim();
 
   const tenSanPham = String(
-    firstItem?.variation_info?.name ??
-    firstItem?.product_name ??
+    monHopLe?.variation_info?.name ??
+    monHopLe?.product_name ??
     '',
   ).trim();
 

@@ -7,6 +7,7 @@ import { onRequestPost as webhook, skuTuMaBienThe } from '../functions/api/panca
 import { onRequestGet as tonKho } from '../functions/api/ton-kho.ts';
 import { onRequestPost as traCuu } from '../functions/api/tra-cuu-don.ts';
 import { phanTichMaBienThe } from '../lib-server/pancake.ts';
+import { docDonPancakeTho } from '../src/lib/don-thuc-te.ts';
 import { apDungTonKhoTuPos } from '../src/scripts/gio-hang.ts';
 import { docDuLieuGianHang, taoPayloadSanPhamPancake, taoPayloadCapNhatGiaPancake, dongBoGiaLenPancake } from '../tools/pancake/tao-gian-hang-pancake.mjs';
 
@@ -581,5 +582,65 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
     } finally {
       globalThis.fetch = fetchCuTest;
     }
+  });
+});
+
+describe('LL-M41: webhook tồn kho chỉ nhận số thật, cộng đủ các kho', () => {
+  const MA = 'TL-KV-XT';
+  const KHOA = 'TL-KTD|Khóa vàng dây xanh thẫm|';
+  const KHOA_DEN = 'TL-KTD|Khóa đen dây đen|';
+  const gui = async (data: unknown) => {
+    const r = await webhook({ request: req('/api/pancake-webhook?khoa=dung', { type: 'variations_warehouses', data }), env: { DON_KV: kv, PANCAKE_WEBHOOK_SECRET: 'dung' } });
+    assert.equal(r.status, 200);
+    return (await kv.get<any>('ton:_tat_ca', 'json'))?.ton;
+  };
+  const haiKho = [{ remain_quantity: 10 }, { remain_quantity: 5 }];
+  const ca: [string, unknown, Record<string, number> | undefined][] = [
+    ['a. nút con có tồn null không ghi đè tồn đúng', { display_id: MA, remain_quantity: 12, variation: { display_id: MA, remain_quantity: null, actual_remain_quantity: null } }, { [KHOA]: 12 }],
+    ['b. nút con có tồn là chuỗi rỗng không ghi đè', { display_id: MA, remain_quantity: 12, variation: { display_id: MA, remain_quantity: '', actual_remain_quantity: '  ' } }, { [KHOA]: 12 }],
+    ['c. có tồn cấp biến thể thì không lấy tồn từng kho', { display_id: MA, remain_quantity: 15, variations_warehouses: haiKho }, { [KHOA]: 15 }],
+    ['c2. như c, đảo thứ tự khóa', { variations_warehouses: haiKho, remain_quantity: 15, display_id: MA }, { [KHOA]: 15 }],
+    ['c3. tồn cấp biến thể thắng cả khi khác tổng kho', { display_id: MA, remain_quantity: 20, variations_warehouses: haiKho }, { [KHOA]: 20 }],
+    ['c4. tồn cấp biến thể nằm trong node.variation', { variation: { display_id: MA, remain_quantity: 15 }, variations_warehouses: haiKho }, { [KHOA]: 15 }],
+    ['c5. tồn cấp biến thể null thì cộng các kho', { display_id: MA, remain_quantity: null, available_quantity: 99, variations_warehouses: haiKho }, { [KHOA]: 15 }],
+    ['d. chỉ có tồn từng kho thì cộng lại', { variation: { display_id: MA }, variations_warehouses: haiKho }, { [KHOA]: 15 }],
+    ['d2. kho null không tính vào tổng', { variation: { display_id: MA }, variations_warehouses: [{ remain_quantity: 10 }, { remain_quantity: null }, { remain_quantity: '', available_quantity: 5 }] }, { [KHOA]: 15 }],
+    ['e. product kèm remain_quantity không ghi đè biến thể', { display_id: MA, remain_quantity: 7, product: { id: 'p', remain_quantity: 999 } }, { [KHOA]: 7 }],
+    ['e2. như e, đảo thứ tự khóa', { product: { remain_quantity: 999, id: 'p' }, remain_quantity: 7, display_id: MA }, { [KHOA]: 7 }],
+    ['e3. chỉ product có tồn thì không ghi gì', { display_id: MA, product: { id: 'p', remain_quantity: 999 } }, undefined],
+    ['f. dòng kho có mã riêng của kho vẫn thuộc biến thể cha', { display_id: MA, variations_warehouses: [{ display_id: 'KHO-HN', remain_quantity: 10 }, { remain_quantity: 5 }] }, { [KHOA]: 15 }],
+    ['f2. dòng kho mang mã biến thể khác thì tính cho biến thể đó', { display_id: MA, variations_warehouses: [{ remain_quantity: 10 }, { display_id: 'TL-KD-DE', remain_quantity: 5 }] }, { [KHOA]: 10, [KHOA_DEN]: 5 }],
+    ['f3. dòng kho của món mã lạ không ghi vào đâu', { display_id: 'XD-CN-KC-NA', variations_warehouses: haiKho }, undefined],
+    ['g. mảng phẳng cùng mã, khác kho thì cộng', [{ warehouse_id: 'a', variation: { display_id: MA }, remain_quantity: 10 }, { warehouse_id: 'b', variation: { display_id: MA }, remain_quantity: 5 }], { [KHOA]: 15 }],
+    ['g2. lặp lại cùng kho không cộng hai lần', [{ warehouse_id: 'a', display_id: MA, remain_quantity: 10 }, { warehouse_id: 'a', display_id: MA, remain_quantity: 10 }], { [KHOA]: 10 }],
+    ['g3. dòng cấp biến thể thắng tổng các dòng kho', [{ warehouse_id: 'a', display_id: MA, remain_quantity: 10 }, { display_id: MA, remain_quantity: 15 }, { warehouse_id: 'b', display_id: MA, remain_quantity: 4 }], { [KHOA]: 15 }],
+    ['h. 0 thật vẫn ghi 0', { display_id: MA, remain_quantity: 0, variations_warehouses: haiKho }, { [KHOA]: 0 }],
+    ['h2. số âm ghi 0', { display_id: MA, remain_quantity: -3 }, { [KHOA]: 0 }],
+    ['i. remain rỗng thì dùng available_quantity', { display_id: MA, remain_quantity: '', available_quantity: 5 }, { [KHOA]: 5 }],
+    ['i2. chuỗi số vẫn nhận', { display_id: MA, remain_quantity: '12' }, { [KHOA]: 12 }],
+    ['i3. false, mảng, đối tượng không phải là số', [{ display_id: MA, remain_quantity: false }, { display_id: 'TL-KD-DE', remain_quantity: [] }], undefined],
+    ['k. nhiều biến thể trong data.variations', { id: 'p', remain_quantity: 99, variations: [{ display_id: MA, variations_warehouses: haiKho }, { display_id: 'TL-KD-DE', remain_quantity: 3 }] }, { [KHOA]: 15, [KHOA_DEN]: 3 }],
+    ['l. biến thể lặp lại sâu hơn không thắng cấp ngoài', { product: { variations: [{ display_id: MA, remain_quantity: 2 }] }, variation: { display_id: MA, remain_quantity: 8 } }, { [KHOA]: 8 }],
+  ];
+  for (const [ten, data, mong] of ca) test(ten, async () => { assert.deepEqual(await gui(data), mong); });
+
+  test('mọi số đều null thì giữ nguyên tồn đang có trong KV', async () => {
+    await kv.put('ton:_tat_ca', JSON.stringify({ ton: { [KHOA]: 12 }, luc: 1 }));
+    assert.deepEqual(await gui({ display_id: MA, remain_quantity: null, actual_remain_quantity: null, variations_warehouses: [{ remain_quantity: null, actual_remain_quantity: null }] }), { [KHOA]: 12 });
+  });
+});
+
+describe('LL-M41: docDonPancakeTho lấy món đầu tiên có mã hợp lệ', () => {
+  const don = (items: unknown) => docDonPancakeTho({ id: 1, status: 3, bill_full_name: 'Nguyễn An', items });
+  test('bỏ qua món mã lạ và phần tử null, lấy tên, màu của đúng món hợp lệ', () => {
+    const tho = don([null, { display_id: 'XD-CN-KC-NA', product_name: 'Túi xe đạp' }, { variation_info: { display_id: 'TL-KD-DE', name: 'Thắt lưng khóa đen' } }, { display_id: 'TL-KV-XT', product_name: 'Khóa vàng' }]);
+    assert.equal(tho?.sku, 'TL-KTD');
+    assert.equal(tho?.mau, 'Khóa đen dây đen');
+    assert.equal(tho?.tenSanPham, 'Thắt lưng khóa đen');
+  });
+  test('không món nào hợp lệ, items rỗng hoặc thiếu thì trả null', () => {
+    assert.equal(don([{ display_id: 'XD-CN-KC-NA' }, { display_id: '' }, null]), null);
+    assert.equal(don([]), null);
+    assert.equal(don(undefined), null);
   });
 });
