@@ -55,7 +55,7 @@ describe('Nâng cấp Luxury Editorial L&L', () => {
     assert.match(home, /data-nhan-uu-dai-cuoi-nam/);
     assert.match(home, /Ưu đãi đặc quyền/);
     assert.match(home, /Giảm Giá Cuối Năm/);
-    assert.match(home, /-800\.000đ/);
+    assert.match(home, /-700\.000đ/);
     assert.match(home, /Giá niêm yết/);
     assert.match(home, /Đặt hàng với ưu đãi còn/);
     // LL-M29: giữ việc bỏ dải chữ chạy CamKet và dòng thông báo thứ nhất trên đầu trang

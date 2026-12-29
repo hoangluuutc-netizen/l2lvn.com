@@ -197,7 +197,7 @@ describe('Mọi Landing Page', () => {
 
   test('giá 8 SKU khớp bảng Vòng 2 và CD-LT nằm trong danh mục Cặp da', () => {
     const expected = new Map([
-      ['VD-NM', [290000, 1090000]], ['VN-SB', [390000, 1090000]], ['VD-SV', [590000, 1290000]],
+      ['VD-NM', [290000, 990000]], ['VN-SB', [390000, 1090000]], ['VD-SV', [590000, 1290000]],
       ['VN.UW.N01', [490000, null]], ['VNU.D01', [390000, null]], ['VNU.D02', [390000, null]],
       ['TD.D01', [1499000, null]], ['CD-LT', [2500000, 3800000]],
     ]);
