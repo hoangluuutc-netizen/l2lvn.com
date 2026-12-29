@@ -74,7 +74,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     const scan = async (node: any, inheritedCustom = ''): Promise<void> => {
       if (Array.isArray(node)) { for (const child of node) await scan(child, inheritedCustom); return; }
       if (!node || typeof node !== 'object') return;
-      const candidates = [node.display_id, node.custom_id, node.variation?.display_id, node.variation?.custom_id, inheritedCustom];
+      const candidates = [node.display_id, node.custom_id, node.variation?.display_id, node.variation?.custom_id];
       let custom = '';
       let v: ReturnType<typeof skuTuMaBienThe> = null;
       for (const c of candidates) {
@@ -84,6 +84,8 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
         const hit = skuTuMaBienThe(s);
         if (hit) { custom = s; v = hit; break; }
       }
+      // Chỉ mượn mã của cấp cha khi nút không có mã riêng; nút có mã lạ không được ghi tồn vào sản phẩm cha.
+      if (!custom) { custom = inheritedCustom; v = skuTuMaBienThe(custom); }
       const qty = Number(node.remain_quantity ?? node.available_quantity ?? node.actual_remain_quantity);
       if (v && Number.isInteger(qty)) {
         updates[`${v.sku}|${v.mau}|${v.size}`] = Math.max(0, qty);

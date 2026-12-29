@@ -462,7 +462,7 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
       type: 'variations_warehouses',
       data: [
         { variation: { display_id: '  tl-kv-xt ' }, variations_warehouses: [{ remain_quantity: 6 }] },
-        { display_id: 'TL-KD-DE', remain_quantity: 9 },
+        { display_id: 'TL-KD-DE', remain_quantity: 9, kem: [{ display_id: 'XD-CN-KC-NA', remain_quantity: 99 }] },
         { display_id: 'XD-CN-KC-NA', remain_quantity: 99 },
       ],
     };
