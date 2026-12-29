@@ -13,7 +13,7 @@
 // 4. Điền `dai`: 4 thông số ngắn cho dải nền nâu đêm dưới cùng.
 // 5. SKU chưa khai báo trong `GIOI_THIEU_SP` sẽ tự ẩn khối này mà không gây lỗi build.
 
-import type { SanPham } from './san-pham.ts';
+import { slugMau, type BienTheMau, type SanPham } from './san-pham.ts';
 
 export interface ThongSoNho {
   nhan: string;
@@ -25,11 +25,37 @@ export interface DiemGioiThieu {
   anh: number;
   /** Chỉ số ảnh riêng khi bộ ảnh đang dùng là màu Nâu bò (thứ tự ảnh khác các màu còn lại). */
   anhNauBo?: number;
+  /** Chỉ số ảnh riêng theo tên màu hoặc slug màu khi các biến thể có số lượng/thứ tự ảnh khác nhau. */
+  anhTheoMau?: Record<string, number>;
   tieuDe: string;
   /** Nhãn gọn hiển thị dưới vòng tròn trên máy tính (mặc định dùng tieuDe). */
   tenVong?: string;
   moTa: string;
   thongSo?: ThongSoNho[];
+}
+
+/** Chọn chỉ số ảnh của một điểm giới thiệu ứng với màu đang hiển thị. */
+export function chonChiSoAnhDiem(
+  diem: DiemGioiThieu,
+  tenMau?: string | null,
+  anhDau?: string | null
+): number {
+  if (diem.anhTheoMau && tenMau) {
+    if (tenMau in diem.anhTheoMau) return diem.anhTheoMau[tenMau]!;
+    const mucTieu = slugMau(tenMau);
+    if (mucTieu) {
+      for (const [k, chiSo] of Object.entries(diem.anhTheoMau)) {
+        if (slugMau(k) === mucTieu) return chiSo;
+      }
+    }
+  }
+  if (
+    diem.anhNauBo !== undefined &&
+    (slugMau(tenMau ?? '') === 'nau-bo' || Boolean(anhDau?.includes('-nau-bo-')))
+  ) {
+    return diem.anhNauBo;
+  }
+  return diem.anh;
 }
 
 export interface GioiThieuSanPham {
@@ -209,6 +235,48 @@ export const GIOI_THIEU_SP: Record<string, GioiThieuSanPham> = {
       { nhan: 'Màu sắc', giaTri: 'Xanh Navy · Nâu sẫm · Đen' },
     ],
   },
+  'TL-KTD': {
+    nhan: 'Thắt Lưng Khóa Tự Động',
+    diem: [
+      {
+        anh: 0,
+        anhTheoMau: { 'Khóa vàng dây xanh thẫm': 0, 'Khóa đen dây đen': 0 },
+        tieuDe: 'Bản dây 3,4 cm, dáng thanh lịch',
+        moTa: 'Dây da bò bản rộng 3,4 cm, dài 115 cm, dùng cho vòng bụng tối đa 105 cm.',
+        thongSo: [
+          { nhan: 'Bản rộng', giaTri: '3,4 cm' },
+          { nhan: 'Chiều dài', giaTri: '115 cm (vòng bụng tối đa 105 cm)' },
+        ],
+      },
+      {
+        anh: 8,
+        anhTheoMau: { 'Khóa vàng dây xanh thẫm': 8, 'Khóa đen dây đen': 7 },
+        tieuDe: 'Dây không đục lỗ',
+        moTa: 'Thiết kế dây không đục lỗ; mặt trong có rãnh răng chia nấc nhỏ để chỉnh vừa vòng eo.',
+        thongSo: [{ nhan: 'Mặt trong dây', giaTri: 'Rãnh răng chia nấc nhỏ' }],
+      },
+      {
+        anh: 7,
+        anhTheoMau: { 'Khóa vàng dây xanh thẫm': 7, 'Khóa đen dây đen': 6 },
+        tieuDe: 'Khóa tự động giữ từng nấc',
+        moTa: 'Luồn dây qua khóa, kéo tới nấc vừa eo; đầu khóa chế tác từ thép không gỉ.',
+        thongSo: [{ nhan: 'Chất liệu khóa', giaTri: 'Thép không gỉ' }],
+      },
+      {
+        anh: 6,
+        anhTheoMau: { 'Khóa vàng dây xanh thẫm': 6, 'Khóa đen dây đen': 5 },
+        tieuDe: 'Gạt lẫy là mở',
+        moTa: 'Lẫy nằm bên cạnh khóa, thao tác gạt nhẹ là mở khóa thuận tiện.',
+        thongSo: [{ nhan: 'Vị trí lẫy', giaTri: 'Bên cạnh khóa' }],
+      },
+    ],
+    dai: [
+      { nhan: 'Bản dây', giaTri: 'Bản rộng 3,4 cm' },
+      { nhan: 'Chiều dài', giaTri: 'Dài 115 cm, vòng bụng tối đa 105 cm' },
+      { nhan: 'Chất liệu', giaTri: 'Dây da bò, khóa thép không gỉ' },
+      { nhan: 'Phiên bản', giaTri: '2 mẫu khóa vàng, khóa đen' },
+    ],
+  },
 };
 
 /**
@@ -250,12 +318,22 @@ export function kiemTraGioiThieuSp(
 
 /** Trả về dữ liệu khối giới thiệu cho SKU (đã kiểm tra hợp lệ), hoặc null nếu SKU chưa có dữ liệu. */
 export function layGioiThieuSp(
-  sp: Pick<SanPham, 'sku' | 'anh'>,
+  sp: Pick<SanPham, 'sku' | 'anh'> & { bienThe?: readonly Pick<BienTheMau, 'mau' | 'anh'>[] },
   banDo: Record<string, GioiThieuSanPham> = GIOI_THIEU_SP
 ): GioiThieuSanPham | null {
   const duLieu = banDo[sp.sku] ?? banDo[sp.sku.toUpperCase()];
   if (!duLieu) return null;
   kiemTraGioiThieuSp(sp.sku, duLieu, sp.anh);
+  if (sp.bienThe?.length) {
+    for (const bt of sp.bienThe) {
+      if (!bt.anh.length) continue;
+      const diemTheoBt = duLieu.diem.map((d) => ({
+        ...d,
+        anh: chonChiSoAnhDiem(d, bt.mau, bt.anh[0]),
+      }));
+      kiemTraGioiThieuSp(`${sp.sku} - ${bt.mau}`, { diem: diemTheoBt, dai: duLieu.dai }, bt.anh);
+    }
+  }
   return duLieu;
 }
 

@@ -187,6 +187,10 @@ function khoiTaoChonDiem(root: HTMLElement): void {
 
 type TrangThaiVideo = 'cho' | 'phat' | 'dung' | 'het';
 
+interface PhanTuGioiThieu extends HTMLElement {
+  __gtDatLaiVideo?: (srcMoi?: string) => void;
+}
+
 interface BoPhatVideo {
   phat: () => Promise<void> | void;
   dung: () => void;
@@ -346,12 +350,14 @@ function khoiTaoVideo(root: HTMLElement): void {
       capNhatNutTieng();
     });
     v.addEventListener('pause', () => {
+      if (trangThai === 'cho') return;
       if (!v.ended) datTrangThai('dung');
     });
     v.addEventListener('ended', () => {
       datTrangThai('het');
     });
     v.addEventListener('timeupdate', () => {
+      if (trangThai === 'cho') return;
       if (v.duration) {
         thanh.style.width = `${((v.currentTime / v.duration) * 100).toFixed(2)}%`;
       }
@@ -438,6 +444,36 @@ function khoiTaoVideo(root: HTMLElement): void {
     }
     window.setTimeout(capNhatNutTieng, 200);
   });
+
+  (root as PhanTuGioiThieu).__gtDatLaiVideo = (srcMoi?: string) => {
+    window.clearTimeout(henKiemTra);
+    henKiemTra = 0;
+    dungDemTienDo();
+    datTrangThai('cho');
+    thanh.style.width = '0%';
+    nutTieng.classList.remove('hien');
+    if (loai === 'mp4') {
+      const v = khung.querySelector<HTMLVideoElement>('[data-gt-video-el]');
+      if (v) {
+        try {
+          if (!v.paused) v.pause();
+        } catch {}
+        try {
+          v.currentTime = 0;
+        } catch {}
+        v.setAttribute('preload', 'none');
+        v.preload = 'none';
+        if (srcMoi && v.getAttribute('src') !== srcMoi) {
+          v.setAttribute('src', srcMoi);
+        }
+      }
+    } else {
+      try {
+        p.dung();
+        p.veDau();
+      } catch {}
+    }
+  };
 }
 
 export function khoiTaoGioiThieuSp(root: HTMLElement): void {

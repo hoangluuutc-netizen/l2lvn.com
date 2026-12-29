@@ -10,6 +10,7 @@ import LookbookDiDong from '../components/LookbookDiDong.astro';
 import HopThoaiLookbookVaDon from '../components/HopThoaiLookbookVaDon.astro';
 import { layDanhMucCoSanPham, laySanPham, giaVN, coDanhMucCanHuongDanSize, coKhacTen } from '../lib/san-pham';
 import { taoDanhSachLookbook } from '../lib/lookbook';
+import { xepTuyenChonTrangChu } from '../lib/tuyen-chon-trang-chu';
 import { layFeedHopNhatTinh } from '../lib/tai-don-tuyen-chon';
 import { SHOP } from '../lib/shop';
 import { GIAO_DIEN } from '../lib/giao-dien';
@@ -23,11 +24,11 @@ const SKU_TUYEN_CHON_MOI: { sku: string; mauUuTien: string }[] = [
   { sku: 'VD-SV', mauUuTien: 'Xanh Navy' },
   { sku: 'VN-SB', mauUuTien: 'Đen' },
 ];
-const mauUuTienTheoSku = new Map(SKU_TUYEN_CHON_MOI.map((x) => [x.sku, x.mauUuTien]));
 const spMoi = SKU_TUYEN_CHON_MOI
   .map((item) => sp.find((s) => s.sku.toUpperCase() === item.sku && s.tonKho > 0))
   .filter((s): s is (typeof sp)[number] => Boolean(s));
 const noiBat = spMoi.length ? spMoi : (conHang.length ? conHang : sp).slice(0, 8);
+const tuyenChonTrangChu = xepTuyenChonTrangChu(sp);
 const heroSp = sp.find((s) => s.sku.toUpperCase() === 'VD-NM') ?? noiBat[0];
 const heroTenNgan = heroSp ? (heroSp.ten.split(' - ')[0]?.trim() || heroSp.ten) : '';
 const taoDanhSachAnhHero = (item: typeof heroSp) => {
@@ -185,8 +186,17 @@ const { feedHopNhat } = layFeedHopNhatTinh(sp);
       </a>
     </nav>
 
-    <div class:list={['mt-6 grid grid-cols-2 gap-4 md:mt-7 md:gap-6', noiBat.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4']}>
-      {noiBat.map((s) => <TheSanPham sp={s} mauUuTien={mauUuTienTheoSku.get(s.sku.toUpperCase())} />)}
+    <div data-luoi-tuyen-chon class="luoi-tuyen-chon mt-6 md:mt-7">
+      {tuyenChonTrangChu.map((muc) => (
+        <TheSanPham
+          sp={muc.sp}
+          mauUuTien={muc.mauUuTien}
+          tachMau={muc.tachMau}
+          maChuyenTrang={muc.maChuyenTrang}
+          thuGon={true}
+          uuTien={false}
+        />
+      ))}
     </div>
   </section>
 

@@ -1,7 +1,7 @@
 # Bàn giao — L&L (l2lvn.com)
 
-- **Ngày:** 29/12/2026 · **Agent:** Claude — LL-M41 · **Nhánh:** `task/LL-M41`
-- **Trạng thái:** LL-M41: webhook tồn kho chỉ nhận số thật, cộng đủ các kho; mục đơn thực tế lấy món đầu tiên có mã hợp lệ. Build và 236/236 test đạt, chủ dự án duyệt gộp `main` và đẩy 29/12.
+- **Ngày:** 29/12/2026 · **Agent:** Antigravity (agy-manh) — LL-M42 · **Nhánh:** `task/LL-M42`
+- **Trạng thái:** LL-M42: video và khối giới thiệu theo mẫu màu cho thắt lưng `TL-KTD`, thêm mục Thắt Lưng cuối Lookbook với `posterVideo` tổng quát, mục "Tuyển chọn mới nhất" trang chủ hiện đủ 10 thẻ thu gọn (4 cột khe 16px canh giữa 2 thẻ cuối từ 768px, ảnh vuông 2 cột trên điện thoại). Build 40 trang, unit test 244/244 và E2E liên quan đều đạt.
 
 ## Kiến trúc và lệnh
 
@@ -120,3 +120,25 @@
   - `NODE_PATH="D:/AI/Game-App chill chill/node_modules" node tests/e2e/bien-the-mau.mjs`: đạt **22/22** (exit 0).
   - `tests/e2e/giao-dien.mjs` (qua máy chủ tĩnh nội bộ trên `web/dist` do `astro preview` bị sandbox chặn cổng con): đạt **23/23** (exit 0).
   - Kiểm tra giao diện Chromium ở `390px`, `1024px`, `1280px`, `1440px`: đạt **16/16** (menu 1 dòng không vỡ, 2 nút mẫu cao `44px` không tràn chữ, bấm đổi mẫu cập nhật đúng 11/9 ảnh & URL `?mau=`, 0 tràn ngang, 0 lỗi console). Không gọi Pancake thật, không tạo đơn thật, không push/merge.
+
+## task/LL-M42
+
+### LL-M42 — Video và ưu đãi cho thắt lưng, trang chủ hiện đủ sản phẩm (29/12/2026)
+
+- **Việc 1 (Video & khối giới thiệu theo mẫu ở `/san-pham/tl-ktd`):**
+  - Thêm `web/src/data/video-theo-mau.json` và hàm tra cứu `web/src/lib/video-theo-mau.ts` (`TL-KTD`: `Khóa vàng dây xanh thẫm` → `tl-ktd-khoa-vang-doc.mp4`, `Khóa đen dây đen` → `tl-ktd-khoa-den-doc.mp4`; `lookbook` → `tl-ktd-2-mau-doc.mp4`).
+  - Cập nhật `web/tools/chep-anh.mjs`: thu thập và chép cả video từ `products.csv` lẫn `video-theo-mau.json` (tổng 5 video đang dùng); nếu thiếu bất kỳ tệp video nào trong `products/anh/` thì báo lỗi rõ tên tệp và dừng build (exit 1).
+  - Bổ sung `GIOI_THIEU_SP['TL-KTD']` trong `web/src/lib/gioi-thieu-sp.ts` (nhãn `"Thắt Lưng Khóa Tự Động"`, chỉ số ảnh `0/8/7/6` cho khóa vàng và `0/7/6/5` cho khóa đen, đủ 4 điểm I–IV và dải 4 thông số, không hứa cắt dây, không từ cấm).
+  - Cập nhật `GioiThieuSanPham.astro`, `scripts/gioi-thieu-sp.ts` và `pages/san-pham/[sku].astro`: khi đổi mẫu màu (hoặc mở trang qua `?mau=`, kể cả trước khi khối giới thiệu được cuộn tới tải lười), tự đổi video, poster `.webp` và 4 ảnh tròn theo đúng mẫu; nếu đang phát thì dừng ngay, trả về trạng thái chờ (`cho`), đặt thanh tiến độ về `0%`, giữ `preload="none"`. Các sản phẩm không khai báo video theo màu giữ nguyên hành vi.
+- **Việc 2 (Lookbook trang chủ):**
+  - Cập nhật `web/src/lib/lookbook.ts`: thêm mục `"Thắt Lưng"` (`TL-KTD`, video `tl-ktd-2-mau-doc.mp4`, ảnh bìa `tl-ktd-2-mau-doc.webp`) ở cuối danh sách (sau 6 mục ví); chuẩn hóa `posterVideo` tổng quát cho mọi tệp `-doc.mp4` có ảnh `.webp` cùng tên, bỏ so khớp cứng `vi-nguyen-mieng-doc`.
+- **Việc 3 (Mục "Tuyển chọn mới nhất" trang chủ):**
+  - Thêm hàm thuần `xepTuyenChonTrangChu` tại `web/src/lib/tuyen-chon-trang-chu.ts`: xuất đúng 10 thẻ theo thứ tự `VD-NM (Nâu bò)`, `VD-SV (Xanh Navy)`, `VN-SB (Đen)`, `VN.UW.N01`, `VNU.D01`, `VNU.D02`, `TL-KTD` khóa vàng, `TL-KTD` khóa đen, `TD.D01`, `CD-LT`; SKU mới chưa khai báo tự nối tiếp theo nhóm `ví nam → ví nữ → thắt lưng → còn lại`; SKU đã gỡ tự mất; hết hàng vẫn hiện kèm nhãn `"Tạm hết hàng"`; cấp `view-transition-name` duy nhất cho từng thẻ (2 thẻ `TL-KTD` không trùng).
+  - Thêm prop biến thể `thuGon` / `tachMau` cho `TheSanPham.astro` (và `ratGon` cho `NhanUuDaiCuoiNam.astro`) chỉ bật tại trang chủ: từ `768px` trở lên lưới 4 cột khe `16px`, hàng cuối 2 thẻ tự canh giữa; trên điện thoại giữ 2 cột, khung ảnh vuông (`1:1`), chữ/nhãn ưu đãi/nút vàng (`min-h-11`) không tràn hoặc cắt chữ ở bề rộng thẻ `168–197px`; tất cả ảnh thẻ tải lười (`loading="lazy"`). Không đổi thẻ ở trang danh mục, tìm kiếm, sản phẩm liên quan; giữ nguyên 3 ví cho `DonThucTeCotPhai`, giữ nguyên thứ tự `<section>`, mọi `data-ll-id` và không sửa `giao-dien.json`.
+- **Kiểm tra & Nghiệm thu:**
+  - `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm run build`: đạt **40 trang** (exit 0).
+  - `npm test`: đạt **244/244** (`0 fail`, `0 skipped`, exit 0).
+  - E2E `tests/e2e/giao-dien.mjs`: đạt **23/23** (exit 0).
+  - E2E `tests/e2e/gioi-thieu-sp.mjs` (kèm 2 ca mới đổi mẫu thắt lưng khi đang phát và trước khi tải lười / mở `?mau=`): đạt **23/23** (exit 0).
+  - E2E `tests/e2e/bien-the-mau.mjs`: đạt **22/22** (exit 0).
+  - Kiểm tra giao diện Chromium trên `/` và `/san-pham/tl-ktd` ở đủ 6 kích thước `390`, `768`, `1024`, `1280`, `1440`, `1920px`: đạt **14/14** (`overflow = 0`, 0 tràn chữ/nhãn/nút, hàng cuối 2 thẻ canh giữa chuẩn xác, hộp xem Lookbook mục Thắt Lưng phát đúng `tl-ktd-2-mau-doc.mp4`). Không push, không merge, không đụng secret.

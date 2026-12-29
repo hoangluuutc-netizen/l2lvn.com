@@ -473,6 +473,162 @@ try {
     );
     await context.close();
   }
+
+  // 4. Kiểm tra đổi mẫu thắt lưng /san-pham/tl-ktd (LL-M42): đổi video, poster, 4 ảnh tròn, dừng về chờ + tiến độ 0, và đổi trước khi tải lười
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await context.addInitScript(() => {
+      const proto = HTMLMediaElement.prototype;
+      const trangThaiMap = new WeakMap();
+      const lay = (el) => {
+        if (!trangThaiMap.has(el)) {
+          trangThaiMap.set(el, { paused: true, ended: false, currentTime: 0, duration: 14.4 });
+        }
+        return trangThaiMap.get(el);
+      };
+      Object.defineProperties(proto, {
+        paused: { configurable: true, get() { return lay(this).paused; } },
+        ended: { configurable: true, get() { return lay(this).ended; } },
+        duration: { configurable: true, get() { return lay(this).duration; } },
+        currentTime: {
+          configurable: true,
+          get() { return lay(this).currentTime; },
+          set(v) { lay(this).currentTime = Number(v) || 0; },
+        },
+      });
+      proto.play = function () {
+        const st = lay(this);
+        st.paused = false;
+        st.ended = false;
+        st.currentTime = 4.2;
+        this.dispatchEvent(new Event('playing'));
+        this.dispatchEvent(new Event('timeupdate'));
+        return Promise.resolve();
+      };
+      proto.pause = function () {
+        const st = lay(this);
+        st.paused = true;
+        this.dispatchEvent(new Event('pause'));
+      };
+    });
+
+    await context.route('**/*', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === '/favicon.ico') return route.fulfill({ status: 204, body: '' });
+      if (route.request().method() === 'GET' && url.pathname === '/api/ton-kho') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, nguon: 'e2e', ton: tonMock }) });
+      }
+      if (!localHosts.has(url.hostname)) return route.fulfill({ status: 204, body: '' });
+      return route.continue();
+    });
+
+    const page = await context.newPage();
+
+    // 4a. Đang phát mẫu khóa vàng -> bấm sang mẫu khóa đen -> dừng về chờ, tiến độ về 0, đổi video/poster/4 ảnh tròn
+    await page.goto(new URL('/san-pham/tl-ktd', base).href, { waitUntil: 'domcontentloaded' });
+    const khoi = page.locator('[data-gioi-thieu-sp]');
+    await khoi.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(250);
+
+    const banDauTl = await page.evaluate(() => ({
+      src: document.querySelector('[data-gt-video-el]')?.getAttribute('src'),
+      poster: document.querySelector('[data-gt-video-el]')?.getAttribute('poster'),
+      preload: document.querySelector('[data-gt-video-el]')?.getAttribute('preload'),
+      anhVong: [...document.querySelectorAll('[data-gioi-thieu-sp] [data-gt-diem] img')].map((i) => i.getAttribute('src') ?? ''),
+    }));
+
+    await page.locator('[data-gt-video]').hover();
+    await page.waitForTimeout(200);
+    const dangPhatTl = await page.evaluate(() => ({
+      tt: document.querySelector('[data-gt-video]')?.getAttribute('data-gt-trang-thai'),
+      thanh: document.querySelector('[data-gt-thanh]')?.style.width ?? '',
+    }));
+
+    await page.locator('[data-chon-mau-sp] label', { hasText: 'Khóa đen dây đen' }).click();
+    await page.waitForTimeout(250);
+    const sauDoiDen = await page.evaluate(() => {
+      const v = document.querySelector('[data-gt-video-el]');
+      return {
+        tt: document.querySelector('[data-gt-video]')?.getAttribute('data-gt-trang-thai'),
+        dangPhatClass: document.querySelector('[data-gt-video]')?.classList.contains('dang-phat'),
+        paused: v?.paused,
+        currentTime: v?.currentTime,
+        preload: v?.getAttribute('preload'),
+        src: v?.getAttribute('src'),
+        poster: v?.getAttribute('poster'),
+        thanh: document.querySelector('[data-gt-thanh]')?.style.width ?? '',
+        anhVong: [...document.querySelectorAll('[data-gioi-thieu-sp] [data-gt-diem] img')].map((i) => i.getAttribute('src') ?? ''),
+      };
+    });
+
+    const vongVangKhop = ['1.webp', '9.webp', '8.webp', '7.webp'].every((duoi, i) =>
+      banDauTl.anhVong[i]?.endsWith(`tl-ktd-khoa-vang-day-xanh-tham-${duoi}`)
+    );
+    const vongDenKhop = ['1.webp', '8.webp', '7.webp', '6.webp'].every((duoi, i) =>
+      sauDoiDen.anhVong[i]?.endsWith(`tl-ktd-khoa-den-day-den-${duoi}`)
+    );
+
+    kt(
+      'TL-KTD đang phát đổi sang Khóa đen dây đen: dừng về chờ, tiến độ 0%, preload=none, đổi video/poster và 4 ảnh tròn',
+      banDauTl.src === '/anh-sp/tl-ktd-khoa-vang-doc.mp4' &&
+        banDauTl.poster === '/anh-sp/tl-ktd-khoa-vang-doc.webp' &&
+        banDauTl.preload === 'none' &&
+        vongVangKhop &&
+        dangPhatTl.tt === 'phat' &&
+        parseFloat(dangPhatTl.thanh) > 0 &&
+        sauDoiDen.tt === 'cho' &&
+        sauDoiDen.dangPhatClass === false &&
+        sauDoiDen.paused === true &&
+        sauDoiDen.currentTime === 0 &&
+        sauDoiDen.preload === 'none' &&
+        sauDoiDen.src === '/anh-sp/tl-ktd-khoa-den-doc.mp4' &&
+        sauDoiDen.poster === '/anh-sp/tl-ktd-khoa-den-doc.webp' &&
+        (sauDoiDen.thanh === '0%' || sauDoiDen.thanh === '0px') &&
+        vongDenKhop,
+      JSON.stringify({ banDauTl, dangPhatTl, sauDoiDen })
+    );
+
+    // 4b. Đổi mẫu ở đầu trang TRƯỚC khi khối giới thiệu được cuộn tới (chưa tải lười), và mở thẳng bằng ?mau=khoa-den-day-den
+    await page.setViewportSize({ width: 1280, height: 620 });
+    await page.goto(new URL('/san-pham/tl-ktd', base).href, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(150);
+    const chuaTaiLuoi = await page.evaluate(() =>
+      Boolean(document.querySelector('[data-gioi-thieu-sp] img[data-gt-src]'))
+    );
+    await page.locator('[data-chon-mau-sp] label', { hasText: 'Khóa đen dây đen' }).click();
+    await page.waitForTimeout(100);
+    await page.locator('[data-gioi-thieu-sp]').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(250);
+    const sauCuonDen = await page.evaluate(() => ({
+      src: document.querySelector('[data-gt-video-el]')?.getAttribute('src'),
+      poster: document.querySelector('[data-gt-video-el]')?.getAttribute('poster'),
+      anh1: document.querySelector('[data-gioi-thieu-sp] [data-gt-diem="0"] img')?.getAttribute('src'),
+      anh2: document.querySelector('[data-gioi-thieu-sp] [data-gt-diem="1"] img')?.getAttribute('src'),
+    }));
+
+    await page.goto(new URL('/san-pham/tl-ktd?mau=khoa-den-day-den', base).href, { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-gioi-thieu-sp]').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(250);
+    const tuUrlDen = await page.evaluate(() => ({
+      src: document.querySelector('[data-gt-video-el]')?.getAttribute('src'),
+      poster: document.querySelector('[data-gt-video-el]')?.getAttribute('poster'),
+      anh4: document.querySelector('[data-gioi-thieu-sp] [data-gt-diem="3"] img')?.getAttribute('src'),
+    }));
+
+    kt(
+      'TL-KTD đổi mẫu trước khi tải lười và mở bằng ?mau=khoa-den-day-den đều ra đúng video/poster/ảnh mẫu đen',
+      chuaTaiLuoi === true &&
+        sauCuonDen.src === '/anh-sp/tl-ktd-khoa-den-doc.mp4' &&
+        sauCuonDen.poster === '/anh-sp/tl-ktd-khoa-den-doc.webp' &&
+        sauCuonDen.anh1 === '/anh-sp/tl-ktd-khoa-den-day-den-1.webp' &&
+        sauCuonDen.anh2 === '/anh-sp/tl-ktd-khoa-den-day-den-8.webp' &&
+        tuUrlDen.src === '/anh-sp/tl-ktd-khoa-den-doc.mp4' &&
+        tuUrlDen.poster === '/anh-sp/tl-ktd-khoa-den-doc.webp' &&
+        tuUrlDen.anh4 === '/anh-sp/tl-ktd-khoa-den-day-den-6.webp',
+      JSON.stringify({ chuaTaiLuoi, sauCuonDen, tuUrlDen })
+    );
+    await context.close();
+  }
 } finally {
   await browser.close();
   preview?.kill();

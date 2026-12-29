@@ -1040,6 +1040,13 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
       url.searchParams.set('mau', bt.slug);
       history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     }
+    if (duLieuSp) {
+      window.dispatchEvent(
+        new CustomEvent('ll:doi-bien-the-mau', {
+          detail: { sku: duLieuSp.sku, mau: bt.mau, slug: bt.slug },
+        })
+      );
+    }
   };
 
   dsRadioMau.forEach((el) => {

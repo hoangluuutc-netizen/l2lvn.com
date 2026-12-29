@@ -87,6 +87,13 @@
     "width": 1200,
     "height": 1200
   },
+  "tl-ktd-2-mau-doc.webp": {
+    "widths": [
+      480
+    ],
+    "width": 720,
+    "height": 1280
+  },
   "tl-ktd-khoa-den-day-den-1.webp": {
     "widths": [
       480,
@@ -158,6 +165,13 @@
     ],
     "width": 1600,
     "height": 1600
+  },
+  "tl-ktd-khoa-den-doc.webp": {
+    "widths": [
+      480
+    ],
+    "width": 720,
+    "height": 1280
   },
   "tl-ktd-khoa-vang-day-xanh-tham-1.webp": {
     "widths": [
@@ -246,6 +260,13 @@
     ],
     "width": 1600,
     "height": 1600
+  },
+  "tl-ktd-khoa-vang-doc.webp": {
+    "widths": [
+      480
+    ],
+    "width": 720,
+    "height": 1280
   },
   "vd-nm-den-1.webp": {
     "widths": [

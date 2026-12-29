@@ -1,11 +1,15 @@
 ---
-import type { SanPham } from '../lib/san-pham';
+import fs from 'node:fs';
+import path from 'node:path';
+import { slugMau, type SanPham } from '../lib/san-pham';
 import {
   SO_LA_MA,
+  chonChiSoAnhDiem,
   kiemTraGioiThieuSp,
   phanLoaiNguonVideo,
   type GioiThieuSanPham as DuLieuGioiThieu,
 } from '../lib/gioi-thieu-sp';
+import { layBangVideoTheoMau, layVideoTheoMau, posterChoVideo } from '../lib/video-theo-mau';
 import { thuocTinhAnh } from '../lib/anh-nhieu-co';
 
 interface Props {
@@ -20,18 +24,35 @@ const { sp, duLieu, class: className, anThongSoDiem = false } = Astro.props;
 // Kiểm tra bắt buộc lúc build: đủ 4 điểm và mỗi chỉ số ảnh phải trỏ tới ảnh thật (≥ 4 ảnh)
 kiemTraGioiThieuSp(sp.sku, duLieu, sp.anh);
 
+const kiemTraWebpTonTai = (duongDanWebp: string) => {
+  const tenTep = path.basename(duongDanWebp);
+  const thuMucProducts = process.env.LL_PRODUCTS_DIR
+    ? path.resolve(process.env.LL_PRODUCTS_DIR)
+    : path.resolve(process.cwd(), '../products');
+  return (
+    fs.existsSync(path.join(thuMucProducts, 'anh', tenTep)) ||
+    fs.existsSync(path.resolve(process.cwd(), 'public/anh-sp', tenTep))
+  );
+};
+
+const bangVideoTheoMau = sp.bienThe.length > 1 ? layBangVideoTheoMau(sp.sku) : null;
+const mauDau = sp.bienThe[0]?.mau ?? sp.mau[0] ?? '';
+const videoKhoiDau = bangVideoTheoMau ? layVideoTheoMau(sp.sku, mauDau, sp.video) : sp.video;
+
 const tenNgan = duLieu.nhan?.trim() || sp.ten.split(' - ')[0].trim() || sp.ten;
-const nguonVideo = phanLoaiNguonVideo(sp.video);
-const anhBiaMacDinh = sp.anh[0];
-// Video quay dọc: đặt tên tệp kết thúc bằng "-doc.mp4", ảnh bìa là tệp .webp cùng tên.
+const nguonVideo = phanLoaiNguonVideo(videoKhoiDau);
+const anhBiaMacDinh = sp.bienThe[0]?.anh[0] ?? sp.anh[0];
+// Video quay dọc: đặt tên tệp kết thúc bằng "-doc.mp4", ảnh bìa là tệp .webp cùng tên nếu tồn tại.
 const videoDoc = nguonVideo.loai === 'mp4' && /-doc\.(mp4|webm)$/i.test(nguonVideo.src);
 const anhBiaVideo =
-  nguonVideo.loai === 'mp4' && videoDoc ? nguonVideo.src.replace(/\.(mp4|webm)$/i, '.webp') : anhBiaMacDinh;
+  nguonVideo.loai === 'mp4' ? posterChoVideo(nguonVideo.src, anhBiaMacDinh, kiemTraWebpTonTai) : anhBiaMacDinh;
 
 const TRANSPARENT_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 const dsDiem = duLieu.diem.map((d, idx) => {
-  const anhSrc = sp.anh[(sp.anh[0]?.includes('-nau-bo-') ? d.anhNauBo : undefined) ?? d.anh];
+  const boAnhDau = bangVideoTheoMau && sp.bienThe[0]?.anh.length ? sp.bienThe[0].anh : sp.anh;
+  const chiSoAnh = chonChiSoAnhDiem(d, mauDau, boAnhDau[0]);
+  const anhSrc = boAnhDau[chiSoAnh] ?? sp.anh[d.anh];
   const meta = thuocTinhAnh(anhSrc, 384, 384, '(max-width: 820px) 22vw, 200px');
   return {
     idx,
@@ -55,6 +76,36 @@ const duLieuJsonAnToan = JSON.stringify(
     thongSo: anThongSoDiem ? [] : thongSo,
   }))
 ).replace(/</g, '\\u003c');
+
+const duLieuTheoMauClient = bangVideoTheoMau
+  ? Object.fromEntries(
+      sp.bienThe.map((bt) => {
+        const slug = slugMau(bt.mau);
+        const videoSrc = layVideoTheoMau(sp.sku, bt.mau, sp.video) ?? '';
+        const laDoc = /-doc\.(mp4|webm)$/i.test(videoSrc);
+        const boAnh = bt.anh.length ? bt.anh : sp.anh;
+        const poster = videoSrc
+          ? posterChoVideo(videoSrc, boAnh[0] ?? anhBiaMacDinh, kiemTraWebpTonTai)
+          : (boAnh[0] ?? anhBiaMacDinh);
+        const diemAnh = duLieu.diem.map((d) => {
+          const idxAnh = chonChiSoAnhDiem(d, bt.mau, boAnh[0]);
+          const src = boAnh[idxAnh] ?? sp.anh[d.anh];
+          const meta = thuocTinhAnh(src, 384, 384, '(max-width: 820px) 22vw, 200px');
+          return {
+            src,
+            srcset: meta.srcset ?? '',
+            sizes: meta.sizes ?? '',
+            width: meta.width,
+            height: meta.height,
+          };
+        });
+        return [slug, { mau: bt.mau, slug, videoSrc, videoDoc: laDoc, poster, diemAnh }];
+      })
+    )
+  : null;
+const jsonTheoMauAnToan = duLieuTheoMauClient
+  ? JSON.stringify(duLieuTheoMauClient).replace(/</g, '\\u003c')
+  : null;
 ---
 
 <section
@@ -228,9 +279,35 @@ const duLieuJsonAnToan = JSON.stringify(
   </div>
 
   <script type="application/json" data-gt-du-lieu is:inline set:html={duLieuJsonAnToan} />
+  {jsonTheoMauAnToan && (
+    <script type="application/json" data-gt-theo-mau is:inline set:html={jsonTheoMauAnToan} />
+  )}
 </section>
 
 <script>
+  import { slugMau } from '../scripts/bien-the-mau';
+
+  interface AnhDiemTheoMau {
+    src: string;
+    srcset: string;
+    sizes: string;
+    width: number;
+    height: number;
+  }
+  interface CauHinhGtMotMau {
+    mau: string;
+    slug: string;
+    videoSrc: string;
+    videoDoc: boolean;
+    poster: string;
+    diemAnh: AnhDiemTheoMau[];
+  }
+  interface PhanTuGioiThieu extends HTMLElement {
+    __gtDatLaiVideo?: (srcMoi?: string) => void;
+  }
+
+  const ICON_PHAT = 'M6 4l14 8-14 8z';
+
   const napTaiNguyenGt = (root: HTMLElement) => {
     root.querySelectorAll<HTMLImageElement>('img[data-gt-src]').forEach((img) => {
       const src = img.dataset.gtSrc;
@@ -256,6 +333,118 @@ const duLieuJsonAnToan = JSON.stringify(
     });
   };
 
+  const ganBienTheChoKhoiGt = (root: PhanTuGioiThieu) => {
+    const theJson = root.querySelector<HTMLScriptElement>('[data-gt-theo-mau]');
+    if (!theJson?.textContent) return;
+    let bangMau: Record<string, CauHinhGtMotMau> | null = null;
+    try {
+      bangMau = JSON.parse(theJson.textContent) as Record<string, CauHinhGtMotMau>;
+    } catch {
+      return;
+    }
+    if (!bangMau) return;
+
+    let slugDangApDung = Object.keys(bangMau)[0] ?? '';
+
+    const apDungTheoSlug = (thamSo: string | null | undefined, batBuocReset = false) => {
+      const mucTieu = slugMau(thamSo ?? '');
+      const cfg = (mucTieu && bangMau?.[mucTieu]) ? bangMau[mucTieu] : null;
+      if (!cfg) return;
+      if (!batBuocReset && cfg.slug === slugDangApDung) return;
+      slugDangApDung = cfg.slug;
+
+      // 1) Cập nhật 4 ảnh tròn (hỗ trợ cả trước và sau khi tải lười)
+      const dsNutDiem = [...root.querySelectorAll<HTMLElement>('[data-gt-diem]')];
+      dsNutDiem.forEach((nut, idx) => {
+        const img = nut.querySelector<HTMLImageElement>('img');
+        const diemMoi = cfg.diemAnh[idx];
+        if (!img || !diemMoi) return;
+        img.width = diemMoi.width;
+        img.height = diemMoi.height;
+        if (img.dataset.gtSrc !== undefined) {
+          img.dataset.gtSrc = diemMoi.src;
+          if (diemMoi.srcset) img.dataset.gtSrcset = diemMoi.srcset;
+          else delete img.dataset.gtSrcset;
+          if (diemMoi.sizes) img.dataset.gtSizes = diemMoi.sizes;
+          else delete img.dataset.gtSizes;
+        } else {
+          img.src = diemMoi.src;
+          if (diemMoi.srcset) img.srcset = diemMoi.srcset;
+          else img.removeAttribute('srcset');
+          if (diemMoi.sizes) img.sizes = diemMoi.sizes;
+          else img.removeAttribute('sizes');
+        }
+      });
+
+      // 2) Cập nhật khung video, ảnh bìa và dừng/đặt lại trạng thái chờ + thanh tiến độ về 0
+      const khungGoc = root.querySelector<HTMLElement>('[data-gt-khung-video]');
+      const hopVideo = root.querySelector<HTMLElement>('[data-gt-video]');
+      const videoEl = root.querySelector<HTMLVideoElement>('[data-gt-video-el]');
+      const thanh = root.querySelector<HTMLElement>('[data-gt-thanh]');
+      const iconPhat = root.querySelector<SVGPathElement>('[data-gt-icon-phat]');
+      const nutTieng = root.querySelector<HTMLElement>('[data-gt-tieng]');
+
+      khungGoc?.classList.toggle('doc', cfg.videoDoc);
+      if (hopVideo && cfg.videoSrc) {
+        hopVideo.dataset.gtVideoSrc = cfg.videoSrc;
+      }
+
+      if (videoEl) {
+        if (videoEl.dataset.gtPoster !== undefined) {
+          videoEl.dataset.gtPoster = cfg.poster;
+        } else {
+          videoEl.poster = cfg.poster;
+        }
+      }
+
+      if (typeof root.__gtDatLaiVideo === 'function') {
+        root.__gtDatLaiVideo(cfg.videoSrc);
+      } else {
+        if (videoEl) {
+          try {
+            if (!videoEl.paused) videoEl.pause();
+          } catch {}
+          try {
+            videoEl.currentTime = 0;
+          } catch {}
+          videoEl.setAttribute('preload', 'none');
+          videoEl.preload = 'none';
+          if (cfg.videoSrc && videoEl.getAttribute('src') !== cfg.videoSrc) {
+            videoEl.setAttribute('src', cfg.videoSrc);
+          }
+        }
+        if (hopVideo) {
+          hopVideo.dataset.gtTrangThai = 'cho';
+          hopVideo.classList.remove('dang-phat', 'da-het');
+          const tenSp = hopVideo.dataset.gtTen || 'sản phẩm';
+          hopVideo.setAttribute('aria-label', `Phát video giới thiệu ${tenSp}`);
+        }
+        if (iconPhat) iconPhat.setAttribute('d', ICON_PHAT);
+        if (thanh) thanh.style.width = '0%';
+        nutTieng?.classList.remove('hien');
+      }
+    };
+
+    // Đồng bộ ngay khi tải trang (hỗ trợ mở trực tiếp bằng ?mau= trước khi khối được cuộn tới)
+    const mauTuUrl = new URLSearchParams(location.search).get('mau');
+    const mauTuRadio = document.querySelector<HTMLInputElement>('input[name="mau"]:checked')?.value;
+    apDungTheoSlug(mauTuUrl || mauTuRadio);
+
+    window.addEventListener('ll:doi-bien-the-mau', ((e: CustomEvent<{ sku?: string; mau?: string; slug?: string }>) => {
+      if (e.detail?.sku && root.dataset.gtSku && e.detail.sku.toUpperCase() !== root.dataset.gtSku.toUpperCase()) {
+        return;
+      }
+      apDungTheoSlug(e.detail?.slug || e.detail?.mau);
+    }) as EventListener);
+
+    document.addEventListener('change', (e) => {
+      const target = e.target as HTMLInputElement | null;
+      if (target?.tagName === 'INPUT' && target.name === 'mau' && target.checked) {
+        apDungTheoSlug(target.dataset.mauSlug || target.value);
+      }
+    });
+  };
+
   let gtModPromise: Promise<typeof import('../scripts/gioi-thieu-sp')> | null = null;
   const kichHoatGt = (root: HTMLElement) => {
     napTaiNguyenGt(root);
@@ -263,8 +452,9 @@ const duLieuJsonAnToan = JSON.stringify(
     gtModPromise.then((m) => m.khoiTaoGioiThieuSp(root)).catch(() => {});
   };
 
-  const dsGt = [...document.querySelectorAll<HTMLElement>('[data-gioi-thieu-sp]')];
+  const dsGt = [...document.querySelectorAll<PhanTuGioiThieu>('[data-gioi-thieu-sp]')];
   if (dsGt.length) {
+    dsGt.forEach(ganBienTheChoKhoiGt);
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver(
         (entries) => {
