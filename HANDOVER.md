@@ -1,7 +1,7 @@
 # Bàn giao — L&L (l2lvn.com)
 
 - **Ngày:** 29/12/2026 · **Agent:** Claude — LL-M41 · **Nhánh:** `task/LL-M41`
-- **Trạng thái:** LL-M41: webhook tồn kho chỉ nhận số thật, cộng đủ các kho; mục đơn thực tế lấy món đầu tiên có mã hợp lệ. Build và 226/226 test đạt, đã commit trên nhánh, chưa gộp/đẩy. LL-M40 đã gộp `main`.
+- **Trạng thái:** LL-M41: webhook tồn kho chỉ nhận số thật, cộng đủ các kho; mục đơn thực tế lấy món đầu tiên có mã hợp lệ. Build và 236/236 test đạt, đã commit trên nhánh, chưa gộp/đẩy. LL-M40 đã gộp `main`.
 
 ## Kiến trúc và lệnh
 

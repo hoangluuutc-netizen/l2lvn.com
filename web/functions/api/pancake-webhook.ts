@@ -24,58 +24,70 @@ export const skuTuMaBienThe = (custom: string) => {
   return parsed ? { sku: parsed.sku, mau: parsed.mau, size: parsed.size } : null;
 };
 
-/** Chỉ nhận số nguyên thật (hoặc chuỗi số); null, chuỗi rỗng, kiểu khác là "không rõ", không phải 0. */
+/** Chỉ nhận số thật (hoặc chuỗi số); null, chuỗi rỗng, kiểu khác là "không rõ", không phải 0. */
 const docSo = (x: unknown): number | null => {
   const n = typeof x === 'number' ? x : typeof x === 'string' && x.trim() ? Number(x) : NaN;
-  return Number.isInteger(n) ? Math.max(0, n) : null;
+  return Number.isFinite(n) ? n : null;
 };
 interface SoTon { so: number; sau: number }
-interface TonBienThe { tong?: SoTon; duPhong?: SoTon; kho: Map<string, SoTon> }
+/** Số đọc được của một biến thể tại một cấp: tổng, số dự phòng, danh sách kho đầy đủ, dòng kho rời. */
+interface CumTon { tong?: SoTon; duPhong?: SoTon; dsKho: Map<number, Map<string, number>>; khoRoi: Map<string, number> }
+interface Goc { khoa: string; cap: number }
+
+const congKho = (kho: Map<string, number>) => [...kho.values()].reduce((n, so) => n + so, 0);
+const tonCuaCum = ({ tong, duPhong, dsKho, khoRoi }: CumTon): number | undefined => {
+  if (tong) return tong.so;
+  if (dsKho.size) return congKho(dsKho.get(Math.min(...dsKho.keys()))!);
+  return khoRoi.size ? congKho(khoRoi) : duPhong?.so;
+};
+// Duyệt khóa theo thứ tự cố định để kết quả không phụ thuộc thứ tự khóa trong JSON.
+const hangKhoa = (ten: string) => (ten === 'variations_warehouses' ? 2 : ten === 'variation' ? 1 : 0);
+const khoaCoDinh = (node: object) => Object.keys(node).sort((x, y) => hangKhoa(x) - hangKhoa(y) || (x < y ? -1 : 1));
 
 /**
  * Đọc tồn từng biến thể từ payload webhook, cùng thứ tự ưu tiên với `docTonBienThe` (lib-server/pancake.ts):
  * remain_quantity cấp biến thể → cộng các kho → available/actual_remain_quantity cấp biến thể.
+ * Biến thể lặp lại ở nhiều cấp: chỉ dùng cấp gần gốc nhất có số thật, không trộn các cấp.
  * Biến thể không có số thật nào thì không có trong kết quả, để giữ tồn cũ.
  */
 function docTonTuWebhook(data: unknown): Record<string, number> {
-  const gom = new Map<string, TonBienThe>();
-  // Trùng số cùng loại: nút gần gốc hơn thắng, cùng cấp thì nút sau thắng (không phụ thuộc thứ tự khóa JSON).
+  const gom = new Map<string, Map<number, CumTon>>();
   const chon = (cu: SoTon | undefined, moi: SoTon) => (cu && cu.sau < moi.sau ? cu : moi);
-  const duyet = (node: any, khoaCha: string | null, laDongKho: boolean, sau: number, viTri = 0): void => {
-    if (Array.isArray(node)) { node.forEach((con, i) => duyet(con, khoaCha, laDongKho, sau, i)); return; }
+  const ghiSo = (node: any, goc: Goc, laDongKho: boolean, sau: number, viTri: number) => {
+    const remain = docSo(node.remain_quantity);
+    const doc = remain ?? docSo(node.available_quantity) ?? docSo(node.actual_remain_quantity);
+    if (doc === null || !Number.isInteger(doc)) return;
+    const so = Math.max(0, doc);
+    const theoCap = gom.get(goc.khoa) ?? new Map<number, CumTon>();
+    gom.set(goc.khoa, theoCap);
+    const cum: CumTon = theoCap.get(goc.cap) ?? { dsKho: new Map(), khoRoi: new Map() };
+    theoCap.set(goc.cap, cum);
+    const maKho = String(node.warehouse_id ?? '').trim();
+    if (laDongKho) {
+      const ds = cum.dsKho.get(sau) ?? new Map<string, number>();
+      cum.dsKho.set(sau, ds.set(maKho || `#${viTri}`, so));
+    } else if (maKho && !node.variations_warehouses?.length) cum.khoRoi.set(maKho, so);
+    else if (remain !== null) cum.tong = chon(cum.tong, { so, sau });
+    else cum.duPhong = chon(cum.duPhong, { so, sau });
+  };
+  const duyet = (node: any, cha: Goc | null, laDongKho: boolean, sau: number, viTri = 0): void => {
+    if (Array.isArray(node)) { node.forEach((con, i) => duyet(con, cha, laDongKho, sau, i)); return; }
     if (!node || typeof node !== 'object') return;
     const cacMa = [node.display_id, node.custom_id, node.variation?.display_id, node.variation?.custom_id]
       .map((c) => String(c ?? '').trim()).filter(Boolean);
-    const v = cacMa.map(skuTuMaBienThe).find(Boolean);
+    const v = cacMa.map((c) => skuTuMaBienThe(c)).find(Boolean);
+    const khoa = v && `${v.sku}|${v.mau}|${v.size}`;
     // Nút có mã lạ không được ghi tồn vào sản phẩm cha; riêng dòng kho có mã của kho vẫn thuộc biến thể cha.
-    const khoa = v ? `${v.sku}|${v.mau}|${v.size}` : !cacMa.length || laDongKho ? khoaCha : null;
-    if (khoa) {
-      const ton: TonBienThe = gom.get(khoa) ?? { kho: new Map() };
-      gom.set(khoa, ton);
-      const remain = docSo(node.remain_quantity);
-      const conLai = docSo(node.available_quantity) ?? docSo(node.actual_remain_quantity);
-      if (laDongKho || (node.warehouse_id != null && !Array.isArray(node.variations_warehouses))) {
-        const maKho = String(node.warehouse_id ?? `#${viTri}`);
-        const so = remain ?? conLai;
-        if (so !== null) ton.kho.set(maKho, chon(ton.kho.get(maKho), { so, sau }));
-      } else {
-        if (remain !== null) ton.tong = chon(ton.tong, { so: remain, sau });
-        if (conLai !== null) ton.duPhong = chon(ton.duPhong, { so: conLai, sau });
-      }
-    }
-    for (const [ten, con] of Object.entries(node)) {
-      // Chỉ dòng kho và `variation` được mượn mã của nút này; nút khác (ví dụ `product`) phải có mã riêng.
-      const laKho = ten === 'variations_warehouses';
-      duyet(con, laKho || ten === 'variation' ? khoa : null, laKho, sau + 1);
+    const goc = khoa ? (cha?.khoa === khoa ? cha : { khoa, cap: sau }) : !cacMa.length || laDongKho ? cha : null;
+    if (goc) ghiSo(node, goc, laDongKho, sau, viTri);
+    for (const ten of khoaCoDinh(node)) {
+      // Chỉ dòng kho và `variation` thuộc về biến thể của nút này; nút khác (ví dụ `product`) phải có mã riêng.
+      duyet(node[ten], hangKhoa(ten) ? goc : null, ten === 'variations_warehouses', sau + 1);
     }
   };
   duyet(data, null, false, 0);
   const updates: Record<string, number> = {};
-  for (const [khoa, { tong, kho, duPhong }] of gom) {
-    if (tong) updates[khoa] = tong.so;
-    else if (kho.size) updates[khoa] = [...kho.values()].reduce((n, k) => n + k.so, 0);
-    else if (duPhong) updates[khoa] = duPhong.so;
-  }
+  for (const [khoa, theoCap] of gom) updates[khoa] = tonCuaCum(theoCap.get(Math.min(...theoCap.keys()))!)!;
   return updates;
 }
 

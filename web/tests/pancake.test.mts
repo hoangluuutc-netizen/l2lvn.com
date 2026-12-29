@@ -618,10 +618,37 @@ describe('LL-M41: webhook tồn kho chỉ nhận số thật, cộng đủ các 
     ['h2. số âm ghi 0', { display_id: MA, remain_quantity: -3 }, { [KHOA]: 0 }],
     ['i. remain rỗng thì dùng available_quantity', { display_id: MA, remain_quantity: '', available_quantity: 5 }, { [KHOA]: 5 }],
     ['i2. chuỗi số vẫn nhận', { display_id: MA, remain_quantity: '12' }, { [KHOA]: 12 }],
-    ['i3. false, mảng, đối tượng không phải là số', [{ display_id: MA, remain_quantity: false }, { display_id: 'TL-KD-DE', remain_quantity: [] }], undefined],
+    ['i3. false, mảng, đối tượng không phải là số', [false, true, [], [5], {}].map((x) => ({ display_id: MA, remain_quantity: x })), undefined],
     ['k. nhiều biến thể trong data.variations', { id: 'p', remain_quantity: 99, variations: [{ display_id: MA, variations_warehouses: haiKho }, { display_id: 'TL-KD-DE', remain_quantity: 3 }] }, { [KHOA]: 15, [KHOA_DEN]: 3 }],
     ['l. biến thể lặp lại sâu hơn không thắng cấp ngoài', { product: { variations: [{ display_id: MA, remain_quantity: 2 }] }, variation: { display_id: MA, remain_quantity: 8 } }, { [KHOA]: 8 }],
+    ['l2. bản lặp sâu hơn không thắng tổng kho cấp ngoài', { variation: { display_id: MA }, variations_warehouses: [{ warehouse_id: 'a', remain_quantity: 10 }, { warehouse_id: 'b', remain_quantity: 5 }], product: { variations: [{ display_id: MA, remain_quantity: 2 }] } }, { [KHOA]: 15 }],
+    ['l3. như l2 với mảng phẳng', [{ warehouse_id: 'a', variation: { display_id: MA }, remain_quantity: 10, product: { variations: [{ display_id: MA, remain_quantity: 2 }] } }, { warehouse_id: 'b', variation: { display_id: MA }, remain_quantity: 5 }], { [KHOA]: 15 }],
+    ['l4. dòng kho phẳng kèm danh sách kho đầy đủ thì không cộng đúp', { warehouse_id: 'a', remain_quantity: 10, variation: { display_id: MA, variations_warehouses: haiKho } }, { [KHOA]: 15 }],
+    ['l5. không cộng thêm kho từ bản lặp sâu hơn', { display_id: MA, variations_warehouses: [{ warehouse_id: 'a', remain_quantity: 10 }], product: { variations: [{ display_id: MA, variations_warehouses: [{ warehouse_id: 'a', remain_quantity: 2 }, { warehouse_id: 'b', remain_quantity: 5 }] }] } }, { [KHOA]: 10 }],
+    ['l6. cấp ngoài không có số thật thì dùng bản lặp sâu hơn', { display_id: MA, remain_quantity: null, product: { variations: [{ display_id: MA, remain_quantity: 2 }] } }, { [KHOA]: 2 }],
+    ['m. mã kho rỗng coi như không có mã kho', { display_id: MA, variations_warehouses: [{ warehouse_id: '', remain_quantity: 10 }, { warehouse_id: ' ', remain_quantity: 5 }] }, { [KHOA]: 15 }],
+    ['m2. dòng phẳng có mã kho rỗng là tồn cấp biến thể', [{ warehouse_id: 'a', display_id: MA, remain_quantity: 10 }, { warehouse_id: '', display_id: MA, remain_quantity: 15 }, { warehouse_id: 'b', display_id: MA, remain_quantity: 5 }], { [KHOA]: 15 }],
+    ['m3. dòng phẳng kèm danh sách kho rỗng vẫn được cộng', [{ warehouse_id: 'a', variation: { display_id: MA }, remain_quantity: 10, variations_warehouses: [] }, { warehouse_id: 'b', variation: { display_id: MA }, remain_quantity: 5, variations_warehouses: [] }], { [KHOA]: 15 }],
+    ['n. số lẻ thì không ghi, không lấy số dự phòng', { display_id: MA, remain_quantity: 1.5, available_quantity: 5 }, undefined],
   ];
+  // Đảo thứ tự khóa ở mọi cấp của payload, giữ nguyên thứ tự mảng.
+  const daoKhoa = (x: any): any => Array.isArray(x) ? x.map(daoKhoa) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).reverse().map(([k, v]) => [k, daoKhoa(v)])) : x;
+  test('đảo thứ tự khóa JSON không làm đổi kết quả', async () => {
+    const themCa = [
+      { variation: { display_id: MA, remain_quantity: 8 }, variations: [{ display_id: MA, remain_quantity: 2 }] },
+      { display_id: MA, variations_warehouses: [{ warehouse_id: 'a', remain_quantity: 10 }], variation: { display_id: MA, warehouse_id: 'a', remain_quantity: 5 } },
+      { variation: { display_id: MA, remain_quantity: 8 }, product: { display_id: MA, remain_quantity: 999 } },
+      { x: { display_id: MA, remain_quantity: 1 }, y: { display_id: MA, remain_quantity: 2 } },
+    ];
+    for (const data of [...ca.map((c) => c[1]), ...themCa]) {
+      kv.values.clear(); const xuoi = await gui(data);
+      kv.values.clear(); const nguoc = await gui(daoKhoa(data));
+      assert.deepEqual(nguoc, xuoi, JSON.stringify(data));
+    }
+    kv.values.clear(); assert.deepEqual(await gui(themCa[0]), { [KHOA]: 8 });
+    kv.values.clear(); assert.deepEqual(await gui(themCa[1]), { [KHOA]: 10 });
+    kv.values.clear(); assert.deepEqual(await gui(themCa[2]), { [KHOA]: 8 });
+  });
   for (const [ten, data, mong] of ca) test(ten, async () => { assert.deepEqual(await gui(data), mong); });
 
   test('mọi số đều null thì giữ nguyên tồn đang có trong KV', async () => {
