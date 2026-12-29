@@ -219,6 +219,7 @@ function khoiTaoVideo(root: HTMLElement): void {
   let trangThai: TrangThaiVideo = 'cho';
   let henKiemTra = 0;
   let boDemTienDo = 0;
+  let phienPhat = 0;
 
   const datTrangThai = (tt: TrangThaiVideo) => {
     trangThai = tt;
@@ -379,11 +380,14 @@ function khoiTaoVideo(root: HTMLElement): void {
   }
 
   const batDau = (coThaoTac: boolean) => {
+    phienPhat += 1;
+    const phien = phienPhat;
     window.clearTimeout(henKiemTra);
     if (trangThai === 'het') p.veDau();
     p.batTieng(true);
 
     const thuKhongTieng = () => {
+      if (phien !== phienPhat) return;
       if (p.dangChay()) return;
       p.batTieng(false);
       nutTieng.classList.add('hien');
@@ -395,18 +399,23 @@ function khoiTaoVideo(root: HTMLElement): void {
       const kq = p.phat();
       if (kq && typeof (kq as Promise<void>).catch === 'function') {
         (kq as Promise<void>).catch(() => {
+          if (phien !== phienPhat) return;
           if (!coThaoTac) thuKhongTieng();
         });
       }
     } catch {
-      if (!coThaoTac) thuKhongTieng();
+      if (phien === phienPhat && !coThaoTac) thuKhongTieng();
     }
 
     henKiemTra = window.setTimeout(() => {
+      if (phien !== phienPhat) return;
       if (!p.dangChay()) thuKhongTieng();
       capNhatNutTieng();
     }, 900);
-    window.setTimeout(capNhatNutTieng, 250);
+    window.setTimeout(() => {
+      if (phien !== phienPhat) return;
+      capNhatNutTieng();
+    }, 250);
   };
 
   // Rê chuột vào là phát; rời chuột KHÔNG dừng — phát tới hết video
@@ -446,6 +455,7 @@ function khoiTaoVideo(root: HTMLElement): void {
   });
 
   (root as PhanTuGioiThieu).__gtDatLaiVideo = (srcMoi?: string) => {
+    phienPhat += 1;
     window.clearTimeout(henKiemTra);
     henKiemTra = 0;
     dungDemTienDo();
@@ -461,6 +471,7 @@ function khoiTaoVideo(root: HTMLElement): void {
         try {
           v.currentTime = 0;
         } catch {}
+        v.muted = false;
         v.setAttribute('preload', 'none');
         v.preload = 'none';
         if (srcMoi && v.getAttribute('src') !== srcMoi) {

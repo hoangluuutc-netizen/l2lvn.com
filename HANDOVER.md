@@ -1,7 +1,7 @@
 # Bàn giao — L&L (l2lvn.com)
 
 - **Ngày:** 29/12/2026 · **Agent:** Antigravity (agy-manh) — LL-M42 · **Nhánh:** `task/LL-M42`
-- **Trạng thái:** LL-M42: video và khối giới thiệu theo mẫu màu cho thắt lưng `TL-KTD`, thêm mục Thắt Lưng cuối Lookbook với `posterVideo` tổng quát, mục "Tuyển chọn mới nhất" trang chủ hiện đủ 10 thẻ thu gọn (4 cột khe 16px canh giữa 2 thẻ cuối từ 768px, ảnh vuông 2 cột trên điện thoại). Build 40 trang, unit test 244/244 và E2E liên quan đều đạt.
+- **Trạng thái:** LL-M42 (kèm Vòng sửa 1): video và khối giới thiệu theo mẫu màu cho thắt lưng `TL-KTD` (chống đua bất đồng bộ `phienPhat` khi đổi mẫu lúc `play()` đang chờ, giữ nguyên chọn ảnh mặc định/`anhNauBo` cho SKU khác), thêm mục Thắt Lưng cuối Lookbook với `posterVideo` tổng quát, mục "Tuyển chọn mới nhất" trang chủ hiện đủ 10 thẻ thu gọn (SKU tách màu đổi tên màu CSV không khớp vẫn rơi về nhóm chưa khai báo, không mất thẻ). Build 40 trang, unit test 245/245 (0 fail khi chưa có `dist/`) và E2E `gioi-thieu-sp` 24/24, `bien-the-mau` 22/22 đều đạt.
 
 ## Kiến trúc và lệnh
 
@@ -142,3 +142,16 @@
   - E2E `tests/e2e/gioi-thieu-sp.mjs` (kèm 2 ca mới đổi mẫu thắt lưng khi đang phát và trước khi tải lười / mở `?mau=`): đạt **23/23** (exit 0).
   - E2E `tests/e2e/bien-the-mau.mjs`: đạt **22/22** (exit 0).
   - Kiểm tra giao diện Chromium trên `/` và `/san-pham/tl-ktd` ở đủ 6 kích thước `390`, `768`, `1024`, `1280`, `1440`, `1920px`: đạt **14/14** (`overflow = 0`, 0 tràn chữ/nhãn/nút, hàng cuối 2 thẻ canh giữa chuẩn xác, hộp xem Lookbook mục Thắt Lưng phát đúng `tl-ktd-2-mau-doc.mp4`). Không push, không merge, không đụng secret.
+
+#### Vòng sửa 1 — sau soát chéo (29/12/2026)
+
+- **Điểm 1 (Chặn CI khi chạy `npm test` trước `npm run build`):** `web/tests/ll-m42-video-va-tuyen-chon.test.mts` gọi `t.skip('Chạy npm run build trước.')` khi chưa có `dist/index.html`; đã rà toàn bộ tệp không còn chỗ nào đọc `dist/` hoặc `public/anh-sp` khi chưa tạo. Đã kiểm chứng tạm đổi tên `web/dist` → chạy `npm test` → đạt **231 pass / 0 fail / 14 skipped** (exit 0) → trả `web/dist` lại.
+- **Điểm 2 (Chống đua bất đồng bộ khi đổi mẫu lúc `v.play()` đang chờ):** Thêm biến phiên `phienPhat` trong `web/src/scripts/gioi-thieu-sp.ts` (tăng ở đầu `batDau` và trong `__gtDatLaiVideo`, bỏ qua `thuKhongTieng`, `.catch`, `henKiemTra` và hẹn giờ `250 ms` nếu phiên đã đổi). Bổ sung ca E2E mới vào `web/tests/e2e/gioi-thieu-sp.mjs` (giữ chậm phản hồi `tl-ktd-khoa-vang-doc.mp4`, rê chuột, đổi sang `Khóa đen dây đen`, đợi `> 1 s`: đã xác nhận đỏ trước khi sửa và xanh sau khi sửa — video mẫu mới đứng yên ở trạng thái `cho`, không tự tải/phát).
+- **Điểm 3 (Giữ nguyên hành vi ảnh mặc định cho SKU không có `bangVideoTheoMau`):** `web/src/components/GioiThieuSanPham.astro` chỉ lấy `bienThe[0]` khi SKU có `bangVideoTheoMau`; các SKU khác giữ đúng `anhBiaMacDinh = sp.anh[0]` và truyền `undefined` cho tên màu vào `chonChiSoAnhDiem` để chọn `anhNauBo` theo tên tệp ảnh đầu (kể cả trên `/mua/*`).
+- **Điểm 4 (Không làm mất SKU tách màu khi đổi tên màu trong CSV):** `web/src/lib/tuyen-chon-trang-chu.ts` lọc nhóm chưa khai báo theo `skuDaXuat` (chỉ đánh dấu SKU đã thực sự xuất thẻ); thêm 1 ca unit test (xác nhận đỏ trước khi sửa, xanh sau khi sửa). Không sửa lỗi 1 và lỗi 5 theo đúng yêu cầu phiếu.
+- **Kiểm tra Vòng sửa 1:**
+  - `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm run build`: đạt **40 trang** (exit 0).
+  - `npm test` (sau build): đạt **245/245** (`0 fail`, `0 skipped`, exit 0).
+  - E2E `tests/e2e/gioi-thieu-sp.mjs` (qua máy chủ tĩnh nội bộ trên `web/dist`): đạt **24/24** (exit 0).
+  - E2E `tests/e2e/bien-the-mau.mjs`: đạt **22/22** (exit 0).
+  - `git diff --check`: đạt. Không push, không merge, không đụng secret.

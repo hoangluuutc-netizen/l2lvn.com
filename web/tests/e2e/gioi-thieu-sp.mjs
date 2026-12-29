@@ -629,6 +629,81 @@ try {
     );
     await context.close();
   }
+
+  // 4c. Giữ chậm phản hồi mp4 khóa vàng, rê chuột rồi đổi sang khóa đen, đợi > 1 s: video mẫu mới đứng yên ở trạng thái chờ
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    let soYeuCauMp4Vang = 0;
+    let soYeuCauMp4Den = 0;
+    let baoDaGoiMp4Vang;
+    const choGoiMp4Vang = new Promise((resolve) => {
+      baoDaGoiMp4Vang = resolve;
+    });
+
+    await context.route('**/*', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === '/favicon.ico') return route.fulfill({ status: 204, body: '' });
+      if (route.request().method() === 'GET' && url.pathname === '/api/ton-kho') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, nguon: 'e2e', ton: tonMock }) });
+      }
+      if (url.pathname.endsWith('/tl-ktd-khoa-vang-doc.mp4')) {
+        soYeuCauMp4Vang += 1;
+        baoDaGoiMp4Vang();
+        await new Promise((r) => setTimeout(r, 700));
+        try { await route.continue(); } catch {}
+        return;
+      }
+      if (url.pathname.endsWith('/tl-ktd-khoa-den-doc.mp4')) {
+        soYeuCauMp4Den += 1;
+      }
+      if (!localHosts.has(url.hostname)) return route.fulfill({ status: 204, body: '' });
+      return route.continue();
+    });
+
+    const page = await context.newPage();
+    await page.goto(new URL('/san-pham/tl-ktd', base).href, { waitUntil: 'domcontentloaded' });
+    const khoi = page.locator('[data-gioi-thieu-sp]');
+    await khoi.scrollIntoViewIfNeeded();
+    await page.waitForFunction(
+      () => document.querySelector('[data-gioi-thieu-sp]')?.getAttribute('data-gt-da-khoi-tao') === '1',
+      null,
+      { timeout: 5000 }
+    );
+
+    await page.locator('[data-gt-video]').hover();
+    await Promise.race([choGoiMp4Vang, page.waitForTimeout(1000)]);
+
+    await page.locator('[data-chon-mau-sp] label', { hasText: 'Khóa đen dây đen' }).click();
+    await page.waitForTimeout(1200);
+
+    const sauDoiKhiCho = await page.evaluate(() => {
+      const v = document.querySelector('[data-gt-video-el]');
+      return {
+        tt: document.querySelector('[data-gt-video]')?.getAttribute('data-gt-trang-thai'),
+        dangPhatClass: document.querySelector('[data-gt-video]')?.classList.contains('dang-phat'),
+        nutTiengHien: document.querySelector('[data-gt-tieng]')?.classList.contains('hien'),
+        src: v?.getAttribute('src'),
+        paused: v?.paused,
+        currentTime: v?.currentTime,
+        thanh: document.querySelector('[data-gt-thanh]')?.style.width ?? '',
+      };
+    });
+
+    kt(
+      'TL-KTD giữ chậm mp4 khóa vàng, rê chuột rồi đổi sang Khóa đen dây đen, đợi > 1 s: video đứng yên, trạng thái cho',
+      soYeuCauMp4Vang >= 1 &&
+        soYeuCauMp4Den === 0 &&
+        sauDoiKhiCho.src === '/anh-sp/tl-ktd-khoa-den-doc.mp4' &&
+        sauDoiKhiCho.tt === 'cho' &&
+        sauDoiKhiCho.dangPhatClass === false &&
+        sauDoiKhiCho.nutTiengHien === false &&
+        sauDoiKhiCho.paused === true &&
+        sauDoiKhiCho.currentTime === 0 &&
+        (sauDoiKhiCho.thanh === '0%' || sauDoiKhiCho.thanh === '0px'),
+      JSON.stringify({ soYeuCauMp4Vang, soYeuCauMp4Den, sauDoiKhiCho })
+    );
+    await context.close();
+  }
 } finally {
   await browser.close();
   preview?.kill();

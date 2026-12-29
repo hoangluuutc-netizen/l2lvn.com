@@ -36,12 +36,14 @@ const kiemTraWebpTonTai = (duongDanWebp: string) => {
 };
 
 const bangVideoTheoMau = sp.bienThe.length > 1 ? layBangVideoTheoMau(sp.sku) : null;
+const dungBienTheDau = Boolean(bangVideoTheoMau && sp.bienThe[0]?.anh.length);
 const mauDau = sp.bienThe[0]?.mau ?? sp.mau[0] ?? '';
 const videoKhoiDau = bangVideoTheoMau ? layVideoTheoMau(sp.sku, mauDau, sp.video) : sp.video;
 
 const tenNgan = duLieu.nhan?.trim() || sp.ten.split(' - ')[0].trim() || sp.ten;
 const nguonVideo = phanLoaiNguonVideo(videoKhoiDau);
-const anhBiaMacDinh = sp.bienThe[0]?.anh[0] ?? sp.anh[0];
+const boAnhDau = dungBienTheDau ? sp.bienThe[0]!.anh : sp.anh;
+const anhBiaMacDinh = dungBienTheDau ? (boAnhDau[0] ?? sp.anh[0]) : sp.anh[0];
 // Video quay dọc: đặt tên tệp kết thúc bằng "-doc.mp4", ảnh bìa là tệp .webp cùng tên nếu tồn tại.
 const videoDoc = nguonVideo.loai === 'mp4' && /-doc\.(mp4|webm)$/i.test(nguonVideo.src);
 const anhBiaVideo =
@@ -50,8 +52,7 @@ const anhBiaVideo =
 const TRANSPARENT_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 const dsDiem = duLieu.diem.map((d, idx) => {
-  const boAnhDau = bangVideoTheoMau && sp.bienThe[0]?.anh.length ? sp.bienThe[0].anh : sp.anh;
-  const chiSoAnh = chonChiSoAnhDiem(d, mauDau, boAnhDau[0]);
+  const chiSoAnh = chonChiSoAnhDiem(d, dungBienTheDau ? mauDau : undefined, boAnhDau[0]);
   const anhSrc = boAnhDau[chiSoAnh] ?? sp.anh[d.anh];
   const meta = thuocTinhAnh(anhSrc, 384, 384, '(max-width: 820px) 22vw, 200px');
   return {

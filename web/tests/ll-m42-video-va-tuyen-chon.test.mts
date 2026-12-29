@@ -316,9 +316,50 @@ describe('LL-M42 Việc 3 — Xếp thứ tự 10 thẻ "Tuyển chọn mới nh
     assert.equal(theTlMoi.hetHangThe, true);
   });
 
-  test('HTML build kiểm chứng đủ 3 việc: video/ảnh thắt lưng trong dist, 10 thẻ thu gọn trang chủ, không đổi thẻ trang khác', () => {
+  test('SKU khai báo tách màu mà tên màu trong CSV bị đổi không khớp mục nào thì rơi xuống nhóm chưa khai báo và vẫn hiện 1 thẻ', () => {
+    const mauGoc = dsSp[0]!;
+    const capMoi: SanPham = {
+      ...mauGoc,
+      sku: 'CAP-MOI',
+      ten: 'Sản phẩm CAP-MOI',
+      danhMuc: DANH_MUC.find((d) => d.slug === 'cap-da')!,
+      tonKho: 2,
+      mau: ['Đen'],
+      bienThe: [{ mau: 'Đen', maMau: '#1C1410', tonKho: 2, anh: ['/anh-sp/vnu-d01-den-1.webp'] }],
+      url: '/san-pham/cap-moi',
+    };
+
+    const dsDoiMau = dsSp.map((s) => {
+      if (s.sku !== 'TL-KTD') return s;
+      return {
+        ...s,
+        mau: ['Khóa vàng bản mới', 'Khóa đen bản mới'],
+        bienThe: s.bienThe.map((b, i) => ({
+          ...b,
+          mau: i === 0 ? 'Khóa vàng bản mới' : 'Khóa đen bản mới',
+        })),
+      };
+    });
+    dsDoiMau.push(capMoi);
+
+    const kq = xepTuyenChonTrangChu(dsDoiMau);
+    const dsTl = kq.filter((m) => m.sp.sku === 'TL-KTD');
+    assert.equal(dsTl.length, 1, 'TL-KTD đổi tên màu không được biến mất khỏi trang chủ');
+    assert.equal(dsTl[0]!.tachMau, false);
+    assert.equal(dsTl[0]!.mauUuTien, undefined);
+    // Rơi xuống nhóm chưa khai báo và đứng trước danh mục còn lại (cap-da)
+    assert.deepEqual(
+      kq.slice(-2).map((m) => m.sp.sku),
+      ['TL-KTD', 'CAP-MOI']
+    );
+  });
+
+  test('HTML build kiểm chứng đủ 3 việc: video/ảnh thắt lưng trong dist, 10 thẻ thu gọn trang chủ, không đổi thẻ trang khác', (t) => {
     const dist = path.join(process.cwd(), 'dist');
-    assert.equal(fs.existsSync(path.join(dist, 'index.html')), true, 'cần bản build trong web/dist');
+    if (!fs.existsSync(path.join(dist, 'index.html'))) {
+      t.skip('Chạy npm run build trước.');
+      return;
+    }
 
     for (const tep of [
       'tl-ktd-khoa-vang-doc.mp4',

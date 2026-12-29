@@ -67,7 +67,7 @@ export function xepTuyenChonTrangChu(
     theoSku.set(sp.sku.trim().toUpperCase(), sp);
   }
 
-  const skuDaKhaiBao = new Set(cauHinhThuTu.map((m) => m.sku.trim().toUpperCase()));
+  const skuDaXuat = new Set<string>();
   const daDungChuyenTrang = new Set<string>();
   const ketQua: TheTuyenChonTrangChu[] = [];
 
@@ -89,7 +89,8 @@ export function xepTuyenChonTrangChu(
   };
 
   for (const muc of cauHinhThuTu) {
-    const sp = theoSku.get(muc.sku.trim().toUpperCase());
+    const maSku = muc.sku.trim().toUpperCase();
+    const sp = theoSku.get(maSku);
     if (!sp) continue;
 
     const tachMau = Boolean(muc.tachMau);
@@ -98,6 +99,9 @@ export function xepTuyenChonTrangChu(
       const slugMucTieu = slugMau(muc.mauUuTien);
       bienTheKhop = sp.bienThe.find((b) => slugMau(b.mau) === slugMucTieu);
       if (tachMau && !bienTheKhop) continue;
+    } else if (tachMau && muc.mauUuTien) {
+      const slugMucTieu = slugMau(muc.mauUuTien);
+      if (!sp.mau.some((m) => slugMau(m) === slugMucTieu)) continue;
     }
 
     const mauChon = bienTheKhop?.mau ?? muc.mauUuTien;
@@ -113,11 +117,12 @@ export function xepTuyenChonTrangChu(
       hetHangThe,
       maChuyenTrang: capMaChuyenTrang(sp.sku, mauChon),
     });
+    skuDaXuat.add(maSku);
   }
 
   const chuaKhaiBao = danhSachSp
     .map((sp, chiSoGoc) => ({ sp, chiSoGoc }))
-    .filter(({ sp }) => !skuDaKhaiBao.has(sp.sku.trim().toUpperCase()))
+    .filter(({ sp }) => !skuDaXuat.has(sp.sku.trim().toUpperCase()))
     .sort((a, b) => {
       const nhomA = thuTuNhomDanhMucTrangChu(a.sp.danhMuc.slug);
       const nhomB = thuTuNhomDanhMucTrangChu(b.sp.danhMuc.slug);
