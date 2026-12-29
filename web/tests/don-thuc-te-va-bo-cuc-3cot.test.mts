@@ -159,6 +159,49 @@ describe('Ẩn danh đơn hàng thật Kiểu 1 (don-thuc-te.ts)', () => {
     assert.equal(tho.mau, 'Đen');
   });
 
+  test('docDonPancakeTho ánh xạ mã sàn TL-KV-XT / TL-KD-DE (hoa/thường) sang TL-KTD và bỏ qua mã lạ XD-CN-KC-NA', () => {
+    const dsSp = taoDuLieuSpJsonThucTe();
+    const donKv = docDonPancakeTho({
+      id: 8801,
+      status: 3,
+      bill_full_name: 'Trần Minh Quân',
+      shipping_address: { full_address: 'Cầu Giấy, Hà Nội' },
+      items: [{ variation_info: { display_id: '  tl-kv-xt ', name: 'Thắt lưng nam khóa tự động' } }],
+    });
+    assert.ok(donKv);
+    assert.equal(donKv.sku, 'TL-KTD');
+    assert.equal(donKv.mau, 'Khóa vàng dây xanh thẫm');
+    const mucKv = anDanhDonHangKieu1(donKv, dsSp);
+    assert.ok(mucKv);
+    assert.equal(mucKv.sku, 'TL-KTD');
+    assert.equal(mucKv.mau, 'Khóa vàng dây xanh thẫm');
+    assert.equal(mucKv.urlSanPham, '/san-pham/tl-ktd');
+    assert.match(mucKv.anh, /tl-ktd-khoa-vang-day-xanh-tham-1\.webp$/);
+
+    const donKd = docDonPancakeTho({
+      id: 8802,
+      status: 2,
+      bill_full_name: 'Lê Hoàng Nam',
+      shipping_address: { full_address: 'Hải Châu, Đà Nẵng' },
+      items: [{ variation_info: { custom_id: 'TL-KD-DE', name: 'Thắt lưng nam đen' } }],
+    });
+    assert.ok(donKd);
+    assert.equal(donKd.sku, 'TL-KTD');
+    assert.equal(donKd.mau, 'Khóa đen dây đen');
+    const mucKd = anDanhDonHangKieu1(donKd, dsSp);
+    assert.ok(mucKd);
+    assert.match(mucKd.anh, /tl-ktd-khoa-den-day-den-1\.webp$/);
+
+    const donLa = docDonPancakeTho({
+      id: 8803,
+      status: 3,
+      bill_full_name: 'Phạm Văn An',
+      shipping_address: { full_address: 'Quận 1, TP. Hồ Chí Minh' },
+      items: [{ variation_info: { display_id: 'XD-CN-KC-NA', name: 'Túi xe đạp chống nước' } }],
+    });
+    assert.equal(donLa, null);
+  });
+
   test('tronXenKeDonVaFanpage trộn 2:1 và luân phiên hành động like -> comment -> share -> follow', () => {
     const dsSp = laySanPham();
     const dons = [

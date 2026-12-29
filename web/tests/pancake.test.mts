@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { laySanPham } from '../src/lib/san-pham.ts';
 import { LANDING_PAGES } from '../src/lib/landing-pages.ts';
 import { onRequestPost as createOrder } from '../functions/api/create-order.ts';
-import { onRequestPost as webhook } from '../functions/api/pancake-webhook.ts';
+import { onRequestPost as webhook, skuTuMaBienThe } from '../functions/api/pancake-webhook.ts';
 import { onRequestGet as tonKho } from '../functions/api/ton-kho.ts';
 import { onRequestPost as traCuu } from '../functions/api/tra-cuu-don.ts';
+import { phanTichMaBienThe } from '../lib-server/pancake.ts';
 import { apDungTonKhoTuPos } from '../src/scripts/gio-hang.ts';
 import { docDuLieuGianHang, taoPayloadSanPhamPancake, taoPayloadCapNhatGiaPancake, dongBoGiaLenPancake } from '../tools/pancake/tao-gian-hang-pancake.mjs';
 
@@ -341,7 +342,7 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
       globalThis.fetch = fetchCuTest;
     }
   });
-  test('đồng bộ tồn kho POS vào giỏ hàng và xuất bảng thống kê gian hàng chuẩn 8 SP / 14 mẫu mã', () => {
+  test('đồng bộ tồn kho POS vào giỏ hàng và xuất bảng thống kê gian hàng chuẩn 9 SP / 16 mẫu mã', () => {
     const bang = new Map([
       ['VD-NM', {
         sku: 'VD-NM', ten: 'Ví Đứng', gia: 490_000, giaGoc: null, mau: ['Xanh Navy', 'Nâu bò'], size: [],
@@ -354,8 +355,9 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
     assert.equal(bang.get('VD-NM')!.tonKho, 73);
 
     const gianHang = docDuLieuGianHang();
-    assert.equal(gianHang.tongHop.soSanPham, 8);
-    assert.equal(gianHang.tongHop.soMauMa, 14);
+    assert.equal(gianHang.tongHop.soSanPham, 9);
+    assert.equal(gianHang.tongHop.soMauMa, 16);
+    assert.equal(gianHang.tongHop.tongCoTheBan, 1515);
     const payloadDau = taoPayloadSanPhamPancake(gianHang.sanPham[0]);
     assert.equal(payloadDau.product.custom_id, 'VD-NM');
     assert.equal(payloadDau.product.variations[0].custom_id, 'VD-NM|Xanh Navy|MAC-DINH');
@@ -429,5 +431,155 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
     await kv.put('tra-cuu:9.9.9.9', JSON.stringify(10));
     const limited = await read(await traCuu({ request: req('/api/tra-cuu-don', { maDon: '2D031226-123', sdt: '0353458838' }, { 'CF-Connecting-IP': '9.9.9.9' }), env: env() }));
     assert.equal(limited.status, 429);
+  });
+
+  test('LL-M40: nối mã Pancake TL-KV-XT / TL-KD-DE cho phân tích tồn, webhook, giỏ 2 mẫu thắt lưng + 1 ví và chặn đặt khi hết tồn POS', async () => {
+    // 1. phanTichMaBienThe & skuTuMaBienThe: không phân biệt hoa thường, bỏ khoảng trắng đầu cuối, bỏ qua mã lạ XD-CN-KC-NA
+    assert.deepEqual(phanTichMaBienThe('  tl-kv-xt '), {
+      sku: 'TL-KTD',
+      mau: 'Khóa vàng dây xanh thẫm',
+      size: '',
+      khoaTon: 'TL-KTD|Khóa vàng dây xanh thẫm|',
+    });
+    assert.deepEqual(phanTichMaBienThe('TL-KD-DE'), {
+      sku: 'TL-KTD',
+      mau: 'Khóa đen dây đen',
+      size: '',
+      khoaTon: 'TL-KTD|Khóa đen dây đen|',
+    });
+    assert.deepEqual(phanTichMaBienThe('VD-NM|Xanh Navy|MAC-DINH'), {
+      sku: 'VD-NM',
+      mau: 'Xanh Navy',
+      size: '',
+      khoaTon: 'VD-NM|Xanh Navy|',
+    });
+    assert.equal(phanTichMaBienThe('XD-CN-KC-NA'), null);
+    assert.deepEqual(skuTuMaBienThe('  tl-kd-de  '), { sku: 'TL-KTD', mau: 'Khóa đen dây đen', size: '' });
+    assert.equal(skuTuMaBienThe('XD-CN-KC-NA'), null);
+
+    // 2. Webhook variations_warehouses cập nhật tồn kho thắt lưng (hoa/thường) và bỏ qua mã lạ XD-CN-KC-NA
+    const payloadKho = {
+      type: 'variations_warehouses',
+      data: [
+        { variation: { display_id: '  tl-kv-xt ' }, variations_warehouses: [{ remain_quantity: 6 }] },
+        { display_id: 'TL-KD-DE', remain_quantity: 9 },
+        { display_id: 'XD-CN-KC-NA', remain_quantity: 99 },
+      ],
+    };
+    const rWh = await webhook({
+      request: req('/api/pancake-webhook?khoa=dung', payloadKho),
+      env: { DON_KV: kv, PANCAKE_WEBHOOK_SECRET: 'dung' },
+    });
+    assert.equal(rWh.status, 200);
+    const tonKv = (await kv.get<any>('ton:_tat_ca', 'json'))?.ton;
+    assert.equal(tonKv['TL-KTD|Khóa vàng dây xanh thẫm|'], 6);
+    assert.equal(tonKv['TL-KTD|Khóa đen dây đen|'], 9);
+    assert.equal('XD-CN-KC-NA||' in tonKv, false);
+    assert.equal(Object.keys(tonKv).some((k) => k.includes('XD-CN-KC-NA')), false);
+
+    // 3. Giỏ hàng có cả hai mẫu thắt lưng + một ví: search dùng mã Pancake (TL-KV-XT, TL-KD-DE), không search TL-KTD
+    kv.values.clear();
+    calls = [];
+    const fetchCuTest = globalThis.fetch;
+    const searchQueries: string[] = [];
+    let khoKvXt = 4;
+    globalThis.fetch = (async (input: any, init?: any) => {
+      const url = String(input);
+      if (url.includes('/products/variations')) {
+        const u = new URL(url);
+        const q = u.searchParams.get('search');
+        if (q !== null) {
+          searchQueries.push(q);
+          // Tìm 'TL-KTD' trên Pancake thực tế không ra vì mã sản phẩm trên Pancake là "009"
+          if (q.toUpperCase() === 'TL-KTD') {
+            return new Response(JSON.stringify({ success: true, data: [] }));
+          }
+          if (q === 'TL-KV-XT') {
+            return new Response(JSON.stringify({
+              success: true,
+              data: [{ id: 'var-tl-kv', product_id: 'prod-009', display_id: 'tl-kv-xt', remain_quantity: khoKvXt }],
+            }));
+          }
+          if (q === 'TL-KD-DE') {
+            return new Response(JSON.stringify({
+              success: true,
+              data: [{ id: 'var-tl-kd', product_id: 'prod-009', display_id: 'TL-KD-DE', remain_quantity: 5 }],
+            }));
+          }
+          if (q === 'VD-NM') {
+            return new Response(JSON.stringify({
+              success: true,
+              data: [{ id: 'var-vd-nm-navy', product_id: 'prod-vdnm', display_id: 'VD-NM|Xanh Navy|MAC-DINH', remain_quantity: 20 }],
+            }));
+          }
+        }
+        // Khi layTonKhoPancake gọi danh sách tổng (không có tham số search)
+        return new Response(JSON.stringify({
+          success: true,
+          data: [
+            { id: 'var-tl-kv', product_id: 'prod-009', display_id: 'tl-kv-xt', remain_quantity: khoKvXt },
+            { id: 'var-tl-kd', product_id: 'prod-009', display_id: 'TL-KD-DE', remain_quantity: 5 },
+            { id: 'var-vd-nm-navy', product_id: 'prod-vdnm', display_id: 'VD-NM|Xanh Navy|MAC-DINH', remain_quantity: 20 },
+            { id: 'var-xd', product_id: 'prod-xd', display_id: 'XD-CN-KC-NA', remain_quantity: 50 },
+          ],
+        }));
+      }
+      return fetchCuTest(input, init);
+    }) as typeof fetch;
+
+    try {
+      const rTonLive = await (await tonKho({ request: new Request('https://l2lvn.com/api/ton-kho?lamMoi=1&khoa=dung'), env: env({ PANCAKE_WEBHOOK_SECRET: 'dung' }) })).json() as any;
+      assert.equal(rTonLive.ton['TL-KTD|Khóa vàng dây xanh thẫm|'], 4);
+      assert.equal(rTonLive.ton['TL-KTD|Khóa đen dây đen|'], 5);
+      assert.equal(Object.keys(rTonLive.ton).some((k) => k.includes('XD-CN-KC-NA')), false);
+
+      const rDon = await read(await createOrder({
+        request: req('/api/create-order', body({
+          orderId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+          khacTen: '',
+          hopQua: false,
+          dong: [
+            { sku: 'TL-KTD', mau: 'Khóa vàng dây xanh thẫm', size: '', sl: 1 },
+            { sku: 'TL-KTD', mau: 'Khóa đen dây đen', size: '', sl: 2 },
+            { sku: 'VD-NM', mau: 'Xanh Navy', size: '', sl: 1 },
+          ],
+        })),
+        env: env(),
+      }));
+      assert.equal(rDon.status, 200);
+      assert.equal(rDon.data.ok, true);
+      assert.equal(rDon.data.maPancake, '987');
+      assert.deepEqual(searchQueries, ['TL-KV-XT', 'TL-KD-DE', 'VD-NM']);
+
+      const pancakeOrder = calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body;
+      assert.equal(pancakeOrder.items.length, 3);
+      assert.deepEqual(
+        pancakeOrder.items.map((it: any) => ({ vid: it.variation_id, pid: it.product_id, qty: it.quantity, price: it.variation_info.retail_price })),
+        [
+          { vid: 'var-tl-kv', pid: 'prod-009', qty: 1, price: 390_000 },
+          { vid: 'var-tl-kd', pid: 'prod-009', qty: 2, price: 390_000 },
+          { vid: 'var-vd-nm-navy', pid: 'prod-vdnm', qty: 1, price: 290_000 },
+        ],
+      );
+      assert.equal(pancakeOrder.items.reduce((s: number, it: any) => s + it.discount_each_product * it.quantity, 0), 50_000);
+
+      // 4. Thắt lưng hết tồn trên Pancake (remain_quantity = 0, dù CSV có tồn 500) -> bị chặn đặt
+      kv.values.clear();
+      khoKvXt = 0;
+      const rHetTon = await read(await createOrder({
+        request: req('/api/create-order', body({
+          orderId: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
+          khacTen: '',
+          hopQua: false,
+          dong: [{ sku: 'TL-KTD', mau: 'Khóa vàng dây xanh thẫm', size: '', sl: 1 }],
+        })),
+        env: env(),
+      }));
+      assert.equal(rHetTon.status, 400);
+      assert.equal(rHetTon.data.truong, 'dong.0.sl');
+      assert.match(rHetTon.data.loi, /tồn kho/);
+    } finally {
+      globalThis.fetch = fetchCuTest;
+    }
   });
 });

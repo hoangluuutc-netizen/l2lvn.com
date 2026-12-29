@@ -1,5 +1,6 @@
 // Bộ chuẩn hóa & ẩn danh đơn hàng thật theo Kiểu 1 (ví dụ: "Anh L.H.T. (Hà Nội)").
 // Bảo đảm tuyệt đối không bao giờ lưu hay trả về họ tên đầy đủ, số điện thoại, email hay địa chỉ cụ thể.
+import { phanTichMaBienThePancake } from './ma-pancake.ts';
 
 export type XungHoKhach = 'Anh' | 'Chị' | 'Quý khách';
 export type TrangThaiHienThi = 'Vừa đặt hàng' | 'Đã xác nhận' | 'Đang giao' | 'Đã nhận hàng';
@@ -422,15 +423,19 @@ export function docDonPancakeTho(order: any): DonThoDauVao | null {
   const firstItem = Array.isArray(order.items) ? order.items[0] : null;
   if (!firstItem) return null;
 
-  const customCode = String(
-    firstItem?.variation_info?.display_id ??
-    firstItem?.variation_info?.custom_id ??
-    firstItem?.display_id ??
-    '',
-  ).trim();
-  const parts = customCode.split('|');
-  const sku = parts.length >= 1 && parts[0] ? parts[0].trim() : '';
-  const mau = parts.length >= 2 && parts[1] && parts[1] !== 'MAC-DINH' ? parts[1].trim() : '';
+  const candidates = [
+    firstItem?.variation_info?.display_id,
+    firstItem?.variation_info?.custom_id,
+    firstItem?.display_id,
+    firstItem?.custom_id,
+  ];
+  let parsed: ReturnType<typeof phanTichMaBienThePancake> = null;
+  for (const c of candidates) {
+    parsed = phanTichMaBienThePancake(String(c ?? ''));
+    if (parsed) break;
+  }
+  if (!parsed) return null;
+  const { sku, mau } = parsed;
 
   const hoTen = String(
     order?.shipping_address?.full_name ??

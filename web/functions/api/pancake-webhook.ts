@@ -1,4 +1,5 @@
 import { json } from '../../lib-server/payos.ts';
+import { phanTichMaBienThePancake } from '../../src/lib/ma-pancake.ts';
 interface KV { get<T = unknown>(key: string, type?: 'json'): Promise<T | null>; put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>; list(options?: { prefix?: string; cursor?: string }): Promise<{ keys: { name: string }[]; list_complete: boolean; cursor?: string }> }
 interface Env {
   DON_KV?: KV;
@@ -18,9 +19,9 @@ const bangNhau = (a: string, b: string) => {
   return diff === 0;
 };
 const objects = (x: any): any[] => Array.isArray(x) ? x.flatMap(objects) : x && typeof x === 'object' ? [x, ...Object.values(x).flatMap(objects)] : [];
-const skuTuMaBienThe = (custom: string) => {
-  const p = custom.split('|');
-  return p.length === 3 && p.every(Boolean) ? { sku: p[0], mau: p[1] === 'MAC-DINH' ? '' : p[1], size: p[2] === 'MAC-DINH' ? '' : p[2] } : null;
+export const skuTuMaBienThe = (custom: string) => {
+  const parsed = phanTichMaBienThePancake(custom);
+  return parsed ? { sku: parsed.sku, mau: parsed.mau, size: parsed.size } : null;
 };
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
@@ -73,8 +74,16 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     const scan = async (node: any, inheritedCustom = ''): Promise<void> => {
       if (Array.isArray(node)) { for (const child of node) await scan(child, inheritedCustom); return; }
       if (!node || typeof node !== 'object') return;
-      const custom = String(node.display_id ?? node.custom_id ?? node.variation?.display_id ?? node.variation?.custom_id ?? inheritedCustom);
-      const v = skuTuMaBienThe(custom);
+      const candidates = [node.display_id, node.custom_id, node.variation?.display_id, node.variation?.custom_id, inheritedCustom];
+      let custom = '';
+      let v: ReturnType<typeof skuTuMaBienThe> = null;
+      for (const c of candidates) {
+        const s = String(c ?? '').trim();
+        if (!s) continue;
+        if (!custom) custom = s;
+        const hit = skuTuMaBienThe(s);
+        if (hit) { custom = s; v = hit; break; }
+      }
       const qty = Number(node.remain_quantity ?? node.available_quantity ?? node.actual_remain_quantity);
       if (v && Number.isInteger(qty)) {
         updates[`${v.sku}|${v.mau}|${v.size}`] = Math.max(0, qty);

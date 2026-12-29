@@ -49,6 +49,7 @@ const banDo = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
 
 const dmHienThi = layDanhMucCoSanPham();
 const coHuongDanSize = coDanhMucCanHuongDanSize();
+const coGiayDep = sp.some((s) => s.danhMuc.coSize);
 const lookbook = taoDanhSachLookbook(sp);
 const { feedHopNhat } = layFeedHopNhatTinh(sp);
 ---
@@ -355,7 +356,7 @@ const { feedHopNhat } = layFeedHopNhatTinh(sp);
             <a href={SHOP.zalo} target="_blank" rel="noopener" class="nut-phu flex-1 whitespace-nowrap px-4">Nhắn Zalo</a>
           </div>
           {coHuongDanSize && <a href="/huong-dan-size" class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-than underline underline-offset-4 hover:text-dasang">
-            Công thức tính size giày chuẩn người Việt →
+            {coGiayDep ? 'Công thức tính size giày chuẩn người Việt →' : 'Hướng dẫn đo vòng eo thắt lưng →'}
           </a>}
         </div>
       </div>

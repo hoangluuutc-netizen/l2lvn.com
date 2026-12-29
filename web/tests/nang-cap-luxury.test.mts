@@ -6,7 +6,7 @@ import { SHOP, CHINH_SACH } from '../src/lib/shop.ts';
 import { CHIEN_DICH_NOEL, dangBatChienDichNoel } from '../src/lib/chien-dich.ts';
 import { tachThongSoSanPham } from '../src/lib/thong-so.ts';
 import { tinhSizeTheoCongThucVN, goiYSize, danhSachBangSize } from '../src/lib/goi-y-size.ts';
-import { laySanPham } from '../src/lib/san-pham.ts';
+import { laySanPham, maMau, DANH_MUC } from '../src/lib/san-pham.ts';
 
 describe('Nâng cấp Luxury Editorial L&L', () => {
   test('slogan trường tồn, thông báo đầu trang, địa chỉ chủ sở hữu Hà Nội và bảo hành 12 tháng', () => {
@@ -63,7 +63,7 @@ describe('Nâng cấp Luxury Editorial L&L', () => {
     assert.doesNotMatch(home, /data-sua-chu="thongBaoVe1"/);
     assert.match(home, /data-sua-chu="thongBaoVe2"/);
     const headerHtml = home.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
-    assert.equal([...headerHtml.matchAll(/data-menu-hover/g)].length, 4, 'Header cần đủ 4 nhóm menu rê chuột (Ví da, Túi đựng tài liệu, Quà tặng, Doanh nghiệp)');
+    assert.equal([...headerHtml.matchAll(/data-menu-hover/g)].length, 5, 'Header cần đủ 5 nhóm menu rê chuột (Ví da, Thắt lưng, Túi & Cặp, Quà tặng, Doanh nghiệp)');
     assert.match(home, /href="\/qua-tang#qua-cho-anh"/);
     assert.match(home, /href="\/doanh-nghiep#quy-trinh-b2b"/);
 
@@ -71,5 +71,21 @@ describe('Nâng cấp Luxury Editorial L&L', () => {
     const tdHtml = fs.readFileSync(path.join(dist, 'san-pham', 'td.d01.html'), 'utf8');
     const tdMain = tdHtml.match(/<section[\s\S]*?<\/section>/)?.[0] ?? '';
     assert.doesNotMatch(tdMain, /data-nhan-uu-dai-cuoi-nam/);
+
+    // LL-M40: mã màu thắt lưng, mô tả danh mục, chất liệu riêng thắt lưng và không hứa cắt dây
+    assert.equal(maMau('Khóa vàng dây xanh thẫm'), '#1B2A4A');
+    assert.equal(maMau('Khóa đen dây đen'), '#1C1410');
+    assert.equal(DANH_MUC.find((d) => d.slug === 'that-lung')?.moTa, 'Thắt lưng nam da bò, khóa tự động, dây không đục lỗ.');
+    const tlHtml = fs.readFileSync(path.join(dist, 'san-pham', 'tl-ktd.html'), 'utf8');
+    const tlTopSection = tlHtml.match(/<section[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.match(tlTopSection, /Chất liệu<\/span>\s*<strong[^>]*>Dây da bò, khóa thép không gỉ<\/strong>/);
+    assert.match(tlTopSection, /Dùng cho vòng bụng tối đa 105 cm; kéo tới nấc vừa eo\./);
+    assert.doesNotMatch(tlHtml, /cắt (vừa|ngắn|miễn phí)|đo cắt/i);
+    const vdNmHtml = fs.readFileSync(path.join(dist, 'san-pham', 'vd-nm.html'), 'utf8');
+    const vdNmTopSection = vdNmHtml.match(/<section[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.match(vdNmTopSection, /Chất liệu<\/span>\s*<strong[^>]*>Da bò cao cấp<\/strong>/);
+    const sizeHtml = fs.readFileSync(path.join(dist, 'huong-dan-size.html'), 'utf8');
+    assert.match(sizeHtml, /Vòng bụng tối đa<\/dt><dd[^>]*>105 cm \(dây dài 115 cm\)<\/dd>/);
+    assert.doesNotMatch(sizeHtml, /cắt (vừa|ngắn|miễn phí)|đo cắt/i);
   });
 });

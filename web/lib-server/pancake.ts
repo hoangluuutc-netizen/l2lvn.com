@@ -2,6 +2,7 @@
 // Tham chiếu: https://api-docs.pancake.vn/ (Orders, Products & inventory, Webhooks).
 import { json } from './payos.ts';
 import { anDanhDonHangKieu1, docDonPancakeTho, type MucDonThucTe, type SanPhamTraCuu } from '../src/lib/don-thuc-te.ts';
+import { phanTichMaBienThePancake, traMaPancakeTuWeb } from '../src/lib/ma-pancake.ts';
 
 export interface DongDat { sku: string; ten: string; mau: string; size: string; sl: number; gia: number }
 export interface DonPancake {
@@ -21,15 +22,11 @@ export interface DonDaChuyen {
 
 const API = 'https://pos.pages.fm/api/v1';
 const chuanMa = (s: string) => s.trim().toLocaleLowerCase('vi').replace(/\s+/g, ' ');
-export const maBienThe = (d: Pick<DongDat, 'sku' | 'mau' | 'size'>) => `${d.sku}|${d.mau || 'MAC-DINH'}|${d.size || 'MAC-DINH'}`;
+export const maBienThe = (d: Pick<DongDat, 'sku' | 'mau' | 'size'>) =>
+  traMaPancakeTuWeb(d) ?? `${d.sku}|${d.mau || 'MAC-DINH'}|${d.size || 'MAC-DINH'}`;
 
 export function phanTichMaBienThe(ma: string): { sku: string; mau: string; size: string; khoaTon: string } | null {
-  const p = String(ma ?? '').trim().split('|');
-  if (p.length !== 3 || !p.every(Boolean)) return null;
-  const sku = p[0].trim();
-  const mau = p[1].trim() === 'MAC-DINH' ? '' : p[1].trim();
-  const size = p[2].trim() === 'MAC-DINH' ? '' : p[2].trim();
-  return { sku, mau, size, khoaTon: `${sku}|${mau}|${size}` };
+  return phanTichMaBienThePancake(ma);
 }
 
 function docDanhSachBienThe(data: any[]): any[] {
@@ -76,8 +73,8 @@ export async function layTonKhoPancake(env: MoiTruongPancake): Promise<{ ok: tru
       if (!r.ok || !Array.isArray(kq?.data)) return page === 1 ? { ok: false } : { ok: true, ton };
       const ds = docDanhSachBienThe(kq.data);
       for (const v of ds) {
-        const ma = String(v.display_id ?? v.custom_id ?? '').trim();
-        const parsed = phanTichMaBienThe(ma);
+        const parsed = phanTichMaBienThe(String(v.display_id ?? '').trim())
+          ?? phanTichMaBienThe(String(v.custom_id ?? '').trim());
         const qty = docTonBienThe(v);
         if (parsed && qty !== null) ton[parsed.khoaTon] = qty;
       }
@@ -154,22 +151,25 @@ export async function taoDonPancake(don: DonPancake, env: MoiTruongPancake): Pro
   try {
     const variations = new Map<string, string>();
     const productIds = new Map<string, string>();
-    for (const sku of [...new Set(don.dong.map((d) => d.sku))]) {
+    const dsTimKiem = [...new Set(don.dong.map((d) => traMaPancakeTuWeb(d) ?? d.sku))];
+    for (const tuKhoa of dsTimKiem) {
       const url = new URL(`${API}/shops/${encodeURIComponent(env.PANCAKE_SHOP_ID)}/products/variations`);
       url.searchParams.set('api_key', env.PANCAKE_API_KEY);
-      url.searchParams.set('search', sku);
+      url.searchParams.set('search', tuKhoa);
       url.searchParams.set('page_size', '100');
       const r = await fetch(url, { headers: { Accept: 'application/json' } });
       const kq = await r.json().catch(() => null) as any;
       if (!r.ok || !Array.isArray(kq?.data)) return { ok: false };
       for (const v of docDanhSachBienThe(kq.data)) {
-        const ma = typeof v.display_id === 'string' && v.display_id ? v.display_id : v.custom_id;
-        if (typeof ma === 'string' && typeof v.id === 'string') {
-          variations.set(ma, v.id);
-          variations.set(chuanMa(ma), v.id);
-          if (typeof v.product_id === 'string' && v.product_id) {
-            productIds.set(ma, v.product_id);
-            productIds.set(chuanMa(ma), v.product_id);
+        for (const rawMa of [v.display_id, v.custom_id]) {
+          if (typeof rawMa === 'string' && rawMa.trim() && typeof v.id === 'string') {
+            const ma = rawMa.trim();
+            variations.set(ma, v.id);
+            variations.set(chuanMa(ma), v.id);
+            if (typeof v.product_id === 'string' && v.product_id) {
+              productIds.set(ma, v.product_id);
+              productIds.set(chuanMa(ma), v.product_id);
+            }
           }
         }
       }

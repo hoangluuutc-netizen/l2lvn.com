@@ -1,7 +1,7 @@
 # Bàn giao — L&L (l2lvn.com)
 
-- **Ngày:** 25/12/2026 · **Agent:** agy-chuan — LL-M37 · **Nhánh:** `task/LL-M37` (bàn giao ở `docs/ban-giao/LL-M37.md`)
-- **Trạng thái:** Đã hoàn tất mục 1–8 của `TASK_LL-M34.md` (bổ sung chính sách thông báo Bộ Công Thương), đã commit trên nhánh `task/LL-M34`, chưa merge/push/deploy. Chờ Claude nghiệm thu (mục 8 cuối) và trình chủ shop (mục 9–10).
+- **Ngày:** 29/12/2026 · **Agent:** agy-manh — LL-M40 · **Nhánh:** `task/LL-M40`
+- **Trạng thái:** Đã hoàn tất Việc 1–3 của `TASK_LL-M40.md` (thêm thắt lưng nam khóa tự động `TL-KTD` và bảng nối mã Pancake `TL-KV-XT` / `TL-KD-DE`), đã commit trên nhánh `task/LL-M40`, chưa merge/push/deploy. Chờ Claude nghiệm thu.
 
 ## Kiến trúc và lệnh
 
@@ -98,3 +98,25 @@
 - **Mục 7:** Cập nhật `Footer.astro` và `LandingLayout.astro` (thêm 3 liên kết mới, đổi tên liên kết khiếu nại; `LandingLayout.astro` đổi `<p>` dòng chủ sở hữu thành `<div>` để tránh `giao-dien.json` ghi đè, đổi "gian hàng" → "sản phẩm"). Thêm khối "Hỗ trợ trực tuyến" sau khối cửa hàng trong `lien-he.astro`. Thêm đoạn đồng ý kèm 4 liên kết dưới nút Đặt hàng ở `dat-hang.astro` (giữ ô ẩn `dongY`) và gắn liên kết `/chinh-sach/quyen-nghia-vu` cho chữ "Điều khoản" ở `FormDatHangLP.astro`.
 - **Kiểm tra (mục 8):** `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm run build` đạt **38 trang**; `npm test` đạt **196/196**; E2E `giao-dien.mjs` đạt **23/23** và `mua-lp.mjs` đạt **30/30** (chân trang LP giữ nguyên Chủ sở hữu, MST cá nhân, địa chỉ mới sau khi chữ tùy chỉnh chạy xong). Rà soát `web/dist`: `Đức Thọ` chỉ còn trong `web/dist/dvhc.json`; `sàn giao dịch`/`sàn thương mại`/`gian hàng`/`người bán khác` chỉ còn đúng câu cho phép ở `chinh-sach/gia.html`.
 - **Ảnh nghiệm thu:** Đã chụp 26 ảnh (390px và 1280px) cho 9 trang chính sách, chân trang chính, chân trang `/mua/vi-da-nguyen-mieng` sau 3 giây, `/lien-he` và `/dat-hang` (có 1 SP trong giỏ) lưu tại `D:\AI\_DIEU_PHOI\ket-qua-agy\LL-M34\anh`. Không merge, không push, không deploy, không mở web thật.
+
+## task/LL-M40
+
+### LL-M40 — Thêm thắt lưng nam khóa tự động lên l2lvn.com (29/12/2026)
+
+- **Việc 1 (Nối mã Pancake):** Thêm bảng nối dùng chung `web/src/lib/ma-pancake.ts` (`TL-KV-XT` ↔ `TL-KTD` · `Khóa vàng dây xanh thẫm`; `TL-KD-DE` ↔ `TL-KTD` · `Khóa đen dây đen`, không size; so mã không phân biệt hoa thường, bỏ khoảng trắng đầu cuối; mã cũ `SKU|Màu|Size` giữ nguyên; mã lạ như `XD-CN-KC-NA` bị bỏ qua). Áp dụng tại cả 4 chỗ: `web/lib-server/pancake.ts` (`phanTichMaBienThe`, `layTonKhoPancake` và `taoDonPancake` tìm `search` theo mã Pancake khi thuộc bảng nối, nhận cả `display_id`/`custom_id`), `web/functions/api/pancake-webhook.ts` (`skuTuMaBienThe`), `web/src/lib/don-thuc-te.ts` (`docDonPancakeTho`).
+- **Việc 2 (Hiển thị & kiểm tra `giao-dien.json`):**
+  - `web/src/lib/san-pham.ts`: thêm màu `'khóa vàng dây xanh thẫm': '#1B2A4A'`, `'khóa đen dây đen': '#1C1410'`; đổi mô tả danh mục Thắt lưng thành `Thắt lưng nam da bò, khóa tự động, dây không đục lỗ.`.
+  - `web/src/components/Header.astro`: đổi mô tả mục con `"Xem tất cả thắt lưng"` thành `Khóa tự động, dây không đục lỗ`; tinh chỉnh khoảng đệm ngang thanh điều hướng desktop để 5–6 nhóm menu nằm gọn trên 1 hàng từ `1024px` đến `1440px`.
+  - `web/public/_redirects`: gỡ dòng `/danh-muc/that-lung /tim-kiem 302`, giữ nguyên các dòng khác.
+  - `web/src/pages/san-pham/[sku].astro`: ô tóm tắt `"Chất liệu"` hiển thị đúng `Dây da bò, khóa thép không gỉ` riêng danh mục Thắt lưng (sản phẩm khác giữ nguyên `Da bò cao cấp`); đổi dòng ghi chú đo dây sang `Dùng cho vòng bụng tối đa 105 cm; kéo tới nấc vừa eo.` kèm liên kết `Xem cách đo thắt lưng`; rút gọn vế kích thước trong mô tả SEO khi vượt 160 ký tự để giữ trọn cụm `miễn phí giao hàng toàn quốc.`.
+  - `web/src/pages/huong-dan-size.astro`: chỉ sửa đúng 2 dòng mục 4c (đo vòng eo khóa tự động + nhãn `Vòng bụng tối đa`, giá trị `105 cm (dây dài 115 cm)`). `web/src/pages/index.astro`: khi cửa hàng chưa có sản phẩm giày/dép, đổi nhãn liên kết ở khối cửa hàng sang `Hướng dẫn đo vòng eo thắt lưng →`. Toàn bộ `web/src` không còn câu hứa cắt dây thắt lưng.
+  - Không sửa `web/src/data/giao-dien.json`, giữ nguyên mọi `data-ll-id`. Kiểm tra thực tế các khóa định vị theo thứ tự phần tử trong `giao-dien.json` ở `390px` và `1440px`: **không bị lệch sang mục khác**.
+  - Lưu ý báo Claude: giữ nguyên toàn bộ trang chính sách theo yêu cầu; do `coDanhMucCanHuongDanSize()` bật `true` khi có sản phẩm `that-lung`, trang `/chinh-sach/doi-tra` tự hiện lại mục `"Đổi size"` có sẵn trong `chinh-sach.ts`.
+- **Việc 3 & Kiểm tra:**
+  - Cập nhật số liệu sản phẩm trong test (`9 SP / 16 mẫu mã / tổng tồn 1.515`, `5` nhóm menu hover, sản phẩm cuối `TL-KTD`) và bổ sung unit test cho cả 4 điểm nối mã Pancake (giỏ 2 mẫu thắt lưng + 1 ví, mã thường/hoa + khoảng trắng, mã lạ `XD-CN-KC-NA` bị bỏ qua, thắt lưng hết tồn trên Pancake `remain_quantity = 0` bị chặn đặt dù CSV tồn 500).
+  - `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_DUNG_API_DON=1 npm run build`: đạt **40 trang** (exit 0).
+  - `npm test`: đạt **198/198** (`0 fail`, `0 skipped`, exit 0).
+  - `NODE_PATH="D:/AI/Game-App chill chill/node_modules" node tests/e2e/san-pham-di-dong.mjs`: đạt **110/110** (exit 0).
+  - `NODE_PATH="D:/AI/Game-App chill chill/node_modules" node tests/e2e/bien-the-mau.mjs`: đạt **22/22** (exit 0).
+  - `tests/e2e/giao-dien.mjs` (qua máy chủ tĩnh nội bộ trên `web/dist` do `astro preview` bị sandbox chặn cổng con): đạt **23/23** (exit 0).
+  - Kiểm tra giao diện Chromium ở `390px`, `1024px`, `1280px`, `1440px`: đạt **16/16** (menu 1 dòng không vỡ, 2 nút mẫu cao `44px` không tràn chữ, bấm đổi mẫu cập nhật đúng 11/9 ảnh & URL `?mau=`, 0 tràn ngang, 0 lỗi console). Không gọi Pancake thật, không tạo đơn thật, không push/merge.
