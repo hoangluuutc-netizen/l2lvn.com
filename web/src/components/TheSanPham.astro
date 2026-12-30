@@ -127,36 +127,59 @@ const soMauThem = Math.max(0, bienThe.length - 4);
         <span>{bienTheChon.mau}</span>
       </p>
     ) : coNhieuMau && (
-      <div
-        data-ds-cham-mau
-        class="relative z-10 mt-1.5 flex flex-wrap items-center gap-1.5"
-        aria-label={`Màu: ${bienThe.map((b) => b.mau).join(', ')}`}
-      >
-        {mauHienThi.map((b, i) => {
-          const anhMau = b.anh[0] ?? anhDau ?? '';
-          const metaMau = anhMau ? thuocTinhAnh(anhMau, 480, thuGon ? 480 : 600, sizesAnh) : {};
-          return (
-            <a
-              href={taoUrlTheoMau(sp.url, b.mau, true)}
-              data-cham-mau={b.mau}
-              data-mau-mac-dinh={i === chiSoMau ? '1' : undefined}
-              data-anh-mau={anhMau}
-              data-srcset-mau={metaMau.srcset ?? ''}
-              title={b.tonKho <= 0 ? `${b.mau} — Hết màu này` : b.mau}
-              aria-label={`${sp.ten} — Màu ${b.mau}`}
-              class:list={[
-                'inline-flex h-5 w-5 items-center justify-center rounded-full border border-transparent transition hover:border-than focus-visible:border-than',
-                i === chiSoMau && 'border-than/60',
-                b.tonKho <= 0 && 'opacity-50',
-              ]}
-            >
-              <span class="block h-3.5 w-3.5 rounded-full border border-than/30" style={`background:${b.maMau}`}></span>
-            </a>
-          );
-        })}
-        {soMauThem > 0 && (
-          <span class="text-xs font-semibold text-than/75" aria-label={`Còn ${soMauThem} màu khác`}>+{soMauThem}</span>
-        )}
+      <div class="relative z-10 mt-2">
+        <p class="mb-1.5 text-[11px] leading-tight text-than/70">
+          Màu: <strong data-nhan-mau-chon data-mau-goc={bienTheChon?.mau ?? ''} class="font-semibold text-than">{bienTheChon?.mau}</strong>
+        </p>
+        <div
+          data-ds-cham-mau
+          class="flex flex-wrap items-center gap-2"
+          aria-label={`Màu: ${bienThe.map((b) => b.mau).join(', ')}`}
+        >
+          {mauHienThi.map((b, i) => {
+            const anhMau = b.anh[0] ?? anhDau ?? '';
+            const metaMau = anhMau ? thuocTinhAnh(anhMau, 480, thuGon ? 480 : 600, sizesAnh) : {};
+            const urlMau = taoUrlTheoMau(sp.url, b.mau, true);
+            const dangChon = i === chiSoMau;
+            return (
+              <a
+                href={urlMau}
+                data-cham-mau={b.mau}
+                data-url-mau={urlMau}
+                data-mau-mac-dinh={dangChon ? '1' : undefined}
+                data-dang-chon={dangChon ? '1' : undefined}
+                data-anh-mau={anhMau}
+                data-srcset-mau={metaMau.srcset ?? ''}
+                title={b.tonKho <= 0 ? `${b.mau} — Hết màu này` : b.mau}
+                aria-label={`${sp.ten} — Màu ${b.mau}`}
+                class:list={[
+                  'relative block shrink-0 overflow-hidden rounded-[6px] bg-white transition-all duration-150',
+                  thuGon ? 'h-7 w-7 sm:h-8 sm:w-8' : 'h-8 w-8 sm:h-9 sm:w-9',
+                  dangChon
+                    ? 'border-2 border-[#B68D40] ring-2 ring-[#B68D40]/30 opacity-100 shadow-sm'
+                    : 'border border-[#C9C0B1] opacity-85 hover:opacity-100 hover:border-[#8E6A2B] focus-visible:opacity-100 focus-visible:border-[#8E6A2B]',
+                  b.tonKho <= 0 && 'opacity-45 grayscale',
+                ]}
+              >
+                {anhMau ? (
+                  <img
+                    src={anhMau}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span class="block h-full w-full" style={`background:${b.maMau}`}></span>
+                )}
+              </a>
+            );
+          })}
+          {soMauThem > 0 && (
+            <span class="text-xs font-semibold text-than/75" aria-label={`Còn ${soMauThem} màu khác`}>+{soMauThem}</span>
+          )}
+        </div>
       </div>
     )}
     {sp.moTaNgan && (
@@ -227,6 +250,10 @@ const soMauThem = Math.max(0, bienThe.length - 4);
   const w = window as Window & { __llChamMauDaGan?: boolean };
   if (!w.__llChamMauDaGan) {
     w.__llChamMauDaGan = true;
+    const LOP_ACTIVE = ['border-2', 'border-[#B68D40]', 'ring-2', 'ring-[#B68D40]/30', 'opacity-100', 'shadow-sm'];
+    const LOP_THUONG = ['border', 'border-[#C9C0B1]', 'opacity-85', 'hover:opacity-100', 'hover:border-[#8E6A2B]', 'focus-visible:opacity-100', 'focus-visible:border-[#8E6A2B]'];
+    let chamCamUngCuoi = 0;
+
     const doiAnhThe = (the: Element | null, src: string, srcset: string) => {
       const img = the?.querySelector<HTMLImageElement>('[data-anh-the]');
       if (!img || !src) return;
@@ -234,25 +261,55 @@ const soMauThem = Math.max(0, bienThe.length - 4);
       if (srcset) img.srcset = srcset;
       else img.removeAttribute('srcset');
     };
+    const datTrangThaiO = (ds: Element | null, oChon: Element | null) => {
+      if (!ds) return;
+      ds.querySelectorAll<HTMLElement>('[data-cham-mau]').forEach((o) => {
+        const active = o === oChon;
+        o.classList.remove(...(active ? LOP_THUONG : LOP_ACTIVE));
+        o.classList.add(...(active ? LOP_ACTIVE : LOP_THUONG));
+      });
+    };
+    const capNhatNhanMau = (the: Element | null, tenMau: string) => {
+      const nhan = the?.querySelector<HTMLElement>('[data-nhan-mau-chon]');
+      if (nhan && tenMau) nhan.textContent = tenMau;
+    };
+    const xemTruocMau = (cham: HTMLAnchorElement) => {
+      const the = cham.closest('[data-the-sp]');
+      const ds = cham.closest('[data-ds-cham-mau]');
+      doiAnhThe(the, cham.dataset.anhMau ?? '', cham.dataset.srcsetMau ?? '');
+      capNhatNhanMau(the, cham.dataset.chamMau ?? '');
+      datTrangThaiO(ds, cham);
+    };
     const khoiPhucAnhThe = (the: Element | null) => {
       const img = the?.querySelector<HTMLImageElement>('[data-anh-the]');
-      if (!img) return;
-      const anhUuTien = img.dataset.anhLoc || img.dataset.anhGoc;
-      const srcsetUuTien = img.dataset.anhLoc ? (img.dataset.srcsetLoc ?? '') : (img.dataset.srcsetGoc ?? '');
-      if (anhUuTien) doiAnhThe(the, anhUuTien, srcsetUuTien);
+      const ds = the?.querySelector('[data-ds-cham-mau]');
+      const oDangChon =
+        ds?.querySelector<HTMLAnchorElement>('[data-cham-mau][data-dang-chon="1"]') ??
+        ds?.querySelector<HTMLAnchorElement>('[data-cham-mau][data-mau-mac-dinh="1"]') ??
+        null;
+      if (img) {
+        const anhUuTien = img.dataset.anhLoc || oDangChon?.dataset.anhMau || img.dataset.anhGoc;
+        const srcsetUuTien = img.dataset.anhLoc
+          ? (img.dataset.srcsetLoc ?? '')
+          : (oDangChon?.dataset.srcsetMau || img.dataset.srcsetGoc || '');
+        if (anhUuTien) doiAnhThe(the, anhUuTien, srcsetUuTien);
+      }
+      const nhan = the?.querySelector<HTMLElement>('[data-nhan-mau-chon]');
+      const mauKhoiPhuc = oDangChon?.dataset.chamMau ?? nhan?.dataset.mauGoc ?? '';
+      if (mauKhoiPhuc) capNhatNhanMau(the, mauKhoiPhuc);
+      datTrangThaiO(ds ?? null, oDangChon);
     };
+
     document.addEventListener('pointerover', (e) => {
       if ((e as PointerEvent).pointerType === 'touch') return;
       const cham = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('[data-cham-mau]');
       if (!cham) return;
-      const the = cham.closest('[data-the-sp]');
-      doiAnhThe(the, cham.dataset.anhMau ?? '', cham.dataset.srcsetMau ?? '');
+      xemTruocMau(cham);
     });
     document.addEventListener('focusin', (e) => {
       const cham = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('[data-cham-mau]');
       if (!cham) return;
-      const the = cham.closest('[data-the-sp]');
-      doiAnhThe(the, cham.dataset.anhMau ?? '', cham.dataset.srcsetMau ?? '');
+      xemTruocMau(cham);
     });
     document.addEventListener('pointerout', (e) => {
       const ds = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-ds-cham-mau]');
@@ -260,6 +317,30 @@ const soMauThem = Math.max(0, bienThe.length - 4);
       const sang = (e as PointerEvent).relatedTarget as Node | null;
       if (sang && ds.contains(sang)) return;
       khoiPhucAnhThe(ds.closest('[data-the-sp]'));
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if ((e as PointerEvent).pointerType === 'touch') chamCamUngCuoi = Date.now();
+    });
+    document.addEventListener('click', (e) => {
+      const cham = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('[data-cham-mau]');
+      if (!cham) return;
+      const laTouch = Date.now() - chamCamUngCuoi < 600;
+      if (!laTouch || cham.dataset.dangChon === '1') return;
+      // Trên điện thoại: chạm lần 1 để đổi ảnh & chọn màu ngay trên thẻ; chạm lần 2 mở trang chi tiết
+      e.preventDefault();
+      const the = cham.closest('[data-the-sp]');
+      const ds = cham.closest('[data-ds-cham-mau]');
+      ds?.querySelectorAll<HTMLElement>('[data-cham-mau]').forEach((o) => {
+        if (o === cham) o.dataset.dangChon = '1';
+        else delete o.dataset.dangChon;
+      });
+      xemTruocMau(cham);
+      const urlMoi = cham.dataset.urlMau || cham.getAttribute('href');
+      if (urlMoi && the) {
+        the.querySelectorAll<HTMLAnchorElement>('[data-link-sp]').forEach((a) => {
+          a.href = urlMoi;
+        });
+      }
     });
   }
 </script>
