@@ -1,8 +1,12 @@
 # Hiện trạng — L&L (l2lvn.com)
 
-> Cập nhật: 23/12/2026.
+> Cập nhật: 29/12/2026.
 
 ## Đang ở đâu
+- **29/12: LL-M43**: Ví Nguyên Miếng `VD-NM` niêm yết 990.000đ (trước 1.090.000đ), bán 290.000đ. Ví Ngang `VN-SB` vẫn niêm yết 1.090.000đ.
+- **29/12: LL-M42** (chủ shop duyệt đẩy 29/12): thắt lưng niêm yết 765.000đ, bán 390.000đ; video theo mẫu khai báo ở `web/src/data/video-theo-mau.json`; trang chủ hiện đủ sản phẩm, thứ tự ở `web/src/lib/tuyen-chon-trang-chu.ts` (sản phẩm mới tự nối cuối nhóm). Giá niêm yết chưa từng là giá bán, cần rà theo luật khuyến mại.
+- **29/12: LL-M41** (chủ shop duyệt đẩy 29/12): webhook tồn kho Pancake chỉ nhận số thật (trống thì giữ tồn cũ), cộng đủ các kho; đơn thực tế lấy món đầu tiên có bán trên web. Chưa có mẫu webhook Pancake thật để đối chiếu.
+- **29/12: LL-M40** (chủ shop duyệt đẩy 29/12): thêm thắt lưng nam khóa tự động `TL-KTD` 390.000đ theo Pancake, 2 mẫu; nối mã Pancake `TL-KV-XT`, `TL-KD-DE` ở `web/src/lib/ma-pancake.ts` (thêm sản phẩm có mã khác dạng `SKU|Màu|Size` thì thêm dòng ở đây); shop KHÔNG cắt dây. Ảnh chưa có logo, thay khi hàng dập logo về.
 - **25/12: LL-M39** (nhánh `task/LL-M39`, chưa gộp/đẩy, chờ chủ shop duyệt): nút "Nhắn Messenger để được tư vấn" dưới nút vàng ở 2 landing ví ngang, ví đứng; link có ref riêng từng mẫu cho Botcake. Chỉ nên đẩy khi bot đã bật thật hoặc có người trực.
 - **25/12: LL-M35 + LL-M36 + LL-M37** (đã đẩy 25/12): landing mở vào trang SP có chọn màu; khối thông tin theo trang SP; VD-SV niêm yết 1.290.000đ (chỉ trên web; Pancake giữ giá bán 590.000đ là đúng, chủ shop chốt 25/12); điện thoại màn đầu 1 khung + khung đặt hàng toàn màn.
 - **23/12: LL-M34** (nhánh `task/LL-M34`, chưa gộp/đẩy): bổ sung 3 trang chính sách mới (`/chinh-sach/gia`, `/chinh-sach/dieu-kien-cung-cap`, `/chinh-sach/quyen-nghia-vu`), cập nhật 6 trang chính sách hiện có, đổi địa chỉ chủ sở hữu sang Hà Nội (`Căn hộ 1904, Tòa HH03A, Tổ dân phố Thanh Hà 1, Xã Bình Minh, Thành phố Hà Nội`), sửa lỗi ghi đè dòng chủ sở hữu trên chân trang Landing Page, thêm khối Hỗ trợ trực tuyến ở `/lien-he` và thông báo đồng ý khi đặt hàng. `npm test` 196/196, build 38 trang, E2E `giao-dien.mjs` 23/23, `mua-lp.mjs` 30/30; chụp 26 ảnh nghiệm thu 390/1280px. Chờ Claude nghiệm thu và trình chủ shop.

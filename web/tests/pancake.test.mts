@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { laySanPham } from '../src/lib/san-pham.ts';
 import { LANDING_PAGES } from '../src/lib/landing-pages.ts';
 import { onRequestPost as createOrder } from '../functions/api/create-order.ts';
-import { onRequestPost as webhook } from '../functions/api/pancake-webhook.ts';
+import { onRequestPost as webhook, skuTuMaBienThe } from '../functions/api/pancake-webhook.ts';
 import { onRequestGet as tonKho } from '../functions/api/ton-kho.ts';
 import { onRequestPost as traCuu } from '../functions/api/tra-cuu-don.ts';
+import { phanTichMaBienThe } from '../lib-server/pancake.ts';
+import { docDonPancakeTho } from '../src/lib/don-thuc-te.ts';
 import { apDungTonKhoTuPos } from '../src/scripts/gio-hang.ts';
 import { docDuLieuGianHang, taoPayloadSanPhamPancake, taoPayloadCapNhatGiaPancake, dongBoGiaLenPancake } from '../tools/pancake/tao-gian-hang-pancake.mjs';
 
@@ -341,7 +343,7 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
       globalThis.fetch = fetchCuTest;
     }
   });
-  test('đồng bộ tồn kho POS vào giỏ hàng và xuất bảng thống kê gian hàng chuẩn 8 SP / 14 mẫu mã', () => {
+  test('đồng bộ tồn kho POS vào giỏ hàng và xuất bảng thống kê gian hàng chuẩn 9 SP / 16 mẫu mã', () => {
     const bang = new Map([
       ['VD-NM', {
         sku: 'VD-NM', ten: 'Ví Đứng', gia: 490_000, giaGoc: null, mau: ['Xanh Navy', 'Nâu bò'], size: [],
@@ -354,8 +356,9 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
     assert.equal(bang.get('VD-NM')!.tonKho, 73);
 
     const gianHang = docDuLieuGianHang();
-    assert.equal(gianHang.tongHop.soSanPham, 8);
-    assert.equal(gianHang.tongHop.soMauMa, 14);
+    assert.equal(gianHang.tongHop.soSanPham, 9);
+    assert.equal(gianHang.tongHop.soMauMa, 16);
+    assert.equal(gianHang.tongHop.tongCoTheBan, 1515);
     const payloadDau = taoPayloadSanPhamPancake(gianHang.sanPham[0]);
     assert.equal(payloadDau.product.custom_id, 'VD-NM');
     assert.equal(payloadDau.product.variations[0].custom_id, 'VD-NM|Xanh Navy|MAC-DINH');
@@ -429,5 +432,242 @@ describe('Webhook Pancake, tồn kho và tra cứu', () => {
     await kv.put('tra-cuu:9.9.9.9', JSON.stringify(10));
     const limited = await read(await traCuu({ request: req('/api/tra-cuu-don', { maDon: '2D031226-123', sdt: '0353458838' }, { 'CF-Connecting-IP': '9.9.9.9' }), env: env() }));
     assert.equal(limited.status, 429);
+  });
+
+  test('LL-M40: nối mã Pancake TL-KV-XT / TL-KD-DE cho phân tích tồn, webhook, giỏ 2 mẫu thắt lưng + 1 ví và chặn đặt khi hết tồn POS', async () => {
+    // 1. phanTichMaBienThe & skuTuMaBienThe: không phân biệt hoa thường, bỏ khoảng trắng đầu cuối, bỏ qua mã lạ XD-CN-KC-NA
+    assert.deepEqual(phanTichMaBienThe('  tl-kv-xt '), {
+      sku: 'TL-KTD',
+      mau: 'Khóa vàng dây xanh thẫm',
+      size: '',
+      khoaTon: 'TL-KTD|Khóa vàng dây xanh thẫm|',
+    });
+    assert.deepEqual(phanTichMaBienThe('TL-KD-DE'), {
+      sku: 'TL-KTD',
+      mau: 'Khóa đen dây đen',
+      size: '',
+      khoaTon: 'TL-KTD|Khóa đen dây đen|',
+    });
+    assert.deepEqual(phanTichMaBienThe('VD-NM|Xanh Navy|MAC-DINH'), {
+      sku: 'VD-NM',
+      mau: 'Xanh Navy',
+      size: '',
+      khoaTon: 'VD-NM|Xanh Navy|',
+    });
+    assert.equal(phanTichMaBienThe('XD-CN-KC-NA'), null);
+    assert.deepEqual(skuTuMaBienThe('  tl-kd-de  '), { sku: 'TL-KTD', mau: 'Khóa đen dây đen', size: '' });
+    assert.equal(skuTuMaBienThe('XD-CN-KC-NA'), null);
+
+    // 2. Webhook variations_warehouses cập nhật tồn kho thắt lưng (hoa/thường) và bỏ qua mã lạ XD-CN-KC-NA
+    const payloadKho = {
+      type: 'variations_warehouses',
+      data: [
+        { variation: { display_id: '  tl-kv-xt ' }, variations_warehouses: [{ remain_quantity: 6 }] },
+        { display_id: 'TL-KD-DE', remain_quantity: 9, kem: [{ display_id: 'XD-CN-KC-NA', remain_quantity: 99 }] },
+        { display_id: 'XD-CN-KC-NA', remain_quantity: 99 },
+      ],
+    };
+    const rWh = await webhook({
+      request: req('/api/pancake-webhook?khoa=dung', payloadKho),
+      env: { DON_KV: kv, PANCAKE_WEBHOOK_SECRET: 'dung' },
+    });
+    assert.equal(rWh.status, 200);
+    const tonKv = (await kv.get<any>('ton:_tat_ca', 'json'))?.ton;
+    assert.equal(tonKv['TL-KTD|Khóa vàng dây xanh thẫm|'], 6);
+    assert.equal(tonKv['TL-KTD|Khóa đen dây đen|'], 9);
+    assert.equal('XD-CN-KC-NA||' in tonKv, false);
+    assert.equal(Object.keys(tonKv).some((k) => k.includes('XD-CN-KC-NA')), false);
+
+    // 3. Giỏ hàng có cả hai mẫu thắt lưng + một ví: search dùng mã Pancake (TL-KV-XT, TL-KD-DE), không search TL-KTD
+    kv.values.clear();
+    calls = [];
+    const fetchCuTest = globalThis.fetch;
+    const searchQueries: string[] = [];
+    let khoKvXt = 4;
+    globalThis.fetch = (async (input: any, init?: any) => {
+      const url = String(input);
+      if (url.includes('/products/variations')) {
+        const u = new URL(url);
+        const q = u.searchParams.get('search');
+        if (q !== null) {
+          searchQueries.push(q);
+          // Tìm 'TL-KTD' trên Pancake thực tế không ra vì mã sản phẩm trên Pancake là "009"
+          if (q.toUpperCase() === 'TL-KTD') {
+            return new Response(JSON.stringify({ success: true, data: [] }));
+          }
+          if (q === 'TL-KV-XT') {
+            return new Response(JSON.stringify({
+              success: true,
+              data: [{ id: 'var-tl-kv', product_id: 'prod-009', display_id: 'tl-kv-xt', remain_quantity: khoKvXt }],
+            }));
+          }
+          if (q === 'TL-KD-DE') {
+            return new Response(JSON.stringify({
+              success: true,
+              data: [{ id: 'var-tl-kd', product_id: 'prod-009', display_id: 'TL-KD-DE', remain_quantity: 5 }],
+            }));
+          }
+          if (q === 'VD-NM') {
+            return new Response(JSON.stringify({
+              success: true,
+              data: [{ id: 'var-vd-nm-navy', product_id: 'prod-vdnm', display_id: 'VD-NM|Xanh Navy|MAC-DINH', remain_quantity: 20 }],
+            }));
+          }
+        }
+        // Khi layTonKhoPancake gọi danh sách tổng (không có tham số search)
+        return new Response(JSON.stringify({
+          success: true,
+          data: [
+            { id: 'var-tl-kv', product_id: 'prod-009', display_id: 'tl-kv-xt', remain_quantity: khoKvXt },
+            { id: 'var-tl-kd', product_id: 'prod-009', display_id: 'TL-KD-DE', remain_quantity: 5 },
+            { id: 'var-vd-nm-navy', product_id: 'prod-vdnm', display_id: 'VD-NM|Xanh Navy|MAC-DINH', remain_quantity: 20 },
+            { id: 'var-xd', product_id: 'prod-xd', display_id: 'XD-CN-KC-NA', remain_quantity: 50 },
+          ],
+        }));
+      }
+      return fetchCuTest(input, init);
+    }) as typeof fetch;
+
+    try {
+      const rTonLive = await (await tonKho({ request: new Request('https://l2lvn.com/api/ton-kho?lamMoi=1&khoa=dung'), env: env({ PANCAKE_WEBHOOK_SECRET: 'dung' }) })).json() as any;
+      assert.equal(rTonLive.ton['TL-KTD|Khóa vàng dây xanh thẫm|'], 4);
+      assert.equal(rTonLive.ton['TL-KTD|Khóa đen dây đen|'], 5);
+      assert.equal(Object.keys(rTonLive.ton).some((k) => k.includes('XD-CN-KC-NA')), false);
+
+      const rDon = await read(await createOrder({
+        request: req('/api/create-order', body({
+          orderId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+          khacTen: '',
+          hopQua: false,
+          dong: [
+            { sku: 'TL-KTD', mau: 'Khóa vàng dây xanh thẫm', size: '', sl: 1 },
+            { sku: 'TL-KTD', mau: 'Khóa đen dây đen', size: '', sl: 2 },
+            { sku: 'VD-NM', mau: 'Xanh Navy', size: '', sl: 1 },
+          ],
+        })),
+        env: env(),
+      }));
+      assert.equal(rDon.status, 200);
+      assert.equal(rDon.data.ok, true);
+      assert.equal(rDon.data.maPancake, '987');
+      assert.deepEqual(searchQueries, ['TL-KV-XT', 'TL-KD-DE', 'VD-NM']);
+
+      const pancakeOrder = calls.find((x) => x.url.includes('/orders?api_key=api-test'))!.body;
+      assert.equal(pancakeOrder.items.length, 3);
+      assert.deepEqual(
+        pancakeOrder.items.map((it: any) => ({ vid: it.variation_id, pid: it.product_id, qty: it.quantity, price: it.variation_info.retail_price })),
+        [
+          { vid: 'var-tl-kv', pid: 'prod-009', qty: 1, price: 390_000 },
+          { vid: 'var-tl-kd', pid: 'prod-009', qty: 2, price: 390_000 },
+          { vid: 'var-vd-nm-navy', pid: 'prod-vdnm', qty: 1, price: 290_000 },
+        ],
+      );
+      assert.equal(pancakeOrder.items.reduce((s: number, it: any) => s + it.discount_each_product * it.quantity, 0), 50_000);
+
+      // 4. Thắt lưng hết tồn trên Pancake (remain_quantity = 0, dù CSV có tồn 500) -> bị chặn đặt
+      kv.values.clear();
+      khoKvXt = 0;
+      const rHetTon = await read(await createOrder({
+        request: req('/api/create-order', body({
+          orderId: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
+          khacTen: '',
+          hopQua: false,
+          dong: [{ sku: 'TL-KTD', mau: 'Khóa vàng dây xanh thẫm', size: '', sl: 1 }],
+        })),
+        env: env(),
+      }));
+      assert.equal(rHetTon.status, 400);
+      assert.equal(rHetTon.data.truong, 'dong.0.sl');
+      assert.match(rHetTon.data.loi, /tồn kho/);
+    } finally {
+      globalThis.fetch = fetchCuTest;
+    }
+  });
+});
+
+describe('LL-M41: webhook tồn kho chỉ nhận số thật, cộng đủ các kho', () => {
+  const MA = 'TL-KV-XT';
+  const KHOA = 'TL-KTD|Khóa vàng dây xanh thẫm|';
+  const KHOA_DEN = 'TL-KTD|Khóa đen dây đen|';
+  const gui = async (data: unknown) => {
+    const r = await webhook({ request: req('/api/pancake-webhook?khoa=dung', { type: 'variations_warehouses', data }), env: { DON_KV: kv, PANCAKE_WEBHOOK_SECRET: 'dung' } });
+    assert.equal(r.status, 200);
+    return (await kv.get<any>('ton:_tat_ca', 'json'))?.ton;
+  };
+  const haiKho = [{ remain_quantity: 10 }, { remain_quantity: 5 }];
+  const ca: [string, unknown, Record<string, number> | undefined][] = [
+    ['a. nút con có tồn null không ghi đè tồn đúng', { display_id: MA, remain_quantity: 12, variation: { display_id: MA, remain_quantity: null, actual_remain_quantity: null } }, { [KHOA]: 12 }],
+    ['b. nút con có tồn là chuỗi rỗng không ghi đè', { display_id: MA, remain_quantity: 12, variation: { display_id: MA, remain_quantity: '', actual_remain_quantity: '  ' } }, { [KHOA]: 12 }],
+    ['c. có tồn cấp biến thể thì không lấy tồn từng kho', { display_id: MA, remain_quantity: 15, variations_warehouses: haiKho }, { [KHOA]: 15 }],
+    ['c2. như c, đảo thứ tự khóa', { variations_warehouses: haiKho, remain_quantity: 15, display_id: MA }, { [KHOA]: 15 }],
+    ['c3. tồn cấp biến thể thắng cả khi khác tổng kho', { display_id: MA, remain_quantity: 20, variations_warehouses: haiKho }, { [KHOA]: 20 }],
+    ['c4. tồn cấp biến thể nằm trong node.variation', { variation: { display_id: MA, remain_quantity: 15 }, variations_warehouses: haiKho }, { [KHOA]: 15 }],
+    ['c5. tồn cấp biến thể null thì cộng các kho', { display_id: MA, remain_quantity: null, available_quantity: 99, variations_warehouses: haiKho }, { [KHOA]: 15 }],
+    ['d. chỉ có tồn từng kho thì cộng lại', { variation: { display_id: MA }, variations_warehouses: haiKho }, { [KHOA]: 15 }],
+    ['d2. kho null không tính vào tổng', { variation: { display_id: MA }, variations_warehouses: [{ remain_quantity: 10 }, { remain_quantity: null }, { remain_quantity: '', available_quantity: 5 }] }, { [KHOA]: 15 }],
+    ['e. product kèm remain_quantity không ghi đè biến thể', { display_id: MA, remain_quantity: 7, product: { id: 'p', remain_quantity: 999 } }, { [KHOA]: 7 }],
+    ['e2. như e, đảo thứ tự khóa', { product: { remain_quantity: 999, id: 'p' }, remain_quantity: 7, display_id: MA }, { [KHOA]: 7 }],
+    ['e3. chỉ product có tồn thì không ghi gì', { display_id: MA, product: { id: 'p', remain_quantity: 999 } }, undefined],
+    ['f. dòng kho có mã riêng của kho vẫn thuộc biến thể cha', { display_id: MA, variations_warehouses: [{ display_id: 'KHO-HN', remain_quantity: 10 }, { remain_quantity: 5 }] }, { [KHOA]: 15 }],
+    ['f2. dòng kho mang mã biến thể khác thì tính cho biến thể đó', { display_id: MA, variations_warehouses: [{ remain_quantity: 10 }, { display_id: 'TL-KD-DE', remain_quantity: 5 }] }, { [KHOA]: 10, [KHOA_DEN]: 5 }],
+    ['f3. dòng kho của món mã lạ không ghi vào đâu', { display_id: 'XD-CN-KC-NA', variations_warehouses: haiKho }, undefined],
+    ['g. mảng phẳng cùng mã, khác kho thì cộng', [{ warehouse_id: 'a', variation: { display_id: MA }, remain_quantity: 10 }, { warehouse_id: 'b', variation: { display_id: MA }, remain_quantity: 5 }], { [KHOA]: 15 }],
+    ['g2. lặp lại cùng kho không cộng hai lần', [{ warehouse_id: 'a', display_id: MA, remain_quantity: 10 }, { warehouse_id: 'a', display_id: MA, remain_quantity: 10 }], { [KHOA]: 10 }],
+    ['g3. dòng cấp biến thể thắng tổng các dòng kho', [{ warehouse_id: 'a', display_id: MA, remain_quantity: 10 }, { display_id: MA, remain_quantity: 15 }, { warehouse_id: 'b', display_id: MA, remain_quantity: 4 }], { [KHOA]: 15 }],
+    ['h. 0 thật vẫn ghi 0', { display_id: MA, remain_quantity: 0, variations_warehouses: haiKho }, { [KHOA]: 0 }],
+    ['h2. số âm ghi 0', { display_id: MA, remain_quantity: -3 }, { [KHOA]: 0 }],
+    ['i. remain rỗng thì dùng available_quantity', { display_id: MA, remain_quantity: '', available_quantity: 5 }, { [KHOA]: 5 }],
+    ['i2. chuỗi số vẫn nhận', { display_id: MA, remain_quantity: '12' }, { [KHOA]: 12 }],
+    ['i3. false, mảng, đối tượng không phải là số', [false, true, [], [5], {}].map((x) => ({ display_id: MA, remain_quantity: x })), undefined],
+    ['k. nhiều biến thể trong data.variations', { id: 'p', remain_quantity: 99, variations: [{ display_id: MA, variations_warehouses: haiKho }, { display_id: 'TL-KD-DE', remain_quantity: 3 }] }, { [KHOA]: 15, [KHOA_DEN]: 3 }],
+    ['l. biến thể lặp lại sâu hơn không thắng cấp ngoài', { product: { variations: [{ display_id: MA, remain_quantity: 2 }] }, variation: { display_id: MA, remain_quantity: 8 } }, { [KHOA]: 8 }],
+    ['l2. bản lặp sâu hơn không thắng tổng kho cấp ngoài', { variation: { display_id: MA }, variations_warehouses: [{ warehouse_id: 'a', remain_quantity: 10 }, { warehouse_id: 'b', remain_quantity: 5 }], product: { variations: [{ display_id: MA, remain_quantity: 2 }] } }, { [KHOA]: 15 }],
+    ['l3. như l2 với mảng phẳng', [{ warehouse_id: 'a', variation: { display_id: MA }, remain_quantity: 10, product: { variations: [{ display_id: MA, remain_quantity: 2 }] } }, { warehouse_id: 'b', variation: { display_id: MA }, remain_quantity: 5 }], { [KHOA]: 15 }],
+    ['l4. dòng kho phẳng kèm danh sách kho đầy đủ thì không cộng đúp', { warehouse_id: 'a', remain_quantity: 10, variation: { display_id: MA, variations_warehouses: haiKho } }, { [KHOA]: 15 }],
+    ['l5. không cộng thêm kho từ bản lặp sâu hơn', { display_id: MA, variations_warehouses: [{ warehouse_id: 'a', remain_quantity: 10 }], product: { variations: [{ display_id: MA, variations_warehouses: [{ warehouse_id: 'a', remain_quantity: 2 }, { warehouse_id: 'b', remain_quantity: 5 }] }] } }, { [KHOA]: 10 }],
+    ['l6. cấp ngoài không có số thật thì dùng bản lặp sâu hơn', { display_id: MA, remain_quantity: null, product: { variations: [{ display_id: MA, remain_quantity: 2 }] } }, { [KHOA]: 2 }],
+    ['m. mã kho rỗng coi như không có mã kho', { display_id: MA, variations_warehouses: [{ warehouse_id: '', remain_quantity: 10 }, { warehouse_id: ' ', remain_quantity: 5 }] }, { [KHOA]: 15 }],
+    ['m2. dòng phẳng có mã kho rỗng là tồn cấp biến thể', [{ warehouse_id: 'a', display_id: MA, remain_quantity: 10 }, { warehouse_id: '', display_id: MA, remain_quantity: 15 }, { warehouse_id: 'b', display_id: MA, remain_quantity: 5 }], { [KHOA]: 15 }],
+    ['m3. dòng phẳng kèm danh sách kho rỗng vẫn được cộng', [{ warehouse_id: 'a', variation: { display_id: MA }, remain_quantity: 10, variations_warehouses: [] }, { warehouse_id: 'b', variation: { display_id: MA }, remain_quantity: 5, variations_warehouses: [] }], { [KHOA]: 15 }],
+    ['n. số lẻ thì không ghi, không lấy số dự phòng', { display_id: MA, remain_quantity: 1.5, available_quantity: 5 }, undefined],
+  ];
+  // Đảo thứ tự khóa ở mọi cấp của payload, giữ nguyên thứ tự mảng.
+  const daoKhoa = (x: any): any => Array.isArray(x) ? x.map(daoKhoa) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).reverse().map(([k, v]) => [k, daoKhoa(v)])) : x;
+  test('đảo thứ tự khóa JSON không làm đổi kết quả', async () => {
+    const themCa = [
+      { variation: { display_id: MA, remain_quantity: 8 }, variations: [{ display_id: MA, remain_quantity: 2 }] },
+      { display_id: MA, variations_warehouses: [{ warehouse_id: 'a', remain_quantity: 10 }], variation: { display_id: MA, warehouse_id: 'a', remain_quantity: 5 } },
+      { variation: { display_id: MA, remain_quantity: 8 }, product: { display_id: MA, remain_quantity: 999 } },
+      { x: { display_id: MA, remain_quantity: 1 }, y: { display_id: MA, remain_quantity: 2 } },
+    ];
+    for (const data of [...ca.map((c) => c[1]), ...themCa]) {
+      kv.values.clear(); const xuoi = await gui(data);
+      kv.values.clear(); const nguoc = await gui(daoKhoa(data));
+      assert.deepEqual(nguoc, xuoi, JSON.stringify(data));
+    }
+    kv.values.clear(); assert.deepEqual(await gui(themCa[0]), { [KHOA]: 8 });
+    kv.values.clear(); assert.deepEqual(await gui(themCa[1]), { [KHOA]: 10 });
+    kv.values.clear(); assert.deepEqual(await gui(themCa[2]), { [KHOA]: 8 });
+  });
+  for (const [ten, data, mong] of ca) test(ten, async () => { assert.deepEqual(await gui(data), mong); });
+
+  test('mọi số đều null thì giữ nguyên tồn đang có trong KV', async () => {
+    await kv.put('ton:_tat_ca', JSON.stringify({ ton: { [KHOA]: 12 }, luc: 1 }));
+    assert.deepEqual(await gui({ display_id: MA, remain_quantity: null, actual_remain_quantity: null, variations_warehouses: [{ remain_quantity: null, actual_remain_quantity: null }] }), { [KHOA]: 12 });
+  });
+});
+
+describe('LL-M41: docDonPancakeTho lấy món đầu tiên có mã hợp lệ', () => {
+  const don = (items: unknown) => docDonPancakeTho({ id: 1, status: 3, bill_full_name: 'Nguyễn An', items });
+  test('bỏ qua món mã lạ và phần tử null, lấy tên, màu của đúng món hợp lệ', () => {
+    const tho = don([null, { display_id: 'XD-CN-KC-NA', product_name: 'Túi xe đạp' }, { variation_info: { display_id: 'TL-KD-DE', name: 'Thắt lưng khóa đen' } }, { display_id: 'TL-KV-XT', product_name: 'Khóa vàng' }]);
+    assert.equal(tho?.sku, 'TL-KTD');
+    assert.equal(tho?.mau, 'Khóa đen dây đen');
+    assert.equal(tho?.tenSanPham, 'Thắt lưng khóa đen');
+  });
+  test('không món nào hợp lệ, items rỗng hoặc thiếu thì trả null', () => {
+    assert.equal(don([{ display_id: 'XD-CN-KC-NA' }, { display_id: '' }, null]), null);
+    assert.equal(don([]), null);
+    assert.equal(don(undefined), null);
   });
 });

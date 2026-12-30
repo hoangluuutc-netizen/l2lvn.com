@@ -1,6 +1,9 @@
-// Dữ liệu Lookbook thực tế lấy trực tiếp từ products/products.csv và products/mau-anh.csv.
+// Dữ liệu Lookbook thực tế lấy trực tiếp từ products/products.csv, products/mau-anh.csv và video-theo-mau.json.
 // Không tự điền giá hay thông số ngoài nguồn sản phẩm chính.
+import fs from 'node:fs';
+import path from 'node:path';
 import { laySanPham, giaVN, taoUrlTheoMau, type SanPham } from './san-pham.ts';
+import { layVideoLookbook, posterChoVideo } from './video-theo-mau.ts';
 
 export interface MucLookbook {
   id: string;
@@ -37,10 +40,26 @@ const DANH_SACH_CHON_LOC: CauHinhLookbook[] = [
   { id: 'vd-nm-nau', sku: 'VD-NM', mau: 'Nâu bò', nhanNgan: 'Nâu Bò', chiSoAnh: 0, urlDatNhanh: '/mua/vi-da-nguyen-mieng' },
   { id: 'vd-sv-nau', sku: 'VD-SV', mau: 'Nâu sẫm', nhanNgan: 'Da Nappa', chiSoAnh: 0, urlDatNhanh: '/mua/vi-dung-slim-vertical' },
   { id: 'vn-sb-navy', sku: 'VN-SB', mau: 'Xanh Navy', nhanNgan: 'Slim Bifold', chiSoAnh: 0, urlDatNhanh: '/mua/vi-ngang-slim-bifold' },
+  { id: 'tl-ktd', sku: 'TL-KTD', mau: 'Khóa vàng dây xanh thẫm', nhanNgan: 'Thắt Lưng', chiSoAnh: 0 },
 ];
 
-export function taoDanhSachLookbook(sanPham: SanPham[] = laySanPham()): MucLookbook[] {
+function kiemTraWebpMacDinh(duongDanWebp: string): boolean {
+  const tenTep = path.basename(duongDanWebp);
+  const thuMucProducts = process.env.LL_PRODUCTS_DIR
+    ? path.resolve(process.env.LL_PRODUCTS_DIR)
+    : path.resolve(process.cwd(), '../products');
+  return (
+    fs.existsSync(path.join(thuMucProducts, 'anh', tenTep)) ||
+    fs.existsSync(path.resolve(process.cwd(), 'public/anh-sp', tenTep))
+  );
+}
+
+export function taoDanhSachLookbook(
+  sanPham: SanPham[] = laySanPham(),
+  tuyChon?: { coTepWebp?: (duongDanWebp: string) => boolean }
+): MucLookbook[] {
   const theoSku = new Map(sanPham.map((s) => [s.sku.toUpperCase(), s]));
+  const coTepWebp = tuyChon?.coTepWebp ?? kiemTraWebpMacDinh;
   const ketQua: MucLookbook[] = [];
 
   for (const cfg of DANH_SACH_CHON_LOC) {
@@ -53,9 +72,8 @@ export function taoDanhSachLookbook(sanPham: SanPham[] = laySanPham()): MucLookb
 
     const mauChon = bienThe?.mau ?? cfg.mau;
     const urlSanPham = taoUrlTheoMau(sp.url, mauChon, sp.bienThe.length > 1);
-    const posterVideo = sp.video?.endsWith('vi-nguyen-mieng-doc.mp4')
-      ? '/anh-sp/vi-nguyen-mieng-doc.webp'
-      : anh;
+    const video = layVideoLookbook(sp.sku, sp.video);
+    const posterVideo = video ? posterChoVideo(video, anh, coTepWebp) : anh;
 
     ketQua.push({
       id: cfg.id,
@@ -64,7 +82,7 @@ export function taoDanhSachLookbook(sanPham: SanPham[] = laySanPham()): MucLookb
       tieuDe: sp.ten,
       mau: mauChon,
       anh,
-      video: sp.video,
+      video,
       posterVideo,
       giaBan: sp.giaBan,
       giaGoc: sp.giaGoc,
@@ -73,7 +91,7 @@ export function taoDanhSachLookbook(sanPham: SanPham[] = laySanPham()): MucLookb
       moTaNgan: sp.moTaNgan,
       urlSanPham,
       urlDatNhanh: cfg.urlDatNhanh ?? urlSanPham,
-      coVideo: Boolean(sp.video),
+      coVideo: Boolean(video),
     });
   }
 

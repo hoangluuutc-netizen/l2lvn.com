@@ -30,7 +30,7 @@ export const DANH_MUC: DanhMuc[] = [
     cauChuyen: 'Chế tác từ một tấm da bò cao cấp, cắt liền mạch, gấp nếp nguyên miếng vững chãi. Không chắp vá, không thỏa hiệp – càng tối giản, càng bền bỉ. Một tuyệt tác thủ công dành cho Quý ông trân trọng sự nguyên bản.',
   },
   { slug: 'vi-da-nu', ten: 'Ví da nữ', hinh: 'vinu', moTa: 'Ví dài, ví gập, ví cầm tay đồ da cao cấp — nhỏ gọn, thanh lịch.', coSize: false },
-  { slug: 'that-lung', ten: 'Thắt lưng', hinh: 'thatlung', moTa: 'Thắt lưng khóa kim, khóa tự động, bản nhỏ — cắt vừa vòng eo theo yêu cầu.', coSize: false },
+  { slug: 'that-lung', ten: 'Thắt lưng', hinh: 'thatlung', moTa: 'Thắt lưng nam da bò, khóa tự động, dây không đục lỗ.', coSize: false },
   { slug: 'giay', ten: 'Giày', hinh: 'giay', moTa: 'Giày lười, giày tây, giày cổ lửng đồ da cao cấp — chuẩn tỷ lệ size người Việt.', coSize: true },
   { slug: 'dep', ten: 'Dép', hinh: 'dep', moTa: 'Dép quai ngang, quai chéo, sandal đồ da cao cấp — êm chân, dễ phối.', coSize: true },
   { slug: 'tui-dung-tai-lieu', ten: 'Túi đựng tài liệu', hinh: 'tui', moTa: 'Túi A4, túi hồ sơ, túi laptop đồ da cao cấp cho người đi làm.', coSize: false },
@@ -46,6 +46,7 @@ export const KHOANG_GIA = [
 const MA_MAU: Record<string, string> = {
   'đen': '#1C1410', 'nâu bò': '#8A5A2B', 'nâu sẫm': '#4A2E1A', 'bò sáng': '#B98352', 'kem': '#E9DCC0',
   'xanh navy': '#1B2A4A', 'xanh rêu': '#1E6B3A', 'đỏ rượu': '#6E1F2A', 'hồng đất': '#B97765', 'xám': '#8A8A86', 'trắng': '#FFFFFF', 'vàng bò': '#C79A4E',
+  'khóa vàng dây xanh thẫm': '#1B2A4A', 'khóa đen dây đen': '#1C1410',
 };
 export const maMau = (ten: string) => MA_MAU[ten.trim().toLowerCase()] ?? '#B8A88E';
 

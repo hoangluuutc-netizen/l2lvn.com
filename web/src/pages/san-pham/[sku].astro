@@ -47,7 +47,20 @@ const moTaCanhGia =
   cauTaoGon && !thongSo.moTaChiTiet.includes(cauTaoGon)
     ? `${cauTaoGon}. ${thongSo.moTaChiTiet}`
     : thongSo.moTaChiTiet;
-const moTaSanPham = moTaSeoNgon(`${sp.ten}${thongSo.kichThuoc ? ` — kích thước ${thongSo.kichThuoc};` : ''} Giá ${giaVN(sp.giaBan)}, miễn phí giao hàng toàn quốc.`);
+const duoiSeo = `Giá ${giaVN(sp.giaBan)}, miễn phí giao hàng toàn quốc.`;
+const moTaSanPham = (() => {
+  const dayDu = `${sp.ten}${thongSo.kichThuoc ? ` — kích thước ${thongSo.kichThuoc};` : ''} ${duoiSeo}`;
+  if (dayDu.length <= 160) return moTaSeoNgon(dayDu);
+  if (thongSo.kichThuoc) {
+    const phan = thongSo.kichThuoc.split(/,\s+/);
+    while (phan.length > 1) {
+      phan.pop();
+      const thu = `${sp.ten} — kích thước ${phan.join(', ')}; ${duoiSeo}`;
+      if (thu.length <= 160) return moTaSeoNgon(thu);
+    }
+  }
+  return moTaSeoNgon(`${sp.ten} — ${duoiSeo}`);
+})();
 const anhSanPhamSeo = new URL(anhHienDau[0] ?? sp.anh[0] ?? '/og-mac-dinh.png', Astro.site).toString();
 const dsAnhJsonLd = tongHopAnhJsonLd(bienThe, sp.anh, 10).map((a) => new URL(a, Astro.site).toString());
 const anhJsonLd = dsAnhJsonLd.length > 0 ? dsAnhJsonLd : [anhSanPhamSeo];
@@ -327,7 +340,7 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
         )}
         <div>
           <span class="block text-xs font-semibold hoa text-dasang">Chất liệu</span>
-          <strong class="mt-0.5 block font-semibold text-than">Da bò cao cấp</strong>
+          <strong class="mt-0.5 block font-semibold text-than">{sp.danhMuc.slug === 'that-lung' && sp.chatLieu ? sp.chatLieu : 'Da bò cao cấp'}</strong>
         </div>
         <div>
           <span class="block text-xs font-semibold hoa text-dasang">Bảo hành</span>
@@ -411,7 +424,7 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
 
       {!sp.danhMuc.coSize && coHuongDanSize && (
         <p class="mt-4 text-xs text-than/70">
-          L&amp;L cắt vừa vòng eo theo yêu cầu. {coHuongDanSize && <a href="/huong-dan-size" class="font-semibold text-dasang underline">Xem cách đo thắt lưng</a>}.
+          Dùng cho vòng bụng tối đa 105 cm; kéo tới nấc vừa eo. {coHuongDanSize && <a href="/huong-dan-size" class="font-semibold text-dasang underline">Xem cách đo thắt lưng</a>}.
         </p>
       )}
 
@@ -1026,6 +1039,13 @@ const jsonBienTheAnToan = JSON.stringify(duLieuBienTheClient).replace(/</g, '\\u
       const url = new URL(location.href);
       url.searchParams.set('mau', bt.slug);
       history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+    if (duLieuSp) {
+      window.dispatchEvent(
+        new CustomEvent('ll:doi-bien-the-mau', {
+          detail: { sku: duLieuSp.sku, mau: bt.mau, slug: bt.slug },
+        })
+      );
     }
   };
 

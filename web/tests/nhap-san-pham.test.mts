@@ -174,7 +174,10 @@ test('san-pham.ts đọc màu-ảnh hiện có và fallback khi thiếu tệp bi
   assert.equal(current[0].bienThe.length, 3);
   assert.ok(current[0].bienThe[0].anh.length >= 4);
   const vnUw = current.find((s) => s.sku === 'VN.UW.N01')!;
-  assert.equal(current.at(-1)?.sku, 'CD-LT');
+  assert.ok(current.some((s) => s.sku === 'CD-LT'));
+  assert.equal(current.at(-1)?.sku, 'TL-KTD');
+  assert.equal(current.at(-1)?.bienThe.length, 2);
+  assert.equal(current.at(-1)?.tonKho, 1000);
   assert.equal(vnUw.bienThe.length, 1);
   assert.equal(vnUw.bienThe[0].anh.length, 4);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'll-m8-fallback-'));
