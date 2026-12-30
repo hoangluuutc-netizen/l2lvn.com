@@ -529,7 +529,7 @@ const lpConfig = {
     <!-- Chủ shop duyệt 25/12/2026: mở trang ở đầu trang sản phẩm để xem ảnh/chọn màu; chỉ cuộn tới #dat-hang-ngay khi link có hash hoặc khách bấm Đặt hàng. -->
 
     <!-- d. Khối giới thiệu sản phẩm "vòng tròn + video" và 1 bảng thông số duy nhất -->
-    {gioiThieu && <GioiThieuSanPham sp={spGioiThieu} duLieu={gioiThieu} anThongSoDiem />}
+    {gioiThieu && <GioiThieuSanPham sp={spGioiThieu} duLieu={gioiThieu} mauMacDinh={mauMacDinh} anThongSoDiem />}
 
     <!-- e. Giới thiệu gói ưu đãi gọn + 1 nút cuộn tới form (màu, số lượng, hộp quà chọn tại form) -->
     <section id="chon-goi" class="border-y border-[#D4CEC3] bg-white py-3 md:py-7">
@@ -1258,6 +1258,9 @@ const lpConfig = {
     });
     doiMauAnhHero(mau);
     doiMauAnhForm(mau);
+    if (cfg?.sku) {
+      window.dispatchEvent(new CustomEvent('ll:doi-bien-the-mau', { detail: { sku: cfg.sku, mau } }));
+    }
 
     if (nguon === 'hero' && form) {
       const radio = form.querySelector<HTMLInputElement>(`input[name="mau"][value="${CSS.escape(mau)}"]`);

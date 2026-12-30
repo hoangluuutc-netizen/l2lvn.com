@@ -191,5 +191,25 @@ describe('Khối giới thiệu sản phẩm (gioi-thieu-sp)', () => {
       assert.doesNotMatch(html, /data-gioi-thieu-sp/, `SKU ${sku} chưa có dữ liệu không được hiện khối`);
     }
     assert.ok(fs.existsSync(spKhongFile));
+
+    // Các sản phẩm nhiều màu (VD-NM, VD-SV, VN-SB, và LP /mua/vi-da-nguyen-mieng) phải có bản đồ ảnh 4 điểm theo từng màu
+    for (const [file, cacSlugMau] of [
+      [path.join(dist, 'san-pham', 'vd-nm.html'), ['xanh-navy', 'nau-bo', 'den']],
+      [path.join(dist, 'san-pham', 'vd-sv.html'), ['xanh-navy', 'nau-sam', 'den']],
+      [path.join(dist, 'san-pham', 'vn-sb.html'), ['xanh-navy', 'nau-sam', 'den']],
+      [muaFile, ['xanh-navy', 'nau-bo', 'den']],
+    ] as const) {
+      const html = fs.readFileSync(file, 'utf8');
+      const match = html.match(/<script type="application\/json" data-gt-theo-mau>([\s\S]*?)<\/script>/);
+      assert.ok(match, `${path.basename(file)} thiếu script data-gt-theo-mau để đổi 4 ảnh tròn theo màu`);
+      const bangMau = JSON.parse(match[1]) as Record<string, { diemAnh: { src: string }[] }>;
+      for (const s of cacSlugMau) {
+        assert.ok(bangMau[s], `${path.basename(file)} thiếu cấu hình màu ${s}`);
+        assert.equal(bangMau[s].diemAnh.length, 4);
+        assert.ok(bangMau[s].diemAnh.every((d) => d.src.includes(`-${s}-`)), `${path.basename(file)} màu ${s} phải trỏ tới ảnh đúng màu`);
+      }
+    }
+    const muaHtml = fs.readFileSync(muaFile, 'utf8');
+    assert.match(muaHtml, /data-gt-mau-dau="Nâu bò"/, 'Landing /mua/vi-da-nguyen-mieng phải khởi tạo 4 ảnh tròn theo màu mặc định Nâu bò');
   });
 });

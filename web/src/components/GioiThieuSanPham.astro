@@ -15,11 +15,12 @@ import { thuocTinhAnh } from '../lib/anh-nhieu-co';
 interface Props {
   sp: SanPham;
   duLieu: DuLieuGioiThieu;
+  mauMacDinh?: string;
   class?: string;
   anThongSoDiem?: boolean;
 }
 
-const { sp, duLieu, class: className, anThongSoDiem = false } = Astro.props;
+const { sp, duLieu, mauMacDinh, class: className, anThongSoDiem = false } = Astro.props;
 
 // Kiểm tra bắt buộc lúc build: đủ 4 điểm và mỗi chỉ số ảnh phải trỏ tới ảnh thật (≥ 4 ảnh)
 kiemTraGioiThieuSp(sp.sku, duLieu, sp.anh);
@@ -36,13 +37,17 @@ const kiemTraWebpTonTai = (duongDanWebp: string) => {
 };
 
 const bangVideoTheoMau = sp.bienThe.length > 1 ? layBangVideoTheoMau(sp.sku) : null;
-const dungBienTheDau = Boolean(bangVideoTheoMau && sp.bienThe[0]?.anh.length);
-const mauDau = sp.bienThe[0]?.mau ?? sp.mau[0] ?? '';
+const bienTheKhoiDau =
+  (mauMacDinh ? sp.bienThe.find((b) => slugMau(b.mau) === slugMau(mauMacDinh)) : undefined) ??
+  sp.bienThe.find((b) => b.anh[0] && b.anh[0] === sp.anh[0]) ??
+  sp.bienThe[0];
+const dungBienTheDau = Boolean(bienTheKhoiDau?.anh.length);
+const mauDau = bienTheKhoiDau?.mau ?? sp.mau[0] ?? '';
 const videoKhoiDau = bangVideoTheoMau ? layVideoTheoMau(sp.sku, mauDau, sp.video) : sp.video;
 
 const tenNgan = duLieu.nhan?.trim() || sp.ten.split(' - ')[0].trim() || sp.ten;
 const nguonVideo = phanLoaiNguonVideo(videoKhoiDau);
-const boAnhDau = dungBienTheDau ? sp.bienThe[0]!.anh : sp.anh;
+const boAnhDau = dungBienTheDau ? bienTheKhoiDau!.anh : sp.anh;
 const anhBiaMacDinh = dungBienTheDau ? (boAnhDau[0] ?? sp.anh[0]) : sp.anh[0];
 // Video quay dọc: đặt tên tệp kết thúc bằng "-doc.mp4", ảnh bìa là tệp .webp cùng tên nếu tồn tại.
 const videoDoc = nguonVideo.loai === 'mp4' && /-doc\.(mp4|webm)$/i.test(nguonVideo.src);
@@ -78,32 +83,33 @@ const duLieuJsonAnToan = JSON.stringify(
   }))
 ).replace(/</g, '\\u003c');
 
-const duLieuTheoMauClient = bangVideoTheoMau
-  ? Object.fromEntries(
-      sp.bienThe.map((bt) => {
-        const slug = slugMau(bt.mau);
-        const videoSrc = layVideoTheoMau(sp.sku, bt.mau, sp.video) ?? '';
-        const laDoc = /-doc\.(mp4|webm)$/i.test(videoSrc);
-        const boAnh = bt.anh.length ? bt.anh : sp.anh;
-        const poster = videoSrc
-          ? posterChoVideo(videoSrc, boAnh[0] ?? anhBiaMacDinh, kiemTraWebpTonTai)
-          : (boAnh[0] ?? anhBiaMacDinh);
-        const diemAnh = duLieu.diem.map((d) => {
-          const idxAnh = chonChiSoAnhDiem(d, bt.mau, boAnh[0]);
-          const src = boAnh[idxAnh] ?? sp.anh[d.anh];
-          const meta = thuocTinhAnh(src, 384, 384, '(max-width: 820px) 22vw, 200px');
-          return {
-            src,
-            srcset: meta.srcset ?? '',
-            sizes: meta.sizes ?? '',
-            width: meta.width,
-            height: meta.height,
-          };
-        });
-        return [slug, { mau: bt.mau, slug, videoSrc, videoDoc: laDoc, poster, diemAnh }];
-      })
-    )
-  : null;
+const duLieuTheoMauClient =
+  sp.bienThe.length > 1
+    ? Object.fromEntries(
+        sp.bienThe.map((bt) => {
+          const slug = slugMau(bt.mau);
+          const videoSrc = (bangVideoTheoMau ? layVideoTheoMau(sp.sku, bt.mau, sp.video) : sp.video) ?? '';
+          const laDoc = /-doc\.(mp4|webm)$/i.test(videoSrc);
+          const boAnh = bt.anh.length ? bt.anh : sp.anh;
+          const poster = videoSrc
+            ? posterChoVideo(videoSrc, boAnh[0] ?? anhBiaMacDinh, kiemTraWebpTonTai)
+            : (boAnh[0] ?? anhBiaMacDinh);
+          const diemAnh = duLieu.diem.map((d) => {
+            const idxAnh = chonChiSoAnhDiem(d, bt.mau, boAnh[0]);
+            const src = boAnh[idxAnh] ?? sp.anh[d.anh];
+            const meta = thuocTinhAnh(src, 384, 384, '(max-width: 820px) 22vw, 200px');
+            return {
+              src,
+              srcset: meta.srcset ?? '',
+              sizes: meta.sizes ?? '',
+              width: meta.width,
+              height: meta.height,
+            };
+          });
+          return [slug, { mau: bt.mau, slug, videoSrc, videoDoc: laDoc, poster, diemAnh }];
+        })
+      )
+    : null;
 const jsonTheoMauAnToan = duLieuTheoMauClient
   ? JSON.stringify(duLieuTheoMauClient).replace(/</g, '\\u003c')
   : null;
@@ -112,6 +118,7 @@ const jsonTheoMauAnToan = duLieuTheoMauClient
 <section
   data-gioi-thieu-sp
   data-gt-sku={sp.sku}
+  data-gt-mau-dau={mauDau}
   class:list={['gt-khoi', className]}
   aria-label={`Giới thiệu sản phẩm ${tenNgan}`}
 >
@@ -345,7 +352,7 @@ const jsonTheoMauAnToan = duLieuTheoMauClient
     }
     if (!bangMau) return;
 
-    let slugDangApDung = Object.keys(bangMau)[0] ?? '';
+    let slugDangApDung = slugMau(root.dataset.gtMauDau ?? '') || Object.keys(bangMau)[0] || '';
 
     const apDungTheoSlug = (thamSo: string | null | undefined, batBuocReset = false) => {
       const mucTieu = slugMau(thamSo ?? '');
@@ -377,7 +384,7 @@ const jsonTheoMauAnToan = duLieuTheoMauClient
         }
       });
 
-      // 2) Cập nhật khung video, ảnh bìa và dừng/đặt lại trạng thái chờ + thanh tiến độ về 0
+      // 2) Chỉ cập nhật/reset video khi màu mới dùng nguồn video khác (tránh dừng video đang phát ở SP dùng chung 1 video)
       const khungGoc = root.querySelector<HTMLElement>('[data-gt-khung-video]');
       const hopVideo = root.querySelector<HTMLElement>('[data-gt-video]');
       const videoEl = root.querySelector<HTMLVideoElement>('[data-gt-video-el]');
@@ -385,7 +392,17 @@ const jsonTheoMauAnToan = duLieuTheoMauClient
       const iconPhat = root.querySelector<SVGPathElement>('[data-gt-icon-phat]');
       const nutTieng = root.querySelector<HTMLElement>('[data-gt-tieng]');
 
+      const anhTroi = root.querySelector<HTMLImageElement>('.gt-anh-troi');
+      if (anhTroi && cfg.poster) {
+        if (anhTroi.dataset.gtSrc !== undefined) anhTroi.dataset.gtSrc = cfg.poster;
+        else anhTroi.src = cfg.poster;
+      }
+
       khungGoc?.classList.toggle('doc', cfg.videoDoc);
+      const videoHienTai = hopVideo?.dataset.gtVideoSrc ?? '';
+      const nguonVideoThayDoi = Boolean(cfg.videoSrc && videoHienTai && cfg.videoSrc !== videoHienTai);
+      if (!nguonVideoThayDoi) return;
+
       if (hopVideo && cfg.videoSrc) {
         hopVideo.dataset.gtVideoSrc = cfg.videoSrc;
       }

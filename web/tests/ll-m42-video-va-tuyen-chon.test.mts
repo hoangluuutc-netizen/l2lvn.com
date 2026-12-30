@@ -381,7 +381,10 @@ describe('LL-M42 Việc 3 — Xếp thứ tự 10 thẻ "Tuyển chọn mới nh
     assert.match(tlHtml, /tl-ktd-khoa-den-doc\.mp4/);
 
     const vdNmHtml = fs.readFileSync(path.join(dist, 'san-pham', 'vd-nm.html'), 'utf8');
-    assert.doesNotMatch(vdNmHtml, /data-gt-theo-mau/, 'SP không có video theo màu không nhúng data-gt-theo-mau');
+    const vdNmGtMatch = vdNmHtml.match(/<script type="application\/json" data-gt-theo-mau>([\s\S]*?)<\/script>/);
+    assert.ok(vdNmGtMatch, 'SP nhiều màu như VD-NM cần data-gt-theo-mau để đổi 4 ảnh mô tả theo màu đang chọn');
+    const vdNmBangMau = JSON.parse(vdNmGtMatch[1]) as Record<string, { videoSrc: string }>;
+    assert.ok(Object.values(vdNmBangMau).every((v) => v.videoSrc === '/anh-sp/vi-nguyen-mieng-doc.mp4'), 'VD-NM dùng chung video mặc định cho cả 3 màu');
     assert.doesNotMatch(vdNmHtml, /data-the-thu-gon="1"/, 'thẻ sản phẩm liên quan giữ nguyên kích thước cũ');
 
     const homeHtml = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
