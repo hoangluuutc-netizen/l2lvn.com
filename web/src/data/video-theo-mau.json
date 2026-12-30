@@ -6,6 +6,12 @@
     }
   },
   "lookbook": {
+    "VD-SV": "vd-sv-vi-dung-9x16.mp4",
+    "VN-SB": "vn-sb-vi-ngang-9x16.mp4",
     "TL-KTD": "tl-ktd-2-mau-doc.mp4"
+  },
+  "lookbookTheoMuc": {
+    "vd-nm-nau": "vd-nm-review-1-thang-9x16.mp4",
+    "vn-sb-navy": "vn-sb-xanh-navy-9x16.mp4"
   }
 }

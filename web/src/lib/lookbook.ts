@@ -72,7 +72,7 @@ export function taoDanhSachLookbook(
 
     const mauChon = bienThe?.mau ?? cfg.mau;
     const urlSanPham = taoUrlTheoMau(sp.url, mauChon, sp.bienThe.length > 1);
-    const video = layVideoLookbook(sp.sku, sp.video);
+    const video = layVideoLookbook(sp.sku, sp.video, undefined, cfg.id);
     const posterVideo = video ? posterChoVideo(video, anh, coTepWebp) : anh;
 
     ketQua.push({

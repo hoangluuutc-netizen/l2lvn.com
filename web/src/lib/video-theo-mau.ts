@@ -5,11 +5,13 @@ import { slugMau } from '../scripts/bien-the-mau.ts';
 export interface CauHinhVideoTheoMau {
   theoMau: Record<string, Record<string, string>>;
   lookbook: Record<string, string>;
+  lookbookTheoMuc?: Record<string, string>;
 }
 
 export const VIDEO_THEO_MAU: CauHinhVideoTheoMau = {
   theoMau: duLieuJson.theoMau ?? {},
   lookbook: duLieuJson.lookbook ?? {},
+  lookbookTheoMuc: (duLieuJson as { lookbookTheoMuc?: Record<string, string> }).lookbookTheoMuc ?? {},
 };
 
 /** Chuẩn hóa tên tệp hoặc đường dẫn video thành đường dẫn web `/anh-sp/...`. */
@@ -62,12 +64,20 @@ export function layVideoTheoMau(
   return chuanHoaDuongDanVideo(videoMacDinh);
 }
 
-/** Chọn video riêng cho Lookbook trang chủ của SKU; không khai báo thì dùng video mặc định của sản phẩm. */
+/** Chọn video riêng cho Lookbook trang chủ (ưu tiên theo mã mục, sau đó theo SKU); không khai báo thì dùng video mặc định của sản phẩm. */
 export function layVideoLookbook(
   sku: string,
   videoMacDinh?: string | null,
-  cauHinh: CauHinhVideoTheoMau = VIDEO_THEO_MAU
+  cauHinh: CauHinhVideoTheoMau = VIDEO_THEO_MAU,
+  maMuc?: string
 ): string | null {
+  if (maMuc) {
+    const theoMuc = timTheoKhoaKhongPhanBietHoaThuong(cauHinh.lookbookTheoMuc, maMuc);
+    if (theoMuc) {
+      const daChuanMuc = chuanHoaDuongDanVideo(theoMuc);
+      if (daChuanMuc) return daChuanMuc;
+    }
+  }
   const rieng = timTheoKhoaKhongPhanBietHoaThuong(cauHinh.lookbook, sku);
   if (rieng) {
     const daChuan = chuanHoaDuongDanVideo(rieng);
