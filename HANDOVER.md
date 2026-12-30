@@ -1,6 +1,7 @@
 # Bàn giao — L&L (l2lvn.com)
 
 - **Ngày:** 29/12/2026 · **Agent:** Antigravity (agy-manh) — LL-M42 · **Nhánh:** `task/LL-M42`
+- **30/12/2026, LL-M39 (Claude, nhánh `task/LL-M39`):** đã gộp `origin/main` 945eb56, giữ đủ ghi chép hai bên; test 231 đạt, build 40 trang, e2e đạt, chỉ 2 landing ví ngang, ví đứng khác web thật. Chưa đẩy, chờ chủ shop xem nút Messenger và bấm thử 2 liên kết `m.me`.
 - **Trạng thái:** LL-M42 (kèm Vòng sửa 1): video và khối giới thiệu theo mẫu màu cho thắt lưng `TL-KTD` (chống đua bất đồng bộ `phienPhat` khi đổi mẫu lúc `play()` đang chờ, giữ nguyên chọn ảnh mặc định/`anhNauBo` cho SKU khác), thêm mục Thắt Lưng cuối Lookbook với `posterVideo` tổng quát, mục "Tuyển chọn mới nhất" trang chủ hiện đủ 10 thẻ thu gọn (SKU tách màu đổi tên màu CSV không khớp vẫn rơi về nhóm chưa khai báo, không mất thẻ). Build 40 trang, unit test 245/245 (0 fail khi chưa có `dist/`) và E2E `gioi-thieu-sp` 24/24, `bien-the-mau` 22/22 đều đạt.
 
 ## Kiến trúc và lệnh
