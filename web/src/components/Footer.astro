@@ -100,7 +100,19 @@ const coThongTinPhapLy = Boolean(SHOP.phapLy.chuSoHuu || SHOP.phapLy.maSoThue ||
       </p>
     )}
   </div>
-  {SHOP.phapLy.linkThongBaoBCT && <div class="khung pb-3"><a href={SHOP.phapLy.linkThongBaoBCT} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-xs underline underline-offset-4"><img src="/da-thong-bao-bct.png" alt="Đã thông báo Bộ Công Thương" class="mr-2 h-10 w-auto" onerror="this.hidden=true" />Đã thông báo Bộ Công Thương</a></div>}
+  {SHOP.phapLy.linkThongBaoBCT && (
+    <div class="khung pb-4 pt-1">
+      <a
+        href={SHOP.phapLy.linkThongBaoBCT}
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Đã xác nhận với Bộ Công Thương"
+        class="inline-flex min-h-11 items-center rounded bg-white/95 px-2 py-1 transition hover:opacity-90"
+      >
+        <img src="/da-thong-bao-bct.png" alt="Đã xác nhận với Bộ Công Thương" class="h-11 w-auto" />
+      </a>
+    </div>
+  )}
 </footer>
 <script is:inline>
   (() => {

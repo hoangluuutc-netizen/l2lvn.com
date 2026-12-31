@@ -33,7 +33,7 @@ export const SHOP = {
     diaChiDayDu: 'B1.1 Khu đô thị Thanh Hà B Cienco5, Phú Lương, Hà Nội',
     // Địa chỉ chủ sở hữu (thường trú) — trùng hồ sơ thông báo Bộ Công Thương
     diaChiChuSoHuu: 'Căn hộ 1904, Tòa HH03A, Tổ dân phố Thanh Hà 1, Xã Bình Minh, Thành phố Hà Nội',
-    linkThongBaoBCT: null as string | null,
+    linkThongBaoBCT: 'https://online.gov.vn/nen-tang/54597429-3352-426d-bc2d-4ad1afe86bd2' as string | null,
   },
 } as const;
 
